@@ -50,8 +50,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Every check, with each experiment's byte-for-byte reproduction
-        run: python tools/check_all.py --full
+      - name: Every check, with the byte-for-byte reproduction (a release tag reproduces only its own series)
+        run: |
+          ONLY=""
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            SLUG=$(python -c 'import sys; sys.path.insert(0, "tools"); import zenodo_release as z; print(z.parse_tag(sys.argv[1])[0])' "${GITHUB_REF_NAME}" 2>/dev/null || true)
+            [ -n "$SLUG" ] && ONLY="--only $SLUG"
+          fi
+          python tools/check_all.py --full $ONLY
+
+  # A release tag <slug>-v<major>.<minor> is archived on Zenodo only after every check above has passed.
+  archive:
+    name: archive the release on Zenodo
+    needs: [fast, full]
+    if: github.ref_type == 'tag' && contains(github.ref_name, '-v')
+    uses: ./.github/workflows/zenodo.yml
+    with:
+      tag: ${{ github.ref_name }}
+      target: ${{ vars.ZENODO_TARGET == 'zenodo' && 'zenodo' || 'sandbox' }}
+    secrets: inherit
 
   lint:
     name: lint

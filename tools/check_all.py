@@ -2,6 +2,7 @@
 
     python3 tools/check_all.py          # fast checks: layout, lint, tests, documents, figures, Python floor
     python3 tools/check_all.py --full   # also every experiment's byte-for-byte reproduction, twice
+    python3 tools/check_all.py --full --only adoption-mechanics   # the repository checks and one experiment's
 
 The reproduction runs under two hash seeds, so that no number may depend on the order Python happens to give a
 set of strings.
@@ -25,8 +26,9 @@ def experiments(root: str) -> list[str]:
                   if os.path.isfile(os.path.join(root, d, 'experiment.json')))
 
 
-def steps(root: str, full: bool) -> list[Step]:
-    """Every check, in the order it runs."""
+def steps(root: str, full: bool, only: str | None = None) -> list[Step]:
+    """Every check, in the order it runs; with ``only``, the repository-wide checks and those of that one experiment
+    (a release tag reproduces only its own series)."""
     py = sys.executable
     out = [
         ('tools tests', [py, '-m', 'unittest', 'discover', '-s', 'tools/tests']),
@@ -35,7 +37,12 @@ def steps(root: str, full: bool) -> list[Step]:
         ('compile', [py, '-m', 'compileall', '-q', '-x', r'/\.git/', '.']),
         ('lint', [py, 'tools/lint.py']),
     ]
-    for slug in experiments(root):
+    slugs = experiments(root)
+    if only is not None:
+        if only not in slugs:
+            raise ValueError('%r is not an experiment of this repository' % only)
+        slugs = [only]
+    for slug in slugs:
         out.append((slug + ' tests', [py, '-m', 'unittest', 'discover', '-s', slug + '/tests']))
         out.append((slug + ' docs', [py, 'tools/check_docs.py', slug]))
         out.append((slug + ' figures', [py, slug + '/reproduce.py', '--figures', '--check']))
@@ -64,12 +71,29 @@ def run(plan: list[Step], root: str, quiet: bool = False) -> int:
     return 1 if failed else 0
 
 
+def parse_args(argv: list[str]) -> tuple[bool, str | None]:
+    """(full, only) from ``[--full] [--only <experiment>]``; ValueError for anything else."""
+    args, full, only = list(argv), False, None
+    if args[:1] == ['--full']:
+        full, args = True, args[1:]
+    if args[:1] == ['--only']:
+        if len(args) != 2:
+            raise ValueError('--only takes one experiment')
+        only, args = args[1], []
+    if args:
+        raise ValueError('unexpected %s' % ' '.join(args))
+    return full, only
+
+
 def main(argv: list[str]) -> int:
-    if argv not in ([], ['--full']):
-        print('usage: python3 tools/check_all.py [--full]', file=sys.stderr)
+    try:
+        full, only = parse_args(argv)
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        plan = steps(root, full=full, only=only)
+    except ValueError as e:
+        print('usage: python3 tools/check_all.py [--full] [--only <experiment>]: %s' % e, file=sys.stderr)
         return 2
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return run(steps(root, full=argv == ['--full']), root)
+    return run(plan, root)
 
 
 if __name__ == '__main__':
