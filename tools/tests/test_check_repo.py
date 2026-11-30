@@ -65,6 +65,17 @@ class CheckRepoTest(unittest.TestCase):
     def test_missing_required_file_fails(self):
         self.assertTrue(any('ASSUMPTIONS' in p for p in _problems(lambda d: os.remove(os.path.join(d, 'series', 'docs', 'ASSUMPTIONS.md')))))
 
+    def test_release_notes_are_allowed_at_the_top_level(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(_repo(d), 'series', 'RELEASE_NOTES.md'),
+                   '# Release notes\n\n## Unreleased\n\n- Next.\n\n## v1.0 (2026-11-30)\n\n- First.\n')
+            self.assertEqual(check_repo.check(d), [])
+
+    def test_release_notes_need_version_headings(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(os.path.join(_repo(d), 'series', 'RELEASE_NOTES.md'), '# Release notes\n\n## Version one\n\n- First.\n')
+            self.assertTrue(any('RELEASE_NOTES.md' in e for e in check_repo.check(d)))
+
     def test_loose_top_level_file_fails(self):
         self.assertTrue(any('notes.txt' in p for p in _problems(lambda d: _write(os.path.join(d, 'series', 'notes.txt'), 'x'))))
 
