@@ -42,6 +42,8 @@ def _pairs(n, p, rho, seed):
 
 
 class Estimators(unittest.TestCase):
+    """Tetrachoric recovers rho; conditional error rate is not rho; phi stays within bounds; aligned keeps shared
+    items."""
 
     def test_tetrachoric_recovers_rho(self):
         for rho in (0.2, 0.6):
@@ -75,6 +77,7 @@ class Estimators(unittest.TestCase):
 
 
 class BivariateNormal(unittest.TestCase):
+    """Orthant closed form."""
 
     def test_orthant_closed_form(self):
         for r in (0.0, 0.3, 0.6, 0.9):
@@ -82,6 +85,7 @@ class BivariateNormal(unittest.TestCase):
 
 
 class Record(unittest.TestCase):
+    """Record holds counts only."""
 
     def test_record_holds_counts_only(self):
         rec = build_record('src', 'unstated', {'m1': [True, False, True], 'm2': [True, True, False]})
@@ -92,6 +96,7 @@ class Record(unittest.TestCase):
 
 
 class Loading(unittest.TestCase):
+    """Load counts round trip."""
 
     def test_load_counts_round_trip(self):
         rec = build_record('src', 'unstated', {'m1': [True, False, True], 'm2': [True, True, False]})
@@ -104,6 +109,7 @@ class Loading(unittest.TestCase):
 
 
 class Difficulty(unittest.TestCase):
+    """Record holds strata."""
 
     def _models(self):
         rng = random.Random(9)
@@ -123,6 +129,7 @@ class Difficulty(unittest.TestCase):
 
 
 class MantelHaenszel(unittest.TestCase):
+    """Single stratum is crude odds ratio; difficulty only dependence removed; sparse strata stay finite."""
 
     def test_single_stratum_is_crude_odds_ratio(self):
         ratio, se = mantel_haenszel([[40, 10, 20, 30]])

@@ -10,6 +10,7 @@ from irt import null_within_odds
 
 
 class Null(unittest.TestCase):
+    """Null is near one and finite; seeded."""
 
     def test_null_is_near_one_and_finite(self):
         acc = {'m%02d' % i: 0.5 + 0.02 * i for i in range(20)}

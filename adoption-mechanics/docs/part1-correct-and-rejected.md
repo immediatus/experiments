@@ -49,9 +49,7 @@ better design and on a worse one, whose champion still argues for it.
   (the law of triviality: a design split into simple pieces draws opinions from everyone) give the four deaths
   without a no (T27).
 
-The write-back loop of [`model/writeback.py`](../model/writeback.py) runs apart from the review: it learns
-what drives outcomes from the reasons people record. Each adoption probability comes from 20,000 simulated
-reviews, so its standard error is at most 0.0035 (T9).
+Each adoption probability comes from 20,000 simulated reviews, so its standard error is at most 0.0035 (T9).
 
 ## The laws
 
@@ -65,18 +63,24 @@ reviews, so its standard error is at most 0.0035 (T9).
 - **Bound. Proposition 1.** The majority floor of a correlated panel (T2), Vasicek's limit, stated for a panel
   by Li and Hai.
 - **Bound. Proposition 2.** The share of runs that end in a wrong cascade with binary signals of precision q,
-  (1 - q)^2 / (1 - 2q(1 - q)) (T3), from the model of Bikhchandani, Hirshleifer and Welch.
+  (1 - q)^2 / (1 - 2q(1 - q)) (T3), from the model of Bikhchandani, Hirshleifer and Welch; and (ii), with logit
+  choice of any finite precision, read by later members, the public belief converges to the truth: no cascade is
+  permanent (T46; stochastic.logit_runs), as Goeree and coauthors found in the laboratory.
 - **Bound. Proposition 3.** The veto cliff and absorption with Euclidean preferences (T5), Tsebelis's win-set;
-  with other strictly convex preferences the cliff is the gates' Pareto set.
-- **Bound. Proposition 4.** The limit of learning from stated reasons as causes, the faithfulness below which
-  it has the wrong sign, and the non-identification that keeps any test on the records alone from finding it
-  (T7; writeback.reason_moments).
+  with other strictly convex preferences the cliff is the gates' Pareto set. Part (ii), vote trading: issues decided
+  together pass as a package whenever the joint status quo is outside the joint hull, which with no more gates than
+  twice the issues happens almost surely; the best package moves it to the nearest hull point (T50;
+  actuator.package_gain).
 - **Fit.** The hysteresis band's growth with the switching cost (T6), quoted as a trend between two cadences.
 
 ## The results
 
 | What | Value | Section |
 |---|---|---|
+| Widest gap at its own bar: sequence, blind poll | 0.5590, 0.6008 | T56 |
+| Widest gap at its own bar, candor 0.75, 0.85, 0.95 | 0.5600, 0.5590, 0.5616 | T61 |
+| Joint sweep, 100 cases: silence costs more in sequence; six levers widen the gap; decorrelation best single lever | 1.00, 1.00, 0.64 | T53 |
+| Package passes with every issue trapped: 4 gates and 2 issues, 5 and 2, 6 and 2; median shared gain, running case | 1.0000, 0.7840, 0.5690; 0.0061 | T50 |
 | Independent opinions in 15 members at correlation 0.25: scores; votes | 3.333; 4.842 | T1 |
 | Majority floor at error 0.30, correlation 0.25 | 0.1471 | T2 |
 | Wrong cascades at precision 0.7: myopic, probing 1.0 | 0.1560, 0.0703 | T3 |
@@ -84,17 +88,23 @@ reviews, so its standard error is at most 0.0035 (T9).
 | Adoption threshold at cost 0.2: loss on trailing periods; loss on the switch | 0.1771; 0.2681 | T6 |
 | Reviews of a better design ending in the team review: groups apart, one room | 0.5378, 0.2217 | T26 |
 | Decides within a quarter at a week per pair: 5, 6, 7 groups | 0.8342, 0.3249, 0.0250 | T27 |
+| Wrong public belief after 30, 100, 400 noisy members (error 0.1) | 0.1417, 0.0955, 0.0540 | T46 |
+| Fifteen members wrong in order and blind, no noise and error 0.1 | 0.2371, 0.0496; 0.1922, 0.0982 | T46 |
+| Three and six unanimous gates adopt a worse design: sincere, strategic, logit (0.1) | 0.0270, 0.0007; 0.1406, 0.1863; 0.1813, 0.1286 | T48 |
 | Design passes every approver with 1, 2, 4, 6 extra vetoes | 0.5613, 0.3115, 0.0950, 0.0270 | T27 |
 | Law of triviality, design passes whole, in 2, 4, 8 pieces | 0.7387, 0.3527, 0.0003, 0.0000 | T27 |
 | Adoption threshold at cost 0.2 against the Marshallian trigger, at steps 1.0, 0.1 and 0.03 | 17.4, 9.0, 5.1 times | T6 |
 | Two and five partitioned groups diverge, 0.12 of the correlation local to each | 0.2997, 0.6629 | T10 |
 | Mean net endorsement share the gates read: sequence, blind poll | 0.5308, 0.4006 | T10 |
-| Naive belief at faithfulness 0.26 | -0.3389 | T7 |
 | Interaction of an early silence with cascades | +0.0303 to +0.1521 | T8 |
 | Gap alone: poll, champion; together | 0.3962, 0.4619; 0.4186 | T16 |
 | All six levers: better and worse design | 0.7085 and 0.0698 | T18 |
 | Region under six alternative settings: widest gap always includes decorrelation | see rows | T20 |
 | The energy bill of the meeting, settlements whole and in 2, 4, 8 pieces | 4.20, 23.76, 134.40, 758.10 | T39 |
+
+![The four gates' ideal points, their hull, the changes all four prefer from a status quo outside it, and the status quo inside it](../figures/cliff.svg)
+
+*The veto cliff (Proposition 3, T5). From a status quo outside the gates' hull the changes all four prefer form a lens, and the design lies in it; from a status quo inside the hull there are none.*
 
 ![How often a review adopts a better and a worse design, today, with each lever alone, with all six, and with the status quo inside the hull](../figures/frontier.svg)
 
@@ -115,7 +125,9 @@ reviewer right 70% of the time. The NeurIPS consistency experiments, in which tw
 papers, imply a shared within-committee error that gives a latent error correlation of 0.23 to 0.32. The model
 reproduces the observation of Pier and coauthors that discussion raises agreement within panels and lowers it
 between them. T23 reruns the running case with the field corrections (sharper rejection, negativity bias); the
-conclusions hold. The hand-off and the gates remain illustrative.
+conclusions hold.
+
+The hand-off and the gates remain illustrative.
 
 ## The bill, and when the advice reverses
 
@@ -124,7 +136,6 @@ conclusions hold. The hand-off and the gates remain illustrative.
 - **Hand-off.** From a candor of 0.95 to 0.75, adoption of a better design falls from 76% to 54%.
 - **Conversations.** Seven groups decide within a quarter under 3% of the time, and a design split into four simple pieces almost never passes.
 - **Actuator.** Zero adoptions inside the hull, under every combination of the other levers.
-- **Write-back.** A belief of -0.34 about a driver of +1, at a faithfulness of 0.26.
 
 **When the advice reverses.** The advice of this post is to read a review as a pipeline, check the gates first, and choose levers on both kinds of design. It reverses for a review with a single decider and no gates, where the actuator is the verdict itself and the stages that read evidence are all that remain.
 

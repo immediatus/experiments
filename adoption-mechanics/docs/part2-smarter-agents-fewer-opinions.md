@@ -33,18 +33,30 @@ the strongest pairs hold three or fewer questions both models got wrong, and it 
 answers can carry part of it, and [`model/cascades.py`](../model/cascades.py) runs cascades among peers whose
 signals correlate.
 
+The write-back loop of [`model/writeback.py`](../model/writeback.py) runs apart from the review: it learns
+what drives outcomes from the reasons people record.
+
 ## The laws
 
+- **Bound. Proposition 4.** The limit of learning from stated reasons as causes, the faithfulness below which
+  it has the wrong sign, and the non-identification that keeps any test on the records alone from finding it
+  (T7; writeback.reason_moments). Part (iii), selection: with telemetry only for adopted designs, decisive reviews
+  sustain a wrong belief while the pilot share stays below -rbar/theta, rbar the stories' mean (T51; writeback.selected_fixed_points).
 - **Bound. Definition 4.** An upgrade path: panels whose members' error and correlation change together, with
   the margin of each step.
-- **Bound. Proposition 5.** Along an upgrade path a large panel improves if and only if the margin is positive
+- **Bound. Proposition 6.** Along an upgrade path a large panel improves if and only if the margin is positive
   (T11). It follows from Proposition 1.
 - **Bound. Corollary 1.** A small upgrade improves a large panel if and only if the elasticity of correlation
   with respect to error is below 2p/(abs(z) phi(z)), which falls toward zero as members improve (T11, T12).
-- **Bound. Proposition 6.** Common-mode dilution: in a large panel pooled without weights by a threshold at the share
+- **Bound. Proposition 5.** Common-mode dilution: in a large panel pooled without weights by a threshold at the share
   expected when the successor is worse, agents that share a blind spot set the chance of adopting a worse design,
   Phi(Phi^-1(y0)(1 - sqrt(1 - rho))/sqrt(rho)), whatever the people know; the gap the people can open shrinks as rho
-  grows. `dilution_limit` and `dilution_bound` in [`model/hybrid.py`](../model/hybrid.py) compute it (T38).
+  grows. Part (iv): with a midpoint threshold, adoption of a worse design falls slowly with the informed people and
+  the gap still shrinks with rho. `dilution_limit` and `dilution_bound` in [`model/hybrid.py`](../model/hybrid.py)
+  compute both (T38, T55).
+- **Bound.** A second shared factor: when every member loads on two independent shared factors, the floor of
+  Proposition 1 holds at their total correlation, which is what a pairwise latent correlation measures; it fails
+  only for a panel that mixes members with and without the second factor (tests/test_sensors.py, TwoFactors).
 - **Bound.** The spatial gate: with the status quo inside the gates' hull every other lever is worth nothing
   (T16).
 - **Estimate.** Pooled and within-difficulty dependence on three benchmarks and the opinions in a vote (T12,
@@ -55,6 +67,9 @@ signals correlate.
 
 | What | Value | Section |
 |---|---|---|
+| Strongest fifth's within-difficulty residual, pairs from different providers: MMLU, GPQA, MMLU-Pro | 1.23, 1.75, 1.76 | T57 |
+| Organizations still wrong after 40 cohorts from a belief of -0.3, decisive reviews: pilots 0, 0.1, 0.2, 0.4 | 1.0000, 1.0000, 0.8660, 0.0000 | T51 |
+| Naive belief at faithfulness 0.26 | -0.3389 | T7 |
 | Synthetic path: floor rises while each member improves | 0.0486 to 0.0774 | T11 |
 | Pooled odds ratio, strongest fifth: MMLU, GPQA, MMLU-Pro | 13.38, 9.11, 18.73 | T13, T19 |
 | Within-difficulty odds ratio, strongest fifth | 1.25, 1.81, 1.84 | T13, T19 |
@@ -71,7 +86,7 @@ signals correlate.
 
 ![Odds that two models share a mistake, by fifth of model pairs, over all questions and among questions of similar difficulty](../figures/correlation.svg)
 
-*What stronger models share (T13, T19). The better two models are, the likelier they make the same mistake: for the strongest fifth of pairs the odds are 13, 9 and 19 times those of independent errors on three benchmarks. Compared on questions of similar difficulty, the grey lines, most of that disappears: hard questions are hard for every model. What remains for the strongest pairs, 1.2 to 1.8 times, is blind spots of their own.*
+*What stronger models share (T13, T19). The better two models are, the likelier they make the same mistake: for the strongest fifth of pairs the odds are 13, 9 and 19 times those of independent errors on three benchmarks. Compared on questions of similar difficulty, the grey lines, most of that disappears: hard questions are hard for every model. What remains for the strongest pairs, 1.2 to 1.8 times, lies beyond difficulty: shared blind spots, or item and subject structure a richer null would absorb.*
 
 ![How often one model and a large panel of them are wrong, across four measured tiers of models](../figures/upgrade.svg)
 
@@ -79,8 +94,10 @@ signals correlate.
 
 ## The bill, and when the advice reverses
 
+- **Write-back.** A belief of -0.34 about a driver of +1, at a faithfulness of 0.26.
 - **Sensors, for agents.** An average of the strongest models' votes holds about two independent opinions, and voting removes about a tenth of their error.
-- **Aggregation, for agents.** Five partly informed people inside a panel of twenty blind-spotted agents adopt a worse design 41% of the time under the surprisingly-popular rule, and 1% deciding alone.
+- **Aggregation, for agents.** Five partly informed people open a gap of 50 to 73 points deciding alone, and 6 to 10
+  inside a panel of twenty blind-spotted agents counted by the same rule (T55).
 - **Hand-off and actuator, for agents.** Zero adoptions under every lever on sensing, aggregation or hand-off while the status quo sits inside the hull.
 
 **When the advice reverses.** The advice of this post is to measure a panel's dependence, pooled and within difficulty, before trusting its votes, and to let the people who hold local facts decide on them. It reverses for questions whose answers are well covered by shared training data, where the strongest single model is already the best panel and people add only noise.

@@ -17,6 +17,8 @@ from cascades import cascade_share, public_lead, sequence
 
 
 class Cascades(unittest.TestCase):
+    """Lock in after lead of two; no lock in without a lead; probing needs a longer lead; probing reduces wrong
+    cascades."""
 
     def test_lock_in_after_lead_of_two(self):
         acts = sequence([-1, -1, +1, +1, +1], precision=0.7)
@@ -37,6 +39,7 @@ class Cascades(unittest.TestCase):
 
 
 class CorrelatedPeers(unittest.TestCase):
+    """Correlation raises wrong cascades; rho zero matches independent closed form."""
 
     def test_correlation_raises_wrong_cascades(self):
         a = cascade_share(30, 0.7, 0.0, trials=20000, seed=1, rho=0.0)
@@ -51,6 +54,7 @@ class CorrelatedPeers(unittest.TestCase):
 
 
 class AsymmetricWeights(unittest.TestCase):
+    """Weight against delays lock in against; weight against defaults to weight for."""
 
     def test_weight_against_delays_lock_in_against(self):
         signals = [-1, -1, 1, 1, 1]
@@ -63,6 +67,7 @@ class AsymmetricWeights(unittest.TestCase):
 
 
 class PublicLead(unittest.TestCase):
+    """Lead stops growing once locked; lead counts revealed signals before lock."""
 
     def test_lead_stops_growing_once_locked(self):
         self.assertEqual(public_lead([1, 1, -1, -1, -1], 0.7), 2)
@@ -71,6 +76,9 @@ class PublicLead(unittest.TestCase):
         self.assertEqual(public_lead([1, -1, -1], 0.7), -1)
 
 class BelowCapture(unittest.TestCase):
+    """One agreeing voice starts the cascade; a cascade against it needs two more; a blind member ignores it;
+    probing weight lengthens the head start."""
+
     # Corollary 2 (ii): an input whose log-odds do not exceed one member's by more than the probing weight leaves a
     # blind vote alone and acts in a sequence as a head start of its log-odds in signals
 

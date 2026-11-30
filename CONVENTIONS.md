@@ -30,6 +30,7 @@ other. Shared utilities live in [`tools/`](tools/) and are covered by their own 
   tests/             every test of the experiment, its kit's included, run by reproduce.py --check
   expected/          results.txt: the frozen output the posts quote
   figures/           optional: figspec.py and the SVG figures it draws from expected/results.txt
+  data/              optional: measured inputs, the scripts that fetch them, and manifest.json (below)
   docs/              one page per part, CLAIMS.md, SECTIONS.md, FALSIFICATION.md,
                      ASSUMPTIONS.md, SOURCES.md
   <kit>/             optional: a kit for testing predictions on real infrastructure
@@ -65,6 +66,11 @@ listing the experiment.
 - Python 3.10 or later, **standard library only**, so a reader installs nothing. Development
   tools are pinned in `requirements-dev.txt`; `pyproject.toml` holds their configuration.
 - Every random draw has a fixed seed in the code.
+- Measured inputs are stored in `data/`, so the checks need no network. `data/manifest.json` lists each file's
+  source, retrieval date, terms, SHA-256 and size, and the commands that rebuild it and check a refetch against
+  it; a test keeps the manifest true. Each fetch script pins the source's release where it has one, so a refetch
+  reproduces the stored file, offers `--check` and `--out`, and the sections can be pointed at a refetched copy
+  without editing code. Only what the source's terms allow is stored.
 - `reproduce.py` has one section per table or figure of the series: a function `t1`, `t2`,
   ... that prints a header line starting with its name (`T1 `, `T2 `, ...) and then its rows.
   It ends by handing its command line to [`tools/harness.py`](tools/harness.py), which finds
@@ -106,6 +112,8 @@ every number the text quotes. A numeric table of four or more rows is drawn as a
   **Fit** (reading or approximation), **Estimate** (simulation). Pages never add claims the
   posts do not make.
 - `docs/CLAIMS.md` maps every claim to its section, figure and post paragraph.
+- `docs/SOURCES.md` lists every reference each post cites, by part and in the order of the post's list, with
+  what it is used for or the passages the post quotes from it.
 - `docs/SECTIONS.md` has a table row for every section, `| T1 | what it prints |`, and no
   other.
 - `docs/FALSIFICATION.md` lists the predictions that would refute the series, with a status

@@ -30,6 +30,9 @@ GROUPS = ((5, 0.8), (5, 0.65), (5, 0.65))
 
 
 class Reading(unittest.TestCase):
+    """A short document is read evenly; the middle is weakest; primacy fades near the window and recency stays;
+    recall stays a probability; one part reads the whole document; parts help a local fact; parts lose a
+    relational fact; overlap cannot hurt a local fact."""
 
     def test_a_short_document_is_read_evenly(self):
         for x in (0.0, 0.3, 0.5, 1.0):
@@ -67,6 +70,8 @@ class Reading(unittest.TestCase):
 
 
 class Pooling(unittest.TestCase):
+    """One group pooled is the blind review; pooling evidence rescues the split brain; weights must be a known
+    rule."""
 
     def test_one_group_pooled_is_the_blind_review(self):
         c = Committee(cascades=False)
@@ -86,6 +91,9 @@ class Pooling(unittest.TestCase):
 
 
 class Debate(unittest.TestCase):
+    """Debate widens the gap; a single advocate helps the worse design; a strong debate heard first makes the
+    panel one opinion; a debate heard after the round leaves the votes alone; a team sharper than the debate is
+    not captured; a team weaker than the debate is captured; a debate must be better than a coin."""
 
     def test_debate_widens_the_gap(self):
         def gap(**kw):
@@ -132,6 +140,8 @@ class Debate(unittest.TestCase):
 
 
 class Calibration(unittest.TestCase):
+    """Document use is the share of the oracle gain; an explicit primacy overrides the fade; the fit recovers a
+    known curve; recency one is the default shape."""
 
     def test_document_use_is_the_share_of_the_oracle_gain(self):
         self.assertAlmostEqual(document_use(70.0, 50.0, 90.0), 0.5)
@@ -156,6 +166,8 @@ class Calibration(unittest.TestCase):
 
 
 class SharedInputs(unittest.TestCase):
+    """A debate field is a shared input; an absent input changes nothing; a contrarian critic lowers both designs;
+    a shared input reaches groups and pooled reviews."""
 
     def test_a_debate_field_is_a_shared_input(self):
         a, b = random.Random(9), random.Random(9)
@@ -188,6 +200,8 @@ class SharedInputs(unittest.TestCase):
 
 
 class SharedSources(unittest.TestCase):
+    """Inputs from one source agree more often; an input without a source ignores the family; a source keeps each
+    inputs accuracy; roles of one source stop at the floor."""
 
     def _agree(self, c, trials=4000):
         """Share of reviews in which two shared inputs say the same thing, read from the public lead they produce."""

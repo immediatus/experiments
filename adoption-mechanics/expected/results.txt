@@ -1576,7 +1576,7 @@ T35 instruments that share a source: the leading instruments of T34 in the revie
   latent 0.3 | right-or-wrong correlation at an error of 0.25 | 0.1739
   latent 0.6 | right-or-wrong correlation at an error of 0.25 | 0.3840
   latent 0.9 | right-or-wrong correlation at an error of 0.25 | 0.6962
-T36 roles of one model stacked against the floor: k inputs from one source, each right 0.75 of the time, heard first by every member and added as if independent; the share of reviews in which their combined verdict is wrong, for k = 1, 3, 9, 21 and 41 roles and a latent within-source correlation of 0, 0.3, 0.6 and 0.9, against the floor of Proposition 1 at an error of 0.25; then the blind one-room review hearing the stack first; then a debate heard first that is a fourth role of the same source (0.75) against one with an evidence channel the panel lacks (0.9, independent), alongside a reader and an unverified critic from the source; 20,000 reviews, seed 1
+T36 roles of one model stacked against the floor: k inputs from one source, each right 0.75 of the time, heard first by every member and added as if independent; the share of reviews in which their combined verdict is wrong, for k = 1, 3, 9, 21 and 41 roles and a latent within-source correlation of 0, 0.3, 0.6 and 0.9, against the floor of Proposition 1 at an error of 0.25; then the blind one-room review hearing the stack first; then a debate heard first that is a third role of the same source (0.75) against one with an evidence channel the panel lacks (0.9, independent), alongside a reader and an unverified critic from the source; 20,000 reviews, seed 1
   stack | within 0.0 | wrong for 1, 3, 9, 21, 41 roles | 0.2505 0.1573 0.0505 0.0062 0.0004 | floor 0.0000
   stack | within 0.3 | wrong for 1, 3, 9, 21, 41 roles | 0.2500 0.1946 0.1504 0.1270 0.1202 | floor 0.1091
   stack | within 0.6 | wrong for 1, 3, 9, 21, 41 roles | 0.2515 0.2210 0.2034 0.1975 0.1961 | floor 0.1919
@@ -1590,11 +1590,11 @@ T36 roles of one model stacked against the floor: k inputs from one source, each
   review | within 0.9 | 1 roles heard first | better 0.7301 | worse 0.2454
   review | within 0.9 | 9 roles heard first | better 0.7360 | worse 0.2374
   review | within 0.9 | 41 roles heard first | better 0.7394 | worse 0.2331
-  channel | within 0.3 | debate as a fourth role | better 0.8900 | worse 0.0404 | gap 0.8496
+  channel | within 0.3 | debate as a third role | better 0.8900 | worse 0.0404 | gap 0.8496
   channel | within 0.3 | debate with an evidence channel | better 0.9127 | worse 0.0266 | gap 0.8861
-  channel | within 0.6 | debate as a fourth role | better 0.8864 | worse 0.0510 | gap 0.8353
+  channel | within 0.6 | debate as a third role | better 0.8864 | worse 0.0510 | gap 0.8353
   channel | within 0.6 | debate with an evidence channel | better 0.9056 | worse 0.0349 | gap 0.8707
-  channel | within 0.9 | debate as a fourth role | better 0.8790 | worse 0.0630 | gap 0.8160
+  channel | within 0.9 | debate as a third role | better 0.8790 | worse 0.0630 | gap 0.8160
   channel | within 0.9 | debate with an evidence channel | better 0.9004 | worse 0.0456 | gap 0.8548
 T37 exact majority error of a correlated panel (one-factor model; a tie counts as wrong), by integration over the shared factor, against the simulation of T2 and the large-panel floor: p | rho | floor | exact at n = 15, 51, 201
   0.30 | 0.10 | 0.0486 | 0.1154 | 0.0710 | 0.0545
@@ -1604,12 +1604,12 @@ T37 exact majority error of a correlated panel (one-factor model; a tie counts a
   0.10 | 0.60 | 0.0490 | 0.0547 | 0.0507 | 0.0495
   0.30 | 0.40 | 0.2035 | 0.2200 | 0.2087 | 0.2049
   capture band of the running panel, fifteen members right 0.70 of the time and correlated at 0.25, with no probing weight: from 0.7000 to 0.8207
-T38 common-mode dilution (Proposition 6): the threshold rule of T15, adopting when the panel's share for the successor exceeds the share the incumbent world predicts, with agents answering the successor 0.3 of the time whatever the truth, correlated at agent rho, and people of whom 40% hold the local fact; the large-panel limit of A+ and A- and the bound on their gap, against the simulated rule with 20 agents and 5 people (T15) and with 1,000 agents and 250 people: agent rho | people per agent | limit A+ A- | gap | bound | 20 and 5 | 1,000 and 250; 8,000 and 2,000 trials, seed 3
+T38 common-mode dilution (Proposition 5): the threshold rule of T15, adopting when the panel's share for the successor exceeds the share the incumbent world predicts, with agents answering the successor 0.3 of the time whatever the truth, correlated at agent rho, and people of whom 40% hold the local fact; the large-panel limit of A+ and A- and the bound on their gap, against the simulated rule with 20 agents and 5 people (T15) and with 1,000 agents and 250 people: agent rho | people per agent | limit A+ A- | gap | bound | 20 and 5 | 1,000 and 250; 8,000 and 2,000 trials, seed 3
   0.3 | 0.25 | 0.6286 0.4379 | 0.1907 | 0.1933 | 0.6178 0.4455 | 0.6270 0.4445
   0.3 | 0.50 | 0.8414 0.4379 | 0.4035 | 0.4614 | 0.7760 0.4298 | 0.8300 0.4175
   0.6 | 0.25 | 0.5041 0.4017 | 0.1023 | 0.1033 | 0.5020 0.4014 | 0.5070 0.4100
   0.6 | 0.50 | 0.6441 0.4017 | 0.2423 | 0.2466 | 0.6352 0.3959 | 0.6335 0.3850
-T39 the human energy budget (Proposition 8): a design reviewed in 1, 2, 4 or 8 pieces by 15 people, each holding an opinion on a piece with chance min(0.95, 0.2 P^0.75), accepting a fine piece with chance 0.9, a holder of the flawed piece catching the local flaw with chance 0.4, verification resolving a disputed piece to the truth with chance 0.9, settlements taking 0.25 weeks each within a 13-week window (Part 1); the meeting settles every pair of holders (mesh), the unrouted protocol only departures from the machines' reference (star), the machine heard first none; exact: protocol | pieces | better | worse | gap | in time | settlements | owner-weeks | Markov bound on deciding in time, 1 - weeks / window
+T39 the human energy budget (Proposition 9): a design reviewed in 1, 2, 4 or 8 pieces by 15 people, each holding an opinion on a piece with chance min(0.95, 0.2 P^0.75), accepting a fine piece with chance 0.9, a holder of the flawed piece catching the local flaw with chance 0.4, verification resolving a disputed piece to the truth with chance 0.9, settlements taking 0.25 weeks each within a 13-week window (Part 1); the meeting settles every pair of holders (mesh), the unrouted protocol only departures from the machines' reference (star), the machine heard first none; exact: protocol | pieces | better | worse | gap | in time | settlements | owner-weeks | Markov bound on deciding in time, 1 - weeks / window. Rows "patience": the same review against memoryless patience of mean 13 weeks in place of the deadline (Proposition 8): protocol | pieces | better | worse | gap | in time | the bound of Proposition 9 under patience, exp(-weeks / window)
   meeting | 1 | 0.7386 | 0.2351 | 0.5034 | 1.0000 | 4.20 | 1.05 | 0.9192
   residual | 1 | 0.9739 | 0.3116 | 0.6622 | 1.0000 | 0.30 | 0.08 | 0.9942
   machine | 1 | 1.0000 | 1.0000 | 0.0000 | 1.0000 | 0.00 | 0.00 | 1.0000
@@ -1622,6 +1622,18 @@ T39 the human energy budget (Proposition 8): a design reviewed in 1, 2, 4 or 8 p
   meeting | 8 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 758.10 | 189.52 | 0.0000
   residual | 8 | 0.5239 | 0.0569 | 0.4670 | 1.0000 | 11.40 | 2.85 | 0.7808
   machine | 8 | 1.0000 | 1.0000 | 0.0000 | 1.0000 | 0.00 | 0.00 | 1.0000
+  patience | meeting | 1 | 0.6924 | 0.2288 | 0.4636 | 0.9265 | 0.9224
+  patience | residual | 1 | 0.9688 | 0.3090 | 0.6597 | 0.9944 | 0.9942
+  patience | machine | 1 | 1.0000 | 1.0000 | 0.0000 | 1.0000 | 1.0000
+  patience | meeting | 2 | 0.2475 | 0.0366 | 0.2109 | 0.6534 | 0.6332
+  patience | residual | 2 | 0.9050 | 0.1598 | 0.7452 | 0.9811 | 0.9808
+  patience | machine | 2 | 1.0000 | 1.0000 | 0.0000 | 1.0000 | 1.0000
+  patience | meeting | 4 | 0.0034 | 0.0001 | 0.0033 | 0.0910 | 0.0754
+  patience | residual | 4 | 0.7399 | 0.0819 | 0.6580 | 0.9379 | 0.9368
+  patience | machine | 4 | 1.0000 | 1.0000 | 0.0000 | 1.0000 | 1.0000
+  patience | meeting | 8 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000
+  patience | residual | 8 | 0.4247 | 0.0418 | 0.3828 | 0.8063 | 0.8031
+  patience | machine | 8 | 1.0000 | 1.0000 | 0.0000 | 1.0000 | 1.0000
   per piece | 1 | share 0.2000 | mesh C(n,2) s^2 4.2000 | star n s d 0.3000 | star over mesh 0.0714
   per piece | 2 | share 0.3364 | mesh C(n,2) s^2 11.8794 | star n s d 0.5045 | star over mesh 0.0425
   per piece | 4 | share 0.5657 | mesh C(n,2) s^2 33.6000 | star n s d 0.8485 | star over mesh 0.0253
@@ -1653,7 +1665,7 @@ T39 the human energy budget (Proposition 8): a design reviewed in 1, 2, 4 or 8 p
   binding | meeting | 4 pieces | gap 0.0001 | machine checks +0.25 +0.0000 | verification +0.1 +0.0000 | settling twice as fast +0.0085 | one more piece -0.0001
   binding | meeting | 2 pieces, verification 1.0 | gap 0.3031 | machine checks +0.25 +0.0000 | verification +0.1 +0.0000 | settling twice as fast +0.0071 | one more piece -0.2555
   binding | meeting | 2 pieces, machine sees the flaw 0.5 | gap 0.3031 | machine checks +0.25 +0.0000 | verification +0.1 +0.0000 | settling twice as fast +0.0071 | one more piece -0.2555
-T40 the accuracy-correlation plane beyond Part 1's levers: from the frontier corner of T18 (all six levers), adoption of a better and a worse design by member accuracy (precision) and the latent correlation of their errors; then shared briefings that raise accuracy and correlation together, against the large-panel upgrade margin of Proposition 5; then the hand-off and the gates at the corner; 20,000 trials, seed 1
+T40 the accuracy-correlation plane beyond Part 1's levers: from the frontier corner of T18 (all six levers), adoption of a better and a worse design by member accuracy (precision) and the latent correlation of their errors; then shared briefings that raise accuracy and correlation together, against the large-panel upgrade margin of Proposition 6; then the hand-off and the gates at the corner; 20,000 trials, seed 1
   plane | precision 0.65 | rho 0.0, 0.1, 0.3, 0.5, 0.7 | 0.6234 0.0688 | 0.6123 0.1104 | 0.5988 0.1798 | 0.6073 0.2265 | 0.6092 0.2666
   plane | precision 0.70 | rho 0.0, 0.1, 0.3, 0.5, 0.7 | 0.7294 0.0362 | 0.7085 0.0698 | 0.6793 0.1291 | 0.6687 0.1807 | 0.6697 0.2209
   plane | precision 0.75 | rho 0.0, 0.1, 0.3, 0.5, 0.7 | 0.8265 0.0167 | 0.7897 0.0403 | 0.7520 0.0929 | 0.7349 0.1357 | 0.7214 0.1783
@@ -1726,3 +1738,468 @@ T43 amending a design into the approvers' win-set: the running case's four gates
   scatter 1.00 | extra 2 | passes as it stands 0.3065 | amendable 0.8978 | median move 1.012 of 1.803 | median advance kept 0.499
   scatter 1.00 | extra 4 | passes as it stands 0.0820 | amendable 0.7145 | median move 1.186 of 1.803 | median advance kept 0.380
   scatter 1.00 | extra 6 | passes as it stands 0.0217 | amendable 0.5395 | median move 1.297 of 1.803 | median advance kept 0.307
+T44 the decision window measured on the IESG's public ballots (IETF Datatracker, Approve ballots on drafts, retrieved 2026-11-28): each DISCUSS is a disagreement the document must settle, cleared when its director moves to Yes, No Objection, Abstain or Recuse; approval is the IESG approving the document before any later ballot on it. Rows "period": first | last | ballots | approved | DISCUSS cleared | left (No Record) | still open | clearing days: median, quartiles, mean | mean over median (1.44 for an exponential) | exponent of the growth of median days to approval over 1 to 6 objections | unapproved ballots | of them with a DISCUSS still open | DISCUSS cleared by Abstain, which drops the block and may keep the disagreement. Rows "law", per period, two laws of approval against objections k fitted by maximum likelihood to every ballot: approval with none times q to the k (geometric: memoryless patience, Proposition 8), or times the chance k settlements of mean one fit a deadline x (deadline): law | first | last | log-likelihood | approval with none | q or x | deviance against one free rate per count of objections | its degrees of freedom | the chance of a deviance that large if the law holds. Rows "objections", for the first period: objections (7: 7 or more) | ballots | share approved | its standard error | geometric law | deadline law (each the mean over the ballots of the group) | median clearing days | median days to approval. Rows "clearing", for the first period: objections | DISCUSS cleared | median clearing days | the same per objection; and the exponent of median clearing days against objections over 1 to 6 (0 if each objection is settled on its own, 1 if one owner divides its time among them). Rows "timing", for the first period: the objections counted (all, 1 to 3, 4 or more) | the chance that a ballot never approved cleared its objections more slowly than an approved ballot with as many objections, by the mean of log(1 + clearing days) over its cleared objections (one half if objections are fatal independently of time, above one half if patience runs out with time) | pairs compared | ballots never approved among them
+  period | 2008 | 2024 | 4276 | 4148 | 6213 | 267 | 367 | 19.0 | 3.0 | 62.0 | 51.5 | 2.71 | 1.26 | 128 | 83 | 142
+  law | geometric | 2008 | 2024 | -558.07 | 0.9840 | 0.9910 | 15.38 | 10 | 0.1189
+  law | deadline | 2008 | 2024 | -562.32 | 0.9754 | 10.0000 | 23.86 | 10 | 0.0080
+  period | 2008 | 2015 | 2477 | 2393 | 4103 | 256 | 242 | 18.7 | 2.7 | 63.5 | 51.4 | 2.75 | 1.37 | 84 | 51 | 77
+  law | geometric | 2008 | 2015 | -361.95 | 0.9768 | 0.9940 | 14.17 | 10 | 0.1653
+  law | deadline | 2008 | 2015 | -360.34 | 0.9712 | 10.5000 | 10.95 | 10 | 0.3618
+  period | 2016 | 2024 | 1799 | 1755 | 2110 | 11 | 125 | 19.9 | 4.1 | 58.2 | 51.8 | 2.60 | 1.13 | 44 | 32 | 65
+  law | geometric | 2016 | 2024 | -191.15 | 0.9930 | 0.9855 | 10.52 | 8 | 0.2302
+  law | deadline | 2016 | 2024 | -196.51 | 0.9846 | 8.0000 | 21.24 | 8 | 0.0065
+  objections | 0 | 1324 | 0.9796 | 0.0039 | 0.9840 | 0.9754 | - | 26
+  objections | 1 | 1140 | 0.9833 | 0.0038 | 0.9752 | 0.9753 | 7.2 | 38
+  objections | 2 | 808 | 0.9691 | 0.0061 | 0.9664 | 0.9749 | 13.3 | 52
+  objections | 3 | 468 | 0.9658 | 0.0084 | 0.9577 | 0.9727 | 18.6 | 69
+  objections | 4 | 271 | 0.9336 | 0.0151 | 0.9491 | 0.9653 | 22.9 | 90
+  objections | 5 | 148 | 0.9122 | 0.0233 | 0.9405 | 0.9468 | 41.3 | 121
+  objections | 6 | 62 | 0.9516 | 0.0273 | 0.9321 | 0.9099 | 42.4 | 138
+  objections | 7 | 55 | 0.8727 | 0.0449 | 0.9187 | 0.7902 | 64.3 | 253
+  clearing | 1 | 1104 | 7.2 | 7.18
+  clearing | 2 | 1508 | 13.3 | 6.67
+  clearing | 3 | 1310 | 18.6 | 6.22
+  clearing | 4 | 977 | 22.9 | 5.72
+  clearing | 5 | 652 | 41.3 | 8.25
+  clearing | 6 | 330 | 42.4 | 7.06
+  clearing | 7 | 206 | 55.3 | 7.90
+  clearing exponent | 1.011
+  timing | all | 0.4165 | 25411 | 53
+  timing | 1 to 3 | 0.3905 | 21359 | 28
+  timing | 4 or more | 0.5538 | 4052 | 25
+T45 the two clocks of a review: a review consulting g groups must settle the g(g - 1)/2 pairwise disagreements one at a time, each taking a week on average, against a hard deadline of 13 weeks or against patience that runs out at a memoryless moment, 13 weeks on average (Proposition 8). Rows "groups": g | pairs | deadline, exponential settlements | patience, exponential settlements | patience, settlements shaped like the IESG's clearing times (T44) rescaled to a mean of one week | the IESG's own factor per objection (T44, geometric law) applied per pair. Rows "halves": the clock | the fewest groups at which the chance of deciding falls below one half. Rows "triviality": the law of triviality of T27 at steepness 0 and 0.75 under each clock, a quarter of a week per settlement: clock | steepness | pieces 1, 2, 4, 8: decides and accepted; 4,000 draws, seed 1
+  groups | 2 | 1 | 1.0000 | 0.9286 | 0.9326 | 0.9910
+  groups | 3 | 3 | 0.9998 | 0.8007 | 0.8111 | 0.9732
+  groups | 4 | 6 | 0.9893 | 0.6410 | 0.6579 | 0.9472
+  groups | 5 | 10 | 0.8342 | 0.4766 | 0.4977 | 0.9136
+  groups | 6 | 15 | 0.3249 | 0.3290 | 0.3511 | 0.8732
+  groups | 7 | 21 | 0.0250 | 0.2109 | 0.2310 | 0.8271
+  groups | 8 | 28 | 0.0002 | 0.1256 | 0.1418 | 0.7764
+  groups | 9 | 36 | 0.0000 | 0.0694 | 0.0811 | 0.7222
+  groups | 10 | 45 | 0.0000 | 0.0356 | 0.0433 | 0.6658
+  halves | deadline | 6
+  halves | patience | 5
+  halves | patience, measured shape | 5
+  halves | the IESG's factor | 13
+  triviality | deadline | 0.00 | 0.7387 0.5437 0.2952 0.0832
+  triviality | deadline | 0.75 | 0.7387 0.3527 0.0003 0.0000
+  triviality | patience | 0.00 | 0.6928 0.4777 0.2284 0.0522
+  triviality | patience | 0.75 | 0.6928 0.2496 0.0035 0.0000
+T46 stochastic members (Proposition 2 (ii)): members choose by logit, acting against the better-supported side with the given error when it leads by exactly one signal (1e-06 is the noise-free limit, where a member indifferent between the two sides flips a coin), and later members update the public belief by the exact likelihood of each noisy action; precision 0.7, true state +1. Rows "self-correction": error | correlation | share of runs whose public belief ends on the wrong side after 30, 100 and 400 members; 4,000 runs, seed 5. Rows "fifteen": error | correlation | majority wrong when 15 members vote in order | when they vote blind; 20,000 reviews, seed 5. Rows "capture": error | majority wrong after a shared verdict of accuracy 0.9 heard first, in order and blind | in order after one of accuracy 0.6, weaker than one signal; 20,000 reviews, seed 4. Row "floor": the floor of Proposition 1 at an error of 0.3 and correlation 0.25
+  self-correction | 1e-06 | 0.00 | 0.2370 0.2223 0.2213
+  self-correction | 1e-06 | 0.25 | 0.2602 0.2527 0.2587
+  self-correction | 0.1 | 0.00 | 0.1417 0.0955 0.0540
+  self-correction | 0.1 | 0.25 | 0.2120 0.1930 0.1795
+  self-correction | 0.2 | 0.00 | 0.1522 0.0825 0.0450
+  self-correction | 0.2 | 0.25 | 0.2150 0.1930 0.1745
+  self-correction | 0.3 | 0.00 | 0.2070 0.1108 0.0508
+  self-correction | 0.3 | 0.25 | 0.2480 0.1980 0.1810
+  fifteen | 1e-06 | 0.00 | 0.2371 | 0.0496
+  fifteen | 1e-06 | 0.25 | 0.2656 | 0.1790
+  fifteen | 0.1 | 0.00 | 0.1922 | 0.0982
+  fifteen | 0.1 | 0.25 | 0.2440 | 0.1963
+  fifteen | 0.2 | 0.00 | 0.2182 | 0.1658
+  fifteen | 0.2 | 0.25 | 0.2579 | 0.2271
+  fifteen | 0.3 | 0.00 | 0.2793 | 0.2641
+  fifteen | 0.3 | 0.25 | 0.2964 | 0.2880
+  capture | 1e-06 | 0.1021 | 0.1021 | 0.2212
+  capture | 0.1 | 0.1008 | 0.1021 | 0.1936
+  capture | 0.2 | 0.1012 | 0.1021 | 0.2172
+  capture | 0.3 | 0.1029 | 0.1018 | 0.2723
+  floor | 0.1471
+T47 the attention budget as rational inattention (Proposition 10): information in nats about a binary question with an even prior. Rows "member": precision | nats it takes | the public log-odds at which the member stops attending and follows the room | the cost per nat that makes that precision optimal. Rows "spread": a reviewer of precision 0.7 alone whose attention is spread evenly over 1, 2, 4 and 8 pieces | precision on each. Rows "loafing": attention falling as n to the minus the given exponent in a room of n, against a reviewer of precision 0.7 alone, errors correlated at 0.25: exponent | the best odd panel size up to 61 | its majority error | the majority error at 15 | at 61. Rows "first speaker" (Proposition 10 (iv)): precision | the share of 30-member sequences of rationally inattentive members whose public belief ends on the wrong side | the mean number who bought any information; 20,000 runs, seed 9; and, for comparison, the majority error of 15 members answering blind, errors correlated at 0.25
+  member | 0.6 | 0.0201 | 0.4055 | 2.4663
+  member | 0.7 | 0.0823 | 0.8473 | 1.1802
+  member | 0.8 | 0.1927 | 1.3863 | 0.7213
+  spread | 0.7000 0.6424 0.6011 0.5716
+  loafing | 0.00 | 61 | 0.1561 | 0.1793 | 0.1561
+  loafing | 0.10 | 39 | 0.2069 | 0.2131 | 0.2078
+  loafing | 0.25 | 13 | 0.2594 | 0.2597 | 0.2768
+  loafing | 0.50 | 1 | 0.3000 | 0.3243 | 0.3624
+  first speaker | 0.6 | 0.3963 | 1.00 | 0.3287
+  first speaker | 0.7 | 0.2965 | 1.00 | 0.1793
+  first speaker | 0.8 | 0.1975 | 1.00 | 0.0703
+T48 strategic voting at unanimous gates: g approvers sharing one interest, each with a binary signal of precision 0.7, adopting only if all approve (+1 for a better design, -1 for a worse, 0 for rejecting). Rows: gates | sincere voting: better, worse | the symmetric equilibrium of Feddersen and Pesendorfer: the chance an approver with a bad signal approves, better, worse | logit choice at an error of 0.1 at a margin of one signal: better, worse | at 0.2: better, worse
+  1 | 0.7000 | 0.3000 | 0.0000 | 0.7000 | 0.3000 | 0.6600 | 0.3400 | 0.6200 | 0.3800
+  2 | 0.4900 | 0.0900 | 0.0000 | 0.4900 | 0.0900 | 0.5627 | 0.2219 | 0.4932 | 0.2296
+  3 | 0.3430 | 0.0270 | 0.3143 | 0.5011 | 0.1406 | 0.5080 | 0.1813 | 0.4188 | 0.1664
+  4 | 0.2401 | 0.0081 | 0.4807 | 0.5079 | 0.1641 | 0.4708 | 0.1577 | 0.3663 | 0.1305
+  5 | 0.1681 | 0.0024 | 0.5825 | 0.5122 | 0.1776 | 0.4427 | 0.1412 | 0.3262 | 0.1069
+  6 | 0.1176 | 0.0007 | 0.6511 | 0.5151 | 0.1863 | 0.4201 | 0.1286 | 0.2939 | 0.0900
+  7 | 0.0824 | 0.0002 | 0.7004 | 0.5172 | 0.1925 | 0.4013 | 0.1186 | 0.2671 | 0.0772
+T49 the Rust project's design proposals (GitHub, rust-lang/rfcs, pull requests that are proposals, retrieved 2026-11-29): a proposal is accepted when merged; rejected when closed after a final comment period or the label closed; postponed by label; died when closed with no recorded decision. Rows "period", proposals routed to at least one team: first | last | decided | accepted | rejected | postponed | died | share of the failures with no recorded decision | median days open: accepted, rejected, died | median comments: accepted, rejected, died. Row "unrouted": decided proposals routed to no team, left out above | accepted. Rows "teams", 2017 to 2024: teams routed to (3: 3 or more) | decided | share accepted | its standard error | share that died
+  period | 2017 | 2024 | 663 | 319 | 83 | 60 | 201 | 0.5843 | 85.9 160.5 127.2 | 35 25 18
+  period | 2017 | 2020 | 447 | 200 | 71 | 50 | 126 | 0.5101 | 94.4 156.5 126.5 | 40 27 23
+  period | 2021 | 2024 | 216 | 119 | 12 | 10 | 75 | 0.7732 | 75.0 165.4 140.1 | 28 22 13
+  unrouted | 104 | 49
+  teams | 1 | 575 | 0.4783 | 0.0208 | 0.2991
+  teams | 2 | 76 | 0.4868 | 0.0573 | 0.3289
+  teams | 3 | 12 | 0.5833 | 0.1423 | 0.3333
+T50 vote trading across issues (Proposition 3 (ii)): gates with additive Euclidean preferences over k issues, each a plane, with the status quo of every issue inside the hull of that issue's ideal points, so no change on any one issue passes; ideal points standard normal, each status quo a uniform convex combination of its issue's ideals. Rows: gates | issues | share of draws in which some package passes every gate | median gain every gate shares from the best package, as a share of the average gate's squared distance from the status quo; then the running case's four gates and status quo (2.0, 0.2) bundled with one drawn issue; 2,000 draws, seed 1
+  3 | 1 | 0.0000 | 0.0000
+  3 | 2 | 1.0000 | 0.0202
+  3 | 3 | 1.0000 | 0.0610
+  4 | 1 | 0.0000 | 0.0000
+  4 | 2 | 1.0000 | 0.0096
+  4 | 3 | 1.0000 | 0.0351
+  5 | 1 | 0.0000 | 0.0000
+  5 | 2 | 0.7840 | 0.0030
+  5 | 3 | 1.0000 | 0.0211
+  6 | 1 | 0.0000 | 0.0000
+  6 | 2 | 0.5690 | 0.0001
+  6 | 3 | 1.0000 | 0.0126
+  running case + one drawn issue | 4 | 2 | 1.0000 | 0.0061
+T51 the write-back across cohorts, with selection (Proposition 4 (iii)): every design records a reason (faithfulness phi, true driver +1, stories biased at -0.8), and only adopted designs record telemetry; the belief is the mean of all records; a review adopts when the belief plus review noise of deviation `spread` is positive, and a share of designs runs as a reversible pilot regardless. Rows: phi | naive limit | pilot threshold | pilots | spread | steady beliefs (s stable, u unstable); then 500 organizations, 40 cohorts of 20 designs, noise 0.3, starting from a belief of -0.3 or +0.3 worth 20 records: phi | pilots | spread | start | share ending with a belief below zero | mean adoption in the last cohort; seed 1
+  0.26 | -0.3320 | 0.3320 | 0.00 | 0.05 | -0.3320s -0.0266u +0.3340s
+  0.26 | -0.3320 | 0.3320 | 0.00 | 0.50 | +0.1928s
+  0.26 | -0.3320 | 0.3320 | 0.10 | 0.05 | -0.2109s -0.0426u +0.3340s
+  0.26 | -0.3320 | 0.3320 | 0.10 | 0.50 | +0.2169s
+  0.26 | -0.3320 | 0.3320 | 0.20 | 0.05 | +0.3340s
+  0.26 | -0.3320 | 0.3320 | 0.20 | 0.50 | +0.2370s
+  0.26 | -0.3320 | 0.3320 | 0.40 | 0.05 | +0.3340s
+  0.26 | -0.3320 | 0.3320 | 0.40 | 0.50 | +0.2693s
+  0.39 | -0.0980 | 0.0980 | 0.00 | 0.05 | +0.4510s
+  0.39 | -0.0980 | 0.0980 | 0.00 | 0.50 | +0.3824s
+  0.39 | -0.0980 | 0.0980 | 0.10 | 0.05 | +0.4510s
+  0.39 | -0.0980 | 0.0980 | 0.10 | 0.50 | +0.3917s
+  0.39 | -0.0980 | 0.0980 | 0.20 | 0.05 | +0.4510s
+  0.39 | -0.0980 | 0.0980 | 0.20 | 0.50 | +0.4002s
+  0.39 | -0.0980 | 0.0980 | 0.40 | 0.05 | +0.4510s
+  0.39 | -0.0980 | 0.0980 | 0.40 | 0.50 | +0.4154s
+  0.50 | +0.1000 | 0.0000 | 0.00 | 0.05 | +0.5500s
+  0.50 | +0.1000 | 0.0000 | 0.00 | 0.50 | +0.5129s
+  0.50 | +0.1000 | 0.0000 | 0.10 | 0.05 | +0.5500s
+  0.50 | +0.1000 | 0.0000 | 0.10 | 0.50 | +0.5173s
+  0.50 | +0.1000 | 0.0000 | 0.20 | 0.05 | +0.5500s
+  0.50 | +0.1000 | 0.0000 | 0.20 | 0.50 | +0.5216s
+  0.50 | +0.1000 | 0.0000 | 0.40 | 0.05 | +0.5500s
+  0.50 | +0.1000 | 0.0000 | 0.40 | 0.50 | +0.5296s
+  0.26 | 0.00 | 0.05 | -0.3 | 1.0000 | 0.0000
+  0.26 | 0.00 | 0.05 | +0.3 | 0.0000 | 1.0000
+  0.26 | 0.00 | 0.50 | -0.3 | 0.0000 | 0.6058
+  0.26 | 0.00 | 0.50 | +0.3 | 0.0000 | 0.6522
+  0.26 | 0.10 | 0.05 | -0.3 | 1.0000 | 0.1007
+  0.26 | 0.10 | 0.05 | +0.3 | 0.0000 | 1.0000
+  0.26 | 0.10 | 0.50 | -0.3 | 0.0000 | 0.6740
+  0.26 | 0.10 | 0.50 | +0.3 | 0.0000 | 0.7037
+  0.26 | 0.20 | 0.05 | -0.3 | 0.8660 | 0.3221
+  0.26 | 0.20 | 0.05 | +0.3 | 0.0000 | 1.0000
+  0.26 | 0.20 | 0.50 | -0.3 | 0.0000 | 0.7254
+  0.26 | 0.20 | 0.50 | +0.3 | 0.0000 | 0.7462
+  0.26 | 0.40 | 0.05 | -0.3 | 0.0000 | 1.0000
+  0.26 | 0.40 | 0.05 | +0.3 | 0.0000 | 1.0000
+  0.26 | 0.40 | 0.50 | -0.3 | 0.0000 | 0.8153
+  0.26 | 0.40 | 0.50 | +0.3 | 0.0000 | 0.8241
+T52 the robustness of T44: the deviance of each law against one free rate per count of objections, with its parametric bootstrap p-value (approvals redrawn 200 times from the fitted law at the observed counts and the law refitted, so the sparse counts at many objections are handled exactly) beside the chi-square tail of T44: law | first | last | deviance | chi-square p | bootstrap p; then the timing share of T44 with a 95% percentile bootstrap interval, ballots resampled within each count of objections 2,000 times: objections counted | share | low | high; seed 1
+  bootstrap | geometric | 2008 | 2024 | 15.38 | 0.1189 | 0.1393
+  bootstrap | deadline | 2008 | 2024 | 23.86 | 0.0080 | 0.0050
+  bootstrap | geometric | 2008 | 2015 | 14.17 | 0.1653 | 0.1741
+  bootstrap | deadline | 2008 | 2015 | 10.95 | 0.3618 | 0.4776
+  bootstrap | geometric | 2016 | 2024 | 10.52 | 0.2302 | 0.2289
+  bootstrap | deadline | 2016 | 2024 | 21.24 | 0.0065 | 0.0199
+  timing interval | all | 0.4165 | 0.2924 | 0.5443
+  timing interval | 1 to 3 | 0.3905 | 0.2432 | 0.5375
+  timing interval | 4 or more | 0.5538 | 0.3776 | 0.7224
+T53 the conclusions of Post 1 under a joint sweep of its constants: 100 running cases, each drawing at once precision U(0.6, 0.8), correlation U(0.15, 0.4), candor U(0.75, 0.95), gate noise U(0.15, 0.5), merit U(1, 2), loss aversion U(1, 3), switching cost U(0.1, 0.3) and 2, 3 or 4 layers; the levers cut the correlation to 0.4 of its value, the switching cost to a tenth and the layers by one. Each case runs 2,000 trials with common random numbers. Rows: conclusion | share of cases in which it holds | its margin: lowest, median, highest; then the lever with the widest gap alone, and in how many cases, with the median layers and candor of the cases each lever wins; seed 1
+  the decorrelated panel widens the gap more than any other single lever | 0.64 | -0.1725 | +0.0085 | +0.0750
+  a silent champion costs more with sequential voting than with a blind poll | 1.00 | +0.0160 | +0.0880 | +0.1510
+  all six levers widen the gap over today | 1.00 | +0.0225 | +0.1200 | +0.2770
+  widest gap alone | decorrelate | 64 | median layers 3.0 | median candor 0.891
+  widest gap alone | pilot | 19 | median layers 4.0 | median candor 0.809
+  widest gap alone | layers | 17 | median layers 4.0 | median candor 0.801
+T54 the energy budget under a joint sweep of its constants: 2,000 draws, each at once the share of the 15 reviewers holding an opinion on the whole design U(0.1, 0.3), its growth exponent as pieces shrink U(0.5, 1.0), the chance a holder accepts a sound piece U(0.8, 0.95), the mean time of one settlement U(0.1, 0.5) weeks in a 13-week window, the share of holders who know the flaw U(0.2, 0.6), the share of disputes resolved correctly U(0.7, 1.0), and the clock, a hard deadline or memoryless patience, each with chance one half; the meeting against the unrouted protocol (exact computation). Rows: pieces | share of draws in which the protocol's gap between better and worse designs is wider | share in which it needs fewer settlements | median gap of the meeting | median gap of the protocol; seed 1
+  1 | 0.9160 | 1.0000 | 0.4063 | 0.5761
+  2 | 0.9980 | 1.0000 | 0.1786 | 0.6274
+  4 | 1.0000 | 1.0000 | 0.0006 | 0.5300
+  8 | 1.0000 | 1.0000 | 0.0000 | 0.2943
+T55 the mixed panel of T21 judged by one rule throughout: five people, two in five informed, alone and with twenty blind-spotted agents (agents favor the successor 0.3 of the time in both worlds), each rule applied to the people alone at their own expected shares and to the whole panel: majority; a threshold at the share expected when the successor is worse (world0, Proposition 5 (i)); a threshold halfway between the two worlds' expected shares (midpoint, Proposition 5 (iv)). Rows: rule | agents' correlation | people alone A+ | A- | panel A+ | A- | large-panel limit A+ | A- | its bound on the gap; 8,000 trials, seed 3
+  majority | 0.3 | 0.5310 | 0.0145 | 0.1895 | 0.1128 | - | - | -
+  world0 | 0.3 | 0.9730 | 0.4745 | 0.6178 | 0.4455 | 0.6286 | 0.4379 | 0.1933
+  midpoint | 0.3 | 0.8391 | 0.1100 | 0.5299 | 0.3701 | 0.5290 | 0.3561 | 0.1762
+  majority | 0.6 | 0.5310 | 0.0145 | 0.2531 | 0.1923 | - | - | -
+  world0 | 0.6 | 0.9730 | 0.4745 | 0.5020 | 0.4014 | 0.5041 | 0.4017 | 0.1033
+  midpoint | 0.6 | 0.8391 | 0.1100 | 0.4500 | 0.3599 | 0.4498 | 0.3585 | 0.0942
+T56 the sequence and the blind poll, each judged at its own gate bar: the running case (champion silent) with every gate's adoption bar moved by a shift, swept from -0.60 to +0.60 in steps of 0.05; a sequence inflates the tally the gates read, so one fixed bar penalizes the honest one. Rows: order | shift | adoption of a better design | of a worse one | gap; then per order the widest gap and its shift, and the poll's adoption of a worse design at the first shift where it adopts a better design at least as often as the sequence at no shift; 10,000 trials, seed 1
+  sequence | -0.60 | 0.7836 | 0.2251 | 0.5585
+  sequence | -0.55 | 0.7772 | 0.2237 | 0.5535
+  sequence | -0.50 | 0.7745 | 0.2219 | 0.5526
+  sequence | -0.45 | 0.7724 | 0.2216 | 0.5508
+  sequence | -0.40 | 0.7721 | 0.2203 | 0.5518
+  sequence | -0.35 | 0.7743 | 0.2153 | 0.5590
+  sequence | -0.30 | 0.7688 | 0.2177 | 0.5511
+  sequence | -0.25 | 0.7696 | 0.2153 | 0.5543
+  sequence | -0.20 | 0.7582 | 0.2164 | 0.5418
+  sequence | -0.15 | 0.7545 | 0.2127 | 0.5418
+  sequence | -0.10 | 0.7462 | 0.2092 | 0.5370
+  sequence | -0.05 | 0.7314 | 0.2020 | 0.5294
+  sequence | +0.00 | 0.7150 | 0.1938 | 0.5212
+  sequence | +0.05 | 0.7011 | 0.1861 | 0.5150
+  sequence | +0.10 | 0.6770 | 0.1790 | 0.4980
+  sequence | +0.15 | 0.6470 | 0.1735 | 0.4735
+  sequence | +0.20 | 0.6043 | 0.1599 | 0.4444
+  sequence | +0.25 | 0.5564 | 0.1493 | 0.4071
+  sequence | +0.30 | 0.4952 | 0.1280 | 0.3672
+  sequence | +0.35 | 0.4354 | 0.1092 | 0.3262
+  sequence | +0.40 | 0.3653 | 0.0925 | 0.2728
+  sequence | +0.45 | 0.3002 | 0.0759 | 0.2243
+  sequence | +0.50 | 0.2414 | 0.0560 | 0.1854
+  sequence | +0.55 | 0.1799 | 0.0422 | 0.1377
+  sequence | +0.60 | 0.1335 | 0.0300 | 0.1035
+  blind poll | -0.60 | 0.8521 | 0.2731 | 0.5790
+  blind poll | -0.55 | 0.8284 | 0.2435 | 0.5849
+  blind poll | -0.50 | 0.8075 | 0.2094 | 0.5981
+  blind poll | -0.45 | 0.7860 | 0.1852 | 0.6008
+  blind poll | -0.40 | 0.7521 | 0.1608 | 0.5913
+  blind poll | -0.35 | 0.7124 | 0.1330 | 0.5794
+  blind poll | -0.30 | 0.6810 | 0.1149 | 0.5661
+  blind poll | -0.25 | 0.6480 | 0.0964 | 0.5516
+  blind poll | -0.20 | 0.6043 | 0.0814 | 0.5229
+  blind poll | -0.15 | 0.5677 | 0.0682 | 0.4995
+  blind poll | -0.10 | 0.5260 | 0.0556 | 0.4704
+  blind poll | -0.05 | 0.4854 | 0.0468 | 0.4386
+  blind poll | +0.00 | 0.4359 | 0.0392 | 0.3967
+  blind poll | +0.05 | 0.3836 | 0.0316 | 0.3520
+  blind poll | +0.10 | 0.3460 | 0.0286 | 0.3174
+  blind poll | +0.15 | 0.2953 | 0.0192 | 0.2761
+  blind poll | +0.20 | 0.2614 | 0.0154 | 0.2460
+  blind poll | +0.25 | 0.2183 | 0.0105 | 0.2078
+  blind poll | +0.30 | 0.1798 | 0.0070 | 0.1728
+  blind poll | +0.35 | 0.1447 | 0.0067 | 0.1380
+  blind poll | +0.40 | 0.1163 | 0.0040 | 0.1123
+  blind poll | +0.45 | 0.0861 | 0.0028 | 0.0833
+  blind poll | +0.50 | 0.0621 | 0.0024 | 0.0597
+  blind poll | +0.55 | 0.0426 | 0.0005 | 0.0421
+  blind poll | +0.60 | 0.0281 | 0.0001 | 0.0280
+  widest | sequence | -0.35 | 0.7743 | 0.2153 | 0.5590
+  widest | blind poll | -0.45 | 0.7860 | 0.1852 | 0.6008
+  equal better-design adoption | sequence at 0.00 | 0.7150 | 0.1938 | blind poll at -0.40 | 0.7521 | 0.1608
+T57 the strongest fifth's within-difficulty residual, split by provider: the pairs of each benchmark sorted by mean accuracy and cut into fifths as in T13 and T19, and the strongest fifth split into pairs from one provider and pairs from two (provider: the prefix of the HELM model name). Rows: benchmark | pairs in the strongest fifth | median within-difficulty odds ratio (10 strata) | pairs from different providers | their median | pairs from one provider | their median
+  MMLU | 895 | 1.24 | 802 | 1.23 | 93 | 1.42
+  GPQA | 416 | 1.81 | 344 | 1.75 | 72 | 2.45
+  MMLU-Pro | 404 | 1.84 | 339 | 1.76 | 65 | 2.93
+T58 the timing test of T44 bounded for censoring: objections still open when a ballot ended have no clearing time, so T44 leaves them out, which makes ballots that died look faster (a bias against patience). Counting every ballot that ended with an objection open as slower than any other gives the opposite bound. Rows: objections counted | share, open objections left out (T44) | share, open objections slowest | its 95% bootstrap interval, 2,000 resamples | ballots never approved among the pairs; seed 1
+  censoring | all | 0.4165 | 0.8170 | 0.7291 | 0.8935 | 100
+  censoring | 1 to 3 | 0.3905 | 0.8064 | 0.7090 | 0.8939 | 59
+  censoring | 4 or more | 0.5538 | 0.8915 | 0.8197 | 0.9440 | 41
+T59 an instrument heard after the blind vote, pooled properly: how often a review of 15 members, each wrong 0.3 of the time with latent correlation rho, reaches the right verdict on a binary question with an even prior, against an instrument right pi of the time and independent of the room. Rows: rho | pi | the room's blind majority | the instrument heard first, capturing the room (pi) | the blind tally plus the instrument, every vote counted as independent | the Bayes-optimal pool, the tally weighed by its exact likelihood under the one-factor model (exact computation)
+  0.25 | 0.60 | 0.8207 | 0.6000 | 0.8207 | 0.8262
+  0.25 | 0.75 | 0.8207 | 0.7500 | 0.8458 | 0.8564
+  0.25 | 0.82 | 0.8207 | 0.8200 | 0.8549 | 0.8819
+  0.25 | 0.90 | 0.8207 | 0.9000 | 0.8654 | 0.9214
+  0.25 | 0.95 | 0.8207 | 0.9500 | 0.9091 | 0.9553
+  0.50 | 0.60 | 0.7601 | 0.6000 | 0.7601 | 0.7685
+  0.50 | 0.75 | 0.7601 | 0.7500 | 0.7817 | 0.8142
+  0.50 | 0.82 | 0.7601 | 0.8200 | 0.7885 | 0.8507
+  0.50 | 0.90 | 0.7601 | 0.9000 | 0.7963 | 0.9067
+  0.50 | 0.95 | 0.7601 | 0.9500 | 0.8373 | 0.9500
+T60 the hard deadline refitted with the measured clearing times: T44 fits the deadline with exponential settlements, but the IESG's clearing times are far wider, and for wide times the chance that k settlements fit a deadline falls by nearly the same share per settlement. Here each settlement is drawn from the measured clearing times of 2008 to 2024 (2-day bins up to 3,000 days) and the deadline x, in days, is fitted by maximum likelihood with the approval rate at no objection, as in T44. Rows: law | first | last | log-likelihood | approval with none | x or q | deviance | parametric bootstrap p (200 redraws); seed 1
+  law | geometric | 2008 | 2024 | -558.07 | 0.9840 | 0.9910 | 15.38 | 0.1393
+  law | measured deadline | 2008 | 2024 | -555.67 | 0.9810 | 620.0000 | 10.57 | 0.5075
+  law | geometric | 2008 | 2015 | -361.95 | 0.9768 | 0.9940 | 14.17 | 0.1741
+  law | measured deadline | 2008 | 2015 | -358.90 | 0.9740 | 710.0000 | 8.06 | 0.6866
+  law | geometric | 2016 | 2024 | -191.15 | 0.9930 | 0.9855 | 10.52 | 0.2289
+  law | measured deadline | 2016 | 2024 | -190.88 | 0.9908 | 510.0000 | 9.98 | 0.4279
+T61 hand-off candor, each at its own gate bar: the running case (champion silent, sequential vote) at candor 0.75, 0.85 and 0.95, with every gate's bar moved by a shift swept from -0.60 to +0.60 in steps of 0.05. A lossy chain shrinks the verdict while the bar stays put, so part of what it costs at a fixed bar is the bar. Rows: candor | at the usual bar: better, worse, gap | the widest gap: shift, better, worse, gap; 10,000 trials, seed 1
+  0.75 | 0.5389 | 0.1438 | 0.3951 | -0.50 | 0.7779 | 0.2179 | 0.5600
+  0.85 | 0.7150 | 0.1938 | 0.5212 | -0.35 | 0.7743 | 0.2153 | 0.5590
+  0.95 | 0.7591 | 0.2172 | 0.5419 | -0.50 | 0.7801 | 0.2185 | 0.5616
+T62 the hand-off at the corner, each at its own gate bar: the corner of T40 as it is, with the verdict carried unweakened (candor 1.0) and with quieter gates (gate noise 0.15), every gate's bar moved by a shift swept from -0.60 to +0.60 in steps of 0.05, as T61 does for Part 1. Rows: setting | at the usual bar: better, worse, gap | the widest gap: shift, better, worse, gap; 10,000 trials, seed 1
+  corner | 0.7072 | 0.0694 | 0.6378 | -0.25 | 0.8674 | 0.1767 | 0.6907
+  verdict unweakened: candor 1.0 | 0.7847 | 0.0814 | 0.7033 | -0.10 | 0.8287 | 0.1120 | 0.7167
+  quieter gates: gate noise 0.15 | 0.8256 | 0.0951 | 0.7305 | -0.10 | 0.8882 | 0.1436 | 0.7446
+T63 the meeting settling only its disagreements: Part 1's meeting bills every pair of opinion holders a settlement, the star only the holders who depart from the reference. Here the meeting settles only the pairs that disagree, one holder accepting and one rejecting a piece, and every objection is still a veto; the constants of T39, a hard 13-week window. Rows: review | pieces | settlements | chance of deciding in time | adoption of a better design | of a worse design
+  meeting, every pair | 1 | 4.20 | 1.0000 | 0.7386 | 0.2351
+  meeting, every pair | 2 | 23.76 | 0.9630 | 0.3509 | 0.0478
+  meeting, every pair | 4 | 134.40 | 0.0015 | 0.0001 | 0.0000
+  meeting, every pair | 8 | 758.10 | 0.0000 | 0.0000 | 0.0000
+  meeting, disagreeing pairs | 1 | 0.76 | 1.0000 | 0.7386 | 0.2351
+  meeting, disagreeing pairs | 2 | 4.28 | 1.0000 | 0.3583 | 0.0481
+  meeting, disagreeing pairs | 4 | 24.19 | 0.9649 | 0.0304 | 0.0008
+  meeting, disagreeing pairs | 8 | 136.46 | 0.0072 | 0.0000 | 0.0000
+  unrouted protocol | 1 | 0.30 | 1.0000 | 0.9739 | 0.3116
+  unrouted protocol | 2 | 1.01 | 1.0000 | 0.9213 | 0.1654
+  unrouted protocol | 4 | 3.39 | 1.0000 | 0.7866 | 0.0917
+  unrouted protocol | 8 | 11.40 | 1.0000 | 0.5239 | 0.0569
+T64 hand-off candor at its own gate bar under louder gates: T61 at gate noise 0.3, 0.6 and 1.0, the bar shift swept from -1.20 to +0.60 in steps of 0.05, since louder gates need a lower bar. Where the gates' own noise is small against the verdict, a lossy chain moves the bar; where it is large, the a^(2d) loss of signal-to-noise ratio narrows the gap itself. Rows: gate noise | candor | the widest gap: shift, better, worse, gap; 10,000 trials, seed 1
+  0.3 | 0.75 | -0.50 | 0.7779 | 0.2179 | 0.5600
+  0.3 | 0.85 | -0.65 | 0.7853 | 0.2230 | 0.5623
+  0.3 | 0.95 | -1.00 | 0.7930 | 0.2270 | 0.5660
+  0.6 | 0.75 | -0.80 | 0.7377 | 0.2530 | 0.4847
+  0.6 | 0.85 | -0.80 | 0.7617 | 0.2227 | 0.5390
+  0.6 | 0.95 | -0.85 | 0.7816 | 0.2167 | 0.5649
+  1.0 | 0.75 | -1.05 | 0.6131 | 0.2707 | 0.3424
+  1.0 | 0.85 | -1.15 | 0.7061 | 0.2542 | 0.4519
+  1.0 | 0.95 | -1.00 | 0.7194 | 0.2065 | 0.5129
+T65 the attention curves of Proposition 10 (iii), drawn in the attention figure. Rows "spread": a reviewer whose whole attention makes them right with the given precision on the whole design, spread evenly over 1 to 16 pieces | precision | pieces | precision on each. Rows "loafing": the majority error of a panel of n reviewers of precision 0.7 alone, errors correlated at 0.25, each attending n to the minus the exponent as much | exponent | odd panel sizes 1 to 61 | majority error
+  spread | 0.6 | 1 | 0.6000
+  spread | 0.6 | 2 | 0.5708
+  spread | 0.6 | 3 | 0.5579
+  spread | 0.6 | 4 | 0.5501
+  spread | 0.6 | 5 | 0.5448
+  spread | 0.6 | 6 | 0.5409
+  spread | 0.6 | 7 | 0.5379
+  spread | 0.6 | 8 | 0.5355
+  spread | 0.6 | 9 | 0.5334
+  spread | 0.6 | 10 | 0.5317
+  spread | 0.6 | 11 | 0.5302
+  spread | 0.6 | 12 | 0.5290
+  spread | 0.6 | 13 | 0.5278
+  spread | 0.6 | 14 | 0.5268
+  spread | 0.6 | 15 | 0.5259
+  spread | 0.6 | 16 | 0.5251
+  spread | 0.7 | 1 | 0.7000
+  spread | 0.7 | 2 | 0.6424
+  spread | 0.7 | 3 | 0.6166
+  spread | 0.7 | 4 | 0.6011
+  spread | 0.7 | 5 | 0.5905
+  spread | 0.7 | 6 | 0.5826
+  spread | 0.7 | 7 | 0.5765
+  spread | 0.7 | 8 | 0.5716
+  spread | 0.7 | 9 | 0.5675
+  spread | 0.7 | 10 | 0.5641
+  spread | 0.7 | 11 | 0.5611
+  spread | 0.7 | 12 | 0.5585
+  spread | 0.7 | 13 | 0.5562
+  spread | 0.7 | 14 | 0.5542
+  spread | 0.7 | 15 | 0.5523
+  spread | 0.7 | 16 | 0.5507
+  spread | 0.8 | 1 | 0.8000
+  spread | 0.8 | 2 | 0.7159
+  spread | 0.8 | 3 | 0.6773
+  spread | 0.8 | 4 | 0.6540
+  spread | 0.8 | 5 | 0.6379
+  spread | 0.8 | 6 | 0.6261
+  spread | 0.8 | 7 | 0.6168
+  spread | 0.8 | 8 | 0.6093
+  spread | 0.8 | 9 | 0.6031
+  spread | 0.8 | 10 | 0.5979
+  spread | 0.8 | 11 | 0.5933
+  spread | 0.8 | 12 | 0.5894
+  spread | 0.8 | 13 | 0.5859
+  spread | 0.8 | 14 | 0.5828
+  spread | 0.8 | 15 | 0.5800
+  spread | 0.8 | 16 | 0.5775
+  loafing | 0.00 | 1 | 0.3000
+  loafing | 0.00 | 3 | 0.2465
+  loafing | 0.00 | 5 | 0.2208
+  loafing | 0.00 | 7 | 0.2057
+  loafing | 0.00 | 9 | 0.1957
+  loafing | 0.00 | 11 | 0.1886
+  loafing | 0.00 | 13 | 0.1834
+  loafing | 0.00 | 15 | 0.1793
+  loafing | 0.00 | 17 | 0.1760
+  loafing | 0.00 | 19 | 0.1734
+  loafing | 0.00 | 21 | 0.1711
+  loafing | 0.00 | 23 | 0.1693
+  loafing | 0.00 | 25 | 0.1677
+  loafing | 0.00 | 27 | 0.1663
+  loafing | 0.00 | 29 | 0.1651
+  loafing | 0.00 | 31 | 0.1640
+  loafing | 0.00 | 33 | 0.1631
+  loafing | 0.00 | 35 | 0.1622
+  loafing | 0.00 | 37 | 0.1615
+  loafing | 0.00 | 39 | 0.1608
+  loafing | 0.00 | 41 | 0.1602
+  loafing | 0.00 | 43 | 0.1596
+  loafing | 0.00 | 45 | 0.1591
+  loafing | 0.00 | 47 | 0.1586
+  loafing | 0.00 | 49 | 0.1581
+  loafing | 0.00 | 51 | 0.1577
+  loafing | 0.00 | 53 | 0.1574
+  loafing | 0.00 | 55 | 0.1570
+  loafing | 0.00 | 57 | 0.1567
+  loafing | 0.00 | 59 | 0.1564
+  loafing | 0.00 | 61 | 0.1561
+  loafing | 0.10 | 1 | 0.3000
+  loafing | 0.10 | 3 | 0.2589
+  loafing | 0.10 | 5 | 0.2399
+  loafing | 0.10 | 7 | 0.2293
+  loafing | 0.10 | 9 | 0.2227
+  loafing | 0.10 | 11 | 0.2183
+  loafing | 0.10 | 13 | 0.2153
+  loafing | 0.10 | 15 | 0.2131
+  loafing | 0.10 | 17 | 0.2115
+  loafing | 0.10 | 19 | 0.2103
+  loafing | 0.10 | 21 | 0.2093
+  loafing | 0.10 | 23 | 0.2086
+  loafing | 0.10 | 25 | 0.2081
+  loafing | 0.10 | 27 | 0.2077
+  loafing | 0.10 | 29 | 0.2074
+  loafing | 0.10 | 31 | 0.2072
+  loafing | 0.10 | 33 | 0.2071
+  loafing | 0.10 | 35 | 0.2070
+  loafing | 0.10 | 37 | 0.2069
+  loafing | 0.10 | 39 | 0.2069
+  loafing | 0.10 | 41 | 0.2069
+  loafing | 0.10 | 43 | 0.2069
+  loafing | 0.10 | 45 | 0.2070
+  loafing | 0.10 | 47 | 0.2070
+  loafing | 0.10 | 49 | 0.2071
+  loafing | 0.10 | 51 | 0.2072
+  loafing | 0.10 | 53 | 0.2073
+  loafing | 0.10 | 55 | 0.2074
+  loafing | 0.10 | 57 | 0.2075
+  loafing | 0.10 | 59 | 0.2077
+  loafing | 0.10 | 61 | 0.2078
+  loafing | 0.25 | 1 | 0.3000
+  loafing | 0.25 | 3 | 0.2766
+  loafing | 0.25 | 5 | 0.2668
+  loafing | 0.25 | 7 | 0.2623
+  loafing | 0.25 | 9 | 0.2603
+  loafing | 0.25 | 11 | 0.2595
+  loafing | 0.25 | 13 | 0.2594
+  loafing | 0.25 | 15 | 0.2597
+  loafing | 0.25 | 17 | 0.2602
+  loafing | 0.25 | 19 | 0.2609
+  loafing | 0.25 | 21 | 0.2617
+  loafing | 0.25 | 23 | 0.2625
+  loafing | 0.25 | 25 | 0.2633
+  loafing | 0.25 | 27 | 0.2642
+  loafing | 0.25 | 29 | 0.2651
+  loafing | 0.25 | 31 | 0.2659
+  loafing | 0.25 | 33 | 0.2668
+  loafing | 0.25 | 35 | 0.2676
+  loafing | 0.25 | 37 | 0.2684
+  loafing | 0.25 | 39 | 0.2692
+  loafing | 0.25 | 41 | 0.2700
+  loafing | 0.25 | 43 | 0.2707
+  loafing | 0.25 | 45 | 0.2715
+  loafing | 0.25 | 47 | 0.2722
+  loafing | 0.25 | 49 | 0.2729
+  loafing | 0.25 | 51 | 0.2736
+  loafing | 0.25 | 53 | 0.2742
+  loafing | 0.25 | 55 | 0.2749
+  loafing | 0.25 | 57 | 0.2755
+  loafing | 0.25 | 59 | 0.2761
+  loafing | 0.25 | 61 | 0.2768
+  loafing | 0.50 | 1 | 0.3000
+  loafing | 0.50 | 3 | 0.3036
+  loafing | 0.50 | 5 | 0.3065
+  loafing | 0.50 | 7 | 0.3102
+  loafing | 0.50 | 9 | 0.3140
+  loafing | 0.50 | 11 | 0.3176
+  loafing | 0.50 | 13 | 0.3211
+  loafing | 0.50 | 15 | 0.3243
+  loafing | 0.50 | 17 | 0.3272
+  loafing | 0.50 | 19 | 0.3300
+  loafing | 0.50 | 21 | 0.3325
+  loafing | 0.50 | 23 | 0.3349
+  loafing | 0.50 | 25 | 0.3372
+  loafing | 0.50 | 27 | 0.3393
+  loafing | 0.50 | 29 | 0.3412
+  loafing | 0.50 | 31 | 0.3431
+  loafing | 0.50 | 33 | 0.3449
+  loafing | 0.50 | 35 | 0.3465
+  loafing | 0.50 | 37 | 0.3481
+  loafing | 0.50 | 39 | 0.3496
+  loafing | 0.50 | 41 | 0.3510
+  loafing | 0.50 | 43 | 0.3524
+  loafing | 0.50 | 45 | 0.3537
+  loafing | 0.50 | 47 | 0.3549
+  loafing | 0.50 | 49 | 0.3561
+  loafing | 0.50 | 51 | 0.3573
+  loafing | 0.50 | 53 | 0.3584
+  loafing | 0.50 | 55 | 0.3595
+  loafing | 0.50 | 57 | 0.3605
+  loafing | 0.50 | 59 | 0.3615
+  loafing | 0.50 | 61 | 0.3624

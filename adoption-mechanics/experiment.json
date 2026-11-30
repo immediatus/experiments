@@ -15,15 +15,20 @@
     },
     {
       "part": 3,
-      "title": "The Machine Gets the First Word",
+      "title": "The Machine Speaks Last",
       "url": "https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/"
+    },
+    {
+      "part": 4,
+      "title": "Listen Less, Hear More",
+      "url": "https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/"
     }
   ],
   "specimen": {
     "running case": "a successor control design reviewed by 15 members in 3 reporting layers with 4 veto gates (architecture board, engineering manager, security, product)",
-    "data": "public per-question results from Stanford HELM (Lite MMLU; Capabilities GPQA and MMLU-Pro), reduced to pairwise 2x2 correctness counts overall and within difficulty strata; no prompts or answers stored"
+    "data": "public per-question results from Stanford HELM (Lite MMLU; Capabilities GPQA and MMLU-Pro), reduced to pairwise 2x2 correctness counts overall and within difficulty strata; the IESG's ballot positions from the IETF Datatracker and the Rust project's design proposals from GitHub, reduced to derived facts; no prompts, answers, names or text stored"
   },
   "python": ">=3.10",
   "dependencies": [],
-  "criteria": 23
+  "criteria": 25
 }

@@ -14,6 +14,7 @@ iteration on a grid gives the threshold above which an organization on the incum
 which an organization on the successor abandons it; their difference is the hysteresis band.
 """
 import math
+from itertools import combinations
 
 
 def _cross(o, a, b) -> float:
@@ -54,6 +55,83 @@ def win_set_nonempty(sq: tuple[float, float], ideals: list[tuple[float, float]])
     """Whether some change is strictly preferred to the status quo `sq` by every veto player with an ideal
     point in `ideals`."""
     return not in_hull(sq, ideals)
+
+
+def _solve(g: list[list[float]], b: list[float]) -> list[float] | None:
+    """Solve g x = b by Gaussian elimination with partial pivoting; None when g is singular."""
+    n = len(b)
+    m = [row[:] + [b[i]] for i, row in enumerate(g)]
+    scale = max([abs(x) for row in g for x in row] + [1.0])
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(m[r][c]))
+        if abs(m[piv][c]) <= 1e-12 * scale:
+            return None
+        m[c], m[piv] = m[piv], m[c]
+        for r in range(n):
+            if r != c:
+                f = m[r][c] / m[c][c]
+                for k in range(c, n + 1):
+                    m[r][k] -= f * m[c][k]
+    return [m[i][n] / m[i][i] for i in range(n)]
+
+
+def nearest_in_hull(point: tuple[float, ...], points: list[tuple[float, ...]],
+                    eps: float = 1e-10) -> tuple[float, tuple[float, ...]]:
+    """The squared distance from `point` to the convex hull of `points`, in any dimension, and the nearest point of
+    the hull. Exact for a few points: the nearest point lies in the relative interior of a face spanned by affinely
+    independent points, so every such subset is projected onto in turn and the closest feasible projection kept."""
+    d = len(point)
+    best = (math.inf, point)
+    for r in range(1, min(len(points), d + 1) + 1):
+        for sub in combinations(points, r):
+            p0 = sub[0]
+            cols = [[pj[k] - p0[k] for k in range(d)] for pj in sub[1:]]
+            if cols:
+                g = [[sum(a * b for a, b in zip(ci, cj)) for cj in cols] for ci in cols]
+                rhs = [sum(a * (point[k] - p0[k]) for k, a in enumerate(ci)) for ci in cols]
+                w = _solve(g, rhs)
+                if w is None or min(w) < -eps or sum(w) > 1 + eps:
+                    continue
+            else:
+                w = []
+            near = tuple(p0[k] + sum(wj * cj[k] for wj, cj in zip(w, cols)) for k in range(d))
+            dist = sum((a - b) ** 2 for a, b in zip(point, near))
+            if dist < best[0]:
+                best = (dist, near)
+    return best
+
+
+def in_hull_nd(point: tuple[float, ...], points: list[tuple[float, ...]], eps: float = 1e-10) -> bool:
+    """Whether `point` lies in the closed convex hull of `points`, in any dimension."""
+    scale = max([abs(x) for p in points for x in p] + [abs(x) for x in point] + [1.0])
+    return nearest_in_hull(point, points)[0] <= (eps * scale) ** 2
+
+
+def _joint(sqs, ideals_by_issue):
+    sq = tuple(x for s in sqs for x in s)
+    gates = [tuple(x for issue in ideals_by_issue for x in issue[i]) for i in range(len(ideals_by_issue[0]))]
+    return sq, gates
+
+
+def bundle_passes(sqs: list[tuple[float, float]], ideals_by_issue: list[list[tuple[float, float]]]) -> bool:
+    """Proposition 3 (ii): whether some package of changes, one per issue, is strictly preferred to the status quos
+    `sqs` by every gate, each gate's utility the sum over issues of minus its squared distance to its ideal point
+    there (`ideals_by_issue[j][i]` is gate i's ideal on issue j)."""
+    sq, gates = _joint(sqs, ideals_by_issue)
+    return not in_hull_nd(sq, gates)
+
+
+def package_gain(sqs: list[tuple[float, float]],
+                 ideals_by_issue: list[list[tuple[float, float]]]) -> tuple[float, tuple[float, ...]]:
+    """The largest gain every gate can share from one package, and that package: moving the joint status quo to its
+    nearest point in the hull of the joint ideal points gives every gate at least the squared distance, and no
+    package gives every gate more (by minimax, max over u of min over i of 2u.(Z_i - S) - |u|^2 equals the squared
+    distance from S to the hull). Zero, and the status quo itself, when the joint status quo is in the hull."""
+    sq, gates = _joint(sqs, ideals_by_issue)
+    dist, near = nearest_in_hull(sq, gates)
+    if in_hull_nd(sq, gates):
+        return 0.0, sq
+    return dist, near
 
 
 def setter_proposal(sq: tuple[float, float], ideals: list[tuple[float, float]], setter: int,

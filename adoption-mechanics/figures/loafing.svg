@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>A panel has a best size once its members slack off (Proposition 10 (iii)); dots mark it</title>
+<desc>The chance the majority of a panel is wrong against its size, 1 to 61 reviewers each right 70% of the time alone with errors correlated at 0.25, when each attends less in a larger room. Without loafing the error falls with every reviewer added, to 15.6% at 61. Best size and its error: loafing 0.1, 39 reviewers, 20.7%; loafing 0.25, 13 reviewers, 25.9%; loafing 0.5, 1 reviewer, 30.0%.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="320" class="f-bg"/>
+<path d="M48.00 278.50 H530.00" class="s-grid" fill="none"/>
+<text x="43.00" y="281.85" text-anchor="end" class="f-sub">10%</text>
+<path d="M48.00 193.50 H530.00" class="s-grid" fill="none"/>
+<text x="43.00" y="197.85" text-anchor="end" class="f-sub">20%</text>
+<path d="M48.00 109.50 H530.00" class="s-grid" fill="none"/>
+<text x="43.00" y="113.85" text-anchor="end" class="f-sub">30%</text>
+<path d="M48.00 24.50 H530.00" class="s-grid" fill="none"/>
+<text x="43.00" y="27.85" text-anchor="end" class="f-sub">40%</text>
+<text x="63.00" y="292.80" text-anchor="middle" class="f-sub">1</text>
+<text x="168.00" y="292.80" text-anchor="middle" class="f-sub">15</text>
+<text x="289.00" y="292.80" text-anchor="middle" class="f-sub">31</text>
+<text x="394.00" y="292.80" text-anchor="middle" class="f-sub">45</text>
+<text x="515.00" y="292.80" text-anchor="middle" class="f-sub">61</text>
+<path d="M48.00 278.50 H530.00" class="s-sub" fill="none"/>
+<text x="48.00" y="12.80" text-anchor="start" class="f-ink">the majority is wrong</text>
+<text x="530.00" y="315.80" text-anchor="end" class="f-ink">reviewers on the panel</text>
+<path d="M48.00 193.50 H530.00" class="s-grid" fill="none" stroke-width="1"/>
+<path d="M48.00 109.50 H530.00" class="s-grid" fill="none" stroke-width="1"/>
+<path d="M63.06 108.67 L78.12 153.96 L93.19 175.72 L108.25 188.51 L123.31 196.97 L138.38 202.99 L153.44 207.39 L168.50 210.86 L183.56 213.65 L198.62 215.85 L213.69 217.80 L228.75 219.33 L243.81 220.68 L258.88 221.87 L273.94 222.88 L289.00 223.81 L304.06 224.58 L319.12 225.34 L334.19 225.93 L349.25 226.52 L364.31 227.03 L379.38 227.54 L394.44 227.96 L409.50 228.39 L424.56 228.81 L439.62 229.15 L454.69 229.40 L469.75 229.74 L484.81 229.99 L499.88 230.25 L514.94 230.50" class="s-b" fill="none" stroke-width="2"/>
+<text x="523.00" y="234.85" text-anchor="start" class="f-b" font-weight="bold">no loafing</text>
+<path d="M63.06 108.67 L78.12 143.46 L93.19 159.55 L108.25 168.53 L123.31 174.11 L138.38 177.84 L153.44 180.38 L168.50 182.24 L183.56 183.60 L198.62 184.61 L213.69 185.46 L228.75 186.05 L243.81 186.48 L258.88 186.81 L273.94 187.07 L289.00 187.24 L304.06 187.32 L319.12 187.41 L334.19 187.49 L349.25 187.49 L364.31 187.49 L379.38 187.49 L394.44 187.41 L409.50 187.41 L424.56 187.32 L439.62 187.24 L454.69 187.15 L469.75 187.07 L484.81 186.98 L499.88 186.81 L514.94 186.73" class="s-c" fill="none" stroke-width="2"/>
+<circle cx="349.25" cy="187.49" r="4.5" class="f-c"/>
+<text x="523.00" y="190.85" text-anchor="start" class="f-c" font-weight="bold">loafing 0.1</text>
+<path d="M63.06 108.67 L78.12 128.48 L93.19 136.78 L108.25 140.59 L123.31 142.28 L138.38 142.96 L153.44 143.04 L168.50 142.79 L183.56 142.36 L198.62 141.77 L213.69 141.09 L228.75 140.42 L243.81 139.74 L258.88 138.98 L273.94 138.22 L289.00 137.54 L304.06 136.78 L319.12 136.10 L334.19 135.42 L349.25 134.74 L364.31 134.07 L379.38 133.47 L394.44 132.80 L409.50 132.20 L424.56 131.61 L439.62 131.02 L454.69 130.51 L469.75 129.92 L484.81 129.41 L499.88 128.90 L514.94 128.31" class="s-d" fill="none" stroke-width="2"/>
+<circle cx="153.44" cy="143.04" r="4.5" class="f-d"/>
+<text x="523.00" y="131.85" text-anchor="start" class="f-d" font-weight="bold">loafing 0.25</text>
+<path d="M63.06 108.67 L78.12 105.62 L93.19 103.16 L108.25 100.03 L123.31 96.81 L138.38 93.77 L153.44 90.80 L168.50 88.09 L183.56 85.64 L198.62 83.27 L213.69 81.15 L228.75 79.12 L243.81 77.17 L258.88 75.39 L273.94 73.78 L289.00 72.18 L304.06 70.65 L319.12 69.30 L334.19 67.94 L349.25 66.67 L364.31 65.49 L379.38 64.30 L394.44 63.20 L409.50 62.18 L424.56 61.17 L439.62 60.15 L454.69 59.22 L469.75 58.29 L484.81 57.44 L499.88 56.60 L514.94 55.83" class="s-a" fill="none" stroke-width="2"/>
+<circle cx="63.06" cy="108.67" r="4.5" class="f-a"/>
+<text x="523.00" y="59.85" text-anchor="start" class="f-a" font-weight="bold">loafing 0.5</text>
+</svg>

@@ -6,6 +6,7 @@ triviality; the protocol's numbers are checked against a case worked by hand.
 
 Run: python3 -m unittest discover -s tests
 """
+import math
 import os
 import sys
 
@@ -18,6 +19,8 @@ from pipeline import bikeshed, settle_in_time, window_survival
 
 
 class Settlement(unittest.TestCase):
+    """Settle in time matches the window of part one; no settlement always fits; mesh is quadratic and star
+    linear."""
 
     def test_settle_in_time_matches_the_window_of_part_one(self):
         for groups in (2, 3, 6):
@@ -33,6 +36,7 @@ class Settlement(unittest.TestCase):
 
 
 class Meeting(unittest.TestCase):
+    """Reproduces the law of triviality; settlements are the mesh."""
 
     def test_reproduces_the_law_of_triviality(self):
         for pieces in (1, 2, 4):
@@ -47,7 +51,28 @@ class Meeting(unittest.TestCase):
             self.assertAlmostEqual(out['weeks'], out['settlements'] * 0.25, places=9)
 
 
+class DisputeMeeting(unittest.TestCase):
+    """The meeting settling only the pairs of holders who disagree, one accepting and one rejecting a piece."""
+
+    def test_expected_settlements_are_the_disagreeing_pairs(self):
+        self.assertAlmostEqual(expected_settlements(15, 0.2, pairs='disagreeing', accept=0.9),
+                               15 * 14 / 2.0 * 0.04 * 2 * 0.9 * 0.1)
+
+    def test_a_dispute_meeting_settles_fewer_than_the_mesh(self):
+        mesh = review_energy(4, 'meeting', True)
+        dispute = review_energy(4, 'dispute', True)
+        self.assertLess(dispute['settlements'], mesh['settlements'] / 5)
+        self.assertGreater(dispute['in_time'], mesh['in_time'])
+
+    def test_every_objection_still_vetoes(self):
+        dispute = review_energy(4, 'dispute', True, window=1e9)
+        holders_all_accept = review_energy(4, 'meeting', True, window=1e9)
+        self.assertAlmostEqual(dispute['adopted'], holders_all_accept['adopted'], places=12)
+
+
 class Residual(unittest.TestCase):
+    """A case worked by hand; spends less than the meeting; survives triviality; perfect verification keeps every
+    better design that decides; a worse design needs a catch or a machine that sees."""
 
     def test_a_case_worked_by_hand(self):
         # one reviewer, one piece: holds an opinion with chance 0.2; accepts with chance 0.9; an objection is one
@@ -83,6 +108,8 @@ class Residual(unittest.TestCase):
 
 
 class MachineFirst(unittest.TestCase):
+    """Spends nothing and misses the local flaw; a machine that sees the flaw rejects it; unknown protocol is
+    rejected."""
 
     def test_spends_nothing_and_misses_the_local_flaw(self):
         out = review_energy(4, 'machine', False)
@@ -140,6 +167,27 @@ class ResidualProtocol(unittest.TestCase):
             with self.assertRaises(ValueError):
                 review_energy(2, 'protocol', True, **kw)
 
+
+
+class Clocks(unittest.TestCase):
+    """The budget runs against a hard deadline or memoryless patience (Propositions 8 and 9)."""
+
+    def test_the_deadline_is_the_default(self):
+        self.assertEqual(review_energy(2, 'meeting', True), review_energy(2, 'meeting', True, law='deadline'))
+
+    def test_unbounded_patience_always_decides(self):
+        self.assertAlmostEqual(review_energy(4, 'meeting', True, window=1e12, law='patience')['in_time'], 1.0, places=6)
+
+    def test_patience_keeps_the_exponential_bound(self):
+        for pieces in (1, 2, 4, 8):
+            for protocol in ('meeting', 'residual'):
+                r = review_energy(pieces, protocol, True, law='patience')
+                self.assertGreaterEqual(r['in_time'], math.exp(-r['weeks'] / 13.0) - 1e-12)
+                self.assertGreaterEqual(math.exp(-r['weeks'] / 13.0), 1.0 - r['weeks'] / 13.0)
+
+    def test_an_unknown_clock_is_refused(self):
+        with self.assertRaises(ValueError):
+            review_energy(2, 'meeting', True, law='quarter')
 
 if __name__ == '__main__':
     unittest.main()

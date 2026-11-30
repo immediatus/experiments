@@ -16,6 +16,7 @@ from upgrade import critical_elasticity, upgrade_improves, upgrade_margin
 
 
 class Upgrade(unittest.TestCase):
+    """Better members worse panel; condition agrees with floor."""
 
     def test_better_members_worse_panel(self):
         self.assertFalse(upgrade_improves(0.30, 0.10, 0.20, 0.35))   # floor 4.9% -> 7.7%
@@ -29,6 +30,7 @@ class Upgrade(unittest.TestCase):
 
 
 class CriticalElasticity(unittest.TestCase):
+    """Falls as members improve; small error limit; matches margin sign for small steps."""
 
     def test_falls_as_members_improve(self):
         self.assertGreater(critical_elasticity(0.3), critical_elasticity(0.2))

@@ -1,0 +1,59 @@
+{
+  "about": "Every stored input of the experiment: where it came from, when, under what terms, its SHA-256 and size, and the commands that rebuild it and check a refetch against it. tests/test_data.py keeps this file true.",
+  "files": {
+    "ietf_iesg_ballots.json": {
+      "build": "python3 data/fetch_ietf.py",
+      "bytes": 762551,
+      "check": "python3 data/fetch_ietf.py --check",
+      "retrieved": "2026-11-28",
+      "sha256": "bd396397752d36eb98e928b00faf9a5339229548d56b0a5c8730cc411a9c4afd",
+      "source": "IETF Datatracker API, https://datatracker.ietf.org/api/v1/: doc/ballotdocevent (Approve ballots on drafts, ballot type 4), doc/docevent of type iesg_approved, doc/ballotpositiondocevent; 6,203 ballots",
+      "terms": "IETF records are public by policy (IETF/IRTF/IAB Privacy Statement; https://www.ietf.org/about/open-records/, which points to the Datatracker API); only derived facts are stored: no person, document name or comment"
+    },
+    "liu2024_positions.json": {
+      "build": "transcribed by hand from the tables the source names",
+      "bytes": 1742,
+      "check": "compare each number with Tables 1 and 5 to 7 of the article",
+      "retrieved": "2026-11-23",
+      "sha256": "39b2d466aa72386a658f7637bd46652885dd71b3c2a76a1cc87ab24e81c0b5c1",
+      "source": "Liu, N.F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F. and Liang, P. (2024). Lost in the Middle: How Language Models Use Long Contexts. Transactions of the ACL 12, 157-173, doi:10.1162/tacl_a_00638; arXiv:2307.03172. Multi-document question answering accuracy by the position of the answer document, Appendix G, Tables 5 to 7; closed-book and oracle accuracy, Table 1",
+      "terms": "numbers transcribed from an open-access article (CC BY 4.0) and quoted with attribution; no text of the article is stored"
+    },
+    "model_errors.json": {
+      "build": "python3 data/fetch_helm.py lite",
+      "bytes": 1526705,
+      "check": "python3 data/fetch_helm.py lite --check",
+      "retrieved": "2026-11-17",
+      "sha256": "5e31611fe40716d947ae82f3593278f9fa5856946db645c7ddd4444ce2d98276",
+      "source": "Stanford HELM public results bucket, https://storage.googleapis.com/crfm-helm-public, lite/benchmark_output/runs, releases v1.0.0 to v1.13.0, MMLU (abstract_algebra, college_chemistry, computer_security, econometrics, us_foreign_policy), display_predictions.json, exact match; 95 models, 567 questions",
+      "terms": "HELM states no licence for its per-question outputs, so only counts are stored: per model its accuracy, per pair of models its four right/wrong counts; no question, answer or per-question vector"
+    },
+    "model_errors_gpqa.json": {
+      "build": "python3 data/fetch_helm.py gpqa",
+      "bytes": 745692,
+      "check": "python3 data/fetch_helm.py gpqa --check",
+      "retrieved": "2026-11-17",
+      "sha256": "0cf666cc5617ff46ccdbdbcfb5ad3a7018dbd34664761328ad61d8662b55722a",
+      "source": "Stanford HELM public results bucket, https://storage.googleapis.com/crfm-helm-public, capabilities/benchmark_output/runs, releases v1.0.0 to v1.15.0, GPQA main, chain-of-thought correctness; 65 models, 446 questions",
+      "terms": "HELM states no licence for its per-question outputs, so only counts are stored: per model its accuracy, per pair of models its four right/wrong counts; no question, answer or per-question vector"
+    },
+    "model_errors_mmlu_pro.json": {
+      "build": "python3 data/fetch_helm.py mmlu_pro",
+      "bytes": 743204,
+      "check": "python3 data/fetch_helm.py mmlu_pro --check",
+      "retrieved": "2026-11-17",
+      "sha256": "11970058edb5704e899edfaee4c20adc7d094f190bb7aee9897bf1e1ed2359fc",
+      "source": "Stanford HELM public results bucket, https://storage.googleapis.com/crfm-helm-public, capabilities/benchmark_output/runs, releases v1.0.0 to v1.15.0, MMLU-Pro, chain-of-thought correctness; 64 models, 1000 questions",
+      "terms": "HELM states no licence for its per-question outputs, so only counts are stored: per model its accuracy, per pair of models its four right/wrong counts; no question, answer or per-question vector"
+    },
+    "rust_rfcs.json": {
+      "build": "python3 data/fetch_rust_rfcs.py",
+      "bytes": 125814,
+      "check": "python3 data/fetch_rust_rfcs.py --check",
+      "retrieved": "2026-11-29",
+      "sha256": "6dd80275fe254349e343449ba51b3b11c3c81e7d2b6634cf6efe3ef669d83a66",
+      "source": "GitHub REST API, https://api.github.com/repos/rust-lang/rfcs/issues (state all), the pull requests that are proposals; 1875 rows",
+      "terms": "public repository; only derived facts are stored: year, teams routed to, comment count, fate, days open; no number, title, text or person"
+    }
+  }
+}

@@ -1,6 +1,6 @@
-# Part 3: The Machine Gets the First Word
+# Part 3: The Machine Speaks Last
 
-Companion to [The Machine Gets the First Word](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/).
+Companion to [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/).
 The post states the argument; this page shows where each number comes from and how to change the inputs.
 Layer tags follow the blog: **Bound** (proof or source), **Fit** (reading or approximation), **Estimate**
 (simulation or measurement).
@@ -38,7 +38,7 @@ single advocate's public lead toward the design whatever its merit. The lead is 
 lock test, so a member follows an input only when its log-odds outweigh their own by more than the probing weight
 (Proposition 7).
 
-[`model/energy.py`](../model/energy.py) counts the human energy of a review (Proposition 8): `review_energy` computes,
+[`model/energy.py`](../model/energy.py) counts the human energy of a review (Proposition 9): `review_energy` computes,
 exactly, the meeting's mesh of settlements, the Residual Protocol's star against the machines' reference, and the
 machine heard first, by summing over the binomial holder counts and convolving the settlements across pieces;
 `settle_in_time` in `model/pipeline.py` is the window's Erlang survival, shared with Part 1's triviality. The
@@ -59,7 +59,7 @@ system does (T35, T36). Members weigh every input by its accuracy as if the inpu
   Machines settle what can be written and list what they cannot; each listed or added question goes to the holders
   of its fact, who answer alone with evidence of their own; only departures that could change the decision are
   settled; the decision is carried as recorded, and every answer has a named owner. Its departure rate is the health
-  gauge (F21).
+  gauge (F25).
 - **Bound. Definition 6 and Corollary 2.** Instruments from one source (one model, however prompted) err together;
   roles of one source heard first err, as their number grows, at Proposition 1's floor for that source. An
   instrument grounded in a check against the system (tests, telemetry, static analysis), whoever runs it, errs
@@ -73,23 +73,16 @@ system does (T35, T36). Members weigh every input by its accuracy as if the inpu
   order of speaking changes the verdict. Below capture, a blind vote ignores them and a sequence takes them as a head
   start of their log-odds in signals. With groups of unequal precision an input can capture some groups and not
   others; the members compare its log-odds with their own, so a group sharper than the input keeps its judgment.
-- **Bound. Proposition 8.** Mesh and star: settling every pair of a piece's opinion holders costs C(n,2) s^2
-  settlements in expectation, settling only departures from a reference n s d; the star is cheaper exactly when
-  d < (n - 1) s / 2, and deciding in time has probability at least 1 - expected owner-weeks / window.
 - **Estimate. Combining runs out (T40).** At the corner of Part 1's six levers, precision moves the review more than
-  correlation; a shared briefing that raises both keeps part of the gain, less as correlation rises (Proposition 5
+  correlation; a shared briefing that raises both keeps part of the gain, less as correlation rises (Proposition 6
   applied to people). Carrying the verdict unweakened and quieter gates add to it.
 - **Estimate. Routing and the blind-spot list (T41, T42).** Routed to holders of the fact, the protocol keeps worse
   designs about as rare as the unrouted protocol at a fraction of its settlements; routed at random it does not. A
   list blind to the flaw leaves the outcome to the questions holders add.
 - **Estimate. Amending into the win-set (T43).** Where a design fails late gates as it stands, the nearest version
   every gate prefers usually exists and keeps part of the design's advance, less as gates are added.
-- **Estimate. The binding constraint (T39).** One step of each budget at four operating points, in the manner of the
-  Constraint Sequence Framework: verification binds first, then the number of eyes on each piece, then grounded checks.
-- **Estimate. The unrouted protocol, computed (T39).** The review of a design whole or in 2, 4 or 8 pieces under the
-  meeting, the unrouted protocol and the machine heard first, exactly; F20 tests what the computation cannot reach.
-- **Fit. F20 to F23.** The residual surfaces unwritten facts, the departure rate shows capture, probes sharpen without
-  aligning, and holders find what the machines' list misses.
+- **Fit. F20 to F22.** The residual surfaces unwritten facts, probes sharpen without aligning, and holders find
+  what the machines' list misses; the departure rate's criterion, F25, is stated in Part 4.
 - **Estimate.** Reading whole and in parts, local and relational facts, swept (T29) and calibrated on six measured
   models (T32); agreement and difference mediation by speaking order, the window and triviality with faster settling
   (T30); debate before and after the vote, and single advocates (T31); critics and tuning (T33); the region of
@@ -100,6 +93,7 @@ system does (T35, T36). Members weigh every input by its accuracy as if the inpu
 
 | What | Value | Section |
 |---|---|---|
+| Right verdicts, instrument at 0.90: room alone, heard first, naive count, exact pool | 0.8207, 0.9000, 0.8654, 0.9214 | T59 |
 | Local fact, full window: whole, four parts | 0.6302, 0.8544 | T29 |
 | Relational fact, quarter window: whole, four parts, eight parts | 0.7061, 0.2878, 0.1507 | T29 |
 | Carried conclusions, team at 0.9 first and last (A+/A-) | 0.9002/0.0266, 0.5203/0.2714 | T30 |
@@ -117,11 +111,9 @@ system does (T35, T36). Members weigh every input by its accuracy as if the inpu
 | Debate first alone, partial capture: apart, agreement, reliability (A+/A-) | 0.6548/0.0559, 0.7994/0.0872, 0.6112/0.0457 | T34 |
 | Roles right 0.75, within-source 0.6: 9 and 41 roles wrong, floor | 0.2034, 0.1961; 0.1919 | T36 |
 | Leading instruments, worse adopted: independent, one family at 0.6 and 0.9 | 0.0199, 0.0454, 0.0640 | T35 |
-| Energy, reviewed whole: meeting and unrouted protocol (A+/A-, settlements) | 0.7386/0.2351, 4.20; 0.9739/0.3116, 0.30 | T39 |
-| Energy, four pieces: meeting and unrouted protocol (A+/A-, settlements) | 0.0001/0.0000, 134.40; 0.7866/0.0917, 3.39 | T39 |
+| Fifteen members wrong after a verdict right 0.9 of the time heard first, error 0.1 to 0.3 | 0.1008 to 0.1029 | T46 |
 | Six levers' corner; no correlation; precision 0.80 (A+/A-) | 0.7085/0.0698; 0.7294/0.0362; 0.8649/0.0187 | T40 |
 | Shared briefing to precision 0.80 at correlation 0.10, 0.30, 0.50 (gap change) | +0.2074, +0.1341, +0.0748 | T40 |
-| Unweakened verdict, quieter gates, both with precision 0.80 (A+/A-) | 0.7808/0.0811, 0.8256/0.0934, 0.9611/0.0260 | T40 |
 | Four pieces: two random holders, two holders of the fact (A+/A-, settlements) | 0.9261/0.3422, 0.80; 0.9261/0.1013, 0.80 | T41 |
 | Blind list: half listed; holders add three in four; every piece listed (A-) | 0.5380; 0.3305; 0.1013 | T42 |
 | One and four late gates: passes as it stands, amendable, advance kept | 0.5655, 0.9810, 0.570; 0.0955, 0.8648, 0.391 | T43 |
@@ -130,17 +122,13 @@ system does (T35, T36). Members weigh every input by its accuracy as if the inpu
 
 *What each instrument buys (T34). Blue is how often the review adopts a better design, red how often a worse one, and the dotted lines mark the meeting alone, 40% and 2%. Most instruments move both dots: a verified critic lifts better designs to 94% but lets worse ones through 14% of the time, and a contrarian critic blocks everything. Together, a model reading in parts, a debate heard first and a verified critic reach 94% against 2%.*
 
-![What the review does as the AI verdict heard first grows more accurate, against answers recorded first](../figures/capture.svg)
+![What the review does as the AI verdict heard first grows more accurate, against answers recorded first and the verdict pooled after them](../figures/capture.svg)
 
-*Who speaks first (Proposition 7, T37). Heard first, an AI verdict is ignored until it is surer than one reviewer, then everyone copies it, and the review becomes exactly as good as the AI: worse than the room between 70% and 82.1%, better above. With answers recorded first, the room keeps its 82.1% whatever the AI.*
-
-![Disagreements each kind of review must settle against what a quarter holds, and how often it decides right](../figures/energy.svg)
-
-*What the review costs (Proposition 8, T41). Each dot is a disagreement someone must settle, and each box holds one quarter. Split a design, and the meeting must settle every pair of opinions until it overflows the quarter and stalls at a coin flip. The Residual Protocol asks only the people who hold the facts: a dot or two, and it stays right.*
+*Who speaks first (Proposition 7, T37, T59). Heard first, an AI verdict is ignored by a blind vote until it is surer than one reviewer, though in a vote taken in order even a weaker one gives the first voice a head start (Corollary 3). Above one reviewer, everyone copies it, and the review becomes exactly as good as the AI: worse than the room between 70% and 82.1%, better above. With answers recorded first and the AI pooled after them at the room's true weight, the review does at least as well as both, and better wherever the AI carries information: 85.6% with an AI right 75% of the time, 92.1% with one right 90%.*
 
 ![Adoption of better and worse designs as instruments are added one at a time, for each way the groups combine](../figures/instruments.svg)
 
-*Instruments take over the meeting, one group at a time (T34). Without instruments, how the groups combine their views moves adoption of a better design from 40% to 79%. A debate heard first outweighs the two weaker groups but not the pilot team, so the rules still differ, 61% to 80%. The reader and the verified critic add evidence until it outweighs every member, and the three rules converge on 93% to 94% better against 2% worse.*
+*Instruments take over the meeting, one group at a time (T34). Without instruments, how the groups combine their views moves adoption of a better design from 40% to 79%. A debate heard first outweighs the two weaker groups but not the pilot team, so the rules still differ, 61% to 80%. The reader and the verified critic add evidence until it outweighs every member, and the three rules converge on 93% to 94% better against 2% worse. Every instrument here is heard before the vote, the protocol's fallback; with answers recorded first and the instrument pooled by the tally's exact likelihood, a review is right at least as often as either alone.*
 
 ![Chance a model uses the decisive fact, read whole or in parts, for a fact in one place and a fact across two passages](../figures/reading.svg)
 
@@ -154,15 +142,15 @@ system does (T35, T36). Members weigh every input by its accuracy as if the inpu
   design 27% of the time, against under 1% for weighted pooling.
 - **Dissent, with a debate or a critic.** A persuasive single advocate captures the review, which then adopts better
   and worse designs alike, 97% of the time.
-- **Human attention, routed.** In four pieces the meeting needs 134 settlements and almost never decides; routed to two
-  holders of each fact, the protocol needs 0.8 and adopts 93% of better designs against 10% of worse ones.
 - **Blind spots, with a machine's list.** Listing half the pieces at random leaves a worse design adopted 54% of the
   time; holders adding what the list missed carry the review.
+- **The verdict, pooled.** An instrument right 90% of the time, pooled with the room's recorded answers at their
+  true weight, makes the verdict right 92.1% of the time, against 90% heard first and 82.1% for the room alone.
 
 **When the advice reverses.** The advice of this post is to read designs in parts with models, pool blind judgments
-by reliability, and hear a debate first only when it beats the panel's majority. It reverses for a model whose recall
-does not depend on position, for groups whose evidence is equal, where weighting changes nothing, and for a debate
-measured as more accurate than the panel, which should speak first.
+by reliability, and pool a debate with the recorded answers, hearing it first only when pooling is not possible and
+it beats the panel's majority. It reverses for a model whose recall does not depend on position, and for groups whose
+evidence is equal, where weighting changes nothing.
 
 ## What you can vary
 

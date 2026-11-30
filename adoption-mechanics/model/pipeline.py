@@ -118,7 +118,8 @@ class Committee:
     signals. advocate_lead is a public lead toward the design,
     in signals, whatever its merit: a single advocate heard first (0: none). inputs is a tuple of SharedInput every
     member hears, drawn after the debate. family_rho is the latent correlation of the errors of two inputs from one
-    source, and cross_rho (at most family_rho) that of two inputs from different model sources."""
+    source, and cross_rho (at most family_rho) that of two inputs from different model sources. threshold_shift moves
+    every gate's adoption bar in committee_run, to compare voting orders each at its own bar."""
     members: int = 15
     precision: float = 0.7
     rho: float = 0.25
@@ -144,6 +145,7 @@ class Committee:
     inputs: tuple = ()
     family_rho: float = 0.0
     cross_rho: float = 0.0
+    threshold_shift: float = 0.0
 
 
 def _sq(a, b) -> float:
@@ -334,6 +336,57 @@ def settle_in_time(channels: int, window: float, mean_settle: float) -> float:
     return 1.0 - math.fsum(terms)
 
 
+def empirical_deadline(samples: list[float], bin_width: float, cap: float):
+    """The hard-deadline law for measured settlement times: a function (k, x) -> P(S_k <= x), the chance that k
+    settlements drawn independently from `samples` all finish within x. The samples are binned to `bin_width`
+    (rounded to the nearest bin) up to `cap`; mass beyond the cap never finishes. Convolution powers are cached."""
+    bins = int(cap / bin_width) + 1
+    pmf = [0.0] * bins
+    for v in samples:
+        i = int(round(v / bin_width))
+        if i < bins:
+            pmf[i] += 1.0 / len(samples)
+    powers = {0: [1.0] + [0.0] * (bins - 1), 1: pmf}
+
+    def power(k):
+        if k not in powers:
+            a, b = power(k - 1), pmf
+            nz = [j for j in range(bins) if b[j]]
+            out = [0.0] * bins
+            for i, ai in enumerate(a):
+                if ai:
+                    for j in nz:
+                        if i + j >= bins:
+                            break
+                        out[i + j] += ai * b[j]
+            powers[k] = out
+        return powers[k]
+
+    def law(k: int, x: float) -> float:
+        idx = min(int(x / bin_width + 1e-9), bins - 1)
+        return min(1.0, math.fsum(power(k)[:idx + 1]))
+    return law
+
+
+def laplace_exponential(mean_settle: float):
+    """The Laplace transform s -> E[exp(-s X)] of an exponential settlement time X of mean mean_settle: 1 / (1 + s
+    mean_settle)."""
+    return lambda s: 1.0 / (1.0 + s * mean_settle)
+
+
+def laplace_empirical(samples: list[float]):
+    """The Laplace transform s -> E[exp(-s X)] of a settlement time X drawn uniformly from measured `samples`."""
+    data = list(samples)
+    return lambda s: math.fsum(math.exp(-s * x) for x in data) / len(data)
+
+
+def patience_survival(channels: int, patience: float, laplace) -> float:
+    """The chance that `channels` disagreements, settled one at a time by one owner in independent times with
+    Laplace transform `laplace`, all settle before the review's patience runs out, when patience is exponential with
+    mean `patience` and independent of the settlements (Proposition 8): laplace(1 / patience) ** channels."""
+    return laplace(1.0 / patience) ** channels
+
+
 def window_survival(groups: int, window: float, mean_settle: float) -> float:
     """The chance a review consulting `groups` groups decides before its window closes, when one decision owner
     settles the groups' pairwise disagreements one at a time: groups (groups - 1) / 2 channels, each taking an
@@ -344,19 +397,24 @@ def window_survival(groups: int, window: float, mean_settle: float) -> float:
 
 def bikeshed(pieces: int, trials: int, seed: int, reviewers: int = 15, share_whole: float = 0.2,
              steepness: float = 0.75, accept: float = 0.9, window: float = 13.0,
-             mean_settle: float = 0.25) -> tuple[float, float, float]:
+             mean_settle: float = 0.25, law: str = 'deadline') -> tuple[float, float, float]:
     """The law of triviality, for a design reviewed as `pieces` pieces. Each of `reviewers` holds an opinion on a
     piece with chance min(0.95, share_whole * pieces ** steepness): a few experts on the whole design, more people
     as the pieces get simpler (steepness 0: the share does not change). Every pair of opinion holders on a piece
     must settle their disagreement, one at a time, each taking an exponential time of mean mean_settle, within the
-    window; every opinion holder accepts their piece with chance `accept`. Returns, averaged over trials drawn from
+    window; every opinion holder accepts their piece with chance `accept`. The window is a hard deadline when law is
+    'deadline' and memoryless patience of that mean when law is 'patience'. Returns, averaged over trials drawn from
     seed: (the chance the review decides in time, the chance every holder accepts every piece, the chance of both)."""
+    if law not in ('deadline', 'patience'):
+        raise ValueError("law must be 'deadline' or 'patience', got %r" % (law,))
+    clock = ((lambda n: settle_in_time(n, window, mean_settle)) if law == 'deadline'
+             else (lambda n: patience_survival(n, window, laplace_exponential(mean_settle))))
     share = min(0.95, share_whole * pieces ** steepness)
     rng = random.Random(seed)
     decides = accepted = both = 0.0
     for _ in range(trials):
         holders = [sum(rng.random() < share for _ in range(reviewers)) for _ in range(pieces)]
-        w = settle_in_time(sum(h * (h - 1) // 2 for h in holders), window, mean_settle)
+        w = clock(sum(h * (h - 1) // 2 for h in holders))
         a = accept ** sum(holders)
         decides += w
         accepted += a
@@ -474,7 +532,7 @@ def committee_run(c: Committee, trials: int, seed: int) -> float:
     verdict margin relayed through the layers and judged by every gate against the adopt threshold."""
     if not _spatial_pass(c):
         return 0.0
-    adopt = _adopt_threshold(c.c_switch, c.loss_aversion, c.discount)
+    adopt = _adopt_threshold(c.c_switch, c.loss_aversion, c.discount) + c.threshold_shift
     rng = random.Random(seed)
     keep = c.candor ** c.layers
     adopted = 0
@@ -483,6 +541,22 @@ def committee_run(c: Committee, trials: int, seed: int) -> float:
         if all(estimate + rng.gauss(0.0, c.gate_noise) > adopt for _ in c.gate_ideals):
             adopted += 1
     return adopted / trials
+
+
+BAR_SHIFTS = tuple(round(-0.60 + 0.05 * i, 2) for i in range(25))
+
+
+def bar_sweep(kw: dict, shifts=BAR_SHIFTS, trials: int = 10000, seed: int = 1) -> list[tuple[float, float, float]]:
+    """A review judged at every gate bar: for each shift of the adoption bar, (shift, adoption of a better design,
+    adoption of a worse one), with the committee given by the keyword arguments `kw` and common random numbers."""
+    return [(sh, committee_run(Committee(threshold_shift=sh, **kw), trials, seed),
+             committee_run(Committee(design_better=False, threshold_shift=sh, **kw), trials, seed)) for sh in shifts]
+
+
+def widest_gap(rows: list[tuple[float, float, float]]) -> tuple[float, float, float]:
+    """The row of a bar sweep at which adoption of a better design most exceeds adoption of a worse one: the review
+    at its own best bar."""
+    return max(rows, key=lambda r: r[1] - r[2])
 
 
 def frontier(points: list[tuple[float, float]]) -> list[int]:

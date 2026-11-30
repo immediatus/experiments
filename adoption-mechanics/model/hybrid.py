@@ -11,7 +11,7 @@ agent_predicts_crowd False, agents predict one half (no model of the crowd).
 
 The rule picks 1 when the actual share answering 1 exceeds the panel's mean prediction.
 
-dilution_limit and dilution_bound give the large-panel law of the unweighted threshold rule (Proposition 6 of the
+dilution_limit and dilution_bound give the large-panel law of the unweighted threshold rule (Proposition 5 of the
 series, common-mode dilution): with agents that carry no information about the local fact and share one latent
 factor, adoption of a worse design does not depend on the people at all, and the gap between the two worlds is
 bounded by a term that shrinks as the agents' correlation grows and as the informed people's share falls.
@@ -38,7 +38,9 @@ def panel_run(n_people: int, n_agents: int, people_private: float, agent_rho: fl
               agent_info: float = 0.0) -> dict[str, float]:
     """Probability that each rule picks the successor (answer 1) when the true answer is `truth`: the panel's
     majority (a tie keeps the incumbent), the surprisingly-popular rule, and a static threshold at the share the
-    incumbent world predicts (no predictions asked), and the majority of the people alone (a tie keeps the incumbent). With truth 1 these are adoption of a better design, A+;
+    incumbent world predicts (no predictions asked), and the majority of the people alone (a tie keeps the incumbent);
+    'people_threshold' and 'people_midpoint' judge the people alone by the panel's threshold and midpoint rules, each
+    at the people's own expected shares. With truth 1 these are adoption of a better design, A+;
     with truth 0, adoption of a worse one, A-. Informed people answer the truth; uninformed people answer 1 with
     probability UNINFORMED_YES; agents answer 1 with probability 1 - agent_error + agent_info * (truth - 1/2), so
     agent_info 0 is a blind spot they cannot see past and a positive agent_info is partial knowledge of the local
@@ -67,7 +69,9 @@ def panel_run(n_people: int, n_agents: int, people_private: float, agent_rho: fl
     else:
         other_given = {1: y0, 0: y0}
     rng = random.Random(seed)
-    maj = sp = thr = ppl = mid = 0
+    ppl0 = person_yes(0)
+    ppl_mid = (person_yes(0) + person_yes(1)) / 2.0
+    maj = sp = thr = ppl = mid = ppl_thr = ppl_mid_n = 0
     for _ in range(trials):
         votes, preds = [], []
         for _ in range(n_people):
@@ -87,12 +91,17 @@ def panel_run(n_people: int, n_agents: int, people_private: float, agent_rho: fl
                 preds.append(0.5)
         share = sum(votes) / n
         ppl += n_people > 0 and 2 * sum(votes[:n_people]) > n_people
+        if n_people:
+            own = sum(votes[:n_people]) / n_people
+            ppl_thr += own > ppl0
+            ppl_mid_n += own > ppl_mid
         maj += 2 * sum(votes) > n
         sp += surprisingly_popular(votes, preds) == 1
         thr += share > world0
         mid += share > midpoint
     return {'majority': maj / trials, 'surprisingly_popular': sp / trials, 'threshold': thr / trials,
-            'people': ppl / trials, 'midpoint': mid / trials}
+            'people': ppl / trials, 'midpoint': mid / trials, 'people_threshold': ppl_thr / trials,
+            'people_midpoint': ppl_mid_n / trials}
 
 
 def _limit_check(agent_yes: float, rho: float, people_ratio: float, informed: float) -> None:
@@ -104,7 +113,19 @@ def _limit_check(agent_yes: float, rho: float, people_ratio: float, informed: fl
         raise ValueError('need people_ratio >= 0 and informed in [0, 1], got %r, %r' % (people_ratio, informed))
 
 
-def dilution_limit(agent_yes: float, rho: float, people_ratio: float, informed: float) -> tuple[float, float]:
+def _cuts(agent_yes: float, people_ratio: float, informed: float, rule: str) -> tuple[float, float]:
+    """The agents' share each world must beat: world0 pegs the panel's threshold at the share the incumbent world
+    predicts, so the people cancel there; midpoint puts it halfway between the worlds' expected shares."""
+    if rule == 'world0':
+        return agent_yes - people_ratio * informed, agent_yes
+    if rule == 'midpoint':
+        half = people_ratio * informed / 2.0
+        return agent_yes - half, agent_yes + half
+    raise ValueError("rule must be 'world0' or 'midpoint', got %r" % (rule,))
+
+
+def dilution_limit(agent_yes: float, rho: float, people_ratio: float, informed: float,
+                   rule: str = 'world0') -> tuple[float, float]:
     """The large-panel limit of the threshold rule of panel_run: (A+, A-), adoption of the successor when it is
     better and when it is worse, as the numbers of agents and people grow with people_ratio people per agent. Agents
     answer 1 with probability agent_yes in either world, errors correlated at rho in (0, 1) by the one-factor model,
@@ -113,21 +134,28 @@ def dilution_limit(agent_yes: float, rho: float, people_ratio: float, informed: 
     world predicts. Given the shared factor g the agents' share tends to a(g) = Phi((sqrt(rho) g + Phi^-1(agent_yes))
     / sqrt(1 - rho)) and the people's share to its mean, so the rule adopts in world w exactly when a(g) exceeds
     c_w = agent_yes - people_ratio * informed * w, which has probability Phi((Phi^-1(agent_yes) - sqrt(1 - rho)
-    Phi^-1(c_w)) / sqrt(rho)), and 1 when c_w <= 0."""
+    Phi^-1(c_w)) / sqrt(rho)), and 1 when c_w <= 0. With rule 'midpoint' the threshold sits halfway between the two
+    worlds' expected shares, so c_w = agent_yes + people_ratio * informed * (1/2 - w), and adoption is 0 when
+    c_w >= 1 (Proposition 5 (iv))."""
     _limit_check(agent_yes, rho, people_ratio, informed)
     tau, a, b = _N.inv_cdf(agent_yes), math.sqrt(rho), math.sqrt(1.0 - rho)
 
     def adopt(c):
-        return 1.0 if c <= 0.0 else _N.cdf((tau - b * _N.inv_cdf(c)) / a)
-    return adopt(agent_yes - people_ratio * informed), adopt(agent_yes)
+        if c <= 0.0:
+            return 1.0
+        if c >= 1.0:
+            return 0.0
+        return _N.cdf((tau - b * _N.inv_cdf(c)) / a)
+    c_plus, c_minus = _cuts(agent_yes, people_ratio, informed, rule)
+    return adopt(c_plus), adopt(c_minus)
 
 
-def dilution_bound(agent_yes: float, rho: float, people_ratio: float, informed: float) -> float:
+def dilution_bound(agent_yes: float, rho: float, people_ratio: float, informed: float, rule: str = 'world0') -> float:
     """An upper bound on A+ - A- from dilution_limit, by the mean value theorem with the normal density at most
     1/sqrt(2 pi): sqrt((1 - rho) / (2 pi rho)) (Phi^-1(agent_yes) - Phi^-1(c_+)), with c_+ = agent_yes - people_ratio
     * informed, and 1 when c_+ <= 0. It shrinks as rho grows and as the informed people's weight falls."""
     _limit_check(agent_yes, rho, people_ratio, informed)
-    c = agent_yes - people_ratio * informed
-    if c <= 0.0:
+    c_plus, c_minus = _cuts(agent_yes, people_ratio, informed, rule)
+    if c_plus <= 0.0 or c_minus >= 1.0:
         return 1.0
-    return math.sqrt((1.0 - rho) / (2.0 * math.pi * rho)) * (_N.inv_cdf(agent_yes) - _N.inv_cdf(c))
+    return math.sqrt((1.0 - rho) / (2.0 * math.pi * rho)) * (_N.inv_cdf(c_minus) - _N.inv_cdf(c_plus))

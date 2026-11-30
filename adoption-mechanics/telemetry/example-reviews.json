@@ -1,0 +1,293 @@
+{
+  "_note": "Synthetic records that show the format; they are not data and test nothing about the series.",
+  "schema": "adoption-mechanics/review-record/v1",
+  "reviews": [
+    {
+      "id": "ADR-0101",
+      "title": "Move session state to the shared cache",
+      "date": "2026-09-02",
+      "madr": "docs/decisions/0101-session-cache.md",
+      "adopted": true,
+      "order": "blind",
+      "anonymous": false,
+      "members": [
+        {
+          "id": "r1",
+          "kind": "person",
+          "senior": true,
+          "endorsed_incumbent": true
+        },
+        {
+          "id": "r2",
+          "kind": "person"
+        },
+        {
+          "id": "r3",
+          "kind": "person"
+        },
+        {
+          "id": "critic",
+          "kind": "agent",
+          "gen_ai": {
+            "provider.name": "example-provider",
+            "request.model": "example-model-1",
+            "agent.name": "design-critic",
+            "agent.version": "2026-11"
+          }
+        }
+      ],
+      "verdicts": [
+        {
+          "member": "r1",
+          "verdict": "reject",
+          "phase": "blind",
+          "position": null
+        },
+        {
+          "member": "r2",
+          "verdict": "adopt",
+          "phase": "blind",
+          "position": null
+        },
+        {
+          "member": "r3",
+          "verdict": "adopt",
+          "phase": "blind",
+          "position": null
+        },
+        {
+          "member": "critic",
+          "verdict": "adopt",
+          "phase": "blind",
+          "position": null
+        }
+      ],
+      "reference": {
+        "source": "model",
+        "verdict": "adopt",
+        "heard": "after",
+        "gen_ai": {
+          "provider.name": "example-provider",
+          "request.model": "example-model-1"
+        }
+      },
+      "listed": [
+        "eviction",
+        "failover"
+      ],
+      "added": [
+        "session migration"
+      ],
+      "flaw": null,
+      "settlements": [
+        {
+          "between": [
+            "r1",
+            "reference"
+          ],
+          "minutes": 25
+        }
+      ],
+      "budget_minutes": 90,
+      "outcome": {
+        "design": "better",
+        "judged_by": "canary",
+        "date": "2026-10-15"
+      },
+      "disagreements": 1,
+      "ended": "decided"
+    },
+    {
+      "id": "ADR-0102",
+      "title": "Retry storage writes in the client",
+      "date": "2026-09-16",
+      "adopted": true,
+      "order": "sequential",
+      "anonymous": false,
+      "members": [
+        {
+          "id": "r1",
+          "kind": "person",
+          "senior": true,
+          "endorsed_incumbent": true
+        },
+        {
+          "id": "r2",
+          "kind": "person"
+        },
+        {
+          "id": "r3",
+          "kind": "person"
+        }
+      ],
+      "verdicts": [
+        {
+          "member": "r2",
+          "verdict": "adopt",
+          "phase": "open",
+          "position": 1
+        },
+        {
+          "member": "r1",
+          "verdict": "adopt",
+          "phase": "open",
+          "position": 2
+        },
+        {
+          "member": "r3",
+          "verdict": "adopt",
+          "phase": "open",
+          "position": 3
+        }
+      ],
+      "listed": [
+        "backoff"
+      ],
+      "added": [],
+      "flaw": "idempotency",
+      "settlements": [],
+      "budget_minutes": 60,
+      "outcome": {
+        "design": "worse",
+        "judged_by": "incident",
+        "date": "2026-10-30"
+      },
+      "disagreements": 0,
+      "ended": "decided"
+    },
+    {
+      "id": "ADR-0103",
+      "title": "Split the scheduler queue by priority",
+      "date": "2026-10-07",
+      "adopted": false,
+      "order": "blind",
+      "anonymous": true,
+      "members": [
+        {
+          "id": "r1",
+          "kind": "person",
+          "senior": true,
+          "endorsed_incumbent": true
+        },
+        {
+          "id": "r2",
+          "kind": "person"
+        },
+        {
+          "id": "r4",
+          "kind": "person"
+        }
+      ],
+      "verdicts": [
+        {
+          "member": "r1",
+          "verdict": "adopt",
+          "phase": "blind",
+          "position": null
+        },
+        {
+          "member": "r2",
+          "verdict": "reject",
+          "phase": "blind",
+          "position": null
+        },
+        {
+          "member": "r4",
+          "verdict": "reject",
+          "phase": "blind",
+          "position": null
+        }
+      ],
+      "reference": {
+        "source": "model",
+        "verdict": "reject",
+        "heard": "after",
+        "gen_ai": {
+          "provider.name": "example-provider",
+          "request.model": "example-model-1"
+        }
+      },
+      "listed": [
+        "fairness"
+      ],
+      "added": [
+        "starvation of batch jobs"
+      ],
+      "flaw": "starvation of batch jobs",
+      "settlements": [
+        {
+          "between": [
+            "r1",
+            "reference"
+          ],
+          "minutes": 40
+        },
+        {
+          "between": [
+            "r4",
+            "reference"
+          ],
+          "minutes": 30
+        }
+      ],
+      "budget_minutes": 60,
+      "outcome": {
+        "design": "worse",
+        "judged_by": "re-rating",
+        "date": "2026-11-10"
+      },
+      "disagreements": 3,
+      "ended": "stalled"
+    },
+    {
+      "id": "ADR-0104",
+      "title": "Adopt the new admission controller",
+      "date": "2026-10-21",
+      "adopted": false,
+      "order": "sequential",
+      "anonymous": true,
+      "members": [
+        {
+          "id": "r1",
+          "kind": "person",
+          "senior": true,
+          "endorsed_incumbent": true
+        },
+        {
+          "id": "r3",
+          "kind": "person"
+        },
+        {
+          "id": "r4",
+          "kind": "person"
+        }
+      ],
+      "verdicts": [
+        {
+          "member": "r1",
+          "verdict": "reject",
+          "phase": "open",
+          "position": 1
+        },
+        {
+          "member": "r3",
+          "verdict": "reject",
+          "phase": "open",
+          "position": 2
+        },
+        {
+          "member": "r4",
+          "verdict": "adopt",
+          "phase": "open",
+          "position": 3
+        }
+      ],
+      "outcome": {
+        "design": "unknown",
+        "judged_by": "pending"
+      },
+      "disagreements": 2,
+      "ended": "decided"
+    }
+  ]
+}

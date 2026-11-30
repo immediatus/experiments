@@ -18,6 +18,7 @@ from actuator import win_set_nonempty
 from pipeline import (
     Committee,
     adoption_probability,
+    bar_sweep,
     bikeshed,
     committee_run,
     frontier,
@@ -31,11 +32,13 @@ from pipeline import (
     stage_fates,
     verdict_margin,
     veto_crowding,
+    widest_gap,
     window_survival,
 )
 
 
 class Ledger(unittest.TestCase):
+    """Product; zero stage makes every other lever worthless; log odds ledger sums to total."""
 
     def test_product(self):
         self.assertAlmostEqual(adoption_probability({'a': 0.5, 'b': 0.4}), 0.2)
@@ -50,6 +53,17 @@ class Ledger(unittest.TestCase):
 
 
 class Committees(unittest.TestCase):
+    """Hand off information falls as a to the 2d; room local correlation drives rooms apart; room local share
+    cannot exceed rho; verdict margin is a share of endorsements; one group is the one room review; groups that
+    decide apart favor less often; a better informed group helps; stage fates partition every design; status quo
+    in hull kills at the approvals; one group needs no reconciling; more groups close the window; window matches a
+    simulation of serial settling; no carry is the review without influence; carried conclusions make groups
+    agree; no extra vetoes leave the case unchanged; late gates keep the running gates and add the extra; veto
+    crowding counts the late gates it draws; more vetoes trap the status quo; bikeshed whole design is the closed
+    form; decomposing a design stalls it; the paradox needs opinions to spread; traces are the reviews stage fates
+    counts; a trace shows every vote and check; a trace names the approvers who veto on priorities; partitions
+    diverge; status quo in hull blocks everything; early silence costs more with cascades; interaction positive
+    when evidence is clear or correlated."""
 
     def test_hand_off_information_falls_as_a_to_the_2d(self):
         for a, d in [(0.8, 1), (0.8, 3), (0.6, 2)]:
@@ -218,6 +232,7 @@ class Committees(unittest.TestCase):
 
 
 class WrongDesigns(unittest.TestCase):
+    """Wrong design adopted less often; cascades raise false adoption."""
 
     def test_wrong_design_adopted_less_often(self):
         good = committee_run(Committee(), 20000, 1)
@@ -231,6 +246,7 @@ class WrongDesigns(unittest.TestCase):
 
 
 class Frontier(unittest.TestCase):
+    """Undominated points."""
 
     def test_undominated_points(self):
         pts = [(0.7, 0.2), (0.6, 0.1), (0.65, 0.25), (0.8, 0.3), (0.6, 0.1)]
@@ -238,6 +254,8 @@ class Frontier(unittest.TestCase):
 
 
 class Asymmetries(unittest.TestCase):
+    """Sharper rejection lowers false adoption; precision worse ignored for a better design; resisting a
+    favourable lead lowers adoption."""
 
     def test_sharper_rejection_lowers_false_adoption(self):
         base = committee_run(Committee(design_better=False), 20000, 1)
@@ -255,3 +273,27 @@ class Asymmetries(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ThresholdShift(unittest.TestCase):
+    """Gates whose adoption bar is moved by threshold_shift, to compare voting orders at their own best bars."""
+
+    def test_zero_shift_changes_nothing(self):
+        base = Committee(first_speaker_silent=True)
+        self.assertEqual(committee_run(base, 3000, 4), committee_run(Committee(first_speaker_silent=True, threshold_shift=0.0), 3000, 4))
+
+    def test_bar_sweep_gives_both_adoptions_at_every_shift(self):
+        kw = dict(first_speaker_silent=True, cascades=False)
+        rows = bar_sweep(kw, (-0.2, 0.0), trials=3000, seed=4)
+        self.assertEqual([r[0] for r in rows], [-0.2, 0.0])
+        self.assertEqual(rows[1][1], committee_run(Committee(**kw), 3000, 4))
+        self.assertEqual(rows[1][2], committee_run(Committee(design_better=False, **kw), 3000, 4))
+
+    def test_widest_gap_picks_the_largest_difference(self):
+        self.assertEqual(widest_gap([(-0.1, 0.8, 0.3), (0.0, 0.7, 0.1), (0.1, 0.5, 0.05)]), (0.0, 0.7, 0.1))
+
+    def test_a_lower_bar_adopts_more(self):
+        low = committee_run(Committee(first_speaker_silent=True, cascades=False, threshold_shift=-0.2), 3000, 4)
+        same = committee_run(Committee(first_speaker_silent=True, cascades=False), 3000, 4)
+        self.assertGreater(low, same)
+

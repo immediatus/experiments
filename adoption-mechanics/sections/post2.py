@@ -1,24 +1,25 @@
-"""Sections of Post 2, scaling to agents and the blueprint: T11 to T21, T24, T25, T38; and the calibration of Post 1: T22,
-T23."""
+"""Sections of Post 2, scaling to agents and the blueprint: T11 to T21, T24, T25, T38; the calibration of Post 1: T22,
+T23; the write-back across cohorts, with selection: T51; Proposition 5 under one rule for people and panel: T55; and the residual among pairs from different providers: T57."""
 import functools
 import math
-import os
 import random
 from statistics import median
 
 from calibration import committee_reliability, disagreement, error_correlation, panel_agreement, precision_from_icc, shared_from_disagreement
 from cascades import cascade_share, public_lead
 from correlation import load_counts, mantel_haenszel, phi_from_counts, tetrachoric_from_counts
+from datafiles import path as datafile
 from hybrid import dilution_bound, dilution_limit, panel_run
 from irt import null_within_odds
 from pipeline import Committee, committee_run, frontier
 from sensors import error_floor, latent_votes, majority_error
 from upgrade import critical_elasticity, upgrade_improves, upgrade_margin
+from writeback import cohort_learning, naive_limit, pilot_threshold, selected_fixed_points
 
 TRIALS = 20000
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'model_errors.json')
-DATA_GPQA = os.path.join(os.path.dirname(DATA), 'model_errors_gpqa.json')
-DATA_PRO = os.path.join(os.path.dirname(DATA), 'model_errors_mmlu_pro.json')
+DATA = datafile('model_errors.json')
+DATA_GPQA = datafile('model_errors_gpqa.json')
+DATA_PRO = datafile('model_errors_mmlu_pro.json')
 
 
 @functools.lru_cache(maxsize=None)
@@ -415,7 +416,7 @@ def t25():
 
 
 def t38():
-    print('T38 common-mode dilution (Proposition 6): the threshold rule of T15, adopting when the panel\'s share for the '
+    print('T38 common-mode dilution (Proposition 5): the threshold rule of T15, adopting when the panel\'s share for the '
           'successor exceeds the share the incumbent world predicts, with agents answering the successor 0.3 of the time '
           'whatever the truth, correlated at agent rho, and people of whom 40% hold the local fact; the large-panel limit '
           'of A+ and A- and the bound on their gap, against the simulated rule with 20 agents and 5 people (T15) and with '
@@ -429,3 +430,80 @@ def t38():
             print('  %.1f | %.2f | %.4f %.4f | %.4f | %.4f | %.4f %.4f | %.4f %.4f'
                   % (rho, ratio, plus, minus, plus - minus, dilution_bound(0.3, rho, ratio, 0.4), small[0], small[1],
                      large[0], large[1]))
+
+
+def t51():
+    print('T51 the write-back across cohorts, with selection (Proposition 4 (iii)): every design records a reason '
+          '(faithfulness phi, true driver +1, stories biased at -0.8), and only adopted designs record telemetry; the '
+          'belief is the mean of all records; a review adopts when the belief plus review noise of deviation `spread` '
+          'is positive, and a share of designs runs as a reversible pilot regardless. Rows: phi | naive limit | pilot '
+          'threshold | pilots | spread | steady beliefs (s stable, u unstable); then 500 organizations, 40 cohorts of '
+          '20 designs, noise 0.3, starting from a belief of -0.3 or +0.3 worth 20 records: phi | pilots | spread | '
+          'start | share ending with a belief below zero | mean adoption in the last cohort; seed 1')
+    for phi in (0.26, 0.39, 0.5):
+        for pilots in (0.0, 0.1, 0.2, 0.4):
+            for spread in (0.05, 0.5):
+                pts = selected_fixed_points(phi, 1.0, -0.8, pilots, spread)
+                print('  %.2f | %+.4f | %.4f | %.2f | %.2f | %s' % (
+                    phi, naive_limit(phi, 1.0, -0.8), pilot_threshold(phi, 1.0, -0.8), pilots, spread,
+                    ' '.join('%+.4f%s' % (b, 's' if ok else 'u') for b, ok in pts)))
+    seed = 1
+    for pilots in (0.0, 0.1, 0.2, 0.4):
+        for spread in (0.05, 0.5):
+            for start in (-0.3, 0.3):
+                wrong, adopt = 0, 0.0
+                for _ in range(500):
+                    b, a = cohort_learning(40, 20, 0.26, 1.0, -0.8, pilots, spread, 0.3, start, 20, seed)
+                    seed += 1
+                    wrong += b < 0.0
+                    adopt += a
+                print('  0.26 | %.2f | %.2f | %+.1f | %.4f | %.4f' % (pilots, spread, start, wrong / 500, adopt / 500))
+
+
+def t55():
+    print('T55 the mixed panel of T21 judged by one rule throughout: five people, two in five informed, alone and with '
+          'twenty blind-spotted agents (agents favor the successor 0.3 of the time in both worlds), each rule applied '
+          'to the people alone at their own expected shares and to the whole panel: majority; a threshold at the share '
+          'expected when the successor is worse (world0, Proposition 5 (i)); a threshold halfway between the two '
+          'worlds\' expected shares (midpoint, Proposition 5 (iv)). Rows: rule | agents\' correlation | people alone A+ | '
+          'A- | panel A+ | A- | large-panel limit A+ | A- | its bound on the gap; 8,000 trials, seed 3')
+    keys = (('majority', 'people', 'majority'), ('world0', 'people_threshold', 'threshold'),
+            ('midpoint', 'people_midpoint', 'midpoint'))
+    for rho in (0.3, 0.6):
+        yes = panel_run(5, 20, 0.4, rho, True, 8000, 3, truth=1)
+        no = panel_run(5, 20, 0.4, rho, True, 8000, 3, truth=0)
+        for rule, alone, panel in keys:
+            if rule == 'majority':
+                limit = '- | - | -'
+            else:
+                plus, minus = dilution_limit(0.3, rho, 0.25, 0.4, rule=rule)
+                limit = '%.4f | %.4f | %.4f' % (plus, minus, dilution_bound(0.3, rho, 0.25, 0.4, rule=rule))
+            print('  %s | %.1f | %.4f | %.4f | %.4f | %.4f | %s'
+                  % (rule, rho, yes[alone], no[alone], yes[panel], no[panel], limit))
+
+
+def _provider(model: str) -> str:
+    """The provider prefix of a HELM model name: the part before the first '_' or '/'."""
+    for sep in ('/', '_'):
+        if sep in model:
+            return model.split(sep, 1)[0]
+    return model
+
+
+def t57():
+    print('T57 the strongest fifth\'s within-difficulty residual, split by provider: the pairs of each benchmark sorted '
+          'by mean accuracy and cut into fifths as in T13 and T19, and the strongest fifth split into pairs from one '
+          'provider and pairs from two (provider: the prefix of the HELM model name). Rows: benchmark | pairs in the '
+          'strongest fifth | median within-difficulty odds ratio (10 strata) | pairs from different providers | their '
+          'median | pairs from one provider | their median')
+    for label, path in (('MMLU', DATA), ('GPQA', DATA_GPQA), ('MMLU-Pro', DATA_PRO)):
+        _, acc, pairs = _pairs(path)
+        rows = sorted(((acc[x[0]] + acc[x[1]]) / 2, x[0], x[1], x[5]) for x in pairs)
+        q = len(rows) // 5
+        top = rows[4 * q:]
+        cross = [r[3] for r in top if _provider(r[1]) != _provider(r[2])]
+        same = [r[3] for r in top if _provider(r[1]) == _provider(r[2])]
+        print('  %s | %d | %.2f | %d | %.2f | %d | %s' % (label, len(top), median(r[3] for r in top), len(cross),
+                                                          median(cross), len(same),
+                                                          '%.2f' % median(same) if same else '-'))
+

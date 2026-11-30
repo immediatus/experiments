@@ -9,6 +9,9 @@ Three ways to run the review:
 
 - 'meeting', Part 1's mesh: every pair of holders of a piece settles its disagreement, h(h - 1)/2 settlements for h
   holders, and every holder's objection is a veto. This reproduces Part 1's triviality exactly.
+- 'dispute', the same meeting settling only the pairs of holders who disagree, one accepting and one rejecting the
+  piece, o(h - o) settlements when o of h holders reject; every objection is still a veto. It separates what the
+  mesh costs by counting every pair from what it costs by its shape.
 - 'residual', a star: the machines' consensus is a reference recorded after the people judge alone. A holder who
   agrees with it costs nothing; each holder who departs from it is one settlement, against the reference. A disputed
   piece is resolved to the truth with chance `verify` (people checking against the design and the running system).
@@ -25,18 +28,24 @@ across pieces, so that the shared window is evaluated on the exact total.
 """
 import math
 
-from pipeline import settle_in_time
+from pipeline import laplace_exponential, patience_survival, settle_in_time
 
-PROTOCOLS = ('meeting', 'residual', 'machine', 'protocol')
+PROTOCOLS = ('meeting', 'dispute', 'residual', 'machine', 'protocol')
 SHARE_CAP = 0.95   # the most of the reviewers who hold an opinion on a piece, as in Part 1's triviality
 
 
-def expected_settlements(n: int, share: float, depart: float | None = None) -> float:
+def expected_settlements(n: int, share: float, depart: float | None = None, pairs: str = 'all',
+                         accept: float = 0.9) -> float:
     """The expected settlements one piece costs when each of n people holds an opinion on it with chance `share`:
-    the mesh's C(n, 2) share^2 when every pair of holders settles (depart None), or the star's n share depart when
-    only holders who depart from a reference, each with chance `depart`, settle once against it."""
+    the mesh's C(n, 2) share^2 when every pair of holders settles (depart None, pairs 'all'); C(n, 2) share^2
+    2 accept (1 - accept) when only pairs that disagree settle, each holder accepting with chance `accept` (pairs
+    'disagreeing'); or the star's n share depart when only holders who depart from a reference, each with chance
+    `depart`, settle once against it."""
+    if pairs not in ('all', 'disagreeing'):
+        raise ValueError("pairs must be 'all' or 'disagreeing', got %r" % (pairs,))
     if depart is None:
-        return n * (n - 1) / 2.0 * share * share
+        mesh = n * (n - 1) / 2.0 * share * share
+        return mesh if pairs == 'all' else mesh * 2.0 * accept * (1.0 - accept)
     return n * share * depart
 
 
@@ -71,6 +80,9 @@ def _piece(protocol: str, flawed: bool, n: int, share: float, accept: float, cat
         if protocol == 'meeting':
             out.append((h * (h - 1) // 2, ph, (1.0 - says_no) ** h))
             continue
+        if protocol == 'dispute':
+            out.extend((o * (h - o), ph * _binom(h, o, says_no), 1.0 if o == 0 else 0.0) for o in range(h + 1))
+            continue
         for o in range(h + 1):
             po = ph * _binom(h, o, says_no)
             if not flawed:
@@ -95,13 +107,17 @@ def _convolve(dist: dict[int, float], piece: list[tuple[int, float, float]], wei
 def review_energy(pieces: int, protocol: str, better: bool, reviewers: int = 15, share_whole: float = 0.2,
                   steepness: float = 0.75, accept: float = 0.9, window: float = 13.0, mean_settle: float = 0.25,
                   catch: float = 0.4, verify: float = 0.9, machine_catch: float = 0.0, route: int | None = None,
-                  lists: float = 1.0, adds: float = 0.0) -> dict[str, float]:
+                  lists: float = 1.0, adds: float = 0.0, law: str = 'deadline') -> dict[str, float]:
     """The review of a better design (better True) or a worse one with one flawed piece, under `protocol`
-    ('meeting', 'residual' or 'machine'). Returns exact values: 'adopted', the chance the review decides in time and
+    ('meeting', 'dispute', 'residual', 'machine' or 'protocol'). Returns exact values: 'adopted', the chance the review decides in time and
     accepts every piece; 'in_time', the chance it settles every disagreement within the window; 'settlements', the
     expected number of settlements, the human energy; 'weeks', the owner-time they take, settlements * mean_settle.
     Defaults are Part 1's triviality constants, Part 2's informed share (catch) and Part 3's verified share (verify).
-    route, lists and adds shape 'protocol' (route also routes 'meeting' and 'residual'): see the module notes."""
+    route, lists and adds shape 'protocol' (route also routes 'meeting' and 'residual'): see the module notes. The
+    window is a hard deadline when law is 'deadline' and memoryless patience of that mean when law is 'patience'
+    (Proposition 8)."""
+    if law not in ('deadline', 'patience'):
+        raise ValueError("law must be 'deadline' or 'patience', got %r" % (law,))
     if protocol not in PROTOCOLS:
         raise ValueError('protocol must be one of %s, got %r' % (', '.join(PROTOCOLS), protocol))
     if not (0.0 <= lists <= 1.0 and 0.0 <= adds <= 1.0):
@@ -116,7 +132,9 @@ def review_energy(pieces: int, protocol: str, better: bool, reviewers: int = 15,
     for piece in outcomes:
         adopted_by = _convolve(adopted_by, piece, True)
         timed_by = _convolve(timed_by, piece, False)
-    adopted = math.fsum(w * settle_in_time(k, window, mean_settle) for k, w in adopted_by.items())
-    in_time = math.fsum(w * settle_in_time(k, window, mean_settle) for k, w in timed_by.items())
+    clock = ((lambda k: settle_in_time(k, window, mean_settle)) if law == 'deadline'
+             else (lambda k: patience_survival(k, window, laplace_exponential(mean_settle))))
+    adopted = math.fsum(w * clock(k) for k, w in adopted_by.items())
+    in_time = math.fsum(w * clock(k) for k, w in timed_by.items())
     settlements = math.fsum(k * p for piece in outcomes for k, p, _ in piece)
     return {'adopted': adopted, 'in_time': in_time, 'settlements': settlements, 'weeks': settlements * mean_settle}

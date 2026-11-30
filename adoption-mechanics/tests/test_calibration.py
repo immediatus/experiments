@@ -10,6 +10,7 @@ from calibration import committee_reliability, disagreement, error_correlation, 
 
 
 class Precision(unittest.TestCase):
+    """Limits; meta analytic reliability gives seventy percent."""
 
     def test_limits(self):
         self.assertAlmostEqual(precision_from_icc(0.0), 0.5)
@@ -20,6 +21,8 @@ class Precision(unittest.TestCase):
 
 
 class Committees(unittest.TestCase):
+    """Spearman brown without shared error; shared error lowers reliability; disagreement falls with reliability;
+    shared component round trip."""
 
     def test_spearman_brown_without_shared_error(self):
         self.assertAlmostEqual(committee_reliability(0.34, 4), 4 * 0.34 / (1 + 3 * 0.34))
@@ -37,6 +40,7 @@ class Committees(unittest.TestCase):
 
 
 class ErrorsAndPanels(unittest.TestCase):
+    """Error correlation rises with shared error; sequence raises within and lowers between agreement."""
 
     def test_error_correlation_rises_with_shared_error(self):
         self.assertGreater(error_correlation(0.34, 0.14, 40000, 2), error_correlation(0.34, 0.0, 40000, 2) + 0.1)

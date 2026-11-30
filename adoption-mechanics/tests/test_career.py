@@ -16,6 +16,8 @@ from career import speaks, voice_margin
 
 
 class Plane(unittest.TestCase):
+    """Uncertain junior stays silent; confident senior contradicts; incumbent author defends; zero horizon removes
+    reputation but not conformity; agreeing with consensus is always voiced."""
 
     def test_uncertain_junior_stays_silent(self):
         self.assertFalse(speaks(True, kappa=0.1, endorsed_incumbent=False, delta=0.7, gamma=0.6))
@@ -35,6 +37,7 @@ class Plane(unittest.TestCase):
 
 
 class Direction(unittest.TestCase):
+    """Endorser defends incumbent; no endorsement direction free."""
 
     def test_endorser_defends_incumbent(self):
         toward = voice_margin(0.9, True, 0.9, 0.15, toward_successor=True)

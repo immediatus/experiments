@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adoption-mechanics/review-record/v1",
+  "title": "Review record",
+  "description": "One file of design-review records for the Adoption Mechanics falsification criteria. Validated field by field by telemetry/score.py, standard library only; this schema states the same rules for other tools.",
+  "type": "object",
+  "required": [
+    "reviews"
+  ],
+  "properties": {
+    "schema": {
+      "const": "adoption-mechanics/review-record/v1"
+    },
+    "_note": {
+      "type": "string"
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "date",
+          "adopted",
+          "order",
+          "members",
+          "verdicts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The decision record id, as in a MADR file name"
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "madr": {
+            "type": "string",
+            "description": "Path or link to the decision record (MADR), optional"
+          },
+          "adopted": {
+            "type": "boolean"
+          },
+          "order": {
+            "enum": [
+              "blind",
+              "sequential"
+            ],
+            "description": "blind: verdicts given before any is heard; sequential: given in turn, each hearing the earlier ones"
+          },
+          "anonymous": {
+            "type": "boolean",
+            "description": "Whether dissent could be given without a name"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "A pseudonym stable across reviews; never a name"
+                },
+                "kind": {
+                  "enum": [
+                    "person",
+                    "agent"
+                  ]
+                },
+                "senior": {
+                  "type": "boolean"
+                },
+                "endorsed_incumbent": {
+                  "type": "boolean"
+                },
+                "gate": {
+                  "type": "boolean",
+                  "description": "Holds a veto"
+                },
+                "gen_ai": {
+                  "type": "object",
+                  "description": "Agent identity in OpenTelemetry GenAI semantic-convention names (Development status).",
+                  "properties": {
+                    "provider.name": {
+                      "type": "string"
+                    },
+                    "request.model": {
+                      "type": "string"
+                    },
+                    "agent.name": {
+                      "type": "string"
+                    },
+                    "agent.version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "verdicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "member",
+                "verdict"
+              ],
+              "properties": {
+                "member": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "enum": [
+                    "adopt",
+                    "reject"
+                  ]
+                },
+                "phase": {
+                  "enum": [
+                    "blind",
+                    "open"
+                  ]
+                },
+                "position": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Order spoken, 1 first; null when blind"
+                }
+              }
+            }
+          },
+          "reference": {
+            "type": "object",
+            "required": [
+              "source",
+              "verdict",
+              "heard"
+            ],
+            "properties": {
+              "source": {
+                "enum": [
+                  "model",
+                  "debate",
+                  "advocate",
+                  "mediator",
+                  "critic"
+                ]
+              },
+              "verdict": {
+                "enum": [
+                  "adopt",
+                  "reject"
+                ]
+              },
+              "heard": {
+                "enum": [
+                  "first",
+                  "after"
+                ],
+                "description": "first: heard before the members gave verdicts; after: recorded after the blind verdicts"
+              },
+              "gen_ai": {
+                "type": "object",
+                "description": "Agent identity in OpenTelemetry GenAI semantic-convention names (Development status).",
+                "properties": {
+                  "provider.name": {
+                    "type": "string"
+                  },
+                  "request.model": {
+                    "type": "string"
+                  },
+                  "agent.name": {
+                    "type": "string"
+                  },
+                  "agent.version": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "listed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Pieces the machine listed as unsettled"
+          },
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Pieces a holder of the fact added to the list"
+          },
+          "flaw": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The piece later found flawed, if any"
+          },
+          "settlements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "minutes"
+              ],
+              "properties": {
+                "between": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "minutes": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "budget_minutes": {
+            "type": "number",
+            "minimum": 0
+          },
+          "disagreements": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Disagreements the decision raised that had to be settled, settled or not"
+          },
+          "ended": {
+            "enum": [
+              "decided",
+              "stalled"
+            ],
+            "description": "decided: the review reached a verdict, adopt or reject; stalled: it ended with no verdict, its window closed or its sponsor moved on. A stalled review is not adopted"
+          },
+          "outcome": {
+            "type": "object",
+            "required": [
+              "design"
+            ],
+            "properties": {
+              "design": {
+                "enum": [
+                  "better",
+                  "worse",
+                  "unknown"
+                ]
+              },
+              "judged_by": {
+                "type": "string",
+                "description": "canary, incident, rollback, re-rating or pre-registered set"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

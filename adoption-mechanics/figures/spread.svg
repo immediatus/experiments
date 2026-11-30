@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Attention spread thin buys less judgment, and most of the loss comes early (Proposition 10 (iii))</title>
+<desc>Precision on each piece when a fixed attention is spread over 1 to 16 pieces. A reviewer right 80% of the time on the whole design: 72%, 65%, 61%, 58% on 2, 4, 8 and 16 pieces. Right 70%: 64%, 60%, 57%, 55%. Right 60%: 57%, 55%, 54%, 53%.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="300" class="f-bg"/>
+<path d="M48.00 258.50 H530.00" class="s-grid" fill="none"/>
+<text x="43.00" y="261.85" text-anchor="end" class="f-sub">50%</text>
+<path d="M48.00 191.50 H530.00" class="s-grid" fill="none"/>
+<text x="43.00" y="195.85" text-anchor="end" class="f-sub">60%</text>
+<path d="M48.00 124.50 H530.00" class="s-grid" fill="none"/>
+<text x="43.00" y="127.85" text-anchor="end" class="f-sub">70%</text>
+<path d="M48.00 57.50 H530.00" class="s-grid" fill="none"/>
+<text x="43.00" y="61.85" text-anchor="end" class="f-sub">80%</text>
+<text x="63.00" y="272.80" text-anchor="middle" class="f-sub">1</text>
+<text x="93.00" y="272.80" text-anchor="middle" class="f-sub">2</text>
+<text x="153.00" y="272.80" text-anchor="middle" class="f-sub">4</text>
+<text x="274.00" y="272.80" text-anchor="middle" class="f-sub">8</text>
+<text x="394.00" y="272.80" text-anchor="middle" class="f-sub">12</text>
+<text x="515.00" y="272.80" text-anchor="middle" class="f-sub">16</text>
+<path d="M48.00 258.50 H530.00" class="s-sub" fill="none"/>
+<text x="48.00" y="12.80" text-anchor="start" class="f-ink">right on each piece</text>
+<text x="530.00" y="295.80" text-anchor="end" class="f-ink">pieces the same attention is spread over</text>
+<path d="M48.00 191.50 H530.00" class="s-grid" fill="none" stroke-width="1"/>
+<path d="M48.00 124.50 H530.00" class="s-grid" fill="none" stroke-width="1"/>
+<path d="M48.00 57.50 H530.00" class="s-grid" fill="none" stroke-width="1"/>
+<path d="M63.06 57.43 L93.19 113.66 L123.31 139.46 L153.44 155.04 L183.56 165.80 L213.69 173.69 L243.81 179.91 L273.94 184.93 L304.06 189.07 L334.19 192.55 L364.31 195.62 L394.44 198.23 L424.56 200.57 L454.69 202.64 L484.81 204.51 L514.94 206.19" class="s-a" fill="none" stroke-width="2"/>
+<circle cx="63.06" cy="57.43" r="2.5" class="f-a"/>
+<circle cx="93.19" cy="113.66" r="2.5" class="f-a"/>
+<circle cx="123.31" cy="139.46" r="2.5" class="f-a"/>
+<circle cx="153.44" cy="155.04" r="2.5" class="f-a"/>
+<circle cx="183.56" cy="165.80" r="2.5" class="f-a"/>
+<circle cx="213.69" cy="173.69" r="2.5" class="f-a"/>
+<circle cx="243.81" cy="179.91" r="2.5" class="f-a"/>
+<circle cx="273.94" cy="184.93" r="2.5" class="f-a"/>
+<circle cx="304.06" cy="189.07" r="2.5" class="f-a"/>
+<circle cx="334.19" cy="192.55" r="2.5" class="f-a"/>
+<circle cx="364.31" cy="195.62" r="2.5" class="f-a"/>
+<circle cx="394.44" cy="198.23" r="2.5" class="f-a"/>
+<circle cx="424.56" cy="200.57" r="2.5" class="f-a"/>
+<circle cx="454.69" cy="202.64" r="2.5" class="f-a"/>
+<circle cx="484.81" cy="204.51" r="2.5" class="f-a"/>
+<circle cx="514.94" cy="206.19" r="2.5" class="f-a"/>
+<text x="523.00" y="209.85" text-anchor="start" class="f-a">80% on the whole design</text>
+<path d="M63.06 124.29 L93.19 162.80 L123.31 180.04 L153.44 190.41 L183.56 197.49 L213.69 202.78 L243.81 206.85 L273.94 210.13 L304.06 212.87 L334.19 215.14 L364.31 217.15 L394.44 218.89 L424.56 220.43 L454.69 221.76 L484.81 223.03 L514.94 224.10" class="s-b" fill="none" stroke-width="2.5"/>
+<circle cx="63.06" cy="124.29" r="2.5" class="f-b"/>
+<circle cx="93.19" cy="162.80" r="2.5" class="f-b"/>
+<circle cx="123.31" cy="180.04" r="2.5" class="f-b"/>
+<circle cx="153.44" cy="190.41" r="2.5" class="f-b"/>
+<circle cx="183.56" cy="197.49" r="2.5" class="f-b"/>
+<circle cx="213.69" cy="202.78" r="2.5" class="f-b"/>
+<circle cx="243.81" cy="206.85" r="2.5" class="f-b"/>
+<circle cx="273.94" cy="210.13" r="2.5" class="f-b"/>
+<circle cx="304.06" cy="212.87" r="2.5" class="f-b"/>
+<circle cx="334.19" cy="215.14" r="2.5" class="f-b"/>
+<circle cx="364.31" cy="217.15" r="2.5" class="f-b"/>
+<circle cx="394.44" cy="218.89" r="2.5" class="f-b"/>
+<circle cx="424.56" cy="220.43" r="2.5" class="f-b"/>
+<circle cx="454.69" cy="221.76" r="2.5" class="f-b"/>
+<circle cx="484.81" cy="223.03" r="2.5" class="f-b"/>
+<circle cx="514.94" cy="224.10" r="2.5" class="f-b"/>
+<text x="523.00" y="227.85" text-anchor="start" class="f-b" font-weight="bold">70% on the whole design</text>
+<path d="M63.06 191.14 L93.19 210.67 L123.31 219.29 L153.44 224.50 L183.56 228.05 L213.69 230.66 L243.81 232.66 L273.94 234.27 L304.06 235.67 L334.19 236.81 L364.31 237.81 L394.44 238.61 L424.56 239.41 L454.69 240.08 L484.81 240.68 L514.94 241.22" class="s-sub" fill="none" stroke-width="2"/>
+<circle cx="63.06" cy="191.14" r="2.5" class="f-sub"/>
+<circle cx="93.19" cy="210.67" r="2.5" class="f-sub"/>
+<circle cx="123.31" cy="219.29" r="2.5" class="f-sub"/>
+<circle cx="153.44" cy="224.50" r="2.5" class="f-sub"/>
+<circle cx="183.56" cy="228.05" r="2.5" class="f-sub"/>
+<circle cx="213.69" cy="230.66" r="2.5" class="f-sub"/>
+<circle cx="243.81" cy="232.66" r="2.5" class="f-sub"/>
+<circle cx="273.94" cy="234.27" r="2.5" class="f-sub"/>
+<circle cx="304.06" cy="235.67" r="2.5" class="f-sub"/>
+<circle cx="334.19" cy="236.81" r="2.5" class="f-sub"/>
+<circle cx="364.31" cy="237.81" r="2.5" class="f-sub"/>
+<circle cx="394.44" cy="238.61" r="2.5" class="f-sub"/>
+<circle cx="424.56" cy="239.41" r="2.5" class="f-sub"/>
+<circle cx="454.69" cy="240.08" r="2.5" class="f-sub"/>
+<circle cx="484.81" cy="240.68" r="2.5" class="f-sub"/>
+<circle cx="514.94" cy="241.22" r="2.5" class="f-sub"/>
+<text x="523.00" y="244.85" text-anchor="start" class="f-sub">60% on the whole design</text>
+</svg>

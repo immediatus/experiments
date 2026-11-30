@@ -1,12 +1,15 @@
-"""Sections of Post 1, the human ledger: T1 to T10; the life of a design: T26; cross-communication: T27; review traces: T28."""
+"""Sections of Post 1, the human ledger: T1 to T10; the life of a design: T26; cross-communication: T27; review traces: T28;
+stochastic members: T46; strategic voting at unanimous gates: T48; vote trading across issues: T50; the conclusions under a joint sweep of the constants: T53; voting orders each at its own bar: T56; hand-off candor at its own bar: T61; the same under louder gates: T64. T7, the write-back, is quoted in Post 2."""
 import math
 import random
+from statistics import median
 
-from actuator import band_exponent, hysteresis_band, in_hull, setter_proposal, win_set_nonempty
+from actuator import band_exponent, hysteresis_band, in_hull, package_gain, setter_proposal, win_set_nonempty
 from career import ACCURACY_VALUE, ENDORSEMENT_WEIGHT, voice_margin
 from cascades import cascade_share
 from pipeline import (
     Committee,
+    bar_sweep,
     bikeshed,
     committee_run,
     partition_divergence,
@@ -14,9 +17,12 @@ from pipeline import (
     stage_fates,
     verdict_margin,
     veto_crowding,
+    widest_gap,
     window_survival,
 )
 from sensors import effective_n, error_floor, indicator_correlation, majority_error, variance_floor
+from stochastic import logit_blind, logit_rate, logit_runs
+from strategic import logit_unanimity, sincere_unanimity, strategic_unanimity
 from writeback import learn, naive_limit
 
 TRIALS = 20000
@@ -311,4 +317,202 @@ def t28():
                       'vetoes %s | %s' % (name, 'better' if better else 'worse', i + 1, acts, signals, locks, t['margin'],
                                          ' '.join('%.3f' % v for v in t['relayed']), ' '.join('%.3f' % v for v in t['noise']),
                                          ' '.join(str(v) for v in t['vetoes']) or '-', t['fate']))
+
+
+ERRORS = (1e-6, 0.1, 0.2, 0.3)   # error at a margin of one signal; the first is the noise-free limit
+
+
+def t46():
+    print('T46 stochastic members (Proposition 2 (ii)): members choose by logit, acting against the better-supported '
+          'side with the given error when it leads by exactly one signal (1e-06 is the noise-free limit, where a '
+          'member indifferent between the two sides flips a coin), and later members update the public belief by the '
+          'exact likelihood of each noisy action; precision 0.7, true state +1. Rows "self-correction": error | '
+          'correlation | share of runs whose public belief ends on the wrong side after 30, 100 and 400 members; 4,000 '
+          'runs, seed 5. Rows "fifteen": error | correlation | majority wrong when 15 members vote in order | when they '
+          'vote blind; 20,000 reviews, seed 5. Rows "capture": error | majority wrong after a shared verdict of accuracy '
+          '0.9 heard first, in order and blind | in order after one of accuracy 0.6, weaker than one signal; 20,000 '
+          'reviews, seed 4. Row "floor": the floor of Proposition 1 at an error of 0.3 and correlation 0.25')
+    for e in ERRORS:
+        for rho in (0.0, 0.25):
+            print('  self-correction | %g | %.2f | %s' % (e, rho, ' '.join(
+                '%.4f' % logit_runs(n, 0.7, e, 4000, 5, rho=rho)['belief_wrong'] for n in (30, 100, 400))))
+    for e in ERRORS:
+        for rho in (0.0, 0.25):
+            print('  fifteen | %g | %.2f | %.4f | %.4f' % (e, rho, logit_runs(15, 0.7, e, TRIALS, 5, rho=rho)['majority_wrong'],
+                                                        logit_blind(15, 0.7, e, TRIALS, 5, rho=rho)['majority_wrong']))
+    for e in ERRORS:
+        print('  capture | %g | %.4f | %.4f | %.4f' % (e, logit_runs(15, 0.7, e, TRIALS, 4, verdict=0.9)['majority_wrong'],
+                                                     logit_blind(15, 0.7, e, TRIALS, 4, verdict=0.9)['majority_wrong'],
+                                                     logit_runs(15, 0.7, e, TRIALS, 4, verdict=0.6)['majority_wrong']))
+    print('  floor | %.4f' % error_floor(0.3, 0.25))
+
+
+def t48():
+    print('T48 strategic voting at unanimous gates: g approvers sharing one interest, each with a binary signal of '
+          'precision 0.7, adopting only if all approve (+1 for a better design, -1 for a worse, 0 for rejecting). Rows: '
+          'gates | sincere voting: better, worse | the symmetric equilibrium of Feddersen and Pesendorfer: the chance an '
+          'approver with a bad signal approves, better, worse | logit choice at an error of 0.1 at a margin of one '
+          'signal: better, worse | at 0.2: better, worse')
+    for g in range(1, 8):
+        sb, sw = sincere_unanimity(g, 0.7)
+        mix, nb, nw = strategic_unanimity(g, 0.7)
+        cells = []
+        for e in (0.1, 0.2):
+            _, _, lb, lw = logit_unanimity(g, 0.7, logit_rate(e, 0.7))
+            cells.append('%.4f | %.4f' % (lb, lw))
+        print('  %d | %.4f | %.4f | %.4f | %.4f | %.4f | %s' % (g, sb, sw, mix, nb, nw, ' | '.join(cells)))
+
+
+GATES = [(2.0, 0.5), (1.5, -0.5), (2.5, -0.2), (2.2, 0.8)]
+
+
+def _trapped_issue(rng, gates):
+    """Ideal points for one issue and a status quo inside their hull: standard normal ideals, and the status quo a
+    convex combination of them with uniform (Dirichlet(1)) weights."""
+    ideals = [(rng.gauss(0, 1), rng.gauss(0, 1)) for _ in range(gates)]
+    w = [rng.expovariate(1.0) for _ in range(gates)]
+    t = sum(w)
+    sq = (sum(a * p[0] for a, p in zip(w, ideals)) / t, sum(a * p[1] for a, p in zip(w, ideals)) / t)
+    return ideals, sq
+
+
+def _relative_gain(sqs, ideals_by_issue):
+    gain, _ = package_gain(sqs, ideals_by_issue)
+    gates = len(ideals_by_issue[0])
+    loss = sum(sum((s[k] - issue[i][k]) ** 2 for s, issue in zip(sqs, ideals_by_issue) for k in range(2))
+               for i in range(gates)) / gates
+    return gain, gain / loss
+
+
+def t50():
+    print('T50 vote trading across issues (Proposition 3 (ii)): gates with additive Euclidean preferences over k issues, '
+          'each a plane, with the status quo of every issue inside the hull of that issue\'s ideal points, so no change '
+          'on any one issue passes; ideal points standard normal, each status quo a uniform convex combination of its '
+          'issue\'s ideals. Rows: gates | issues | share of draws in which some package passes every gate | median '
+          'gain every gate shares from the best package, as a share of the average gate\'s squared distance from the '
+          'status quo; then the running case\'s four gates and status quo (2.0, 0.2) bundled with one drawn issue; '
+          '2,000 draws, seed 1')
+    rng = random.Random(1)
+    for gates in (3, 4, 5, 6):
+        for issues in (1, 2, 3):
+            passes, rel = 0, []
+            for _ in range(2000):
+                drawn = [_trapped_issue(rng, gates) for _ in range(issues)]
+                ideals = [d[0] for d in drawn]
+                sqs = [d[1] for d in drawn]
+                gain, share = _relative_gain(sqs, ideals)
+                passes += gain > 0
+                rel.append(share)
+            rel.sort()
+            print('  %d | %d | %.4f | %.4f' % (gates, issues, passes / 2000, rel[len(rel) // 2]))
+    rng = random.Random(1)
+    passes, rel = 0, []
+    for _ in range(2000):
+        ideals, sq = _trapped_issue(rng, 4)
+        gain, share = _relative_gain([(2.0, 0.2), sq], [GATES, ideals])
+        passes += gain > 0
+        rel.append(share)
+    rel.sort()
+    print('  running case + one drawn issue | 4 | 2 | %.4f | %.4f' % (passes / 2000, rel[len(rel) // 2]))
+
+
+def _draw_case(rng):
+    """One running case with every illustrative constant drawn at once, and the levers that act on it."""
+    layers = rng.choice((2, 3, 4))
+    base = dict(first_speaker_silent=True, precision=rng.uniform(0.6, 0.8), rho=rng.uniform(0.15, 0.4),
+                candor=rng.uniform(0.75, 0.95), gate_noise=rng.uniform(0.15, 0.5), merit_scale=rng.uniform(1.0, 2.0),
+                loss_aversion=rng.uniform(1.0, 3.0), c_switch=rng.uniform(0.1, 0.3), layers=layers)
+    levers = {'pilot': {'c_switch': base['c_switch'] / 10}, 'gate': {'gate_ideals': GATES[:3]},
+              'poll': {'cascades': False}, 'champion': {'first_speaker_silent': False},
+              'decorrelate': {'rho': base['rho'] * 0.4}, 'layers': {'layers': layers - 1}}
+    return base, levers
+
+
+def t53():
+    print('T53 the conclusions of Post 1 under a joint sweep of its constants: 100 running cases, each drawing at once '
+          'precision U(0.6, 0.8), correlation U(0.15, 0.4), candor U(0.75, 0.95), gate noise U(0.15, 0.5), merit '
+          'U(1, 2), loss aversion U(1, 3), switching cost U(0.1, 0.3) and 2, 3 or 4 layers; the levers cut the '
+          'correlation to 0.4 of its value, the switching cost to a tenth and the layers by one. Each case runs '
+          '2,000 trials with common random numbers. Rows: conclusion | share of cases in which it holds | its margin: '
+          'lowest, median, highest; then the lever with the widest gap alone, and in how many cases, with the median layers '
+          'and candor of the cases each lever wins; seed 1')
+    rng = random.Random(1)
+    best_single, interaction, all_six, winners = [], [], [], {}
+    for case in range(100):
+        base, levers = _draw_case(rng)
+        seed = 1000 + case
+
+        def gap(kw):
+            return (committee_run(Committee(**kw), 2000, seed)
+                    - committee_run(Committee(design_better=False, **kw), 2000, seed))
+        gaps = {name: gap({**base, **ch}) for name, ch in levers.items()}
+        others = max(v for k, v in gaps.items() if k != 'decorrelate')
+        winners.setdefault(max(gaps, key=gaps.get), []).append((base['layers'], base['candor']))
+        best_single.append(gaps['decorrelate'] - others)
+        combined = dict(base)
+        for ch in levers.values():
+            combined.update(ch)
+        all_six.append(gap(combined) - gap(base))
+
+        def adopt(silent, cascades):
+            return committee_run(Committee(**{**base, 'first_speaker_silent': silent, 'cascades': cascades}), 2000, seed)
+        interaction.append((adopt(False, True) - adopt(True, True)) - (adopt(False, False) - adopt(True, False)))
+    for label, xs in (('the decorrelated panel widens the gap more than any other single lever', best_single),
+                      ('a silent champion costs more with sequential voting than with a blind poll', interaction),
+                      ('all six levers widen the gap over today', all_six)):
+        xs = sorted(xs)
+        print('  %s | %.2f | %+.4f | %+.4f | %+.4f' % (label, sum(x > 0 for x in xs) / len(xs), xs[0],
+                                                       xs[len(xs) // 2], xs[-1]))
+    for name, cases in sorted(winners.items(), key=lambda kv: -len(kv[1])):
+        print('  widest gap alone | %s | %d | median layers %.1f | median candor %.3f'
+              % (name, len(cases), median(c[0] for c in cases), median(c[1] for c in cases)))
+
+
+def t56():
+    print('T56 the sequence and the blind poll, each judged at its own gate bar: the running case (champion silent) with '
+          'every gate\'s adoption bar moved by a shift, swept from -0.60 to +0.60 in steps of 0.05; a sequence inflates '
+          'the tally the gates read, so one fixed bar penalizes the honest one. Rows: order | shift | adoption of a '
+          'better design | of a worse one | gap; then per order the widest gap and its shift, and the poll\'s adoption of '
+          'a worse design at the first shift where it adopts a better design at least as often as the sequence at no '
+          'shift; 10,000 trials, seed 1')
+    curves = {}
+    for label, cascades in (('sequence', True), ('blind poll', False)):
+        curves[label] = bar_sweep(dict(first_speaker_silent=True, cascades=cascades))
+        for sh, good, bad in curves[label]:
+            print('  %s | %+.2f | %.4f | %.4f | %.4f' % (label, sh, good, bad, good - bad))
+    for label, rows in curves.items():
+        sh, good, bad = widest_gap(rows)
+        print('  widest | %s | %+.2f | %.4f | %.4f | %.4f' % (label, sh, good, bad, good - bad))
+    target = [r for r in curves['sequence'] if r[0] == 0.0][0]
+    match = [r for r in reversed(curves['blind poll']) if r[1] >= target[1]]
+    sh, good, bad = match[0]
+    print('  equal better-design adoption | sequence at 0.00 | %.4f | %.4f | blind poll at %+.2f | %.4f | %.4f'
+          % (target[1], target[2], sh, good, bad))
+
+
+def t61():
+    print('T61 hand-off candor, each at its own gate bar: the running case (champion silent, sequential vote) at candor '
+          '0.75, 0.85 and 0.95, with every gate\'s bar moved by a shift swept from -0.60 to +0.60 in steps of 0.05. A '
+          'lossy chain shrinks the verdict while the bar stays put, so part of what it costs at a fixed bar is the bar. '
+          'Rows: candor | at the usual bar: better, worse, gap | the widest gap: shift, better, worse, gap; 10,000 '
+          'trials, seed 1')
+    for candor in (0.75, 0.85, 0.95):
+        rows = bar_sweep(dict(first_speaker_silent=True, candor=candor))
+        base, best = [r for r in rows if r[0] == 0.0][0], widest_gap(rows)
+        print('  %.2f | %.4f | %.4f | %.4f | %+.2f | %.4f | %.4f | %.4f'
+              % (candor, base[1], base[2], base[1] - base[2], best[0], best[1], best[2], best[1] - best[2]))
+
+
+def t64():
+    print('T64 hand-off candor at its own gate bar under louder gates: T61 at gate noise 0.3, 0.6 and 1.0, the bar '
+          'shift swept from -1.20 to +0.60 in steps of 0.05, since louder gates need a lower bar. Where the gates\' own '
+          'noise is small against the verdict, a lossy chain moves the bar; where it is large, the a^(2d) loss of '
+          'signal-to-noise ratio narrows the gap itself. Rows: gate noise | candor | the widest gap: shift, better, '
+          'worse, gap; 10,000 trials, seed 1')
+    shifts = tuple(round(-1.20 + 0.05 * i, 2) for i in range(37))
+    for noise in (0.3, 0.6, 1.0):
+        for candor in (0.75, 0.85, 0.95):
+            sh, good, bad = widest_gap(bar_sweep(dict(first_speaker_silent=True, candor=candor, gate_noise=noise),
+                                                 shifts))
+            print('  %.1f | %.2f | %+.2f | %.4f | %.4f | %.4f' % (noise, candor, sh, good, bad, good - bad))
 

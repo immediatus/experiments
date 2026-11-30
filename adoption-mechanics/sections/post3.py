@@ -5,19 +5,32 @@ a source (T35), roles of one model stacked against the floor, with and without a
 exact majority error of a correlated panel, which sets the upper edge of the capture band (T37), and the human
 energy budget: the meeting's mesh of settlements against the unrouted protocol's star (T39); then the Residual Protocol's
 results: the accuracy-correlation plane beyond Part 1's levers (T40), routed review (T41), the blind-spot exhaust (T42)
-and the amendment of a design into the approvers' win-set (T43)."""
+and the amendment of a design into the approvers' win-set (T43). T39 and T40, the energy budget and the plane of accuracy and correlation, are quoted in Post 4 as well. The hand-off at the corner, each
+setting at its own gate bar: T62."""
 import inspect
 import itertools
 import json
 import math
-import os
 import random
 
 from actuator import amend_to_win_set, win_set_nonempty
+from datafiles import path as datafile
 from energy import SHARE_CAP, expected_settlements, review_energy
 from instruments import document_use, fact_detection, fit_recall, position_recall
-from pipeline import Committee, SharedInput, bikeshed, committee_run, frontier, late_gates, shared_lead, stage_fates, window_survival
-from sensors import error_floor, exact_majority_error, indicator_correlation
+from pipeline import (
+    Committee,
+    SharedInput,
+    bar_sweep,
+    bikeshed,
+    committee_run,
+    frontier,
+    late_gates,
+    shared_lead,
+    stage_fates,
+    widest_gap,
+    window_survival,
+)
+from sensors import error_floor, exact_majority_error, indicator_correlation, pooled_verdicts
 from upgrade import upgrade_margin
 
 from sections.post1 import GROUPS, LEVERS, ROOM_SHARE
@@ -91,7 +104,7 @@ def t31():
                   % ('in order' if cascades else 'blind', name, better, worse, better - worse))
 
 
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'liu2024_positions.json')
+DATA = datafile('liu2024_positions.json')
 
 
 def t32():
@@ -234,7 +247,7 @@ def t36():
           'first by every member and added as if independent; the share of reviews in which their combined verdict is '
           'wrong, for k = 1, 3, 9, 21 and 41 roles and a latent within-source correlation of 0, 0.3, 0.6 and 0.9, against '
           'the floor of Proposition 1 at an error of 0.25; then the blind one-room review hearing the stack first; then a '
-          'debate heard first that is a fourth role of the same source (0.75) against one with an evidence channel the '
+          'debate heard first that is a third role of the same source (0.75) against one with an evidence channel the '
           'panel lacks (0.9, independent), alongside a reader and an unverified critic from the source; 20,000 reviews, seed 1')
     for rho in (0.0, 0.3, 0.6, 0.9):
         row = []
@@ -257,7 +270,7 @@ def t36():
     parts = fact_detection(1.0, 4, OVERLAP, False, TRIALS, 1)
     for rho in (0.3, 0.6, 0.9):
         base = (SharedInput(0.95, 0.05, present=parts, source='model'), _critic(0.0, source='model'))
-        for name, debate in (('debate as a fourth role', SharedInput(0.75, 0.25, source='model')),
+        for name, debate in (('debate as a third role', SharedInput(0.75, 0.25, source='model')),
                              ('debate with an evidence channel', SharedInput(0.9, 0.1))):
             rates = [stage_fates(Committee(design_better=b, first_speaker_silent=True, inputs=base + (debate,), family_rho=rho),
                                  TRIALS, 1, groups=GROUPS, local=ROOM_SHARE)['adopted'] for b in (True, False)]
@@ -280,19 +293,28 @@ ENERGY = ('meeting', 'residual', 'machine')
 
 
 def t39():
-    print('T39 the human energy budget (Proposition 8): a design reviewed in 1, 2, 4 or 8 pieces by 15 people, each holding '
+    print('T39 the human energy budget (Proposition 9): a design reviewed in 1, 2, 4 or 8 pieces by 15 people, each holding '
           'an opinion on a piece with chance min(0.95, 0.2 P^0.75), accepting a fine piece with chance 0.9, a holder of the '
           'flawed piece catching the local flaw with chance 0.4, verification resolving a disputed piece to the truth '
           'with chance 0.9, settlements taking 0.25 weeks each within a 13-week window (Part 1); the meeting settles every '
           'pair of holders (mesh), the unrouted protocol only departures from the machines\' reference (star), the '
           'machine heard first none; exact: protocol | pieces | better | worse | gap | in time | settlements | '
-          'owner-weeks | Markov bound on deciding in time, 1 - weeks / window')
+          'owner-weeks | Markov bound on deciding in time, 1 - weeks / window. Rows "patience": the same review against '
+          'memoryless patience of mean 13 weeks in place of the deadline (Proposition 8): protocol | pieces | better | '
+          'worse | gap | in time | the bound of Proposition 9 under patience, exp(-weeks / window)')
     for pieces in (1, 2, 4, 8):
         for protocol in ENERGY:
             b, w = review_energy(pieces, protocol, True), review_energy(pieces, protocol, False)
             print('  %s | %d | %.4f | %.4f | %.4f | %.4f | %.2f | %.2f | %.4f'
                   % (protocol, pieces, b['adopted'], w['adopted'], b['adopted'] - w['adopted'], b['in_time'],
                      b['settlements'], b['weeks'], max(0.0, 1.0 - b['weeks'] / 13.0)))
+    for pieces in (1, 2, 4, 8):
+        for protocol in ENERGY:
+            b = review_energy(pieces, protocol, True, law='patience')
+            w = review_energy(pieces, protocol, False, law='patience')
+            print('  patience | %s | %d | %.4f | %.4f | %.4f | %.4f | %.4f'
+                  % (protocol, pieces, b['adopted'], w['adopted'], b['adopted'] - w['adopted'], b['in_time'],
+                     math.exp(-b['weeks'] / 13.0)))
     for pieces in (1, 2, 4, 8):
         share = min(0.95, 0.2 * pieces ** 0.75)
         mesh, star = expected_settlements(15, share), expected_settlements(15, share, depart=0.1)
@@ -353,7 +375,7 @@ def t40():
     print('T40 the accuracy-correlation plane beyond Part 1\'s levers: from the frontier corner of T18 (all six levers), '
           'adoption of a better and a worse design by member accuracy (precision) and the latent correlation of their '
           'errors; then shared briefings that raise accuracy and correlation together, against the large-panel '
-          'upgrade margin of Proposition 5; then the hand-off and the gates at the corner; 20,000 trials, seed 1')
+          'upgrade margin of Proposition 6; then the hand-off and the gates at the corner; 20,000 trials, seed 1')
     corner = _corner()
     for precision in (0.65, 0.7, 0.75, 0.8, 0.85, 0.9):
         row = []
@@ -439,3 +461,32 @@ def t43():
             print('  scatter %.2f | extra %d | passes as it stands %.4f | amendable %.4f | median move %s of %.3f | '
                   'median advance kept %s' % (spread, extra, passes / 4000, amendable / 4000, _median_text(moved), length,
                                               _median_text(kept)))
+
+
+def t59():
+    print('T59 an instrument heard after the blind vote, pooled properly: how often a review of 15 members, each wrong '
+          '0.3 of the time with latent correlation rho, reaches the right verdict on a binary question with an even '
+          'prior, against an instrument right pi of the time and independent of the room. Rows: rho | pi | the room\'s '
+          'blind majority | the instrument heard first, capturing the room (pi) | the blind tally plus the instrument, '
+          'every vote counted as independent | the Bayes-optimal pool, the tally weighed by its exact likelihood under '
+          'the one-factor model (exact computation)')
+    for rho in (0.25, 0.5):
+        for pi in (0.6, 0.75, 0.82, 0.9, 0.95):
+            r = pooled_verdicts(15, 0.3, rho, pi)
+            print('  %.2f | %.2f | %.4f | %.4f | %.4f | %.4f' % (rho, pi, r['room'], r['heard_first'], r['naive'],
+                                                               r['pooled']))
+
+
+def t62():
+    print('T62 the hand-off at the corner, each at its own gate bar: the corner of T40 as it is, with the verdict '
+          'carried unweakened (candor 1.0) and with quieter gates (gate noise 0.15), every gate\'s bar moved by a shift '
+          'swept from -0.60 to +0.60 in steps of 0.05, as T61 does for Part 1. Rows: setting | at the usual bar: '
+          'better, worse, gap | the widest gap: shift, better, worse, gap; 10,000 trials, seed 1')
+    corner = _corner()
+    for label, kw in (('corner', {}), ('verdict unweakened: candor 1.0', {'candor': 1.0}),
+                      ('quieter gates: gate noise 0.15', {'gate_noise': 0.15})):
+        rows = bar_sweep(dict(corner, **kw))
+        base, best = [r for r in rows if r[0] == 0.0][0], widest_gap(rows)
+        print('  %s | %.4f | %.4f | %.4f | %+.2f | %.4f | %.4f | %.4f'
+              % (label, base[1], base[2], base[1] - base[2], best[0], best[1], best[2], best[1] - best[2]))
+

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 360" width="700" height="360" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Each objection costs time first and the design later</title>
+<desc>IESG Approve ballots on drafts, 2008 to 2024, 4,276 ballots, by the number of directors holding a blocking DISCUSS. Share approved: 0: 98.0%; 1: 98.3%; 2: 96.9%; 3: 96.6%; 4: 93.4%; 5: 91.2%; 6: 95.2%; 7+: 87.3%. The same share kept per objection, fitted, predicts: 98.4%; 97.5%; 96.6%; 95.8%; 94.9%; 94.0%; 93.2%; 91.9%. A hard deadline with exponential settlements, fitted, predicts: 97.5%; 97.5%; 97.5%; 97.3%; 96.5%; 94.7%; 91.0%; 79.0%. Median days from ballot to approval: 26; 38; 52; 69; 90; 121; 138; 253.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="360" class="f-bg"/>
+<path d="M52.00 318.50 H644.00" class="s-grid" fill="none"/>
+<text x="47.00" y="321.85" text-anchor="end" class="f-a">75%</text>
+<path d="M52.00 259.50 H644.00" class="s-grid" fill="none"/>
+<text x="47.00" y="263.85" text-anchor="end" class="f-a">80%</text>
+<path d="M52.00 200.50 H644.00" class="s-grid" fill="none"/>
+<text x="47.00" y="203.85" text-anchor="end" class="f-a">85%</text>
+<path d="M52.00 142.50 H644.00" class="s-grid" fill="none"/>
+<text x="47.00" y="145.85" text-anchor="end" class="f-a">90%</text>
+<path d="M52.00 83.50 H644.00" class="s-grid" fill="none"/>
+<text x="47.00" y="87.85" text-anchor="end" class="f-a">95%</text>
+<path d="M52.00 24.50 H644.00" class="s-grid" fill="none"/>
+<text x="47.00" y="27.85" text-anchor="end" class="f-a">100%</text>
+<text x="649.00" y="321.85" text-anchor="start" class="f-b">0 d</text>
+<text x="649.00" y="223.85" text-anchor="start" class="f-b">100 d</text>
+<text x="649.00" y="125.85" text-anchor="start" class="f-b">200 d</text>
+<text x="649.00" y="27.85" text-anchor="start" class="f-b">300 d</text>
+<text x="82.00" y="332.80" text-anchor="middle" class="f-sub">0</text>
+<text x="158.00" y="332.80" text-anchor="middle" class="f-sub">1</text>
+<text x="234.00" y="332.80" text-anchor="middle" class="f-sub">2</text>
+<text x="310.00" y="332.80" text-anchor="middle" class="f-sub">3</text>
+<text x="386.00" y="332.80" text-anchor="middle" class="f-sub">4</text>
+<text x="462.00" y="332.80" text-anchor="middle" class="f-sub">5</text>
+<text x="538.00" y="332.80" text-anchor="middle" class="f-sub">6</text>
+<text x="614.00" y="332.80" text-anchor="middle" class="f-sub">7+</text>
+<path d="M52.00 318.50 H644.00" class="s-sub" fill="none"/>
+<text x="52.00" y="12.80" text-anchor="start" class="f-a">ballots approved (axis from 75%)</text>
+<text x="644.00" y="12.80" text-anchor="end" class="f-b">median days to approval</text>
+<text x="644.00" y="355.80" text-anchor="end" class="f-ink">directors holding a blocking DISCUSS on the ballot</text>
+<path d="M82.36 42.82 L158.26 53.16 L234.15 63.51 L310.05 73.74 L385.95 83.86 L461.85 93.97 L537.74 103.85 L613.64 119.61" class="s-c" fill="none" stroke-width="2"/>
+<path d="M82.36 52.93 L158.26 53.05 L234.15 53.52 L310.05 56.10 L385.95 64.81 L461.85 86.56 L537.74 129.96 L613.64 270.72" class="s-sub" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M82.36 57.16 L82.36 38.82" class="s-a" fill="none" stroke-width="1.5"/>
+<circle cx="82.36" cy="47.99" r="4" class="f-a"/>
+<path d="M158.26 52.58 L158.26 34.70" class="s-a" fill="none" stroke-width="1.5"/>
+<circle cx="158.26" cy="43.64" r="4" class="f-a"/>
+<path d="M234.15 74.69 L234.15 45.99" class="s-a" fill="none" stroke-width="1.5"/>
+<circle cx="234.15" cy="60.34" r="4" class="f-a"/>
+<path d="M310.05 83.98 L310.05 44.46" class="s-a" fill="none" stroke-width="1.5"/>
+<circle cx="310.05" cy="64.22" r="4" class="f-a"/>
+<path d="M385.95 137.60 L385.95 66.57" class="s-a" fill="none" stroke-width="1.5"/>
+<circle cx="385.95" cy="102.09" r="4" class="f-a"/>
+<path d="M461.85 182.05 L461.85 72.45" class="s-a" fill="none" stroke-width="1.5"/>
+<circle cx="461.85" cy="127.25" r="4" class="f-a"/>
+<path d="M537.74 145.13 L537.74 24.00" class="s-a" fill="none" stroke-width="1.5"/>
+<circle cx="537.74" cy="80.92" r="4" class="f-a"/>
+<path d="M613.64 279.31 L613.64 68.10" class="s-a" fill="none" stroke-width="1.5"/>
+<circle cx="613.64" cy="173.70" r="4" class="f-a"/>
+<path d="M82.36 292.52 L158.26 280.76 L234.15 267.04 L310.05 250.38 L385.95 229.80 L461.85 199.42 L537.74 182.76 L613.64 70.06" class="s-b" fill="none" stroke-width="2.5"/>
+<circle cx="82.36" cy="292.52" r="3" class="f-b"/>
+<circle cx="158.26" cy="280.76" r="3" class="f-b"/>
+<circle cx="234.15" cy="267.04" r="3" class="f-b"/>
+<circle cx="310.05" cy="250.38" r="3" class="f-b"/>
+<circle cx="385.95" cy="229.80" r="3" class="f-b"/>
+<circle cx="461.85" cy="199.42" r="3" class="f-b"/>
+<circle cx="537.74" cy="182.76" r="3" class="f-b"/>
+<circle cx="613.64" cy="70.06" r="3" class="f-b"/>
+<text x="67.00" y="139.85" text-anchor="start" class="f-a" font-weight="bold">dots: approved, with two standard errors</text>
+<text x="67.00" y="156.85" text-anchor="start" class="f-c" font-weight="bold">solid: the same share per objection, 99.1% kept</text>
+<text x="67.00" y="174.85" text-anchor="start" class="f-sub">dashed: a deadline, exponential settlements</text>
+<text x="606.00" y="61.80" text-anchor="end" class="f-b" font-weight="bold">days to approval</text>
+</svg>

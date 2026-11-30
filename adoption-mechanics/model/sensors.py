@@ -61,6 +61,45 @@ def exact_majority_error(n: int, p: float, rho: float, steps: int = 4000) -> flo
                      for g in (-8.0 + (k + 0.5) * h for k in range(steps)))
 
 
+def error_count_distribution(n: int, p: float, rho: float, steps: int = 4000) -> list[float]:
+    """The probability that exactly j of n members err, j = 0..n, under the one-factor model of
+    exact_majority_error, by the same midpoint rule over the shared factor."""
+    if rho <= 0.0:
+        return [math.comb(n, j) * p ** j * (1.0 - p) ** (n - j) for j in range(n + 1)]
+    tau, a, b, h = _N.inv_cdf(p), math.sqrt(rho), math.sqrt(1.0 - rho), 16.0 / steps
+    out = [0.0] * (n + 1)
+    for k in range(steps):
+        g = -8.0 + (k + 0.5) * h
+        q = _N.cdf((tau - a * g) / b)
+        w = _N.pdf(g) * h
+        for j in range(n + 1):
+            out[j] += w * math.comb(n, j) * q ** j * (1.0 - q) ** (n - j)
+    return out
+
+
+def pooled_verdicts(n: int, p: float, rho: float, pi: float) -> dict[str, float]:
+    """How often a review of n members (error p, latent correlation rho) reaches the right verdict on a binary
+    question with an even prior, against an instrument right with probability pi and independent of the room:
+    'room', the blind majority alone; 'heard_first', the instrument heard first and capturing the room, so right
+    with probability pi; 'naive', the blind tally plus the instrument's log-odds with every vote counted as an
+    independent signal of log-odds ln((1 - p) / p); 'pooled', the Bayes-optimal rule, the tally weighed by its
+    exact likelihood under the one-factor model plus the instrument's log-odds. Ties are split evenly."""
+    d = error_count_distribution(n, p, rho)
+    lv, li = math.log((1.0 - p) / p), math.log(pi / (1.0 - pi))
+    def acc(score):
+        total = 0.0
+        for k in range(n + 1):
+            pk = d[n - k]
+            for right, w in ((1, pi), (0, 1.0 - pi)):
+                x = score(k, li if right else -li)
+                total += pk * w * (1.0 if x > 1e-12 else 0.5 if abs(x) <= 1e-12 else 0.0)
+        return total
+    room = acc(lambda k, ai: (2 * k - n))
+    naive = acc(lambda k, ai: (2 * k - n) * lv + ai)
+    pooled = acc(lambda k, ai: math.log(max(d[n - k], 1e-300) / max(d[k], 1e-300)) + ai)
+    return {'room': room, 'heard_first': pi, 'naive': naive, 'pooled': pooled}
+
+
 def error_floor(p: float, rho: float) -> float:
     """The limit of majority_error as n grows: Phi(Phi^-1(p) / sqrt(rho)) for p < 0.5. At rho = 0 the floor is
     0 (independent errors average out); at rho = 1 it is p (one member's verdict, repeated)."""
