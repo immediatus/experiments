@@ -33,7 +33,7 @@ REQUIRED_FILES = ['README.md', 'experiment.json', 'reproduce.py', 'expected/resu
                   'docs/CLAIMS.md', 'docs/SECTIONS.md', 'docs/FALSIFICATION.md',
                   'docs/ASSUMPTIONS.md', 'docs/SOURCES.md']
 REQUIRED_FOLDERS = ['model', 'tests']
-TOP_LEVEL_FILES = {'README.md', 'experiment.json', 'reproduce.py', 'NOTICE'}
+TOP_LEVEL_FILES = {'README.md', 'experiment.json', 'reproduce.py', 'NOTICE', 'RELEASE_NOTES.md'}
 MANIFEST = {'title': str, 'slug': str, 'blog': str, 'posts': list, 'python': str, 'dependencies': list}
 POST = {'part': int, 'title': str, 'url': str}
 SECTION_ROW = re.compile(r'^\|\s*(T\d+)\s*\|', re.M)
@@ -105,6 +105,11 @@ def experiment_problems(root: str, slug: str) -> list[str]:
         docs = ''.join(_read(os.path.join(base, n)) for base, _, names in os.walk(here) for n in names if n.endswith('.md'))
         errors += ['figures/%s is not referenced by any document' % n for n in sorted(os.listdir(figures))
                    if n.endswith('.svg') and 'figures/' + n not in docs]
+    notes = os.path.join(here, 'RELEASE_NOTES.md')
+    if os.path.isfile(notes):
+        errors += ['RELEASE_NOTES.md heading %r is not "## Unreleased" or "## v<major>.<minor> (YYYY-MM-DD)"' % h
+                   for h in re.findall(r'^## .*$', _read(notes), re.M)
+                   if not re.match(r'^## (Unreleased|v\d+\.\d+ \(\d{4}-\d{2}-\d{2}\))\s*$', h)]
     entry = os.path.join(here, 'reproduce.py')
     if os.path.isfile(entry) and 'harness.main(' not in _read(entry):
         errors.append('reproduce.py does not hand its command line to tools/harness.py')
