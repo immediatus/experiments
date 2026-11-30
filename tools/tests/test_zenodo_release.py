@@ -168,6 +168,24 @@ class Verify(unittest.TestCase):
         self.assertTrue(seen[1].startswith('tests: passed in '))
 
 
+class CommandLine(unittest.TestCase):
+
+    def test_no_verify_builds_without_running_the_checks(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+            repo = _repo(d)
+            called = []
+            real = zr.verify_archive
+            zr.verify_archive = lambda *a, **k: called.append(a)
+            try:
+                self.assertEqual(zr.main(['alpha-v1.0', '--repo', repo, '--out', out, '--build-only', '--no-verify']), 0)
+                self.assertEqual(called, [])
+                self.assertEqual(zr.main(['alpha-v1.0', '--repo', repo, '--out', out, '--build-only']), 0)
+                self.assertEqual(len(called), 1)
+            finally:
+                zr.verify_archive = real
+            self.assertTrue(os.path.isfile(os.path.join(out, 'alpha-v1.0.zip')))
+
+
 class Metadata(unittest.TestCase):
 
     def test_metadata_comes_from_the_manifest(self):
