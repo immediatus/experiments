@@ -8,9 +8,17 @@ authors:
 repository-code: "https://github.com/immediatus/experiments"
 url: "https://e-mindset.space"
 license: Apache-2.0
+abstract: >-
+  Reproducible simulations, closed forms and measurements behind the essay series on
+  e-mindset.space. Each folder holds one series' experiment: tested models, frozen results
+  that rerun byte for byte, figures, falsification criteria and sources.
 keywords:
   - reproducibility
   - simulation
   - distributed systems
   - control theory
   - queueing
+  - decision making
+  - information cascades
+  - large language models
+  - human-AI collaboration
