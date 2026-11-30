@@ -28,6 +28,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -156,9 +157,13 @@ def build_archive(repo: str, slug: str, version: str, out_dir: str, files: list[
     return path
 
 
-def verify_archive(path: str, slug: str, full: bool = False) -> None:
+def verify_archive(path: str, slug: str, full: bool = False, report=None) -> None:
     """Unpacks the archive into an empty directory and runs the series' tests and figure check there, and with
-    ``full`` the byte-for-byte reproduction; raises RuntimeError naming the step that failed."""
+    ``full`` the byte-for-byte reproduction; raises RuntimeError naming the step that failed. ``report`` receives a
+    line as each check starts and ends (print, flushed, by default), so a long run shows its progress."""
+    if report is None:
+        def report(line):
+            print(line, flush=True)
     with tempfile.TemporaryDirectory() as d:
         with zipfile.ZipFile(path) as z:
             z.extractall(d)
@@ -169,7 +174,10 @@ def verify_archive(path: str, slug: str, full: bool = False) -> None:
             steps.append(('reproduction', [sys.executable, os.path.join(slug, 'reproduce.py'), '--check']))
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
         for name, cmd in steps:
+            report('%s: running inside the unpacked archive' % name)
+            start = time.monotonic()
             run = subprocess.run(cmd, cwd=root, capture_output=True, text=True, env=env)
+            report('%s: %s in %.0f s' % (name, 'failed' if run.returncode else 'passed', time.monotonic() - start))
             if run.returncode:
                 raise RuntimeError('the archive fails its %s step:\n%s%s' % (name, run.stdout[-2000:], run.stderr[-2000:]))
 

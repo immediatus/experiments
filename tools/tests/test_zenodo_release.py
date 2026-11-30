@@ -153,6 +153,21 @@ class ReleaseNotes(unittest.TestCase):
         self.assertIn('<li>Tests: 324.</li>', meta['notes'])
 
 
+class Verify(unittest.TestCase):
+
+    def test_each_check_is_reported_as_it_starts(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+            repo = _repo(d)
+            _write(os.path.join(repo, 'alpha', 'tests', 'test_ok.py'),
+                   'import unittest\n\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n')
+            _write(os.path.join(repo, 'alpha', 'reproduce.py'), 'import sys\nsys.exit(0)\n')
+            seen = []
+            zr.verify_archive(zr.build_archive(repo, 'alpha', '1.0', out), 'alpha', report=seen.append)
+        self.assertEqual([line for line in seen if 'running' in line],
+                         ['tests: running inside the unpacked archive', 'figures: running inside the unpacked archive'])
+        self.assertTrue(seen[1].startswith('tests: passed in '))
+
+
 class Metadata(unittest.TestCase):
 
     def test_metadata_comes_from_the_manifest(self):
