@@ -11,6 +11,12 @@ make adopting it the rational choice.
 | 3 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | the Residual Protocol, the post's framework, and its parts: the plane of accuracy and correlation beyond Part 1's levers; routing to the holders of each fact and the machines' blind-spot list; amending a design into the approvers' win-set; a model's recall by position, calibrated on six measured models, and reading in parts; mediation for agreement and for difference by speaking order; a debate heard before or after the vote, single advocates and critics; the region of instrument combinations; instruments that share a source; and a panel captured by an input heard first, against answers recorded first and the instrument pooled after |
 | 4 | [Listen Less, Hear More](https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/) | the two clocks and the IESG's ballots, the Rust project's design proposals, the energy budget (the meeting's mesh of settlements against the protocol's star) and the steps that settle, carry and own the answers, the attention budget as rational inattention with the best panel size, the departure rate, the binding constraint computed, and the evidence and the psychology the model carries |
 
+## Release
+
+The published posts rest on release `adoption-mechanics-v1.0`, archived on Zenodo as
+[10.5281/zenodo.24671150](https://doi.org/10.5281/zenodo.24671150). Cite that DOI to pin these numbers. Changes after the release are dated errata in
+[`CHANGELOG.md`](../CHANGELOG.md).
+
 ## Check it yourself
 
 ```bash
