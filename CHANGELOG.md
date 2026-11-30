@@ -3,26 +3,10 @@
 Releases are tagged `<series-slug>-v<major>.<minor>`. A published experiment changes only by a
 dated erratum recorded here, with what changed, why, and which numbers moved.
 
-## Unreleased
+## adoption-mechanics-v1.0 (2026-11-30)
 
-### Repository
-
-- Shared checks: `tools/check_all.py` runs every check of every experiment, locally and in continuous
-  integration, with each reproduction under two hash seeds; `tools/lint.py` runs ruff with the pinned rules
-  (pycodestyle, pyflakes, sorted imports, imports at module top, no import of another module's private name,
-  explicit file encodings) and a standard-library fallback; `tools/coverage.py` measures model coverage;
-  `tools/check_docs.py` checks every document against the code and the results.
-- CONVENTIONS.md sets the standard every experiment follows: one function per closed form and per simulated
-  mechanism, constants called from the function that computes them, `math.fsum` for floating-point sums, and a
-  part page per post that restates its belief, mechanism, law, results, bill and reversal condition.
-- Every experiment's SOURCES.md now lists every reference its posts cite: Correct in Isolation's tables were
-  rebuilt to match the posts' reference lists after their consolidation, and Capacity in Arrears gained a
-  reference list beside its source reading record. CONVENTIONS.md requires both, and the data manifest below.
-- Measured inputs carry a manifest (`data/manifest.json`): source, retrieval date, terms, SHA-256, and the
-  commands that rebuild them and check a refetch; fetchers pin their source's release and take `--check` and
-  `--out`, and sections can be rerun on a refetched copy.
-- A development container (`.devcontainer/`) with every tool the checks use, so TLC and P run instead of being
-  skipped; TLA+, P and .NET build output kept out of version control.
+The release the four *Adoption Mechanics* posts rest on, archived on Zenodo as
+[10.5281/zenodo.24671150](https://doi.org/10.5281/zenodo.24671150). Later changes to this experiment are dated errata.
 
 ### adoption-mechanics
 
@@ -156,6 +140,30 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   meta-analysis; NeurIPS 2014 and 2021 consistency experiments; panel and field experiments), with the running
   case rerun at calibrated constants, with asymmetric precision and negativity-biased herding, and with part of
   the shared error local to each partitioned group.
+
+## Unreleased
+
+### Repository
+
+- Shared checks: `tools/check_all.py` runs every check of every experiment, locally and in continuous
+  integration, with each reproduction under two hash seeds; `tools/lint.py` runs ruff with the pinned rules
+  (pycodestyle, pyflakes, sorted imports, imports at module top, no import of another module's private name,
+  explicit file encodings) and a standard-library fallback; `tools/coverage.py` measures model coverage;
+  `tools/check_docs.py` checks every document against the code and the results.
+- CONVENTIONS.md sets the standard every experiment follows: one function per closed form and per simulated
+  mechanism, constants called from the function that computes them, `math.fsum` for floating-point sums, and a
+  part page per post that restates its belief, mechanism, law, results, bill and reversal condition.
+- Every experiment's SOURCES.md now lists every reference its posts cite: Correct in Isolation's tables were
+  rebuilt to match the posts' reference lists after their consolidation, and Capacity in Arrears gained a
+  reference list beside its source reading record. CONVENTIONS.md requires both, and the data manifest below.
+- Measured inputs carry a manifest (`data/manifest.json`): source, retrieval date, terms, SHA-256, and the
+  commands that rebuild them and check a refetch; fetchers pin their source's release and take `--check` and
+  `--out`, and sections can be rerun on a refetched copy.
+- Releases are archived on Zenodo through its GitHub integration: `.zenodo.json` describes the record and
+  `CITATION.cff` carries the concept DOI [10.5281/zenodo.24671149](https://doi.org/10.5281/zenodo.24671149) and
+  each release's DOI; the README lists the release and DOI of each finished series.
+- A development container (`.devcontainer/`) with every tool the checks use, so TLC and P run instead of being
+  skipped; TLA+, P and .NET build output kept out of version control.
 
 ### correct-in-isolation
 

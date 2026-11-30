@@ -30,5 +30,10 @@
   },
   "python": ">=3.10",
   "dependencies": [],
-  "criteria": 25
+  "criteria": 25,
+  "release": {
+    "tag": "adoption-mechanics-v1.0",
+    "doi": "10.5281/zenodo.24671150",
+    "concept_doi": "10.5281/zenodo.24671149"
+  }
 }
