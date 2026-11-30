@@ -57,6 +57,8 @@ def run(plan: list[Step], root: str, quiet: bool = False) -> int:
     """Run each step from root; 0 if every step passed, 1 otherwise."""
     failed = []
     for name, argv in plan:
+        if not quiet:
+            print('...  %s' % name, flush=True)
         start = time.monotonic()
         r = subprocess.run(argv, cwd=root, capture_output=True, text=True)
         seconds = time.monotonic() - start
