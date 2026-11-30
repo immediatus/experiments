@@ -45,6 +45,26 @@ class CheckAllTest(unittest.TestCase):
         seeds = {argv[1] for name, argv in plan.items() if name.startswith('alpha reproduction')}
         self.assertEqual(seeds, {'PYTHONHASHSEED=0', 'PYTHONHASHSEED=1'})
 
+    def test_only_limits_the_experiment_checks_to_one_series(self):
+        with tempfile.TemporaryDirectory() as d:
+            names = [name for name, _ in check_all.steps(_repo(d), full=True, only='beta')]
+        self.assertIn('lint', names)
+        self.assertIn('beta reproduction', names)
+        self.assertFalse([n for n in names if n.startswith('alpha')])
+
+    def test_only_refuses_a_folder_that_is_not_an_experiment(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                check_all.steps(_repo(d), full=True, only='not-an-experiment')
+
+    def test_the_command_line_takes_only_with_a_series(self):
+        self.assertEqual(check_all.parse_args(['--full', '--only', 'beta']), (True, 'beta'))
+        self.assertEqual(check_all.parse_args(['--only', 'beta']), (False, 'beta'))
+        self.assertEqual(check_all.parse_args([]), (False, None))
+        for bad in (['--only'], ['--fast'], ['--only', 'a', 'b']):
+            with self.assertRaises(ValueError):
+                check_all.parse_args(bad)
+
     def test_run_fails_when_any_step_fails(self):
         ok = ('passes', [sys.executable, '-c', 'pass'])
         bad = ('fails', [sys.executable, '-c', 'raise SystemExit(3)'])
