@@ -1,0 +1,47 @@
+{
+  "title": "Experiments: simulations and data behind the e-mindset.space series",
+  "upload_type": "software",
+  "description": "<p>Reproducible simulations, closed forms and measurements behind the essay series on e-mindset.space. Each folder holds one series' experiment: models with unit tests, frozen results that rerun byte for byte under two hash seeds, figures built from those results, falsification criteria, and the sources each post cites.</p><p>Adoption Mechanics (folder adoption-mechanics) models why a review of people, AI agents or both rejects a correct design: correlated judgments, voting in order, hand-off through layers and veto gates, and the Residual Protocol for spending human attention alongside machines. It measures error dependence among language models on Stanford HELM per-question results, the IESG's ballot records from the IETF Datatracker, and the Rust project's design proposals, storing only derived counts.</p><p>Capacity in Arrears and Correct in Isolation hold the experiments of the other series.</p>",
+  "creators": [
+    {
+      "name": "Polyulya, Yuriy"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "reproducibility",
+    "simulation",
+    "decision making",
+    "design review",
+    "information cascades",
+    "veto players",
+    "large language models",
+    "error correlation",
+    "rational inattention",
+    "human-AI collaboration",
+    "distributed systems",
+    "control theory"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-other"
+    },
+    {
+      "identifier": "https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-other"
+    },
+    {
+      "identifier": "https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-other"
+    },
+    {
+      "identifier": "https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-other"
+    }
+  ]
+}
