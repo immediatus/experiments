@@ -164,7 +164,8 @@ The release the four *Adoption Mechanics* posts rest on, archived on Zenodo as
 - Measured inputs carry a manifest (`data/manifest.json`): source, retrieval date, terms, SHA-256, and the
   commands that rebuild them and check a refetch; fetchers pin their source's release and take `--check` and
   `--out`, and sections can be rerun on a refetched copy.
-- Each series is archived on its own: a release tag runs `.github/workflows/zenodo.yml`, which packs the series
+- Each series is archived on its own: a release tag runs the checks and the byte-for-byte reproduction of that
+  series (`check_all.py --full --only <slug>`), and only when they pass `.github/workflows/zenodo.yml`, which packs the series
   folder with only the shared tools it imports (`tools/zenodo_release.py`, tested), reruns the series inside the
   archive, and publishes it as a version of that series' Zenodo record; the metadata lives in each
   `experiment.json`, and each release's notes in its series' `RELEASE_NOTES.md`, which become the Zenodo

@@ -150,7 +150,8 @@ comes back empty, and every file has been read once.
 
 - A release is tagged `<slug>-v<major>.<minor>` and archived with a DOI (Zenodo). The tag that
   matches the published series is the reference for its numbers.
-- Each series is archived on its own: the tag runs `.github/workflows/zenodo.yml`, which packs the
+- Each series is archived on its own: a release tag runs the checks, then the byte-for-byte
+  reproduction of that series, and only when both pass `.github/workflows/zenodo.yml`, which packs the
   series folder with the shared tools it imports (`tools/zenodo_release.py`), reruns the series inside
   the archive, and publishes it as a version of that series' Zenodo record. The metadata is the
   `zenodo` block of the series' `experiment.json`, with the record's `record_id` once it exists.

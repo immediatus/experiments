@@ -1,24 +1,32 @@
 name: zenodo
 
-# Archives one series on Zenodo when its release is tagged: the series folder, the shared tools it
-# imports, and nothing else (tools/zenodo_release.py). The archive is checked by rerunning the series
-# inside it before anything is uploaded.
+# Archives one series on Zenodo: the series folder, the shared tools it imports, and nothing else
+# (tools/zenodo_release.py). It runs after the checks: the checks workflow calls it once a release tag
+# <slug>-v<major>.<minor> has passed every check and its series' byte-for-byte reproduction. It can
+# also be run by hand. The archive is unpacked and the series' tests and figure check rerun inside it
+# before anything is uploaded, which proves nothing the series needs was left out.
 #
 # Setup, once:
 #   - repository secret ZENODO_TOKEN (zenodo.org, scope deposit:write and deposit:actions), and
 #     ZENODO_SANDBOX_TOKEN (sandbox.zenodo.org) for trial runs;
-#   - repository variable ZENODO_TARGET = zenodo to publish on tag pushes; any other value, or none,
-#     sends tag pushes to the sandbox;
-#   - switch this repository off in Zenodo's GitHub settings, or every release also archives the
-#     whole repository.
+#   - repository variable ZENODO_TARGET = zenodo to publish release tags; any other value, or none,
+#     sends them to the sandbox;
+#   - switch this repository off in Zenodo's GitHub settings, or every GitHub release also archives
+#     the whole repository.
 # Each release needs its section in the series' RELEASE_NOTES.md, headed "## v<major>.<minor> (YYYY-MM-DD)";
 # it becomes the Zenodo version's notes, and the run stops before building when it is missing.
 # After a series' first archive, add the printed record_id to the zenodo block of its experiment.json,
 # so later releases become new versions of the same record.
 
 on:
-  push:
-    tags: ["*-v*.*"]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      target:
+        type: string
+        default: sandbox
   workflow_dispatch:
     inputs:
       tag:
@@ -33,32 +41,31 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: zenodo-${{ github.event.inputs.tag || github.ref_name }}
-  cancel-in-progress: false
-
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
+    concurrency:
+      group: zenodo-${{ inputs.tag }}
+      cancel-in-progress: false
     env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
-      TARGET: ${{ github.event.inputs.target || (vars.ZENODO_TARGET == 'zenodo' && 'zenodo' || 'sandbox') }}
+      TAG: ${{ inputs.tag }}
+      TARGET: ${{ inputs.target }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
+          ref: refs/tags/${{ inputs.tag }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build the archive and rerun the series inside it
-        run: python tools/zenodo_release.py "$TAG" --build-only --full --out dist
+      - name: Build the archive and rerun the series' tests and figures inside it
+        run: python tools/zenodo_release.py "$TAG" --build-only --out dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.TAG }}
+          name: ${{ inputs.tag }}
           path: dist/*.zip
       - name: Publish on Zenodo
         env:
-          ZENODO_URL: ${{ env.TARGET == 'zenodo' && 'https://zenodo.org' || 'https://sandbox.zenodo.org' }}
-          ZENODO_TOKEN: ${{ env.TARGET == 'zenodo' && secrets.ZENODO_TOKEN || secrets.ZENODO_SANDBOX_TOKEN }}
+          ZENODO_URL: ${{ inputs.target == 'zenodo' && 'https://zenodo.org' || 'https://sandbox.zenodo.org' }}
+          ZENODO_TOKEN: ${{ inputs.target == 'zenodo' && secrets.ZENODO_TOKEN || secrets.ZENODO_SANDBOX_TOKEN }}
         run: python tools/zenodo_release.py "$TAG" --out dist
