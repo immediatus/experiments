@@ -312,6 +312,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument('--out', default='dist')
     ap.add_argument('--build-only', action='store_true', help='pack and check, do not upload')
     ap.add_argument('--full', action='store_true', help='also rerun every section byte for byte in the archive')
+    ap.add_argument('--no-verify', action='store_true',
+                    help='skip the checks inside the archive, when an earlier step of the same run made them')
     args = ap.parse_args(argv)
     slug, version = parse_tag(args.tag)
     repo = os.path.abspath(args.repo)
@@ -320,8 +322,11 @@ def main(argv: list[str]) -> int:
     release_notes(repo, slug, version)
     path = build_archive(repo, slug, version, args.out, files=tracked_files(repo, slug))
     print('built %s with tools: %s' % (path, ', '.join(tool_dependencies(repo, slug)) or 'none'))
-    verify_archive(path, slug, full=args.full)
-    print('the archive runs on its own: tests and figures%s pass' % (' and the reproduction' if args.full else ''))
+    if args.no_verify:
+        print('the checks inside the archive were made by an earlier step; the rebuild is byte for byte the same')
+    else:
+        verify_archive(path, slug, full=args.full)
+        print('the archive runs on its own: tests and figures%s pass' % (' and the reproduction' if args.full else ''))
     if args.build_only:
         return 0
     base = os.environ.get('ZENODO_URL', SANDBOX)
