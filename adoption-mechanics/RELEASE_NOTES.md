@@ -5,6 +5,15 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](../CHANGELOG.md).
 
+## v1.1 (2026-11-30)
+
+The first archive of this series on its own record: the series folder with only the shared tools it imports, rerun
+inside the archive before it was published. Every result, figure and number is unchanged from v1.0.
+
+- The archive holds `adoption-mechanics/`, the three shared modules it imports from `tools/` (`harness.py`,
+  `results.py`, `svg.py`), the license, and a README and citation file for the series.
+- Release notes now live in this file, one section per release.
+
 ## v1.0 (2026-11-30)
 
 The experiment behind the four posts of *Adoption Mechanics: Why Correct Designs Die, and Where Human Attention
