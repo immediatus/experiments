@@ -150,6 +150,13 @@ comes back empty, and every file has been read once.
 
 - A release is tagged `<slug>-v<major>.<minor>` and archived with a DOI (Zenodo). The tag that
   matches the published series is the reference for its numbers.
+- Each series is archived on its own: the tag runs `.github/workflows/zenodo.yml`, which packs the
+  series folder with the shared tools it imports (`tools/zenodo_release.py`), reruns the series inside
+  the archive, and publishes it as a version of that series' Zenodo record. The metadata is the
+  `zenodo` block of the series' `experiment.json`, with the record's `record_id` once it exists.
+- Each series keeps `RELEASE_NOTES.md` at its top level: one section per release, headed
+  `## v<major>.<minor> (YYYY-MM-DD)`, newest first. The section of the tagged version becomes that
+  Zenodo version's notes, and a tag without one is not released.
 - A published experiment changes only by a dated erratum: an entry in `CHANGELOG.md` saying
   what changed, why, and which numbers moved. If a number in a post moves, the post is
   corrected too.

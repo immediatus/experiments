@@ -81,9 +81,10 @@ recorded as one.
 
 ## Citing
 
-Each finished series is released as a tagged version and archived on Zenodo. Cite the version a series' posts
-rest on to pin its numbers, or the concept DOI [10.5281/zenodo.24671149](https://doi.org/10.5281/zenodo.24671149) for the latest version of the
-whole collection.
+Each finished series is released as a tagged version and archived on Zenodo as its own record: the series folder
+with the shared tools it imports, rerun inside the archive before it is published. Cite the version a series'
+posts rest on to pin its numbers. The first release, adoption-mechanics-v1.0, was archived with the whole
+repository, concept DOI [10.5281/zenodo.24671149](https://doi.org/10.5281/zenodo.24671149).
 
 | Series | Release | DOI |
 |---|---|---|

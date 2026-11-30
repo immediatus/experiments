@@ -1,0 +1,64 @@
+name: zenodo
+
+# Archives one series on Zenodo when its release is tagged: the series folder, the shared tools it
+# imports, and nothing else (tools/zenodo_release.py). The archive is checked by rerunning the series
+# inside it before anything is uploaded.
+#
+# Setup, once:
+#   - repository secret ZENODO_TOKEN (zenodo.org, scope deposit:write and deposit:actions), and
+#     ZENODO_SANDBOX_TOKEN (sandbox.zenodo.org) for trial runs;
+#   - repository variable ZENODO_TARGET = zenodo to publish on tag pushes; any other value, or none,
+#     sends tag pushes to the sandbox;
+#   - switch this repository off in Zenodo's GitHub settings, or every release also archives the
+#     whole repository.
+# Each release needs its section in the series' RELEASE_NOTES.md, headed "## v<major>.<minor> (YYYY-MM-DD)";
+# it becomes the Zenodo version's notes, and the run stops before building when it is missing.
+# After a series' first archive, add the printed record_id to the zenodo block of its experiment.json,
+# so later releases become new versions of the same record.
+
+on:
+  push:
+    tags: ["*-v*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to archive, <slug>-v<major>.<minor> (it must exist)"
+        required: true
+      target:
+        description: "Where to publish"
+        type: choice
+        options: [sandbox, zenodo]
+        default: sandbox
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zenodo-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      TARGET: ${{ github.event.inputs.target || (vars.ZENODO_TARGET == 'zenodo' && 'zenodo' || 'sandbox') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the archive and rerun the series inside it
+        run: python tools/zenodo_release.py "$TAG" --build-only --full --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.TAG }}
+          path: dist/*.zip
+      - name: Publish on Zenodo
+        env:
+          ZENODO_URL: ${{ env.TARGET == 'zenodo' && 'https://zenodo.org' || 'https://sandbox.zenodo.org' }}
+          ZENODO_TOKEN: ${{ env.TARGET == 'zenodo' && secrets.ZENODO_TOKEN || secrets.ZENODO_SANDBOX_TOKEN }}
+        run: python tools/zenodo_release.py "$TAG" --out dist

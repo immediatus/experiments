@@ -1,0 +1,337 @@
+"""Archives one experiment on Zenodo: the series folder, the shared tools it imports, and nothing else.
+
+A release tag ``<slug>-v<major>.<minor>`` names the experiment. The archive holds the folder's files that git tracks,
+the modules of ``tools/`` its Python files import (and the tools those import, followed to the end; a module the
+folder defines itself shadows a tool of the same name), the repository's LICENSE, and a README and CITATION.cff
+written for the series. It is checked by unpacking it into an empty directory and running the series' own tests and
+figure check there, so a missing file fails the release instead of the reader. It is then published through
+Zenodo's deposit API as a new version of the series' record, or as a new record when the manifest names none.
+
+Each version's notes come from the series' ``RELEASE_NOTES.md``, the section headed ``## v<major>.<minor>
+(YYYY-MM-DD)``; they go to Zenodo as the version's notes, and a tag without them is not released. The rest of the
+metadata comes from ``experiment.json``: its title and posts, and a ``zenodo`` block with ``description``,
+``creators``, ``keywords`` and ``license``, and the ``record_id`` of any published version once there is one.
+
+    python3 tools/zenodo_release.py adoption-mechanics-v1.1 --build-only        # pack and check, no upload
+    python3 tools/zenodo_release.py adoption-mechanics-v1.1 --full               # also the byte-for-byte rerun
+    ZENODO_TOKEN=... ZENODO_URL=https://zenodo.org python3 tools/zenodo_release.py adoption-mechanics-v1.1
+
+ZENODO_URL defaults to the sandbox, https://sandbox.zenodo.org, so production is never reached by accident.
+Standard library only.
+"""
+import argparse
+import ast
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+import zipfile
+
+TAG = re.compile(r'^(?:refs/tags/)?([a-z0-9][a-z0-9-]*?)-v(\d+)\.(\d+)$')
+SANDBOX = 'https://sandbox.zenodo.org'
+SKIP_DIRS = {'__pycache__', '.ruff_cache', '.pytest_cache'}
+EPOCH = (1980, 1, 1, 0, 0, 0)   # one timestamp for every archive entry, so the same tree gives the same bytes
+
+
+def parse_tag(tag: str) -> tuple[str, str]:
+    """The series slug and version a release tag ``<slug>-v<major>.<minor>`` names; ValueError for any other tag."""
+    m = TAG.match(tag or '')
+    if not m:
+        raise ValueError('not a release tag <slug>-v<major>.<minor>: %r' % tag)
+    return m.group(1), '%s.%s' % (m.group(2), m.group(3))
+
+
+def _python_files(folder: str) -> list[str]:
+    out = []
+    for base, dirs, files in os.walk(folder):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith('.'))
+        out += [os.path.join(base, f) for f in sorted(files) if f.endswith('.py')]
+    return out
+
+
+def _imports(path: str) -> set[str]:
+    """The top-level module names a Python file imports."""
+    with open(path, encoding='utf-8') as f:
+        tree = ast.parse(f.read(), filename=path)
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names |= {a.name.split('.')[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.add(node.module.split('.')[0])
+    return names
+
+
+def tool_dependencies(repo: str, slug: str) -> list[str]:
+    """The files of ``tools/`` that the experiment's Python files import, with everything those tools import from
+    ``tools/`` in turn. A module the experiment defines itself shadows a tool of the same name."""
+    tools_dir = os.path.join(repo, 'tools')
+    tools = {f[:-3] for f in os.listdir(tools_dir) if f.endswith('.py')}
+    own_files = _python_files(os.path.join(repo, slug))
+    own = {os.path.basename(p)[:-3] for p in own_files}
+    wanted = set()
+    for path in own_files:
+        wanted |= (_imports(path) & tools) - own
+    queue = sorted(wanted)
+    while queue:
+        name = queue.pop()
+        for dep in sorted(_imports(os.path.join(tools_dir, name + '.py')) & tools):
+            if dep not in wanted:
+                wanted.add(dep)
+                queue.append(dep)
+    return sorted(n + '.py' for n in wanted)
+
+
+def tracked_files(repo: str, slug: str) -> list[str] | None:
+    """The experiment's files that git tracks, relative to the repository; None outside a git checkout."""
+    try:
+        out = subprocess.run(['git', '-C', repo, 'ls-files', '-z', '--', slug], capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return sorted(p for p in out.stdout.decode('utf-8').split('\0') if p)
+
+
+def _manifest(repo: str, slug: str) -> dict:
+    with open(os.path.join(repo, slug, 'experiment.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def _readme(meta: dict, slug: str, version: str, tools: list[str]) -> str:
+    posts = '\n'.join('%d. [%s](%s)' % (p['part'], p['title'], p['url']) for p in meta.get('posts', []))
+    return ('# %s\n\nRelease %s-v%s of the experiment behind the series on %s.\n\n%s\n\n'
+            '## Run it\n\nPython %s, no dependencies. From this folder:\n\n```bash\n'
+            'python3 %s/reproduce.py --check            # prints "identical"\n'
+            'python3 %s/reproduce.py --figures --check  # prints "figures identical"\n```\n\n'
+            '`%s/` holds the experiment, its own README and its RELEASE_NOTES.md; `tools/` holds the shared modules it imports (%s), '
+            'copied unchanged from the repository at the release tag. The repository is %s.\n'
+            % (meta['title'], slug, version, meta['blog'], posts, meta.get('python', '>=3.10'), slug, slug, slug,
+               ', '.join(tools) or 'none', meta.get('repository', 'https://github.com/immediatus/experiments')))
+
+
+def _citation(meta: dict, slug: str, version: str) -> str:
+    z = meta['zenodo']
+    authors = ''.join('  - family-names: %s\n    given-names: %s\n' % tuple(s.strip() for s in c['name'].split(',', 1))
+                      if ',' in c['name'] else '  - name: %s\n' % c['name'] for c in z['creators'])
+    return ('cff-version: 1.2.0\nmessage: "If you use this experiment or its results, please cite it as below."\n'
+            'title: %s\ntype: software\nversion: %s-v%s\nauthors:\n%slicense: %s\nurl: "%s"\n'
+            % (json.dumps(meta['title']), slug, version, authors, z.get('license', 'Apache-2.0'), meta['blog']))
+
+
+def build_archive(repo: str, slug: str, version: str, out_dir: str, files: list[str] | None = None) -> str:
+    """Writes ``<slug>-v<version>.zip`` into out_dir and returns its path. ``files`` lists the experiment's files
+    relative to the repository (git's tracked files); None takes every file under the folder except caches. Every
+    entry sits under one top folder ``<slug>-v<version>/`` and carries one fixed timestamp."""
+    meta = _manifest(repo, slug)
+    if 'zenodo' not in meta:
+        raise ValueError('%s/experiment.json has no "zenodo" block' % slug)
+    if files is None:
+        files = []
+        for base, dirs, names in os.walk(os.path.join(repo, slug)):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith('.'))
+            files += [os.path.relpath(os.path.join(base, n), repo) for n in sorted(names) if not n.endswith('.pyc')]
+    tools = tool_dependencies(repo, slug)
+    top = '%s-v%s/' % (slug, version)
+    entries = [(p.replace(os.sep, '/'), os.path.join(repo, p)) for p in sorted(files)]
+    entries += [('tools/' + t, os.path.join(repo, 'tools', t)) for t in tools]
+    for extra in ('LICENSE', 'NOTICE'):
+        if os.path.isfile(os.path.join(repo, extra)):
+            entries.append((extra, os.path.join(repo, extra)))
+    generated = [('README.md', _readme(meta, slug, version, tools)), ('CITATION.cff', _citation(meta, slug, version))]
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, '%s-v%s.zip' % (slug, version))
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+        for name, data in sorted(generated + [(n, None) for n, _ in entries], key=lambda e: e[0]):
+            info = zipfile.ZipInfo(top + name, date_time=EPOCH)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            if data is None:
+                with open(dict(entries)[name], 'rb') as f:
+                    data = f.read()
+            z.writestr(info, data)
+    return path
+
+
+def verify_archive(path: str, slug: str, full: bool = False) -> None:
+    """Unpacks the archive into an empty directory and runs the series' tests and figure check there, and with
+    ``full`` the byte-for-byte reproduction; raises RuntimeError naming the step that failed."""
+    with tempfile.TemporaryDirectory() as d:
+        with zipfile.ZipFile(path) as z:
+            z.extractall(d)
+        root = os.path.join(d, os.listdir(d)[0])
+        steps = [('tests', [sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join(slug, 'tests')]),
+                 ('figures', [sys.executable, os.path.join(slug, 'reproduce.py'), '--figures', '--check'])]
+        if full:
+            steps.append(('reproduction', [sys.executable, os.path.join(slug, 'reproduce.py'), '--check']))
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+        for name, cmd in steps:
+            run = subprocess.run(cmd, cwd=root, capture_output=True, text=True, env=env)
+            if run.returncode:
+                raise RuntimeError('the archive fails its %s step:\n%s%s' % (name, run.stdout[-2000:], run.stderr[-2000:]))
+
+
+NOTES_HEADING = re.compile(r'^## v(\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)\s*$', re.M)
+
+
+def release_notes(repo: str, slug: str, version: str) -> str:
+    """The notes of one version from the series' RELEASE_NOTES.md: the text under its heading
+    ``## v<major>.<minor> (YYYY-MM-DD)``, up to the next level-two heading. ValueError when the file or the section
+    is missing or empty, so no version is released without its notes."""
+    path = os.path.join(repo, slug, 'RELEASE_NOTES.md')
+    if not os.path.isfile(path):
+        raise ValueError('%s/RELEASE_NOTES.md is missing' % slug)
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    for m in NOTES_HEADING.finditer(text):
+        if m.group(1) == version:
+            rest = text[m.end():]
+            nxt = re.search(r'^## ', rest, re.M)
+            body = (rest[:nxt.start()] if nxt else rest).strip()
+            if not body:
+                break
+            return body
+    raise ValueError('%s/RELEASE_NOTES.md has no notes under "## v%s (YYYY-MM-DD)"' % (slug, version))
+
+
+def _inline(text: str) -> str:
+    out = html.escape(text, quote=False)
+    out = re.sub(r'`([^`]+)`', r'<code>\1</code>', out)
+    out = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', out)
+    out = re.sub(r'(?<![*\w])\*([^*]+)\*(?![*\w])', r'<em>\1</em>', out)
+    return re.sub(r'\[([^\]]+)\]\((https?://[^)\s]+)\)', r'<a href="\2">\1</a>', out)
+
+
+def notes_html(text: str) -> str:
+    """The small Markdown of release notes as the HTML Zenodo shows: paragraphs, bullet lists (with wrapped lines),
+    level-three headings, bold, emphasis, code and links; everything else is escaped."""
+    blocks, para, items = [], [], []
+
+    def flush():
+        if para:
+            blocks.append('<p>%s</p>' % _inline(' '.join(para)))
+            para.clear()
+        if items:
+            blocks.append('<ul>%s</ul>' % ''.join('<li>%s</li>' % _inline(' '.join(i)) for i in items))
+            items.clear()
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            flush()
+        elif s.startswith('### '):
+            flush()
+            blocks.append('<h3>%s</h3>' % _inline(s[4:]))
+        elif s.startswith(('- ', '* ')):
+            if para:
+                flush()
+            items.append([s[2:]])
+        elif items and line.startswith(' '):
+            items[-1].append(s)
+        else:
+            if items:
+                flush()
+            para.append(s)
+    flush()
+    return ''.join(blocks)
+
+
+def metadata(repo: str, slug: str, version: str) -> dict:
+    """The Zenodo deposit metadata of a release, from the experiment's manifest."""
+    meta = _manifest(repo, slug)
+    z = meta.get('zenodo')
+    if not z:
+        raise ValueError('%s/experiment.json has no "zenodo" block' % slug)
+    related = [{'identifier': p['url'], 'relation': 'isSupplementTo', 'resource_type': 'publication-other',
+                'scheme': 'url'} for p in meta.get('posts', [])]
+    return {'title': meta['title'], 'upload_type': 'software', 'description': z['description'],
+            'creators': z['creators'], 'keywords': z.get('keywords', []), 'license': z.get('license', 'Apache-2.0'),
+            'version': '%s-v%s' % (slug, version), 'related_identifiers': related, 'access_right': 'open',
+            'notes': notes_html(release_notes(repo, slug, version))}
+
+
+def _http(token: str):
+    def call(method: str, url: str, body=None, content_type=None):
+        data, headers = None, {'Authorization': 'Bearer %s' % token, 'Accept': 'application/json'}
+        if body is not None:
+            data = body if isinstance(body, bytes) else json.dumps(body).encode('utf-8')
+            headers['Content-Type'] = content_type or 'application/json'
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                raw = resp.read()
+        except urllib.error.HTTPError as e:
+            raise RuntimeError('%s %s failed: %s %s' % (method, url, e.code, e.read().decode('utf-8', 'replace')))
+        return json.loads(raw) if raw else {}
+    return call
+
+
+class Zenodo:
+    """Zenodo's deposit API: one call per step, through a transport that takes (method, url, body, content_type)
+    and returns the decoded JSON reply."""
+
+    def __init__(self, base: str, token: str, transport=None):
+        if not token:
+            raise ValueError('a Zenodo token is needed: set ZENODO_TOKEN')
+        self.base = base.rstrip('/')
+        self.call = transport or _http(token)
+
+    def publish(self, zip_path: str, meta: dict, record_id: int | None) -> dict:
+        """Uploads the archive as a new version of record ``record_id`` (any of its versions), or as a new record
+        when it is None, sets the metadata and publishes; returns the record id, its DOI and the concept DOI."""
+        deps = self.base + '/api/deposit/depositions'
+        if record_id is None:
+            dep = self.call('POST', deps, {})
+        else:
+            draft = self.call('POST', '%s/%d/actions/newversion' % (deps, record_id))['links']['latest_draft']
+            dep = self.call('GET', draft)
+            for f in dep.get('files', []):
+                self.call('DELETE', '%s/%d/files/%s' % (deps, dep['id'], f['id']))
+        with open(zip_path, 'rb') as f:
+            self.call('PUT', '%s/%s' % (dep['links']['bucket'], os.path.basename(zip_path)), f.read(),
+                      'application/octet-stream')
+        self.call('PUT', '%s/%d' % (deps, dep['id']), {'metadata': meta})
+        done = self.call('POST', '%s/%d/actions/publish' % (deps, dep['id']))
+        return {'record_id': done['record_id'], 'doi': done['doi'], 'concept_doi': done['conceptdoi']}
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('tag', help='the release tag, <slug>-v<major>.<minor>')
+    ap.add_argument('--repo', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    ap.add_argument('--out', default='dist')
+    ap.add_argument('--build-only', action='store_true', help='pack and check, do not upload')
+    ap.add_argument('--full', action='store_true', help='also rerun every section byte for byte in the archive')
+    args = ap.parse_args(argv)
+    slug, version = parse_tag(args.tag)
+    repo = os.path.abspath(args.repo)
+    if not os.path.isfile(os.path.join(repo, slug, 'experiment.json')):
+        raise SystemExit('%s is not an experiment of this repository' % slug)
+    release_notes(repo, slug, version)
+    path = build_archive(repo, slug, version, args.out, files=tracked_files(repo, slug))
+    print('built %s with tools: %s' % (path, ', '.join(tool_dependencies(repo, slug)) or 'none'))
+    verify_archive(path, slug, full=args.full)
+    print('the archive runs on its own: tests and figures%s pass' % (' and the reproduction' if args.full else ''))
+    if args.build_only:
+        return 0
+    base = os.environ.get('ZENODO_URL', SANDBOX)
+    out = Zenodo(base, os.environ.get('ZENODO_TOKEN', '')).publish(
+        path, metadata(repo, slug, version), _manifest(repo, slug)['zenodo'].get('record_id'))
+    print('published on %s: record %s, DOI %s, concept DOI %s' % (base, out['record_id'], out['doi'], out['concept_doi']))
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with open(summary, 'a', encoding='utf-8') as f:
+            f.write('### %s-v%s archived\n\n- Zenodo: %s\n- Record: %s\n- DOI: https://doi.org/%s\n- Concept DOI: '
+                    'https://doi.org/%s\n\nAdd `"record_id": %s` to the `zenodo` block of `%s/experiment.json` so the '
+                    'next release becomes a new version of this record.\n'
+                    % (slug, version, base, out['record_id'], out['doi'], out['concept_doi'], out['record_id'], slug))
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (ValueError, RuntimeError) as e:
+        sys.exit('zenodo_release: %s' % e)
