@@ -1,4 +1,6 @@
 """check_all finds every experiment and runs every check, and fails when any check fails."""
+import contextlib
+import io
 import json
 import os
 import sys
@@ -64,6 +66,14 @@ class CheckAllTest(unittest.TestCase):
         for bad in (['--only'], ['--fast'], ['--only', 'a', 'b']):
             with self.assertRaises(ValueError):
                 check_all.parse_args(bad)
+
+    def test_run_announces_each_step_before_it_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                check_all.run([('first', [sys.executable, '-c', 'pass']), ('second', [sys.executable, '-c', 'pass'])], d)
+        lines = out.getvalue().splitlines()
+        self.assertEqual([lines.index('...  first'), lines.index('...  second')], [0, 2])
 
     def test_run_fails_when_any_step_fails(self):
         ok = ('passes', [sys.executable, '-c', 'pass'])
