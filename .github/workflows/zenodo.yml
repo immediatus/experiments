@@ -68,4 +68,5 @@ jobs:
         env:
           ZENODO_URL: ${{ inputs.target == 'zenodo' && 'https://zenodo.org' || 'https://sandbox.zenodo.org' }}
           ZENODO_TOKEN: ${{ inputs.target == 'zenodo' && secrets.ZENODO_TOKEN || secrets.ZENODO_SANDBOX_TOKEN }}
-        run: python tools/zenodo_release.py "$TAG" --out dist
+        # The step above built and checked this archive; the rebuild here is byte for byte the same.
+        run: python tools/zenodo_release.py "$TAG" --out dist --no-verify

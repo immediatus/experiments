@@ -59,10 +59,41 @@ class CheckAllTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_all.steps(_repo(d), full=True, only='not-an-experiment')
 
+    def test_seed_limits_the_reproduction_to_one_hash_seed(self):
+        with tempfile.TemporaryDirectory() as d:
+            names = [name for name, _ in check_all.steps(_repo(d), full=True, only='beta', seed=1)]
+        self.assertIn('beta reproduction, hash seed 1', names)
+        self.assertNotIn('beta reproduction', names)
+
+    def test_the_command_line_takes_a_seed(self):
+        self.assertEqual(check_all.parse_args(['--full', '--only', 'beta', '--seed', '1']), (True, 'beta', 1))
+        self.assertEqual(check_all.parse_args(['--full', '--seed', '0']), (True, None, 0))
+        for bad in (['--seed', '0'], ['--full', '--seed', '2'], ['--full', '--seed']):
+            with self.assertRaises(ValueError):
+                check_all.parse_args(bad)
+
+    def test_a_release_tag_scopes_the_run_to_its_series(self):
+        self.assertEqual(check_all.scope(['--full', '--tag', 'adoption-mechanics-v1.1', '--seed', '0']),
+                         ['--full', '--only', 'adoption-mechanics', '--seed', '0'])
+        self.assertEqual(check_all.scope(['--tag', 'refs/tags/beta-v2.0']), ['--only', 'beta'])
+        self.assertEqual(check_all.scope(['--list', '--tag', 'beta-v2.0']), ['--list', '--only', 'beta'])
+
+    def test_any_other_tag_leaves_the_run_whole(self):
+        self.assertEqual(check_all.scope(['--full', '--tag', 'v1.0']), ['--full'])
+        self.assertEqual(check_all.scope(['--tag', '']), [])
+        self.assertEqual(check_all.scope(['--full']), ['--full'])
+
+    def test_experiments_prints_the_list_ci_reproduces(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(check_all.main_list(_repo(d), None), 0)
+        self.assertEqual(json.loads(out.getvalue()), ['alpha', 'beta'])
+
     def test_the_command_line_takes_only_with_a_series(self):
-        self.assertEqual(check_all.parse_args(['--full', '--only', 'beta']), (True, 'beta'))
-        self.assertEqual(check_all.parse_args(['--only', 'beta']), (False, 'beta'))
-        self.assertEqual(check_all.parse_args([]), (False, None))
+        self.assertEqual(check_all.parse_args(['--full', '--only', 'beta']), (True, 'beta', None))
+        self.assertEqual(check_all.parse_args(['--only', 'beta']), (False, 'beta', None))
+        self.assertEqual(check_all.parse_args([]), (False, None, None))
         for bad in (['--only'], ['--fast'], ['--only', 'a', 'b']):
             with self.assertRaises(ValueError):
                 check_all.parse_args(bad)

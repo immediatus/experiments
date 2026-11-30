@@ -31,35 +31,49 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - name: Every fast check
-        run: python tools/check_all.py
+      # On a release tag <slug>-v<major>.<minor>: the tools' tests and repository checks, then that series
+      # alone; everywhere else, every experiment.
+      - name: The fast checks
+        run: python tools/check_all.py ${{ github.ref_type == 'tag' && format('--tag {0}', github.ref_name) || '' }}
 
-  full:
-    name: full reproduction (Python ${{ matrix.python }})
-    # Weekly, on release tags and on demand. In a public repository GitHub disables scheduled
-    # workflows after 60 days without repository activity; re-enable it from the Actions tab.
+  # What the full run reproduces: on a release tag <slug>-v<major>.<minor>, that series alone; on the
+  # weekly run and on demand, every experiment. Each experiment and hash seed then gets its own runner.
+  plan:
+    name: plan the full reproduction
     if: github.event_name != 'pull_request' && (github.event_name != 'push' || startsWith(github.ref, 'refs/tags/'))
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    # One Python for the reproduction: the fast checks already run every experiment's tests and
-    # figures on 3.10 to 3.14, so 3.10 compatibility is covered there.
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.14"]
+    outputs:
+      experiments: ${{ steps.list.outputs.experiments }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python }}
-      - name: Every check, with the byte-for-byte reproduction (a release tag reproduces only its own series)
-        run: |
-          ONLY=""
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            SLUG=$(python -c 'import sys; sys.path.insert(0, "tools"); import zenodo_release as z; print(z.parse_tag(sys.argv[1])[0])' "${GITHUB_REF_NAME}" 2>/dev/null || true)
-            [ -n "$SLUG" ] && ONLY="--only $SLUG"
-          fi
-          python tools/check_all.py --full $ONLY
+          python-version: "3.14"
+      - id: list
+        run: echo "experiments=$(python tools/check_all.py --list ${{ github.ref_type == 'tag' && format('--tag {0}', github.ref_name) || '' }})" >> "$GITHUB_OUTPUT"
+
+  full:
+    name: reproduce ${{ matrix.experiment }}, hash seed ${{ matrix.seed }}
+    # Weekly, on release tags and on demand. In a public repository GitHub disables scheduled
+    # workflows after 60 days without repository activity; re-enable it from the Actions tab.
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    # One Python for the reproduction: the fast checks already run every experiment's tests and
+    # figures on 3.10 to 3.14, so 3.10 compatibility is covered there. The seeds and experiments run
+    # side by side, so the run takes as long as its slowest reproduction, not their sum.
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: ${{ fromJSON(needs.plan.outputs.experiments) }}
+        seed: [0, 1]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: The repository checks and this experiment's checks, with its reproduction under one hash seed
+        run: python tools/check_all.py --full --only "${{ matrix.experiment }}" --seed "${{ matrix.seed }}"
 
   # A release tag <slug>-v<major>.<minor> is archived on Zenodo only after every check above has passed.
   archive:
