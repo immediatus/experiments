@@ -22,7 +22,8 @@ CYCLE_LBO = {
 
 def pair_elasticities(gc):
     """(heap from, heap to, beta) for each pair of neighboring heap sizes the collector ran at:
-    the elasticity of CPU cycles with respect to heap size, read from the lower bound."""
+    the elasticity of CPU cycles with respect to heap size, read from the lower bound. gc names the collector, a key
+    of CYCLE_LBO."""
     row = CYCLE_LBO[gc]
     return [(HEAPS[i], HEAPS[i + 1], elasticity(HEAPS[i], row[i], HEAPS[i + 1], row[i + 1]))
             for i in range(len(HEAPS) - 1) if row[i] is not None and row[i + 1] is not None]
@@ -30,5 +31,5 @@ def pair_elasticities(gc):
 
 def peak_elasticity(gc):
     """The neighboring pair with the largest elasticity: where the collector's cost per byte of
-    heap rises fastest."""
+    heap rises fastest. gc names the collector, a key of CYCLE_LBO."""
     return max(pair_elasticities(gc), key=lambda p: p[2])

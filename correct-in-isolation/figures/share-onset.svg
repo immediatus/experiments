@@ -16,7 +16,6 @@
 <text x="48.00" y="272.80" text-anchor="start" class="f-sub">0</text>
 <text x="126.00" y="272.80" text-anchor="middle" class="f-sub">30</text>
 <text x="230.00" y="272.80" text-anchor="middle" class="f-sub">70</text>
-<text x="366.00" y="272.80" text-anchor="middle" class="f-sub">122.5</text>
 <text x="684.00" y="272.80" text-anchor="end" class="f-sub">245</text>
 <path d="M48.00 258.50 H684.00" class="s-sub" fill="none"/>
 <text x="48.00" y="12.80" text-anchor="start" class="f-ink">list cost at the storm's onset</text>
@@ -31,6 +30,7 @@
 <circle cx="437.39" cy="121.50" r="3" class="f-b"/>
 <circle cx="567.18" cy="78.60" r="3" class="f-b"/>
 <circle cx="684.00" cy="37.65" r="3" class="f-b"/>
+<text x="495.00" y="123.80" text-anchor="start" class="f-g">dashed: the whole server, scaled by share</text>
 <path d="M126.50 24.00 V258.00" class="s-a" fill="none"/>
 <path d="M230.50 24.00 V258.00" class="s-d" fill="none"/>
 <text x="130.00" y="52.80" text-anchor="start" class="f-a" font-weight="bold">system, as configured</text>

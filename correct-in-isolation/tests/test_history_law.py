@@ -16,7 +16,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '
 import math
 import unittest
 
-from formulas import first_step_delay, prior_weight, step_interval
+from formulas import above_weight, first_step_delay, prior_weight, step_interval
 from hpa_vpa import simulate
 
 
@@ -40,9 +40,12 @@ class FirstStep(unittest.TestCase):
         self.assertAlmostEqual(prior_weight(((2.0, 24.0, 100),)), 1.0 + 50.0)
 
     def test_remembered_bursts_set_the_first_step(self):
+        """The seed sample sits at the starting usage, below the usage once the horizontal loop scales in, so only
+        the burst's weight lies above it; with that split the closed form meets the simulation within 0.06 hours."""
         for prior in (((2.0, 6.0, 200),), ((2.0, 6.0, 2000),), ((1.5, 24.0, 1000),)):
-            w = prior_weight(prior)
-            self.assertAlmostEqual(first_step_delay(w, w), first_up(0.5, prior), delta=0.2)
+            self.assertAlmostEqual(above_weight(prior), prior_weight(prior) - 1.0)
+            delay = first_step_delay(above_weight(prior), prior_weight(prior))
+            self.assertAlmostEqual(delay, first_up(0.5, prior), delta=0.06)
 
 
 class RestingPoint(unittest.TestCase):

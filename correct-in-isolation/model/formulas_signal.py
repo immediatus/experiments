@@ -1,7 +1,24 @@
 """Closed forms of Part 1, a shared signal: the gain matrices and relative gains of the paired autoscalers, the
 rest band and the staircase, the history statistic, the split pairing through the heap, and the tail of usage.
 
-Every input is a documented contract or a named parameter; defaults are the series' specimen."""
+Every input is a documented contract or a named parameter; defaults are the series' specimen.
+
+Shared parameters:
+- u_h: the horizontal autoscaler's target utilization, a fraction of the request
+- margin: the vertical recommender's safety margin over its percentile (0.15)
+- q: the percentile-to-mean ratio of per-pod usage
+- tol: the horizontal autoscaler's tolerance, a fraction (0.1)
+- vtol: the vertical updater's tolerance, the relative gap between request and recommendation it leaves alone
+- half_life: the recommender histogram's decay half-life, hours (24)
+- percentile: the recommender's target percentile (0.9)
+- p: a percentile, as a fraction (0.9)
+- prior: remembered bursts, each (usage factor, hours before the start, samples)
+- k: a surge, a multiple of the demand
+- beta: the elasticity of per-pod CPU use in the heap's size, the collection cost of a smaller heap
+- theta: the share of memory use that follows per-pod load
+- sigma: the shape of a lognormal factor of per-pod usage
+- alpha: the tail exponent of a Pareto law of per-pod usage
+"""
 import math
 from statistics import NormalDist
 
@@ -51,15 +68,16 @@ def equilibrium_band(margin=0.15, q=1.0, tol=0.1, vtol=0.0):
     """The horizontal targets u_h for which the two loops on one metric have an equilibrium.
 
     The horizontal loop takes no action while u / u_h lies within 1 +- tol. The vertical loop's
-    target holds u at v = 1 / ((1 + margin) q); its updater leaves a pod's request alone while it
-    lies within a relative distance vtol of the target (VPA documentation: updates when requests
-    are outside the recommended bounds, or for pods older than 12 h when the recommendation
-    differs by more than 10%), so u can rest anywhere in [v / (1 + vtol), v / (1 - vtol)].
+    target holds u at v = 1 / ((1 + margin) q); its updater leaves a pod's request r alone while the
+    recommendation r* differs from it by at most vtol of r, |r - r*| / r <= vtol (VPA updater,
+    priority_processor.go: the gap is divided by the current request; pods older than 12 h are
+    updated when it exceeds 10%), so r lies in [r*/(1 + vtol), r*/(1 - vtol)] and u, which is
+    v r*/r, can rest anywhere in [v (1 - vtol), v (1 + vtol)].
     The loops rest where the two intervals overlap. Returns (lowest, highest) target.
     vtol = 0 is a steady load, whose percentile bounds close on the target; vtol = 0.1 is the
     widest the documented threshold allows for long-running pods."""
     v = vpa_utilisation(margin, q)
-    return v / ((1.0 + tol) * (1.0 + vtol)), v / ((1.0 - tol) * (1.0 - vtol))
+    return v * (1.0 - vtol) / (1.0 + tol), v * (1.0 + vtol) / (1.0 - tol)
 
 
 def directional_band(margin=0.15, q=1.0, tol_up=0.1, tol_down=0.1, vtol=0.0):
@@ -68,7 +86,7 @@ def directional_band(margin=0.15, q=1.0, tol_up=0.1, tol_down=0.1, vtol=0.0):
     falls below 1 - tol_down, so it rests anywhere in [u_h (1 - tol_down), u_h (1 + tol_up)]. The
     scale-up tolerance sets the band's low edge and the scale-down tolerance its high edge."""
     v = vpa_utilisation(margin, q)
-    return v / ((1.0 + tol_up) * (1.0 + vtol)), v / ((1.0 - tol_down) * (1.0 - vtol))
+    return v * (1.0 - vtol) / (1.0 + tol_up), v * (1.0 + vtol) / (1.0 - tol_down)
 
 
 def stopping_scale_up_tolerance(u_h, margin=0.15, q=1.0):
@@ -112,9 +130,15 @@ def doubling_bracket(u_h, margin=0.15, half_life=24.0, percentile=0.9, tol=0.1, 
 def prior_weight(prior, half_life=24.0):
     """Weight of a remembered history in units of one sample at the start: the seed sample at the starting
     usage, weight 1, plus each (factor, hours before the start, samples) burst at 2^(-hours / half_life) a
-    sample, as hpa_vpa.simulate's prior lays it down. In the staircase all of it lies above the usage the
-    horizontal loop holds, so it is both A0 and H0 of first_step_delay."""
+    sample, as hpa_vpa.simulate's prior lays it down. It is H0 of first_step_delay."""
     return 1.0 + math.fsum(count * 2.0 ** (-hours / half_life) for _, hours, count in prior)
+
+
+def above_weight(prior, half_life=24.0):
+    """The part of prior_weight above the usage the horizontal loop holds, A0 of first_step_delay: the bursts
+    alone. The seed sample sits at the starting usage, and a remembered burst raises the request, so the
+    horizontal loop scales in and the usage per pod rises above that seed."""
+    return prior_weight(prior, half_life) - 1.0
 
 
 def first_step_delay(above, total, rate=60.0, half_life=24.0, percentile=0.9):
@@ -191,9 +215,29 @@ def off_heap_gain(beta, heap_share):
     return split_relative_gain(beta, 1.0 - heap_share)
 
 
+def heap_elasticities(s_h, xi_h, theta_live, theta_off):
+    """Observed memory's elasticities in per-pod load and in the request, (theta, xi), for a heap that holds a share
+    s_h of it. Heap memory doubles when both its live set and its limit double, so its elasticities in the two sum
+    to one: xi_h in the limit, which follows the request, leaves 1 - xi_h in the live set, which follows load with
+    elasticity theta_live. Memory outside the heap follows load with elasticity theta_off and not the request:
+    theta = (s_h - xi) theta_live + (1 - s_h) theta_off, with xi = s_h xi_h."""
+    xi = s_h * xi_h
+    return (s_h - xi) * theta_live + (1.0 - s_h) * theta_off, xi
+
+
+def singular_heap_fill(beta, s_h, theta_live=0.0, theta_off=1.0):
+    """The heap's fill elasticity xi_h at which the split pairing turns singular. With heap_elasticities the
+    determinant is (1 - s_h xi_h) - beta (1 - s_h)(theta_off - theta_live), zero at
+    xi_h = (1 - beta (1 - s_h)(theta_off - theta_live)) / s_h; None when that lies outside [0, 1), where no
+    heap fill reverses the pairing."""
+    x = (1.0 - beta * (1.0 - s_h) * (theta_off - theta_live)) / s_h
+    return x if 0.0 <= x < 1.0 else None
+
+
 def critical_xi(beta, theta, theta_live=0.0):
     """The elasticity of observed memory with respect to the request at which the split pairing turns
-    singular: 1 - beta theta / (1 + beta theta_live)."""
+    singular: 1 - beta theta / (1 + beta theta_live). This is algebra over free theta and xi; a physical heap ties
+    them together (heap_elasticities), and then singular_heap_fill gives the threshold."""
     return 1.0 - beta * theta / (1.0 + beta * theta_live)
 
 
@@ -223,13 +267,14 @@ def custom_metric_relative_gain(gamma, epsilon=1.0):
 def resting_margin(u_h, q=1.0, tol=0.1, vtol=0.0):
     """The vertical margin fractions at which a shared-metric pairing with horizontal target u_h
     can rest: (lowest, highest), from equilibrium_band. The request is then (1 + m) q times mean
-    usage per pod, between 1 / (u_h (1 + tol)(1 + vtol)) and 1 / (u_h (1 - tol)(1 - vtol)),
+    usage per pod, between (1 - vtol) / (u_h (1 + tol)) and (1 + vtol) / (u_h (1 - tol)),
     whatever q: resting requires the vertical loop to size requests from the horizontal target."""
-    return (1.0 / (u_h * q * (1.0 + tol) * (1.0 + vtol)) - 1.0,
-            1.0 / (u_h * q * (1.0 - tol) * (1.0 - vtol)) - 1.0)
+    return ((1.0 - vtol) / (u_h * q * (1.0 + tol)) - 1.0,
+            (1.0 + vtol) / (u_h * q * (1.0 - tol)) - 1.0)
 
 
 def _z(p):
+    """The standard normal quantile of p."""
     return NormalDist().inv_cdf(p)
 
 

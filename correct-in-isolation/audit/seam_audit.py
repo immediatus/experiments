@@ -25,7 +25,9 @@ from typing import Any, Optional
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model'))
 
 from audit import cyclic_components
+from census import admits_pod_create
 from formulas import covered_rounds, fact_passes, rounds
+from measure import selector_matches
 from percolation import stranded
 from ratios import assumption_ratio, order_ratio, signal_ratio, state_ratio, time_ratio
 
@@ -47,43 +49,17 @@ def _field(obj: Obj, path: str, what: str) -> Any:
 
 
 def _label(obj: Obj) -> str:
+    """An object's kind and name, for messages."""
     return '%s %s' % (obj.get('kind', 'object'), (obj.get('metadata') or {}).get('name', '(unnamed)'))
 
 
-def _selector_matches(selector: Optional[Obj], labels: dict[str, str]) -> bool:
-    """A Kubernetes label selector against a set of labels; an absent or empty selector matches everything."""
-    if not selector:
-        return True
-    for k, v in (selector.get('matchLabels') or {}).items():
-        if labels.get(k) != v:
-            return False
-    for e in selector.get('matchExpressions') or []:
-        key, op, values = e['key'], e['operator'], e.get('values') or []
-        if op == 'In' and labels.get(key) not in values:
-            return False
-        if op == 'NotIn' and labels.get(key) in values:
-            return False
-        if op == 'Exists' and key not in labels:
-            return False
-        if op == 'DoesNotExist' and key in labels:
-            return False
-    return True
-
-
-def _admits_pods(hook: Obj) -> bool:
-    for r in hook.get('rules') or []:
-        if any(g in ('', '*') for g in r.get('apiGroups', [])) and \
-           any(x in ('pods', '*') for x in r.get('resources', [])) and \
-           any(o in ('CREATE', '*') for o in r.get('operations', [])):
-            return True
-    return False
-
-
 def _items(cluster: Obj, kind: str) -> list[Obj]:
+    """The objects of one kind in a `kubectl get -o json` list."""
     return [i for i in cluster.get('items', []) if i.get('kind') == kind]
 
 
 def _hooks(cluster: Obj) -> list[Obj]:
+    """Every webhook of every mutating and validating configuration, with its configuration's kind and name."""
     out = []
     for kind in ('MutatingWebhookConfiguration', 'ValidatingWebhookConfiguration'):
         for cfg in _items(cluster, kind):
@@ -95,6 +71,8 @@ def _hooks(cluster: Obj) -> list[Obj]:
 
 
 def _namespaces(cluster: Obj, hooks: list[Obj]) -> dict[str, dict[str, str]]:
+    """Each namespace's labels, the API server's name label included; a namespace that only a webhook's service
+    names is added with no other labels."""
     ns = {_field(i, 'metadata.name', 'Namespace'): dict(i['metadata'].get('labels') or {}) for i in _items(cluster, 'Namespace')}
     for h in hooks:
         svc = (h['hook'].get('clientConfig') or {}).get('service')
@@ -114,11 +92,11 @@ def assumption(cluster: Obj) -> Obj:
     for h in hooks:
         hk = h['hook']
         svc = (hk.get('clientConfig') or {}).get('service')
-        if not svc or hk.get('failurePolicy', 'Fail') != 'Fail' or not _admits_pods(hk):
+        if not svc or hk.get('failurePolicy', 'Fail') != 'Fail' or not admits_pod_create(hk.get('rules')):
             continue
         home = _field(svc, 'namespace', '%s %s service' % (h['kind'], h['config']))
         for n, labels in ns.items():
-            if not _selector_matches(hk.get('namespaceSelector'), labels):
+            if not selector_matches(hk.get('namespaceSelector'), labels):
                 continue
             if n == home and hk.get('objectSelector'):
                 continue
@@ -184,7 +162,7 @@ def state(description: Obj) -> Optional[Obj]:
     for key in ('capacity', 'mean_watch', 'history'):
         _field(description, key, 'description')
     work = math.fsum(i['count'] * i['list_cost'] for i in description['informers'])
-    n = sum(i['count'] for i in description['informers'])
+    n = sum(i['count'] for i in description['informers'])  # integer sum
     return {'informers': n, 'list_work': work,
             'ratio': state_ratio(1, work, description['capacity'], description['mean_watch'], description['history'])}
 
@@ -210,6 +188,7 @@ def audit(cluster: Obj, description: Optional[Obj] = None) -> Obj:
 
 
 def _verdict(ratio: Optional[float], at_one: bool = False) -> str:
+    """'binds', 'holds' or 'not tested' from a seam ratio; the assumption's ratio binds at one, the others above it."""
     if ratio is None:
         return 'not tested'
     return 'binds' if (ratio >= 1.0 if at_one else ratio > 1.0) else 'holds'

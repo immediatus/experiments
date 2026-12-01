@@ -18,7 +18,7 @@
 <text x="454.00" y="272.80" text-anchor="middle" class="f-sub">5</text>
 <text x="631.00" y="272.80" text-anchor="middle" class="f-sub">6</text>
 <path d="M48.00 258.50 H684.00" class="s-sub" fill="none"/>
-<text x="48.00" y="12.80" text-anchor="start" class="f-ink">share of failing systems that every pair passes</text>
+<text x="48.00" y="12.80" text-anchor="start" class="f-ink">share of failing systems whose every pair looks safe</text>
 <text x="684.00" y="295.80" text-anchor="end" class="f-ink">mechanisms in the set</text>
 <path d="M101.00 77.55 L277.67 60.14 L454.33 53.50" class="s-a" fill="none" stroke-width="2"/>
 <circle cx="101.00" cy="77.55" r="3" class="f-a"/>

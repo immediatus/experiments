@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Two injectors make a cycle</title>
+<desc>Probability that a cluster of n charts drawn from the 841 rendered charts contains a start-time cycle, counted and sampled. 10 charts: 0.1% counted, 0.1% sampled; 20 charts: 0.3% counted, 0.4% sampled; 40 charts: 1.2% counted, 1.1% sampled; 80 charts: 4.7% counted, 5.1% sampled; 160 charts: 16.6% counted, 16.7% sampled; 320 charts: 49.1% counted, 48.9% sampled; 640 charts: 95.6% counted, 95.0% sampled. After a full restart every cluster with a cycle strands all its charts.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="300" class="f-bg"/>
+<path d="M48.00 258.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="261.85" text-anchor="end" class="f-sub">0%</text>
+<path d="M48.00 200.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="203.85" text-anchor="end" class="f-sub">25%</text>
+<path d="M48.00 141.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="145.85" text-anchor="end" class="f-sub">50%</text>
+<path d="M48.00 82.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="85.85" text-anchor="end" class="f-sub">75%</text>
+<path d="M48.00 24.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="27.85" text-anchor="end" class="f-sub">100%</text>
+<text x="79.00" y="272.80" text-anchor="middle" class="f-sub">10</text>
+<text x="175.00" y="272.80" text-anchor="middle" class="f-sub">20</text>
+<text x="270.00" y="272.80" text-anchor="middle" class="f-sub">40</text>
+<text x="366.00" y="272.80" text-anchor="middle" class="f-sub">80</text>
+<text x="462.00" y="272.80" text-anchor="middle" class="f-sub">160</text>
+<text x="557.00" y="272.80" text-anchor="middle" class="f-sub">320</text>
+<text x="653.00" y="272.80" text-anchor="middle" class="f-sub">640</text>
+<path d="M48.00 258.50 H684.00" class="s-sub" fill="none"/>
+<text x="48.00" y="12.80" text-anchor="start" class="f-ink">clusters with a start-time cycle</text>
+<text x="684.00" y="295.80" text-anchor="end" class="f-ink">charts installed, drawn from the census</text>
+<path d="M78.82 257.81 L174.54 257.27 L270.27 255.08 L366.00 246.93 L461.73 219.25 L557.46 143.11 L653.18 34.39" class="s-b" fill="none" stroke-width="2.5"/>
+<circle cx="78.82" cy="257.88" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="174.54" cy="257.18" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="270.27" cy="255.31" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="366.00" cy="245.95" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="461.73" cy="219.04" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="557.46" cy="143.57" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="653.18" cy="35.82" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="78.82" cy="258.00" r="3" class="f-c"/>
+<circle cx="174.54" cy="257.42" r="3" class="f-c"/>
+<circle cx="270.27" cy="255.78" r="3" class="f-c"/>
+<circle cx="366.00" cy="249.34" r="3" class="f-c"/>
+<circle cx="461.73" cy="221.03" r="3" class="f-c"/>
+<circle cx="557.46" cy="133.86" r="3" class="f-c"/>
+<circle cx="653.18" cy="30.08" r="3" class="f-c"/>
+<text x="175.00" y="116.85" text-anchor="start" class="f-b" font-weight="bold">line: counted, charts drawn uniformly</text>
+<text x="175.00" y="139.85" text-anchor="start" class="f-a">circles: sampled uniformly</text>
+<text x="175.00" y="163.85" text-anchor="start" class="f-c">dots: sampled in proportion to stars</text>
+</svg>

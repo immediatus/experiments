@@ -34,6 +34,8 @@ def python_files(paths: list[str]) -> list[str]:
 
 
 def _used_names(tree: ast.AST) -> set[str]:
+    """Every name a module reads, including the base names of attribute chains and names quoted in string
+    annotations."""
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Name):
@@ -96,6 +98,8 @@ def fallback(files: list[str]) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Lints the given paths (the repository by default) with ruff, or with the standard-library fallback when ruff
+    is absent."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     paths = argv or [root]
     ruff = shutil.which('ruff')

@@ -25,7 +25,8 @@ def app_loss_distribution(app_replicas, webhook_replicas):
     """Replicas an application guarded by a webhook that rejects its own pods loses to one rolling drain
     under failurePolicy Fail, over drain orders all equally likely: the application loses exactly the
     replicas whose nodes come after the webhook's last, so with each on its own nodes it loses j with
-    probability C(n_a + n_w - j - 1, n_w - 1) / C(n_a + n_w, n_w), and n_a / (n_w + 1) on average."""
+    probability C(n_a + n_w - j - 1, n_w - 1) / C(n_a + n_w, n_w), and n_a / (n_w + 1) on average. app_replicas and
+    webhook_replicas are n_a and n_w; the result maps each loss j to its probability."""
     na, nw = app_replicas, webhook_replicas
     total = math.comb(na + nw, nw)
     return {j: math.comb(na + nw - j - 1, nw - 1) / total for j in range(na + 1)}
@@ -47,7 +48,8 @@ def kubelet_start_after(ready, first_start, run, base=10.0, cap=300.0):
     `run` seconds because a dependency is not up: the kubelet restarts it after 10, 20, 40 s and so on,
     capped at 300 s (Pod Lifecycle, container restart policy). A cap below the base, which
     KubeletCrashLoopBackOffMax allows down to 1 s, also sets the first delay (Pod Lifecycle: "the initial
-    delay will instead be set to the configured maximum")."""
+    delay will instead be set to the configured maximum"). first_start is when the kubelet first starts the
+    container."""
     base = min(base, cap)
     steps = [first_start]
     while math.fsum(steps) < ready:
@@ -63,7 +65,8 @@ def cold_start_chain(dns_ready, webhook_first_start=30.0, crash_after=5.0, readi
     ReplicaSet retrying from t = 0 on the workqueue's backoff, its pod ready pod_start after admission.
     Returns the ready times with the documented backoffs and with instant retries. base and cap are the
     kubelet's first restart delay and its ceiling: 10 s and 300 s by default, a per-node cap of 1 s to
-    300 s under KubeletCrashLoopBackOffMax, 1 s and 60 s under ReduceDefaultCrashLoopBackOffDecay."""
+    300 s under KubeletCrashLoopBackOffMax, 1 s and 60 s under ReduceDefaultCrashLoopBackOffDecay. crash_after is
+    how long a webhook start that finds DNS down runs before it crashes."""
     webhook = kubelet_start_after(dns_ready, webhook_first_start, crash_after, base, cap) + readiness
     webhook_ideal = max(dns_ready, webhook_first_start) + readiness
     app = workqueue_retry_after(webhook) + pod_start
@@ -75,7 +78,7 @@ def cycle_mean_time_to_bind(replicas, node_mtbf, window):
     """Mean time until every replica of a webhook that must admit its own replacements is down at once,
     each replica's node failing at rate 1 / node_mtbf and its replica down for `window` after each
     failure (until it is evicted and restarted elsewhere): about 1 / (Z lam (lam w)^(Z - 1)) when
-    lam w is small, exactly the mean time between failures for one replica."""
+    lam w is small, exactly the mean time between failures for one replica. replicas is Z."""
     lam = 1.0 / node_mtbf
     return 1.0 / (replicas * lam * (lam * window) ** (replicas - 1))
 
@@ -85,7 +88,9 @@ def stalled_rollout(replicas, max_unavailable=0.25, max_surge=0.25, rejects_own=
     down, maxSurge rounded up, both 25% by default). The old ReplicaSet is scaled down by maxUnavailable at
     once, leaving the new one room for the surge plus that; a webhook whose running pods reject its own pods
     rejects every new pod, so the rollout stalls there and the old pods scaled down are not replaced, by
-    either version. Without the rejection edge the rollout completes."""
+    either version. Without the rejection edge the rollout completes. replicas is the Deployment's replica count,
+    max_unavailable and max_surge its rollout settings as fractions of it, and rejects_own whether the running
+    webhook rejects its own new pods."""
     down = math.floor(max_unavailable * replicas)
     surge = math.ceil(max_surge * replicas)
     if not rejects_own:

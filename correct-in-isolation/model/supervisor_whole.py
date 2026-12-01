@@ -21,6 +21,8 @@ def _pods(utilization: float) -> int:
 
 
 def _state(fix: str, target: float, slots: int, metric: str = 'utilization', tol: Optional[float] = None) -> dict:
+    """One row of the whole-system supervisor: the resting utilization and pods, rounds, covered rounds, signal
+    ratio and surge time for one fix, target, headroom and metric."""
     v = vpa_utilisation()
     rest = v if tol is not None else target
     n0 = _pods(rest)
@@ -55,7 +57,7 @@ def greedy(band_target: float = 0.8) -> list[dict]:
     """Seams in order of their ratios, each given the smallest one-setting change that brings its own ratio to
     one, and taken again whenever a later fix pushes it back above one. The time scale's ratio, 4, is the
     larger, so headroom comes first; the signal's fix moves the target into the band; the time scale is then
-    over one again and gets more headroom."""
+    over one again and gets more headroom. band_target is the target the signal's fix moves to."""
     steps = [_state('start', 0.5, 0)]
     first = _least_slots(0.5)
     steps.append(_state('headroom', 0.5, first))
@@ -66,7 +68,9 @@ def greedy(band_target: float = 0.8) -> list[dict]:
 
 def joint(allow_load: bool = True, band_target: float = 0.8, rank: str = 'slots') -> dict:
     """Each fix of the signal seam with the fewest slots that bring the time ratio to one as well. rank 'slots'
-    chooses the fewest slots, then the fastest surge; rank 'time' the fastest surge, then the fewest slots."""
+    chooses the fewest slots, then the fastest surge; rank 'time' the fastest surge, then the fewest slots.
+    band_target is the target the signal's fix moves to, and allow_load admits the fix that moves the horizontal
+    loop to a load metric."""
     tol = matched_tolerance(0.5)
     options = [_state('target in the band', band_target, _least_slots(band_target)),
                _state('scale-up tolerance', 0.5, _least_slots(0.5, tol), tol=tol)]

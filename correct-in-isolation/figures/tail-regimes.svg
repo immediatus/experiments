@@ -21,6 +21,8 @@
 <text x="48.00" y="12.80" text-anchor="start" class="f-ink">q: how spiky per-pod usage is, its 90th percentile over its mean</text>
 <text x="684.00" y="315.80" text-anchor="end" class="f-ink">how heavy the tail of per-pod usage is (lognormal shape)</text>
 <rect x="48.00" y="119.07" width="636.00" height="54.09" class="f-c" fill-opacity="0.18"/>
+<rect x="341.54" y="24.00" width="342.46" height="254.00" class="f-g" fill-opacity="0.1"/>
+<text x="513.00" y="266.85" text-anchor="middle" class="f-g">shaded: many pods, nothing clipped</text>
 <path d="M153.50 24.00 V278.00" class="s-g" fill="none"/>
 <path d="M222.50 24.00 V278.00" class="s-g" fill="none"/>
 <path d="M501.50 24.00 V278.00" class="s-g" fill="none"/>

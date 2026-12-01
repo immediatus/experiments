@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Common targets miss most measured workloads</title>
+<desc>Share of 214,444 measured Azure virtual machines for which a horizontal CPU target rests with the vertical autoscaler on one metric, sits below the band so replicas climb, or sits above it so the pair drifts down, at targets of 50 to 90 percent. 50%: rest 6.1%, climb 87.5%, down 6.4%, rest with the 95th percentile 20.4%; 60%: rest 37.6%, climb 50.8%, down 11.5%, rest with the 95th percentile 41.2%; 70%: rest 44.4%, climb 20.0%, down 35.6%, rest with the 95th percentile 26.2%; 80%: rest 28.4%, climb 2.6%, down 69.0%, rest with the 95th percentile 15.7%; 90%: rest 13.1%, climb 1.0%, down 85.9%, rest with the 95th percentile 7.5%.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="320" class="f-bg"/>
+<path d="M48.00 278.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="281.85" text-anchor="end" class="f-sub">0%</text>
+<path d="M48.00 214.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="217.85" text-anchor="end" class="f-sub">25%</text>
+<path d="M48.00 151.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="155.85" text-anchor="end" class="f-sub">50%</text>
+<path d="M48.00 88.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="91.85" text-anchor="end" class="f-sub">75%</text>
+<path d="M48.00 24.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="27.85" text-anchor="end" class="f-sub">100%</text>
+<text x="89.00" y="292.80" text-anchor="middle" class="f-sub">50%</text>
+<text x="228.00" y="292.80" text-anchor="middle" class="f-sub">60%</text>
+<text x="366.00" y="292.80" text-anchor="middle" class="f-sub">70%</text>
+<text x="504.00" y="292.80" text-anchor="middle" class="f-sub">80%</text>
+<text x="643.00" y="292.80" text-anchor="middle" class="f-sub">90%</text>
+<path d="M48.00 278.50 H684.00" class="s-sub" fill="none"/>
+<text x="48.00" y="12.80" text-anchor="start" class="f-ink">share of measured machines</text>
+<text x="684.00" y="315.80" text-anchor="end" class="f-ink">pod autoscaler's CPU target</text>
+<path d="M89.48 55.75 L227.74 148.87 L366.00 227.30 L504.26 271.47 L642.52 275.38" class="s-a" fill="none" stroke-width="2.5"/>
+<circle cx="89.48" cy="55.75" r="3" class="f-a"/>
+<circle cx="227.74" cy="148.87" r="3" class="f-a"/>
+<circle cx="366.00" cy="227.30" r="3" class="f-a"/>
+<circle cx="504.26" cy="271.47" r="3" class="f-a"/>
+<circle cx="642.52" cy="275.38" r="3" class="f-a"/>
+<path d="M89.48 261.82 L227.74 248.71 L366.00 187.55 L504.26 102.79 L642.52 59.81" class="s-g" fill="none" stroke-width="2"/>
+<circle cx="89.48" cy="261.82" r="3" class="f-g"/>
+<circle cx="227.74" cy="248.71" r="3" class="f-g"/>
+<circle cx="366.00" cy="187.55" r="3" class="f-g"/>
+<circle cx="504.26" cy="102.79" r="3" class="f-g"/>
+<circle cx="642.52" cy="59.81" r="3" class="f-g"/>
+<path d="M89.48 262.43 L227.74 182.42 L366.00 165.15 L504.26 205.74 L642.52 244.78" class="s-b" fill="none" stroke-width="2.5"/>
+<circle cx="89.48" cy="262.43" r="3" class="f-b"/>
+<circle cx="227.74" cy="182.42" r="3" class="f-b"/>
+<circle cx="366.00" cy="165.15" r="3" class="f-b"/>
+<circle cx="504.26" cy="205.74" r="3" class="f-b"/>
+<circle cx="642.52" cy="244.78" r="3" class="f-b"/>
+<path d="M89.48 226.16 L227.74 173.35 L366.00 211.50 L504.26 238.20 L642.52 258.92" class="s-b" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="95.00" y="49.80" text-anchor="start" class="f-a" font-weight="bold">below the band: replicas climb</text>
+<text x="637.00" y="53.80" text-anchor="end" class="f-g">above the band: drift down</text>
+<text x="366.00" y="154.80" text-anchor="middle" class="f-b" font-weight="bold">both loops rest</text>
+<text x="366.00" y="35.85" text-anchor="middle" class="f-b">dashed: rest, q from the 95th percentile</text>
+</svg>

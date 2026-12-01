@@ -3,7 +3,7 @@
 Companion to [Every Pair Passes](https://e-mindset.space/blog/correct-in-isolation-part6-every-pair-passes/).
 The post states the argument; this page shows where each number comes from and how to change the inputs.
 Layer tags follow the series: **Bound** (proof or source), **Fit** (reading or approximation), **Estimate**
-(simulation).
+(simulation), **Measured** (read from real data).
 
 ## The question
 
@@ -24,7 +24,7 @@ Proposition 36 (`symmetric_gain`, `singular_coupling`, `subset_gain`, `pair_gain
 `informers_to_bind`; [`model/formulas_order.py`](../model/formulas_order.py) holds `fact_passes`, checked against
 `fact_webhooks` in [`model/admission.py`](../model/admission.py).
 
-Four modules carry the rest of the post. [`model/interaction.py`](../model/interaction.py) computes the order of each
+Four modules carry the rest of the post. [`model/interaction.py`](../model/interaction.py) computes the size of each
 seam (Proposition 38). [`model/ratios.py`](../model/ratios.py) computes the seam ratios of Definition 21, the
 assumption's as the spectral radius of the start-time graph, bracketed by Collatz and Wielandt.
 [`model/incomplete.py`](../model/incomplete.py) drops parts of a description for Proposition 40, and
@@ -40,7 +40,7 @@ objects.
 - **Bound. No subset check certifies the whole.** No $t$-wise check certifies the whole for these seams (from Proposition 36).
 - **Bound. Proposition 37.** In a given order, admission needs one plus the most inversions along any path of facts
   (T54 against simulation; T55 and T56 for the specimen and a pair).
-- **Bound. Proposition 38.** A seam's order, its smallest failing set: a principal minor that is not positive (the
+- **Bound. Proposition 38.** A seam's size, its smallest failing set: a principal minor that is not positive (the
   integrity condition of Campo and Morari), the girth of the start-time graph, the closure of a fact of high rank, the
   fewest heaviest informers past $\kappa(\bar T + T_h)$ (T111).
 - **Bound. Proposition 39.** Each whole-system test is polynomial and covers every subset for the assumption, order and
@@ -63,6 +63,9 @@ objects.
   T101), as Conant and Ashby's good-regulator theorem predicts.
 - **Estimate. A supervisor for the whole.** Fixing seams one at a time in order of their ratios reopens the first seam
   and ends four times slower on a surge than a supervisor that reads the couplings (T117).
+- **Measured. Every pair passes, measured.** In clusters assembled from the census, a cluster that strands
+  strands every chart, and 95% (40 charts) to 99.3% (320) of them pass every check of one or two charts; the
+  smallest stranding set has three members (T131, [census-pairs](../figures/census-pairs.svg)).
 
 ## The results
 
@@ -70,7 +73,7 @@ Every claim, with its section, is in [CLAIMS.md](CLAIMS.md).
 
 ## The bill, and when the advice reverses
 
-Six loops singular at a coupling where every pair reads 1.0417. A cluster whose configuration names alone admit a stale signature. In random systems, failing webhook orders that every pair passes 86 to 98% of the time, and reversed loops that no pair shows at all. And a fix of the signal seam through the horizontal target that makes the surge three and a half to six and a half times slower, where a fix through the metric repairs both seams. A supervisor that fixes seams in ratio order, holding 348 free slots for a 1,470-second surge. And a description missing a fifth of its needs, which shows 265 stranded components where 567 are.
+Six loops singular at a coupling where every pair reads 1.0417. A cluster whose configuration names alone admit a stale signature. In random systems, failing webhook orders that every pair passes 86 to 98% of the time, and reversed loops that no pair shows at all. And a fix of the signal seam through the horizontal target that makes the surge three and a half to six and a half times slower, where a fix through the metric repairs both seams. A supervisor that fixes seams in ratio order, holding 218 free slots for a 1,470-second surge. And a description missing a fifth of its needs, which shows 265 stranded components where 567 are.
 
 **When the advice reverses.** The advice of this post is to replace pairwise review with whole-system tests where they exist. It reverses for a seam that has no known form, where enumerating combinations of mechanisms up to some order is the only test available. There the testing literature's evidence on how many conditions failures need is the best guide to which order to stop at.
 

@@ -3,7 +3,7 @@
 Companion to [Headroom Bought by the Round](https://e-mindset.space/blog/correct-in-isolation-part2-headroom-bought-by-the-round/).
 The post states the argument; this page shows where each number comes from and how to change the inputs.
 Layer tags follow the series: **Bound** (proof or source), **Fit** (reading or approximation), **Estimate**
-(simulation).
+(simulation), **Measured** (read from real data).
 
 ## The question
 
@@ -51,6 +51,10 @@ delay after a scale-up.
 - **Bound. Proposition 17.** With surge sizes Pareto of exponent $a$ above the saturating surge, the rounds have
   a geometric tail and the mean nested time is finite for every $a$, while the mean pod-seconds short is
   finite only above 1; nesting multiplies its node-wait part by $1/(1-g^{1-a})$ (T94).
+- **Measured. Measured surges.** Surges in the Azure Functions 2019 trace have a local tail exponent of 1.51 (1.38
+  to 1.62), 1.88 for HTTP-triggered applications; with every trigger and a floor of one a minute it reaches 1. A
+  power law is rejected at every cutoff, and above a cutoff of 20 a lognormal fits better: the far tail is lighter
+  (T124, [measured-tail](../figures/measured-tail.svg)).
 - **Bound. Corollary 3.** The cheapest headroom covers more rounds as the exponent falls, without bound at 1
   (T95).
 - **Estimate. The controller.** Estimating the exponent after every surge holds within 1.5% of the cost of

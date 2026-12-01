@@ -10,16 +10,12 @@ import math
 import os
 import sys
 
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model'), os.path.dirname(os.path.abspath(__file__))]
 
 import unittest
 
 from formulas import pareto_shortfall, pareto_shortfall_slots, ramp_shortfall
-
-
-def grid(alpha, n=40000, kmin=2.0):
-    """n surge sizes at the quantiles of a Pareto law of exponent alpha above kmin, a deterministic sample."""
-    return [kmin * (1.0 - (i + 0.5) / n) ** (-1.0 / alpha) for i in range(n)]
+from support import pareto_grid
 
 
 class Slots(unittest.TestCase):
@@ -32,7 +28,7 @@ class Slots(unittest.TestCase):
 
     def test_closed_form_against_grid(self):
         for alpha in (2.5, 3.0):
-            ks = grid(alpha)
+            ks = pareto_grid(alpha, n=40000)
             for h in (0, 10, 16, 40, 100):
                 mean = math.fsum(ramp_shortfall(k, 16, 90, 210, slots=h) for k in ks) / len(ks)
                 self.assertLess(abs(mean / pareto_shortfall_slots(alpha, 16, 90, 210, h) - 1), 0.02)

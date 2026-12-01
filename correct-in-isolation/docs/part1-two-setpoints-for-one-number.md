@@ -3,7 +3,7 @@
 Companion to [Two Setpoints for One Number](https://e-mindset.space/blog/correct-in-isolation-part1-two-setpoints-for-one-number/).
 The post states the argument; this page shows where each number comes from and how to change the inputs.
 Layer tags follow the series: **Bound** (proof or source), **Fit** (reading or approximation), **Estimate**
-(simulation).
+(simulation), **Measured** (read from real data).
 
 ## The question
 
@@ -33,8 +33,11 @@ at $1/((1+m)q)$, 0.870 at the defaults and a steady load (T2).
 - **Bound. Proposition 2.** On one metric the two loops' gain matrix is singular, so Bristol's relative gain is
   undefined (T1).
 - **Bound. Proposition 3.** The pair rests only for targets inside a band set by both loops' tolerances: 0.791
-  to 0.966 for a steady load, at most 0.719 to 1.074 with the vertical update threshold, only the lower side on a strictly steady load (T2,
+  to 0.966 for a steady load, at most 0.711 to 1.063 with the vertical update threshold, only the lower side on a strictly steady load (T2,
   [rest-band](../figures/rest-band.svg)).
+- **Measured. Measured workloads.** On the five-minute CPU averages of 214,444 Azure machines a 50% target rests
+  for 6.1% and sits below the band for 87.5%; 80% rests for 28.4%. Published charts suggest 80% in 117 of 171 and
+  50% in 27, but none of the 841 that render ships a vertical autoscaler (T122, T123, [measured-q](../figures/measured-q.svg)).
 - **Bound. Proposition 4.** Below the band the replica count climbs a staircase. The vertical loop moves every
   79.73 hours at the defaults and each move multiplies the count by $1/((1+m)u_h)$; the doubling time lies in a
   bracket that the bucket width sets (T4, T23, [drift](../figures/drift.svg)).
@@ -45,8 +48,9 @@ at $1/((1+m)q)$, 0.870 at the defaults and a steady load (T2).
 
 ## The gap and the intervention
 
-- **Bound. Proposition 1.** Each loop settles, eventually and always inside its rest set, against a frozen
-  partner; the composite needs the two rest sets to meet.
+- **Bound. Proposition 1.** Against a frozen partner each loop stops acting: the horizontal loop at
+  $\lceil D/(r u_h) \rceil$ after one action, inside its rest set once demand is $(1-\text{tol})/\text{tol}$
+  replicas' worth or more, nine at the default tolerance. The composite needs the two rest sets to meet.
 - **Bound. The band's edge.** The drift rate, $\ln F/s^\ast$, falls to $\ln(1+\text{tol})/s^\ast$ at the edge
   and jumps to zero inside it: a doubling every 579.7 hours at 0.7905, none at 0.791 (T92).
 - **Bound. Proposition 5.** With a lognormal factor on per-pod usage, $q(\sigma) = \exp(z_p\sigma - \sigma^2/2)$
@@ -78,7 +82,7 @@ recommender's settings (T24), and the coupling from collectors of 2005 and 2022 
 
 ## The bill, and when the advice reverses
 
-At a 50% target, a replica count stepping up by about 70% every 79.7 hours and doubling every 99.9 to 109.5, with nothing on the CPU dashboards moving. Near a collector's knee, in the configuration the documentation recommends, a relative gain of 2.78 with half the memory in the heap, and a reversed pairing, -2.48, once the heap grows into its limit.
+At a 50% target, a replica count stepping up by about 70% every 79.7 hours and doubling every 99.9 to 109.5, with nothing on the CPU dashboards moving. Near a collector's knee, in the configuration the documentation recommends, a relative gain of 2.78 with half the memory in the heap, and a reversed pairing, -15.0, once a heap holding half the memory fills toward its limit while the memory outside it follows load.
 
 **When the advice reverses.** The advice of this post is to read any two loops on related numbers as a gain matrix before running them together. It reverses for loops whose outputs share nothing, where the matrix is diagonal and the reading adds nothing.
 

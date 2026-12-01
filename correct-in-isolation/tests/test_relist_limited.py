@@ -3,7 +3,8 @@ the API server's queue wait limit (15 s, then 429) and the Reflector's backoff, 
 queue and with APF fair queuing at the "system" level's defaults. Each safeguard alone still
 re-lists only the forced clients; every 410 comes after at least the closed-form number of
 consecutive rejections; a saturated storm needs the backlog to exceed the mean watch period plus
-the retention; and a sustained storm spends all capacity on LISTs.
+the retention; a sustained storm spends all capacity on LISTs; and the onset search returns the least
+storming cost and refuses a bracket that misses it.
 
 Run: python3 -m unittest discover -s tests
 """
@@ -16,7 +17,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '
 import unittest
 
 from formulas import failed_list_rate, fresh_rejections_to_pass, rejections_before_gone, saturated_storm_possible
-from relist import ReflectorBackoff, simulate_fair, simulate_limited
+from relist import ReflectorBackoff, Server, simulate_fair, simulate_limited, storm_onset
 
 N, C, R, MEAN = 2000, 100.0, 300.0, 450.0
 MODELS = (simulate_limited, simulate_fair)
@@ -101,5 +102,50 @@ class Composite(unittest.TestCase):
             self.assertGreater(sim(116.0)[0][-1], 0)
 
 
+class Onset(unittest.TestCase):
+    """The onset search returns the least storming cost and refuses a predicate with no single boundary."""
+
+    def test_finds_the_least_storming_cost(self):
+        self.assertEqual(storm_onset(lambda c: c >= 113, 30, 120), 113)
+        self.assertEqual(storm_onset(lambda c: c >= 31, 30, 120), 31)
+
+    def test_refuses_a_bracket_that_does_not_hold_the_boundary(self):
+        with self.assertRaises(ValueError):
+            storm_onset(lambda c: c >= 200, 30, 120)
+        with self.assertRaises(ValueError):
+            storm_onset(lambda c: True, 30, 120)
+
+    def test_the_specimen_storms_from_113(self):
+        self.assertEqual(storm_onset(lambda c: simulate_limited(float(c))[0][-1] > 0, 100, 130), 113)
+
+
 if __name__ == '__main__':
     unittest.main()
+
+
+class Seats(unittest.TestCase):
+    """With seats, a list holds at most list_seats of the level's seats for its cost over that width, a watch holds
+    one, and requests start in arrival order once enough seats are free; without, nothing changes."""
+
+    def test_a_list_holds_ten_seats_for_its_cost_over_ten(self):
+        s = Server(100.0, list_seats=10)
+        self.assertEqual(s.start(0.0, True), 0.0)
+        self.assertEqual(s.rate(True), 10.0)
+        s.finish(0.0, 100.0, True)
+        self.assertEqual(s.start(1.0, False), 1.0)
+        self.assertEqual(s.rate(False), 1.0)
+
+    def test_the_eleventh_list_waits_for_seats(self):
+        s = Server(100.0, list_seats=10)
+        for k in range(10):
+            start = s.start(float(k), True)
+            s.finish(start, start + 100.0, True)
+        self.assertEqual(s.start(10.0, True), 100.0)
+        self.assertEqual(s.start(10.0, False), 100.0)
+
+    def test_without_seats_the_run_is_unchanged(self):
+        self.assertEqual(simulate_limited(120.0, hours=2), simulate_limited(120.0, hours=2, list_seats=None))
+
+    def test_a_list_wider_than_the_level_is_refused(self):
+        with self.assertRaises(ValueError):
+            Server(100.0, list_seats=101)

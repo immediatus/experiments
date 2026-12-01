@@ -127,6 +127,7 @@ def main_list(root: str, only: str | None) -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Runs the planned checks and returns their exit status; 2 with the usage line on a bad argument."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     try:
         argv = scope(argv)

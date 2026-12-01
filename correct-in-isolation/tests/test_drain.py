@@ -3,8 +3,9 @@ failurePolicy Fail that must be up to admit a pod) does not stop a rolling drain
 replicas are up when each one is replaced. A rejection edge (a running webhook whose rules reject the
 pod) stops every replacement while that webhook runs. Without a disruption budget one drain of every
 node removes the component under Fail, and every later pod of what needs it is rejected; under Ignore
-the last replica's replacement is admitted while the webhook is down, so it survives with one replica
-and still cannot heal. With a budget of minAvailable m the drain stalls after n - m evictions, the
+the ReplicaSet, which keeps creating pods until it has its desired count, finds the webhook down once its
+last replica goes and has every missing replica admitted at once, before any of them is ready to reject
+the others. With a budget of minAvailable m the drain stalls after n - m evictions, the
 documented "stuck evictions". Replacements land on nodes already drained and back from upgrade.
 
 Run: python3 -m unittest discover -s tests
@@ -18,16 +19,16 @@ import math
 import unittest
 
 from formulas import app_loss_distribution, rejection_life
-from recovery import drain_losses, drain_order_losses, rolling_drain, simulated_life
+from recovery import drain_losses, drain_order_losses, placed_drain, rolling_drain, simulated_life
 
 NODES = list(range(9))
 PLACE = {'webhook': [0, 3, 6], 'dns': [1, 4], 'app': [2, 5, 8]}
 
 
 class RollingDrain(unittest.TestCase):
-    """Availability edges survive a rolling drain; a rejection edge removes the component and what needs it; failure
-    policy ignore keeps one replica and no more; a budget stalls the drain after n minus m evictions; the documented
-    fix removes the edge."""
+    """Availability edges survive a rolling drain; a rejection edge removes the component and what needs it; failing
+    open, every replica comes back once the last is gone; a budget stalls the drain after n minus m evictions; the
+    documented fix removes the edge."""
 
     def test_availability_edges_survive_a_rolling_drain(self):
         out = rolling_drain(PLACE, needs={'app': {'webhook'}, 'webhook': {'webhook'}}, rejects={}, order=NODES)
@@ -41,8 +42,19 @@ class RollingDrain(unittest.TestCase):
         self.assertEqual(out['replicas']['app'], 2)      # its replica on node 8 is drained after the webhook's last
         self.assertEqual(out['replicas']['dns'], 2)
 
-    def test_failure_policy_ignore_keeps_one_replica_and_no_more(self):
+    def test_failing_open_every_replica_comes_back_once_the_last_is_gone(self):
         out = rolling_drain(PLACE, needs={}, rejects={'webhook': {'webhook'}}, order=NODES)
+        self.assertEqual(out['replicas']['webhook'], 3)
+
+    def test_failing_open_placed_replicas_come_back_too(self):
+        # spread puts one restored replica on a node the drain reaches later; evicted beside two that are up, it is
+        # rejected, so the webhook ends one short
+        for policy, left in (('out of reach', 3), ('spread', 2), ('pack', 3)):
+            out = placed_drain(PLACE, needs={}, rejects={'webhook': {'webhook'}}, order=NODES, policy=policy)
+            self.assertEqual(out['replicas']['webhook'], left, policy)
+
+    def test_while_any_replica_runs_none_is_replaced(self):
+        out = rolling_drain(PLACE, needs={}, rejects={'webhook': {'webhook'}}, order=[0, 3])
         self.assertEqual(out['replicas']['webhook'], 1)
 
     def test_a_budget_stalls_the_drain_after_n_minus_m_evictions(self):

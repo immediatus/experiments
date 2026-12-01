@@ -26,7 +26,8 @@ from formulas import (
     step_interval,
     vpa_utilisation,
 )
-from hpa_vpa import simulate
+from formulas_signal import heap_elasticities, singular_heap_fill, split_relative_gain
+from hpa_vpa import needs_update, simulate
 
 
 class RelativeGainArray(unittest.TestCase):
@@ -70,11 +71,14 @@ class RelativeGainArray(unittest.TestCase):
                 self.assertAlmostEqual((1 + hi) * q, 1 / (u_h * 0.9), places=12)
 
     def test_vertical_tolerance_widens_the_band_by_its_own_factor(self):
+        # The updater measures the gap relative to the current request, |r - r*| / r (VPA updater,
+        # priority_processor.go), so a request rests within [r*/(1 + vtol), r*/(1 - vtol)] and the
+        # utilization it holds within [v(1 - vtol), v(1 + vtol)].
         for q in (1.0, 1.2, 1.5):
             lo0, hi0 = equilibrium_band(q=q)
             lo1, hi1 = equilibrium_band(q=q, vtol=0.1)
-            self.assertAlmostEqual(lo1, lo0 / 1.1, places=12)
-            self.assertAlmostEqual(hi1, hi0 / 0.9, places=12)
+            self.assertAlmostEqual(lo1, lo0 * 0.9, places=12)
+            self.assertAlmostEqual(hi1, hi0 * 1.1, places=12)
             for u_h in (0.5, 0.7):
                 m = resting_margin(u_h, q, vtol=0.1)
                 self.assertAlmostEqual(equilibrium_band(m[0], q, vtol=0.1)[0], u_h, places=12)
@@ -159,6 +163,52 @@ class TwoLoopsOneMetric(unittest.TestCase):
     def test_above_the_band_replicas_fall(self):
         samples, _ = simulate(0.9, margin=0.6, days=30)
         self.assertLess(samples[-1][1], samples[0][1])
+
+
+class UpdaterRule(unittest.TestCase):
+    """The vertical updater's two rules, as its code applies them (VPA updater, priority_processor.go and
+    update_priority_calculator.go): a request outside the recommended range is updated at once; an older pod's
+    request is updated when the recommendation differs from it by more than the threshold, measured against the
+    current request."""
+
+    def test_threshold_is_measured_against_the_current_request(self):
+        # |r - r*| / r* = 0.095 is inside 0.1, but |r - r*| / r = 0.105 is outside it
+        self.assertTrue(needs_update(0.905, 1.0, age_h=13, bound=None, threshold=0.1, min_age_h=12))
+        self.assertFalse(needs_update(0.92, 1.0, age_h=13, bound=None, threshold=0.1, min_age_h=12))
+
+    def test_young_pods_wait_and_the_range_acts_at_once(self):
+        self.assertFalse(needs_update(0.5, 1.0, age_h=1, bound=None, threshold=0.1, min_age_h=12))
+        self.assertTrue(needs_update(0.5, 1.0, age_h=1, bound=0.0, threshold=0.1, min_age_h=12))
+
+
+class HeapHomogeneity(unittest.TestCase):
+    """Heap memory doubles when its live set and its limit both double, so its elasticities in the two sum to one.
+    Observed memory's elasticity in per-pod load then follows from the heap's share, its fill elasticity and what
+    follows load, and the split pairing's determinant loses its xi theta_live terms."""
+
+    def test_theta_and_xi_follow_from_the_heap(self):
+        theta, xi = heap_elasticities(0.5, 0.8, 0.0, 1.0)
+        self.assertAlmostEqual(xi, 0.4, places=12)
+        self.assertAlmostEqual(theta, 0.5, places=12)
+        theta, xi = heap_elasticities(1.0, 0.6, 1.0, 1.0)
+        self.assertAlmostEqual(theta, 0.4, places=12)
+
+    def test_determinant_identity(self):
+        for beta in (0.3, 0.58, 1.28):
+            for s_h in (0.25, 0.5, 1.0):
+                for xi_h in (0.0, 0.4, 0.8):
+                    for theta_live, theta_off in ((0.0, 1.0), (1.0, 1.0), (0.5, 0.2)):
+                        theta, xi = heap_elasticities(s_h, xi_h, theta_live, theta_off)
+                        det = (1 + beta * theta_live) * (1 - xi) - beta * theta
+                        self.assertAlmostEqual(det, (1 - xi) - beta * (1 - s_h) * (theta_off - theta_live), places=12)
+
+    def test_reversal_needs_off_heap_memory_that_outruns_the_live_set(self):
+        theta, xi = heap_elasticities(0.5, 0.8, 0.0, 1.0)
+        self.assertAlmostEqual(split_relative_gain(1.28, theta, 0.0, xi), -15.0, places=9)
+        theta, xi = heap_elasticities(1.0, 0.8, 1.0, 1.0)
+        self.assertAlmostEqual(split_relative_gain(1.28, theta, 1.0, xi), 2.28, places=9)
+        self.assertAlmostEqual(singular_heap_fill(1.28, 0.5), 0.72, places=12)
+        self.assertIsNone(singular_heap_fill(0.58, 0.5))
 
 
 if __name__ == '__main__':

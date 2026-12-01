@@ -1,0 +1,121 @@
+{
+ "cases": [
+  {
+   "calls": {
+    "inject": 1,
+    "stamp": 1
+   },
+   "case": "reader first, runs once",
+   "containers": [
+    "app",
+    "sidecar"
+   ],
+   "labels": {},
+   "order": [
+    "a-stamp",
+    "b-inject"
+   ],
+   "reinvocation": {
+    "a-stamp": "Never",
+    "b-inject": "Never"
+   },
+   "stamped": [
+    "app"
+   ]
+  },
+  {
+   "calls": {
+    "inject": 1,
+    "stamp": 2
+   },
+   "case": "reader first, opted in",
+   "containers": [
+    "app",
+    "sidecar"
+   ],
+   "labels": {},
+   "order": [
+    "a-stamp",
+    "b-inject"
+   ],
+   "reinvocation": {
+    "a-stamp": "IfNeeded",
+    "b-inject": "Never"
+   },
+   "stamped": [
+    "app",
+    "sidecar"
+   ]
+  },
+  {
+   "calls": {
+    "inject": 1,
+    "stamp": 1
+   },
+   "case": "injector first, runs once",
+   "containers": [
+    "app",
+    "sidecar"
+   ],
+   "labels": {},
+   "order": [
+    "a-inject",
+    "b-stamp"
+   ],
+   "reinvocation": {
+    "a-inject": "Never",
+    "b-stamp": "Never"
+   },
+   "stamped": [
+    "app",
+    "sidecar"
+   ]
+  },
+  {
+   "calls": {
+    "label": 1
+   },
+   "case": "selected reader first, opted in",
+   "containers": [
+    "app"
+   ],
+   "labels": {
+    "enabled": "true"
+   },
+   "order": [
+    "a-stamp",
+    "b-label"
+   ],
+   "reinvocation": {
+    "a-stamp": "IfNeeded",
+    "b-label": "IfNeeded"
+   },
+   "stamped": []
+  },
+  {
+   "calls": {
+    "label": 1,
+    "stamp": 1
+   },
+   "case": "enabler first, reader runs once",
+   "containers": [
+    "app"
+   ],
+   "labels": {
+    "enabled": "true"
+   },
+   "order": [
+    "a-label",
+    "b-stamp"
+   ],
+   "reinvocation": {
+    "a-label": "Never",
+    "b-stamp": "Never"
+   },
+   "stamped": [
+    "app"
+   ]
+  }
+ ],
+ "kubernetes": "v1.37.3"
+}

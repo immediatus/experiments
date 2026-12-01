@@ -9,17 +9,13 @@ Run: python3 -m unittest discover -s tests
 import os
 import sys
 
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model'), os.path.dirname(os.path.abspath(__file__))]
 
 import unittest
 
 from formulas import censored_naive, censoring_crossing, cover_cost, optimal_cover, pareto_mle
+from support import pareto_grid
 from tail_buffer import run
-
-
-def grid(alpha, n=20000, kmin=2.0):
-    """n surge sizes at the quantiles of a Pareto law of exponent alpha above kmin, a deterministic sample."""
-    return [kmin * (1.0 - (i + 0.5) / n) ** (-1.0 / alpha) for i in range(n)]
 
 
 class Censoring(unittest.TestCase):
@@ -28,7 +24,7 @@ class Censoring(unittest.TestCase):
 
     def test_closed_form_matches_the_grid(self):
         for alpha in (0.69, 1.1, 1.5):
-            naive = pareto_mle([min(k, 20.0) for k in grid(alpha)], 2.0)
+            naive = pareto_mle([min(k, 20.0) for k in pareto_grid(alpha)], 2.0)
             self.assertAlmostEqual(naive, censored_naive(alpha, 2.0, 20.0), places=3)
 
     def test_cap_carries_a_heavy_tail_across_one(self):

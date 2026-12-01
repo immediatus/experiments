@@ -1,6 +1,8 @@
-"""Sections of Part 5, a shared order: T15, T16, T50, T51, T52, T71, T72, T76, T77, T82, T83, T84, T85, T102."""
+"""Sections of Part 5, a shared order: T15, T16, T50, T51, T52, T71, T72, T76, T77, T82, T83, T84, T85, T102, T127, T130, T133."""
 import itertools
+import json
 import math
+import random
 
 from admission import (
     admit,
@@ -30,6 +32,9 @@ from admission import (
 )
 from admission import chain as value_chain
 from audit import admission_order, config_order
+from census import at_least_two, key, matches_pods, upstream_groups, weighted_sample
+from datafiles import path as datafile
+from datafiles import recorded
 from formulas import converged_share, fact_passes, match_ceiling, mix_share, mixed_within, never_share, time_to_mixed, typed_chain_share
 
 
@@ -45,7 +50,7 @@ def t15():
         for policy, flag in (('Never', False), ('IfNeeded', True)):
             for passes in (1, 2, 3):
                 o = outcomes(ws, reinvoke_if_needed=flag, passes=passes)
-                print('  %s | %s | %d | %d | %d' % (name, policy, passes, len(o), sum(o.values())))
+                print('  %s | %s | %d | %d | %d' % (name, policy, passes, len(o), sum(o.values())))  # integer sum
 
 
 def t16():
@@ -79,7 +84,7 @@ def t50():
         for policy, flag in (('Never', False), ('IfNeeded', True)):
             for passes in (1, 2, 3, 6):
                 o = outcomes(ws, reinvoke_if_needed=flag, passes=passes)
-                print('  %s | %s | %d | %d | %d' % (name, policy, passes, len(o), sum(o.values())))
+                print('  %s | %s | %d | %d | %d' % (name, policy, passes, len(o), sum(o.values())))  # integer sum
 
 
 def t51():
@@ -116,9 +121,9 @@ def t52():
             same = readmission_unchanged(obj, order)
             rows.append((fp, clean, again, same))
         print('  %s | %d | %d | %d | %d | %d | %d | %d | %d' % (
-            name, len(rows), sum(r[0] for r in rows), sum(r[1] for r in rows),
-            sum(r[1] and not r[0] for r in rows), sum(r[0] and not r[1] for r in rows),
-            sum(r[2] for r in rows), sum(r[2] != r[0] for r in rows), sum(r[3] and not r[0] for r in rows)))
+            name, len(rows), sum(r[0] for r in rows), sum(r[1] for r in rows),  # integer sum
+            sum(r[1] and not r[0] for r in rows), sum(r[0] and not r[1] for r in rows),  # integer sum
+            sum(r[2] for r in rows), sum(r[2] != r[0] for r in rows), sum(r[3] and not r[0] for r in rows)))  # integer sum
 
 
 def t71():
@@ -278,11 +283,112 @@ def t102():
             first.append(len(admit_trace(pod(), list(order))[1]))
         one = sum(1 for o in outs if o['admissions'] == 1) / len(outs)
         print('  orchestrate | %s | %d | %d | %.4f | %.3f | %d | %.2f | %.2f | %.3f | %d | %.2f | %.2f' % (
-            row, len(hooks), len(outs), one, sum(o['admissions'] for o in outs) / len(outs),
-            max(o['admissions'] for o in outs), sum(o['calls'] for o in outs) / len(outs), sum(first) / len(first),
-            sum(o['dry_runs'] for o in online) / len(online), max(o['dry_runs'] for o in online),
-            sum(o['dry_runs'] + 1 for o in online) / len(online), sum(o['calls'] for o in online) / len(online)))
+            row, len(hooks), len(outs), one, sum(o['admissions'] for o in outs) / len(outs),  # integer sum
+            max(o['admissions'] for o in outs), sum(o['calls'] for o in outs) / len(outs), sum(first) / len(first),  # integer sum
+            sum(o['dry_runs'] for o in online) / len(online), max(o['dry_runs'] for o in online),  # integer sum
+            sum(o['dry_runs'] + 1 for o in online) / len(online), sum(o['calls'] for o in online) / len(online)))  # integer sum
     out = iterate_admission(pod(), [writer('a', 'A'), writer('b', 'B')])
     print('  writers | 2 | %d | %s | %s' % (out['admissions'], out['fixed_point'], out['cycle']))
     out = orchestrate(pod(), [writer('a', 'A'), writer('b', 'B')])
     print('  writers-online | 2 | %d | %s | %s' % (out['dry_runs'], out['created'], out['fixed_point']))
+
+
+def t127():
+    print('T127 the mutating webhooks published charts install on Pod creation (Part 5, Propositions 30 and 32). '
+          'Input: data/chart_census.json. Rows "census": charts rendered | mutating webhooks on Pod creation | in '
+          'how many charts | reinvocation IfNeeded | Never, the default. Rows "unconditional": mutating webhooks on '
+          'Pod creation that match a pod in a namespace with no labels but its name | charts. Rows "names": webhook '
+          'names, each counted once however many charts ship it | of them, names every copy of which runs once. Rows '
+          '"upstream": charts joined by a shared webhook name (census.upstream_groups) | of them, groups whose every '
+          'webhook runs once. Rows "hook": chart | webhook configuration | failure policy | reinvocation | matches an '
+          'unlabelled pod')
+    with open(datafile('chart_census.json'), encoding='utf-8') as f:
+        charts = [c for c in json.load(f)['charts'] if c['rendered']]
+    got = [(c, h) for c in charts for h in c['webhooks'] if h['type'] == 'mutating' and h['pods']]
+    print('  census | %d | %d | %d | %d | %d' % (len(charts), len(got), len({key(c) for c, _ in got}),
+                                                sum(1 for _, h in got if h['reinvocation'] == 'IfNeeded'),
+                                                sum(1 for _, h in got if h['reinvocation'] == 'Never')))
+    plain = [(c, h) for c, h in got if matches_pods(h, 'workload', {})]
+    print('  unconditional | %d | %d' % (len(plain), len({key(c) for c, _ in plain})))
+    policies = {}
+    for _, h in got:
+        policies.setdefault(h['name'], set()).add(h['reinvocation'])
+    print('  names | %d | %d' % (len(policies), sum(1 for v in policies.values() if v == {'Never'})))
+    groups = upstream_groups(charts)
+    by_group = {}
+    for c, h in got:
+        by_group.setdefault(groups[key(c)], set()).add(h['reinvocation'])
+    print('  upstream | %d | %d' % (len(by_group), sum(1 for v in by_group.values() if v == {'Never'})))
+    for c, h in sorted(got, key=lambda x: (x[0]['name'], x[1].get('config_name', ''), x[1].get('name', ''))):
+        print('  hook | %s | %s | %s | %s | %s' % (c['name'], h.get('config_name', ''), h['failure_policy'], h['reinvocation'],
+                                                  'yes' if matches_pods(h, 'workload', {}) else 'no'))
+
+
+def t130():
+    print('T130 chains of mutating webhooks in clusters assembled from published defaults (Propositions 28 to 32). '
+          'Input: data/chart_census.json, the 841 rendered charts. A chart joins the chain of a pod in an unlabeled '
+          'namespace when it installs a mutating webhook on Pod creation that matches such a pod. Rows "chain": '
+          'charts that join it | of them, charts whose every such webhook runs once. Rows "k": charts drawn at '
+          'random | probability that two or more join one pod\'s chain, counted out | over 2,000 draws, seed 5, the '
+          'probability that two or more join and one of them runs once | mean length of the chain when two or more '
+          'join. Rows "weighted": charts drawn with probability in proportion to their stars plus one, 2,000 draws, seed 6 | '
+          'probability that two or more join and one of them runs once. Rows "top": the n most starred rendered charts installed together | chain length | members that run once. '
+          'Rows "upstream k": as "k" with charts that share a webhook name counted as one upstream (census.upstream_groups), '
+          '2,000 draws, seed 7 | probability that two or more upstreams join and one of them runs once')
+    with open(datafile('chart_census.json'), encoding='utf-8') as f:
+        charts = [c for c in json.load(f)['charts'] if c['rendered']]
+    joins, once = set(), set()
+    for c in charts:
+        hooks = [h for h in c['webhooks'] if h['type'] == 'mutating' and h['pods'] and matches_pods(h, 'workload', {})]
+        if hooks:
+            joins.add(key(c))
+            if all(h['reinvocation'] == 'Never' for h in hooks):
+                once.add(key(c))
+    print('  chain | %d | %d' % (len(joins), len(once)))
+    keys = sorted(key(c) for c in charts)
+    rng = random.Random(5)
+    for k in (10, 20, 40, 80, 160, 320):
+        hit, length = 0, 0
+        for _ in range(2000):
+            members = set(rng.sample(keys, k))
+            chain = members & joins
+            if len(chain) >= 2 and chain & once:
+                hit += 1
+                length += len(chain)
+        print('  k | %d | %.4f | %.4f | %s' % (k, at_least_two(len(keys), len(joins), k), hit / 2000, '%.2f' % (length / hit) if hit else 'n/a'))
+    stars = {key(c): c.get('stars', 0) + 1 for c in charts}
+    weights = [stars[m] for m in keys]
+    rng = random.Random(6)
+    for k in (10, 20, 40, 80, 160, 320):
+        hit = 0
+        for _ in range(2000):
+            chain = weighted_sample(keys, weights, k, rng) & joins
+            hit += len(chain) >= 2 and bool(chain & once)
+        print('  weighted | %d | %.4f' % (k, hit / 2000))
+    order = [key(c) for c in charts]
+    for n in (10, 30, 100, 300, 841):
+        chain = set(order[:n]) & joins
+        print('  top | %d | %d | %d' % (n, len(chain), len(chain & once)))
+    groups = upstream_groups(charts)
+    rng = random.Random(7)
+    for k in (10, 20, 40, 80, 160, 320):
+        hit = 0
+        for _ in range(2000):
+            chain = set(rng.sample(keys, k)) & joins
+            ups = {groups[m] for m in chain}
+            hit += len(ups) >= 2 and bool({groups[m] for m in chain & once})
+        print('  upstream k | %d | %.4f' % (k, hit / 2000))
+
+
+def t133():
+    print('T133 the order of mutating webhooks on a real API server (Propositions 28, 30 and 32; F49 and F52). Input: '
+          'cluster/recorded/order.json, made by cluster/demo_order.py: the released kube-apiserver, an injector that adds '
+          'a sidecar, a reader that stamps every container it is shown, and an enabler that labels the pod. Rows: case | '
+          'configurations in name order | reinvocation policies | containers | containers stamped | calls per webhook')
+    with open(recorded('order.json'), encoding='utf-8') as f:
+        run = json.load(f)
+    print('  server | %s' % run['kubernetes'])
+    for c in run['cases']:
+        print('  %s | %s | %s | %s | %s | %s' % (c['case'], ', '.join(c['order']), ', '.join('%s %s' % kv for kv in sorted(c['reinvocation'].items())),
+                                               ', '.join(c['containers']), ', '.join(c['stamped']) or 'none',
+                                               ', '.join('%s %d' % kv for kv in sorted(c['calls'].items()))))

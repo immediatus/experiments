@@ -49,6 +49,7 @@ def parse_tag(tag: str) -> tuple[str, str]:
 
 
 def _python_files(folder: str) -> list[str]:
+    """Every Python file under a folder, skipping hidden and excluded directories, in a stable order."""
     out = []
     for base, dirs, files in os.walk(folder):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith('.'))
@@ -99,11 +100,14 @@ def tracked_files(repo: str, slug: str) -> list[str] | None:
 
 
 def _manifest(repo: str, slug: str) -> dict:
+    """An experiment's experiment.json."""
     with open(os.path.join(repo, slug, 'experiment.json'), encoding='utf-8') as f:
         return json.load(f)
 
 
 def _readme(meta: dict, slug: str, version: str, tools: list[str]) -> str:
+    """The archive's README: the release, the series' posts, how to run the checks and which shared tools are
+    included."""
     posts = '\n'.join('%d. [%s](%s)' % (p['part'], p['title'], p['url']) for p in meta.get('posts', []))
     return ('# %s\n\nRelease %s-v%s of the experiment behind the series on %s.\n\n%s\n\n'
             '## Run it\n\nPython %s, no dependencies. From this folder:\n\n```bash\n'
@@ -116,6 +120,7 @@ def _readme(meta: dict, slug: str, version: str, tools: list[str]) -> str:
 
 
 def _citation(meta: dict, slug: str, version: str) -> str:
+    """The archive's CITATION.cff, from the experiment's Zenodo metadata."""
     z = meta['zenodo']
     authors = ''.join('  - family-names: %s\n    given-names: %s\n' % tuple(s.strip() for s in c['name'].split(',', 1))
                       if ',' in c['name'] else '  - name: %s\n' % c['name'] for c in z['creators'])
@@ -207,6 +212,7 @@ def release_notes(repo: str, slug: str, version: str) -> str:
 
 
 def _inline(text: str) -> str:
+    """One line of Markdown as HTML: code, bold, italics and links, the rest escaped."""
     out = html.escape(text, quote=False)
     out = re.sub(r'`([^`]+)`', r'<code>\1</code>', out)
     out = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', out)
@@ -291,6 +297,7 @@ def metadata(repo: str, slug: str, version: str) -> dict:
 
 
 def _http(token: str):
+    """A JSON client for the Zenodo API authorised with `token`: call(method, url, body, content_type)."""
     def call(method: str, url: str, body=None, content_type=None):
         data, headers = None, {'Authorization': 'Bearer %s' % token, 'Accept': 'application/json'}
         if body is not None:
@@ -336,6 +343,7 @@ class Zenodo:
 
 
 def main(argv: list[str]) -> int:
+    """Builds the archive for a release tag, checks it, and unless --build-only uploads and publishes it."""
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('tag', help='the release tag, <slug>-v<major>.<minor>')
     ap.add_argument('--repo', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))

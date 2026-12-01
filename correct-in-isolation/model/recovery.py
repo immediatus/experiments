@@ -12,6 +12,20 @@ failurePolicy Fail must be up to admit a pod. A rejection edge holds when a runn
 reject the pod; an explicit rejection "always denies the API request, regardless of the
 failurePolicy setting" (Dynamic Admission Control). A drain evicts through the Eviction API, which
 refuses an eviction that would break a PodDisruptionBudget (API-initiated eviction).
+
+Shared parameters:
+- placement: component -> the nodes holding its replicas: a set in recover and the checks, a list with one entry
+  per replica in the drains
+- needs: component -> the components, or the webhooks that fail closed, it needs up in order to start
+- failed: the set of failed nodes, which come back empty
+- rejects: component -> the webhooks whose rules reject its pods while they run
+- min_available: the minAvailable of a PodDisruptionBudget, per component as a dict, or for the one component
+- order: the nodes in the order a rolling drain takes them
+- nodes: every node of the cluster
+- replicas: a component's replica count
+- node_mtbf: the mean time to a node's failure, in the unit of the result
+- runs: seeded draws averaged
+- seed: the seed of the draws' random.Random
 """
 import itertools
 import math
@@ -36,6 +50,22 @@ def recover(placement, needs, failed):
     return down
 
 
+
+def start_rounds(needs, down):
+    """The round in which each down component starts after a full restart: in each round every down component
+    whose needs are all up starts at once. Components that never start, a cycle and whatever waits on one, are
+    left out, so the keys are exactly the components recover() brings back."""
+    rounds, waiting, r = {}, set(down), 0
+    while True:
+        ready = {c for c in waiting if not (needs.get(c, set()) & waiting)}
+        if not ready:
+            return rounds
+        r += 1
+        for c in ready:
+            rounds[c] = r
+        waiting -= ready
+
+
 def unrecoverable_fraction(placement, needs, nodes, k):
     """Share of the k-node failure sets, all equally likely, after which some component never
     comes back; exact, by enumeration."""
@@ -54,6 +84,25 @@ def each_component_check(placement, needs, failed):
     return all(bool(needs.get(c, set()) & down) or c not in down for c in placement)
 
 
+def _admitted(c, needs, rejects, count) -> bool:
+    """Whether a pod of component c is admitted with these replica counts: every webhook it needs has a replica up,
+    and no webhook that rejects it has one."""
+    return all(count.get(w, 0) > 0 for w in needs.get(c, ())) and not any(count.get(w, 0) > 0 for w in rejects.get(c, ()))
+
+
+def _restore(count, desired, needs, rejects) -> dict:
+    """One pass of the ReplicaSet controller over every component: each one short of its desired count creates all
+    its missing pods at once, and each pod is admitted or rejected against the replicas up before the pass, since
+    none it creates is ready yet. Updates count and returns {component: pods created}."""
+    before, made = dict(count), {}
+    for c in sorted(desired):
+        missing = desired[c] - count[c]
+        if missing > 0 and _admitted(c, needs, rejects, before):
+            count[c] += missing
+            made[c] = missing
+    return made
+
+
 def rolling_drain(placement, needs, rejects, order, min_available=None, bypass=False):
     """Drain the nodes one at a time in `order`, as a rolling node upgrade does, each node coming back
     empty before the next is drained.
@@ -62,8 +111,9 @@ def rolling_drain(placement, needs, rejects, order, min_available=None, bypass=F
     needs: component -> webhooks with failurePolicy Fail that must be up to admit its pods.
     rejects: component -> webhooks whose rules reject its pods while they run.
     min_available: component -> minAvailable of its PodDisruptionBudget.
-    Each evicted replica is replaced at once, on a node already drained, if its pod is admitted: every
-    webhook it needs is up and no webhook that rejects it is up. An eviction that would leave fewer
+    After each eviction every component short of its desired count is restored at once, on nodes already
+    drained, if its pods are admitted (_restore): every webhook they need is up and no webhook that rejects
+    them is up. A rejected pod is retried at the next eviction, as its ReplicaSet keeps retrying. An eviction that would leave fewer
     healthy replicas than the budget is refused, and the drain stalls there.
     Returns {'replicas': component -> replicas at the end, 'stalled': the node the drain stalled on, or None}.
     With bypass, an operator meets each refused eviction as the eviction guide suggests, by deleting the
@@ -72,8 +122,7 @@ def rolling_drain(placement, needs, rejects, order, min_available=None, bypass=F
     """
     budget = min_available or {}
     count = {c: len(nodes) for c, nodes in placement.items()}
-    def up(w):
-        return count.get(w, 0) > 0
+    desired = dict(count)
     bypassed = []
     for node in order:
         for c in sorted(placement):
@@ -83,9 +132,7 @@ def rolling_drain(placement, needs, rejects, order, min_available=None, bypass=F
                         return {'replicas': count, 'stalled': node}
                     bypassed.append(node)
                 count[c] -= 1
-                admitted = all(up(w) for w in needs.get(c, ())) and not any(up(w) for w in rejects.get(c, ()))
-                if admitted:
-                    count[c] += 1
+                _restore(count, desired, needs, rejects)
     if bypass:
         return {'replicas': count, 'stalled': None, 'bypassed': bypassed}
     return {'replicas': count, 'stalled': None}
@@ -135,8 +182,7 @@ def placed_drain(placement, needs, rejects, order, min_available=None, policy='s
     nodes = nodes if nodes is not None else 1 + max(n for v in placement.values() for n in v)
     where = [(c, n) for c in sorted(placement) for n in placement[c]]
     count = {c: len(v) for c, v in placement.items()}
-    def up(w):
-        return count.get(w, 0) > 0
+    desired = dict(count)
     evictions = 0
     for node in order:
         residents = sorted((i for i, (c, n) in enumerate(where) if n == node), key=lambda i: (where[i][0], i))
@@ -147,21 +193,23 @@ def placed_drain(placement, needs, rejects, order, min_available=None, policy='s
             count[c] -= 1
             evictions += 1
             where[i] = (c, None)
-            admitted = all(up(w) for w in needs.get(c, ())) and not any(up(w) for w in rejects.get(c, ()))
-            if not admitted:
-                continue
-            count[c] += 1
-            if policy == 'out of reach':
-                where[i] = (c, 'out')
-                continue
-            load = {m: 0 for m in range(nodes) if m != node}
-            for _, m in where:
-                if m in load:
-                    load[m] += 1
-            pick = min if policy == 'spread' else max
-            target = pick(sorted(load), key=lambda m: load[m])
-            where[i] = (c, target)
+            for made in sorted(_restore(count, desired, needs, rejects)):
+                for k in [k for k, (d, n) in enumerate(where) if d == made and n is None]:
+                    where[k] = (made, _place(where, node, nodes, policy))
     return {'replicas': count, 'stalled': None, 'evictions': evictions}
+
+
+def _place(where, node, nodes, policy):
+    """The node a new pod lands on while `node` is drained: out of reach of later drains, or the schedulable node
+    with the fewest pods ('spread') or the most ('pack'), ties to the lowest number."""
+    if policy == 'out of reach':
+        return 'out'
+    load = {m: 0 for m in range(nodes) if m != node}
+    for _, m in where:
+        if m in load:
+            load[m] += 1
+    pick = min if policy == 'spread' else max
+    return pick(sorted(load), key=lambda m: load[m])
 
 
 def simulated_time_to_bind(replicas, node_mtbf, window, runs=2000, seed=1):
@@ -185,31 +233,60 @@ def simulated_time_to_bind(replicas, node_mtbf, window, runs=2000, seed=1):
     return math.fsum(times) / runs
 
 
-def heartbeat_unknown(q, hours=10, seed=1, renew=10.0, first=0.2, cap=7.0, grace=50.0, long_spell=300.0, fail_after=0.0):
-    """One node's Lease renewals behind a webhook that fails each call with probability q: after a
-    success the kubelet renews again `renew` seconds later; after a failure it retries after `first`
-    seconds, doubling, capped at `cap` (Node Status, heartbeats). The node is Unknown whenever no renewal
-    has succeeded for `grace` seconds. A failed call returns `fail_after` seconds after it starts, 0 for a
-    refused connection and the webhook's timeout for one that hangs, and the backoff starts then. Returns
-    the share of time Unknown, the rate of Unknown spells of at least `long_spell` seconds (after which
-    tolerating pods are evicted), and the attempts a node gets after a success that start in time to
-    renew before it turns Unknown."""
+def heartbeat_unknown(q, hours=10, seed=1, renew=10.0, first=0.2, cap=7.0, grace=50.0, long_spell=300.0, fail_after=0.0,
+                      status='free', sync=10.0, report=300.0, tries=5):
+    """One node's heartbeats behind a webhook that fails each call it intercepts with probability q.
+
+    Lease (Node Status, heartbeats): after a success the kubelet renews again `renew` seconds later; after a failure
+    it retries after `first` seconds, doubling, capped at `cap`. A failed call returns `fail_after` seconds after it
+    starts, 0 for a refused connection and the webhook's timeout for one that hangs, and the backoff starts then.
+
+    Node status (kubelet tryUpdateNodeStatus): every `sync` seconds the kubelet compares the status it computes with
+    the stored one and patches it when they differ, as they do once the node controller has marked the node Unknown,
+    or when `report` seconds have passed since its last report; one sync makes up to `tries` attempts. The node
+    controller counts a successful status update as a heartbeat (node_lifecycle_controller.go, tryUpdateNodeHealth).
+    status 'free' is a webhook whose rules do not match the nodes/status subresource, as a rule on Leases or on
+    every resource ('*', which excludes subresources) does not, so every status update succeeds; 'matched' is one
+    whose rules match it too, so each attempt fails with probability q.
+
+    The node is Unknown whenever neither path has succeeded for `grace` seconds. Returns the share of time Unknown,
+    the rate of Unknown spells of at least `long_spell` seconds (after which tolerating pods are evicted), the
+    longest spell, and the Lease attempts a node gets after a success that start in time to renew before it turns
+    Unknown. hours is the length of the run."""
+    if status not in ('free', 'matched'):
+        raise ValueError("status is 'free' or 'matched'")
+    q_status = q if status == 'matched' else 0.0
     rng = random.Random(seed)
     end = hours * 3600.0
-    t, last_ok, backoff = 0.0, 0.0, first
+    last_ok, last_report, backoff = 0.0, 0.0, first
     unknown, spells = [], 0
-    t = renew
-    while t < end:
-        if rng.random() >= q:
-            if t - last_ok > grace:
-                spell = t - (last_ok + grace)
-                unknown.append(spell)
-                spells += spell >= long_spell
-            last_ok, backoff = t, first
-            t += renew
+    next_lease, next_sync = renew, rng.uniform(0.0, sync)   # the status loop runs on its own timer, at any phase
+
+    def heard(t):
+        nonlocal last_ok, spells
+        if t - last_ok > grace:
+            spell = t - (last_ok + grace)
+            unknown.append(spell)
+            spells += spell >= long_spell
+        last_ok = t
+
+    while min(next_lease, next_sync) < end:
+        if next_lease <= next_sync:
+            t = next_lease
+            if rng.random() >= q:
+                heard(t)
+                backoff = first
+                next_lease = t + renew
+            else:
+                next_lease = t + fail_after + backoff
+                backoff = min(backoff * 2, cap)
         else:
-            t += fail_after + backoff
-            backoff = min(backoff * 2, cap)
+            t = next_sync
+            if t - last_ok > grace or t - last_report >= report:
+                if any(rng.random() >= q_status for _ in range(tries)):
+                    heard(t)
+                    last_report = t
+            next_sync = t + sync
     if end - last_ok > grace:
         spell = end - (last_ok + grace)
         unknown.append(spell)
@@ -219,7 +296,8 @@ def heartbeat_unknown(q, hours=10, seed=1, renew=10.0, first=0.2, cap=7.0, grace
         attempts += 1
         a += fail_after + b
         b = min(b * 2, cap)
-    return {'unknown_share': math.fsum(unknown) / end, 'long_spells_per_hour': spells / hours, 'attempts_per_grace': attempts}
+    return {'unknown_share': math.fsum(unknown) / end, 'long_spells_per_hour': spells / hours,
+            'longest_spell': max(unknown, default=0.0), 'attempts_per_grace': attempts}
 
 
 def eviction_regime(unhealthy_share, nodes, eligible_per_hour, rate=0.1, secondary=0.01, threshold=0.55, large=50):
@@ -227,7 +305,8 @@ def eviction_regime(unhealthy_share, nodes, eligible_per_hour, rate=0.1, seconda
     eviction), for one zone holding every node: none when every node is unhealthy, which it reads as a
     connectivity problem; at an unhealthy share of at least the threshold, stopped in a cluster of `large`
     nodes or fewer and `secondary` nodes per second above; otherwise `rate` nodes per second. The result is
-    the smaller of that limit and the nodes eligible for eviction per hour."""
+    the smaller of that limit and the nodes eligible for eviction per hour. unhealthy_share is the share of the
+    zone's nodes unhealthy, and eligible_per_hour the nodes that become eligible for eviction each hour."""
     if unhealthy_share >= 1.0:
         return 0.0
     if unhealthy_share >= threshold:

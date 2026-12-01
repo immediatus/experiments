@@ -47,6 +47,7 @@ class Histogram:
 
 
 def _demand(base, amplitude, t):
+    """Daily demand: a sine of period 24 hours around `base` with relative `amplitude`."""
     return base * (1.0 + amplitude * math.sin(2 * math.pi * t / 24.0))
 
 @dataclass(frozen=True)
@@ -171,7 +172,7 @@ def run(s: PairSettings) -> PairRun:
     for k in range(steps + 1):
         t = k * s.sync_s / 3600.0
         d = _demand(s.demand, s.amplitude, t)
-        n = sum(c[0] for c in cohorts)
+        n = sum(c[0] for c in cohorts)  # integer sum
         requested = math.fsum(c[0] * c[1] for c in cohorts)
         if k % every == 0:
             samples.append((t, n, requested / n, d / requested, requested))
@@ -197,7 +198,7 @@ def run(s: PairSettings) -> PairRun:
                     drop -= take
                     if c[0] == 0:
                         cohorts.pop()
-            n = sum(c[0] for c in cohorts)
+            n = sum(c[0] for c in cohorts)  # integer sum
         if s.supervisor_h and k > 0 and k % int(round(s.supervisor_h * 3600 / s.sync_s)) == 0:
             q_hat = hist.percentile(s.percentile) / hist.mean()
             margin = max(0.0, 1.0 / (target * q_hat) - 1.0)
@@ -213,8 +214,7 @@ def run(s: PairSettings) -> PairRun:
                 if s.updates is None:
                     c[1] = recommendation
                     continue
-                off = abs(c[1] - recommendation) / recommendation
-                if (s.bound is not None and off > s.bound) or ((t - c[2]) >= s.min_age_h and off > s.threshold):
+                if needs_update(c[1], recommendation, t - c[2], s.bound, s.threshold, s.min_age_h):
                     c[1] = recommendation
             merged = {}
             for c in cohorts:                             # merge equal requests to keep the list short
@@ -227,9 +227,21 @@ def run(s: PairSettings) -> PairRun:
     return PairRun(samples, _doubling(jumps, start, s.warmup_h), jumps, margins)
 
 
+
+def needs_update(request: float, recommendation: float, age_h: float, bound, threshold: float, min_age_h: float) -> bool:
+    """Whether the vertical updater replaces a pod's request (VPA updater, update_priority_calculator.go). A request
+    farther from the recommendation than bound, relative to the recommendation, lies outside the recommended range
+    and is updated at once; bound None leaves that rule out. A pod at least min_age_h old is updated when the gap
+    exceeds threshold relative to its current request, as priority_processor.go divides it. age_h is the pod's age
+    in hours."""
+    gap = abs(request - recommendation)
+    if bound is not None and gap / recommendation > bound:
+        return True
+    return age_h >= min_age_h and gap / request > threshold
+
 def simulate(target: float, return_jumps: bool = False, **settings):
     """run() for the settings given by name, returning (samples, doubling), or (samples, doubling, jumps) with
-    return_jumps: the form every section uses."""
+    return_jumps: the form every section uses. target is the horizontal autoscaler's target utilization."""
     r = run(PairSettings(target=target, **settings))
     return (r.samples, r.doubling, r.jumps) if return_jumps else (r.samples, r.doubling)
 

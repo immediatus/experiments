@@ -16,7 +16,7 @@ belongs to is given below, and Parts 5 and 6 have their sections frozen ahead of
 | T19 | Part 1: a shared signal. Horizontal loop on a custom metric, vertical loop on CPU |
 | T20 | Part 1: a shared signal. Vertical margin at which a shared-metric pairing rests (tolerance 0.1; vertical tolerance 0 and 0.1) |
 | T21 | Part 1: a shared signal. Long-run replica doubling under the documented vertical update rule (200 days) |
-| T22 | Part 1: a shared signal. Targets near the band at q 1.0 (narrow band from 0.791, widened from 0.719), 200 days |
+| T22 | Part 1: a shared signal. Targets near the band at q 1.0 (narrow band from 0.791, widened from 0.711), 200 days |
 | T23 | Part 1: a shared signal. The drift as a staircase (target 0.5 and 0.6, steady demand) |
 | T24 | Part 1: a shared signal. The staircase law at other recommender settings (target 0.5, steady demand, request floor lowered to 0.001 cores so each staircase runs long enough to measure, warm-up 2.5 step intervals, 300 days) |
 | T39 | Part 1: a shared signal. Coupling from current collectors (OpenJDK 17, cycle lower-bound overheads, geometric mean of 16 benchmarks, ISPASS 2022; heap as a multiple of the minimum; beta from neighboring two-decimal table values) |
@@ -81,14 +81,14 @@ belongs to is given below, and Parts 5 and 6 have their sections frozen ahead of
 | T77 | Part 5: a shared order. A digest pin applied to each Pod: time until one ReplicaSet runs two images |
 | T17 | Part 6: the whole. Every pair passes, the whole fails |
 | T18 | Part 6: the whole. Seam audit of one cluster, every verdict from the closed forms of Parts 1 to 5 |
-| T53 | Part 6: the whole. Seams of every order: k mechanisms whose every proper subset passes while the whole fails, for signal, assumption and order |
+| T53 | Part 6: the whole. Seams of every size: k mechanisms whose every proper subset passes while the whole fails, for signal, assumption and order |
 | T54 | Part 6: the whole. Passes an order needs, one plus the most inversions along any path of facts, against simulation on 150 random dependency graphs |
 | T55 | Part 6: the whole. The order verdict of the audited cluster under renamings of one configuration |
 | T56 | Part 6: the whole. Two webhooks handing facts back and forth, and the shared state counted in informers |
 | T78 | Part 1: a shared signal. A scale-up tolerance per direction on the drifting pairing |
 | T79 | Part 2: a shared time scale. A capacity buffer sized as a percentage of current replicas |
 | T80 | Part 4: a shared assumption. The cold start with the kubelet restart delay reconfigured |
-| T81 | Part 6: the whole. Part 1's two fixes on Part 2's nested surge |
+| T81 | Part 6: the whole. Part 1's two fixes on Part 2's nested surge, with nine pods also on nodes that leave no slot free |
 | T82 | Part 5: a shared order. A value chain with a member that keeps Never: closed form and enumeration |
 | T83 | Part 5: a shared order. Conflicting writers under mixed reinvocation policies |
 | T84 | Part 5: a shared order. The patch trail over every order of each scenario |
@@ -96,7 +96,7 @@ belongs to is given below, and Parts 5 and 6 have their sections frozen ahead of
 | T86 | Part 3: a shared state. Prices in seats on a default server |
 | T87 | Part 3: a shared state. Partial and rolling triggers |
 | T88 | Part 6: the whole. The audited order seam and prevalence under the survey's reinvocation policies |
-| T89 | Part 4: a shared assumption. The start-time graph of the surveyed projects at their shipped defaults |
+| T89 | Part 4: a shared assumption. The start-time graph of the surveyed projects at their shipped defaults, each component's needs, and the rounds in which a full restart brings components back under the defaults and two fixes |
 | T90 | Part 1: a shared signal. The paired loops over the tail weight of per-pod usage |
 | T91 | Part 1: a shared signal. An autonomic supervisor on the paired loops |
 | T92 | Part 1: a shared signal. The transition at the band's edge and the frontier over the tail |
@@ -105,10 +105,10 @@ belongs to is given below, and Parts 5 and 6 have their sections frozen ahead of
 | T95 | Part 2: a shared time scale. The headroom frontier over the tail |
 | T96 | Part 2: a shared time scale. A buffer controller that estimates the tail, and a cap that hides it |
 | T97 | Part 3: a shared state. Both safeguards' contracts in a storm |
-| T98 | Part 3: a shared state. The boundary and the onset over a tail of list costs |
+| T98 | Part 3: a shared state. The boundary and the onset over a tail of list costs, and the lists past the request timeout in each draw |
 | T99 | Part 3: a shared state. A controller that splits lists from re-watches |
 | T100 | Part 4: a shared assumption. Random start-time graphs and the giant stranded core |
-| T101 | Part 4: a shared assumption. A recovery controller, unseen edges and edges that cannot be relaxed |
+| T101 | Part 4: a shared assumption. A recovery controller, unseen edges and edges that cannot be relaxed, and the same controller with its loop closed |
 | T102 | Part 5: a shared order. The passes frontier and an orchestrator that iterates dry-run admission |
 | T103 | Parts 1 and 3: hidden memory. Runs that share the visible state and differ in what a mechanism remembers, the backoff's over 200 seeds |
 | T104 | Parts 3 and 4: the controllers' frontiers. The split controller's hold, and the relaxation in order |
@@ -125,7 +125,21 @@ belongs to is given below, and Parts 5 and 6 have their sections frozen ahead of
 | T115 | Part 6: the whole. Whole-system tests on incomplete descriptions: which verdicts an omission can move |
 | T116 | Part 6: the whole. The assumption x order frontier: four settings of Kyverno and Consul and the pods each leaves outside a webhook |
 | T117 | Part 6: the whole. A whole-system supervisor on the signal and time-scale seams at constant demand: greedy by ratio against a coupling-aware choice |
-| T118 | Part 1: a shared signal. The split pairing with the heap structure explicit: a live set that follows load, and a heap that grows into its limit |
+| T118 | Part 1: a shared signal. The split pairing with the heap structure explicit, heap memory scale-invariant: the gain when the live set and the memory outside the heap follow load alike, and when only the memory outside the heap does, against the heap's fill |
 | T119 | Part 1: a shared signal. The paired loops in transit: a fix applied mid-drift, at three hours |
 | T120 | Part 1: a shared signal. The split pairing with a live set that does not follow load: the heap share below which it turns singular, the gain at three heap shares, and each collector's gain over heap shares 0 to 0.95 |
 | T121 | Part 2: a shared time scale. The two headroom thresholds: the slots that keep the first rounds free of pending pods, and the fewer that remove the same node waits |
+| T122 | Part 1: a shared signal. Measured usage ratios of Azure's 2019 virtual machines against the rest band: the share of machines at which each target rests, climbs or drifts down |
+| T123 | Part 1: a shared signal. The CPU targets the thousand most starred Helm charts set by default, and how often each rests on the measured machines |
+| T124 | Part 2: a shared time scale. Measured surge sizes of Azure Functions 2019: the Pareto tail exponent, its interval by resampling applications, its range over 18 cuts, and the prices of Proposition 17 at the measured exponents |
+| T125 | Part 3: a shared state. The workloads the thousand most starred Helm charts grant cluster-wide list rights on pods, secrets and configmaps, and how many are DaemonSets |
+| T126 | Part 4: a shared assumption. The admission webhooks the thousand most starred Helm charts install by default: failure policies, webhooks that match their own pods, and start-time edges and cycles between charts |
+| T127 | Part 5: a shared order. The mutating webhooks on Pod creation the thousand most starred Helm charts install by default, and their reinvocation policies |
+| T128 | Part 3: a shared state. Measured cluster-wide list times of pods in the Kubernetes 5,000-node load test against the list times at which a DaemonSet watching every pod reaches the backlog a storm needs |
+| T129 | Part 4: a shared assumption. Clusters assembled from the census: the probability of a start-time cycle, counted and sampled, the charts a cycle strands, and Proposition 26's degree ratio |
+| T130 | Part 5: a shared order. Clusters assembled from the census: the probability that a pod with no labels meets two or more mutating webhooks, one of them running once |
+| T131 | Part 6: the whole. Clusters assembled from the census: the share of stranded charts that no check of one or two charts flags |
+| T132 | Part 4: a shared assumption. The start-time cycle on the released API server, controller manager and scheduler with emulated nodes: who recovers after every pod is lost |
+| T133 | Part 5: a shared order. The order and reinvocation of mutating webhooks on the released API server: what the admitted pod holds in each order |
+| T134 | Part 3: a shared state. Sustained re-listing on the released API server, reached through 410s in the middle of a watch: lists per minute after a restart for 50 to 300 informers under a small concurrency limit, and the control with the default limit |
+| T135 | Part 3: a shared state. The specimen on the seats API Priority and Fairness runs, ten per list and one per watch: onset per seed against one request at a time, mixed sizes, Pareto tails, and one giant list beside ordinary informers |

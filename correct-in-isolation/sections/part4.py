@@ -1,4 +1,5 @@
-"""Sections of Part 4, a shared assumption: T13, T14, T47, T48, T49, T58, T59, T60, T61, T62, T63, T64, T80, T89, T100, T101, T114."""
+"""Sections of Part 4, a shared assumption: T13, T14, T47, T48, T49, T58, T59, T60, T61, T62, T63, T64, T80, T89, T100, T101, T114, T126, T129, T132."""
+import json
 import math
 import random
 from concurrent.futures import ProcessPoolExecutor
@@ -12,9 +13,34 @@ from audit import (
     restart_counts_range,
     weigh_restart_counts,
 )
+from census import at_least_two, cross_edges, key, namespace_labels, needs_graph, self_match, two_cycles, weighted_sample
+from census import stranded as cluster_stranded
+from datafiles import path as datafile
+from datafiles import recorded
 from formulas import app_loss_distribution, bind_probability, cold_start_chain, cycle_mean_time_to_bind, rejection_life, stalled_rollout
-from percolation import gen_needs, greedy_relaxation, hard_floor, pareto_weights, predicted_threshold, residual_hidden, stranded
-from recovery import drain_order_losses, eviction_regime, heartbeat_unknown, placed_drain, recover, rolling_drain, simulated_life, simulated_time_to_bind
+from measure import selector_matches
+from percolation import (
+    degree_ratio,
+    gen_needs,
+    greedy_relaxation,
+    hard_floor,
+    pareto_weights,
+    predicted_threshold,
+    residual_hidden,
+    residual_hidden_closed,
+    stranded,
+)
+from recovery import (
+    drain_order_losses,
+    eviction_regime,
+    heartbeat_unknown,
+    placed_drain,
+    recover,
+    rolling_drain,
+    simulated_life,
+    simulated_time_to_bind,
+    start_rounds,
+)
 
 
 def t47():
@@ -75,7 +101,7 @@ def t13():
             for failures in ([{n} for n in range(9)], ZONES,
                              [a | b for a, b in ((ZONES[0], ZONES[1]), (ZONES[0], ZONES[2]), (ZONES[1], ZONES[2]))],
                              [set(range(9))]):
-                row.append('%.2f' % (sum(bool(recover(place, needs, f)) for f in failures) / len(failures)))
+                row.append('%.2f' % (sum(bool(recover(place, needs, f)) for f in failures) / len(failures)))  # integer sum
             print('  %s | %s | %s' % (name, where, ' | '.join(row)))
 
 
@@ -141,12 +167,13 @@ def t60():
 
 def t61():
     print('T61 how long until a webhook that must admit its own replacements binds, node failures independent '
-          '(a lost replica is down for the 300 s toleration plus a 90 s restart, 390 s, then returns on '
+          '(a lost replica is down for the 50 s before its node is marked unreachable, the 300 s toleration '
+          'that starts then, and a 90 s restart, 440 s, then returns on '
           'another node if any replica is up): replicas | node mean time between failures, days | mean time to '
           'bind, days, leading term 1 / (Z lam (lam w)^(Z - 1)) | in years. Rows "check": the same at '
           'accelerated rates (node mean 30, window in the units given), leading term against 4000 seeded '
           'simulations')
-    w = 390.0 / 86400.0
+    w = 440.0 / 86400.0
     for z in (1, 2, 3):
         for mtbf in (30.0, 90.0):
             days = cycle_mean_time_to_bind(z, mtbf, w)
@@ -157,17 +184,22 @@ def t61():
 
 def t62():
     print('T62 a validating webhook with failurePolicy Fail that matches Lease updates, failing each call with '
-          'probability q (kubelet renews every 10 s, retries from 0.2 s doubling to 7 s; a node is Unknown '
-          'after 50 s without a renewal; its pods are evicted after 300 s Unknown; 100 nodes in one zone; 200 '
-          'simulated hours per node): q | renewal attempts before a node turns Unknown | share of time a node '
-          'is Unknown | Unknown spells of 300 s or more per node-hour | node controller regime | nodes evicted '
-          'per hour, at most')
-    for q in (0.5, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0):
-        r = heartbeat_unknown(q, hours=200)
-        share = 1.0 if q == 1.0 else r['unknown_share']
-        regime = 'every node unhealthy: no evictions' if share >= 1.0 else ('reduced: 0.01 nodes per second' if share >= 0.55 else 'normal: 0.1 nodes per second')
-        evicted = eviction_regime(share, 100, r['long_spells_per_hour'] * 100)
-        print('  %.2f | %d | %.4f | %.3f | %s | %.1f' % (q, r['attempts_per_grace'], share, r['long_spells_per_hour'], regime, evicted))
+          'probability q (kubelet renews every 10 s, retries from 0.2 s doubling to 7 s; every 10 s it updates the '
+          'node status once the stored status differs, as Unknown does, or every 300 s, up to 5 tries; a node is '
+          'Unknown after 50 s with neither a renewal nor a status update; its pods are evicted after 300 s '
+          'Unknown; 100 nodes in one zone; 200 simulated hours per node). The status path: "free" when the rules '
+          'do not match nodes/status, as rules on Leases or on every resource do not, "matched" when they match it '
+          'too: status path | q | renewal attempts before a node turns Unknown | share of time a node is Unknown | '
+          'longest Unknown spell, s | Unknown spells of 300 s or more per node-hour | node controller regime | '
+          'nodes evicted per hour, at most')
+    for status in ('free', 'matched'):
+        for q in (0.5, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0):
+            r = heartbeat_unknown(q, hours=200, status=status)
+            share = 1.0 if (q == 1.0 and status == 'matched') else r['unknown_share']
+            regime = 'every node unhealthy: no evictions' if share >= 1.0 else ('reduced: 0.01 nodes per second' if share >= 0.55 else 'normal: 0.1 nodes per second')
+            evicted = eviction_regime(share, 100, r['long_spells_per_hour'] * 100)
+            print('  %s | %.2f | %d | %.4f | %.1f | %.3f | %s | %.1f' % (status, q, r['attempts_per_grace'], share,
+                                                                       r['longest_spell'], r['long_spells_per_hour'], regime, evicted))
 
 
 def t63():
@@ -224,21 +256,33 @@ def t89():
     print('T89 the start-time graph of the surveyed projects at their shipped defaults, each in its own '
           'namespace (the AWS Load Balancer Controller and the vertical autoscaler in kube-system, as their '
           'installation guides place them), Kyverno with a policy on Pods; a full restart fails every node: '
-          'variant | start-time cycles | components still down after the restart, of 15')
+          'variant | start-time cycles | components still down after the restart, of 15. Rows "needs": component | '
+          'its namespace | the components whose webhooks it needs to start, at the defaults. Rows "rounds": variant | '
+          'round | the components that start in it, each round starting every component whose needs are all up')
     def run(label, comps):
         needs = default_start_graph(comps)
         cyc = cyclic_components(needs)
         down = recover({c: {c} for c in comps}, needs, set(comps))
         print('  %s | %s | %d of %d: %s' % (label, '; '.join(', '.join(sorted(c)) for c in cyc) or 'none', len(down), len(comps), ', '.join(sorted(down)) or '-'))
-    run('defaults', SURVEY_DEFAULTS)
+        return needs
+    variants = [('defaults', SURVEY_DEFAULTS)]
+    needs = run('defaults', SURVEY_DEFAULTS)
     run('without Consul', {k: v for k, v in SURVEY_DEFAULTS.items() if k != 'consul'})
     run('without Kyverno', {k: v for k, v in SURVEY_DEFAULTS.items() if k != 'kyverno'})
     comps = dict(SURVEY_DEFAULTS)
     comps['consul'] = dict(comps['consul'], excludes=comps['consul']['excludes'] | {'kyverno'})
     run('Consul excluding the kyverno namespace', comps)
+    variants.append(('Consul excluding the kyverno namespace', comps))
     comps = dict(SURVEY_DEFAULTS)
     comps['kyverno'] = dict(comps['kyverno'], fail_closed=False)
     run('Kyverno with forceFailurePolicyIgnore', comps)
+    variants.append(('Kyverno with forceFailurePolicyIgnore', comps))
+    for c in sorted(needs):
+        print('  needs | %s | %s | %s' % (c, SURVEY_DEFAULTS[c]['ns'], ', '.join(sorted(needs[c])) or '-'))
+    for label, comps in variants:
+        rounds = start_rounds(default_start_graph(comps), set(comps))
+        for r in sorted(set(rounds.values())):
+            print('  rounds | %s | %d | %s' % (label, r, ', '.join(sorted(c for c, x in rounds.items() if x == r))))
 
 
 def t100():
@@ -267,7 +311,9 @@ def t101():
           'components stranded without it | components it relaxes. Rows "hidden": weights | mean degree | '
           'share of edges the controller cannot see | components still stranded. Rows "hard": weights | mean '
           'degree | share of edges that cannot be relaxed | components stranded whatever it relaxes. Row '
-          '"survey": components the smallest relaxation of the surveyed defaults (T89) relaxes')
+          '"survey": components the smallest relaxation of the surveyed defaults (T89) relaxes. Rows "closed": as "hidden", for a '
+          'controller that restarts, reads the needs that keep each stranded component down, and relaxes again (seed 5 for '
+          'the hidden edges): weights | mean degree | share hidden | components still stranded | restarts used')
     graphs = {}
     for label, exponent in (('equal', None), ('Pareto 1.8', 1.8)):
         for c in (0.8, 1.2, 1.5, 2.0):
@@ -279,6 +325,9 @@ def t101():
     for label in ('equal', 'Pareto 1.8'):
         for h in (0.0, 0.05, 0.1, 0.2):
             print('  hidden | %s | 2.0 | %.2f | %d' % (label, h, residual_hidden(graphs[(label, 2.0)], h, random.Random(5))))
+        for h in (0.05, 0.1, 0.2):
+            left, k = residual_hidden_closed(graphs[(label, 2.0)], h, random.Random(5))
+            print('  closed | %s | 2.0 | %.2f | %d | %d' % (label, h, left, k))
         for u in (0.1, 0.2, 0.3, 0.5):
             print('  hard | %s | 2.0 | %.1f | %d' % (label, u, hard_floor(graphs[(label, 2.0)], u, random.Random(7))))
     fvs = min_feedback_vertex_set(default_start_graph(SURVEY_DEFAULTS))
@@ -287,13 +336,128 @@ def t101():
 
 def t114():
     print('T114 the heartbeat of T62 with failed calls that take time: a webhook that hangs fails each renewal '
-          'only at its timeout, and the backoff starts then; one node, 200 hours, seed 1. Rows "attempts": '
-          'seconds a failed call takes | attempts after a success that start in time to renew within the 50 s '
-          'grace. Rows "regime": seconds a failed call takes | failure probability q | share of time Unknown | '
-          'Unknown spells of 300 s or more per hour')
+          'only at its timeout, and the backoff starts then; status updates fail at once; one node, 200 hours, '
+          'seed 1. Rows "attempts": seconds a failed call takes | attempts after a success that start in time to '
+          'renew within the 50 s grace. Rows "regime": status path | seconds a failed call takes | failure '
+          'probability q | share of time Unknown | longest Unknown spell, s | Unknown spells of 300 s or more per hour')
     for lat in (0.0, 2.0, 10.0):
         print('  attempts | %.0f | %d' % (lat, heartbeat_unknown(1.0, hours=1, fail_after=lat)['attempts_per_grace']))
-    for lat in (0.0, 2.0, 10.0):
-        for q in (0.5, 0.6, 0.7, 0.8, 0.9, 0.95):
-            r = heartbeat_unknown(q, hours=200, fail_after=lat)
-            print('  regime | %.0f | %.2f | %.3f | %.3f' % (lat, q, r['unknown_share'], r['long_spells_per_hour']))
+    for status in ('free', 'matched'):
+        for lat in (0.0, 2.0, 10.0):
+            for q in (0.5, 0.6, 0.7, 0.8, 0.9, 0.95):
+                r = heartbeat_unknown(q, hours=200, fail_after=lat, status=status)
+                print('  regime | %s | %.0f | %.2f | %.3f | %.1f | %.3f' % (status, lat, q, r['unknown_share'], r['longest_spell'],
+                                                                         r['long_spells_per_hour']))
+
+
+def t126():
+    print('T126 the admission webhooks published charts install at their defaults (Part 4, Propositions 23 and '
+          '25). Input: data/chart_census.json, each chart rendered in a namespace of its own name. Rows "census": '
+          'charts rendered | charts with webhooks in their templates | webhooks | fail closed | charts whose '
+          'controllers may create webhook configurations at run time, which a rendering cannot see. Rows "policy": '
+          'type | failure policy | webhooks | of them on Pod creation. Rows "self": failure policy | webhooks on Pod '
+          'creation | matching a pod that serves them | excluding kube-system. Rows "timeout": seconds | webhooks. '
+          'Rows "edge": charts with a webhook | start-time edges between charts installed together | charts '
+          'whose webhook pods some other chart\'s fail-closed webhook matches | two-chart cycles. Rows "matched": '
+          'a chart whose fail-closed webhook on Pod creation matches other charts\' webhook pods | how many charts. '
+          'Rows "cycle": the two charts. Rows "self loop": a chart whose fail-closed webhook matches a pod serving it '
+          '| its configuration')
+    with open(datafile('chart_census.json'), encoding='utf-8') as f:
+        charts = [c for c in json.load(f)['charts'] if c['rendered']]
+    hooks = [h for c in charts for h in c['webhooks']]
+    print('  census | %d | %d | %d | %d | %d' % (len(charts), sum(1 for c in charts if c['webhooks']), len(hooks),
+                                                sum(1 for h in hooks if h['failure_policy'] == 'Fail'),
+                                                sum(1 for c in charts if c.get('manages_webhooks'))))
+    for kind in ('mutating', 'validating'):
+        for policy in ('Fail', 'Ignore'):
+            got = [h for h in hooks if h['type'] == kind and h['failure_policy'] == policy]
+            print('  policy | %s | %s | %d | %d' % (kind, policy, len(got), sum(1 for h in got if h['pods'])))
+    for policy in ('Fail', 'Ignore'):
+        got = [h for h in hooks if h['pods'] and h['failure_policy'] == policy]
+        print('  self | %s | %d | %d | %d' % (policy, len(got), sum(1 for h in got if self_match(h)),
+                                            sum(1 for h in got if not selector_matches(h['namespace_selector'], namespace_labels('kube-system')))))
+    timeouts = {}
+    for h in hooks:
+        timeouts[h['timeout']] = timeouts.get(h['timeout'], 0) + 1
+    for t, k in sorted(timeouts.items()):
+        print('  timeout | %d | %d' % (t, k))
+    edges = cross_edges([c for c in charts if c['webhooks']])
+    print('  edge | %d | %d | %d | %d' % (len(edges), sum(len(v) for v in edges.values()), sum(1 for v in edges.values() if v),  # integer sum
+                                         len(two_cycles(edges))))
+    by = {}
+    for b, need in edges.items():
+        for a in need:
+            by[a] = by.get(a, 0) + 1
+    for a, k in sorted(by.items(), key=lambda x: (-x[1], x[0])):
+        print('  matched | %s | %d' % (a, k))
+    for a, b in two_cycles(edges):
+        print('  cycle | %s | %s' % (a, b))
+    for c in charts:
+        for h in c['webhooks']:
+            if h['pods'] and h['failure_policy'] == 'Fail' and self_match(h):
+                print('  self loop | %s | %s' % (c['name'], h.get('config_name', '')))
+
+
+def t129():
+    print('T129 clusters assembled from published defaults (Proposition 23, and the counting of Proposition 24). '
+          'Input: data/chart_census.json, the 841 rendered charts, each installed in a namespace of its own name; a '
+          'chart needs another when the other\'s fail-closed webhook on Pod creation matches a pod that serves its '
+          'webhooks or an unlabeled pod of its namespace, and the one self-loop of T126 is set aside. Rows "rank": '
+          'chart of a start-time cycle | its rank by stars among the 1,000. Rows "k": charts drawn at random | '
+          'probability of a start-time cycle, C(841 - 4, k) and k C(837, k - 1) counted out | the same over 2,000 '
+          'draws, seed 3 | mean share of the cluster stranded when a cycle forms. Rows "weighted": charts drawn with '
+          'probability in proportion to their stars plus one, 2,000 draws, seed 4 | probability of a start-time cycle. Rows "top": the n most starred '
+          'rendered charts installed together | charts stranded. Rows "degrees": the n most starred charts installed together, or all 841 | '
+          'components that need or are needed | edges | Proposition 26\'s mean product of in- and out-degree over the mean degree')
+    with open(datafile('chart_census.json'), encoding='utf-8') as f:
+        every = json.load(f)['charts']
+    charts = [c for c in every if c['rendered']]
+    graph = {m: need - {m} for m, need in needs_graph(charts).items()}
+    makers = sorted({a for need in graph.values() for a in need})
+    ranks = {key(c): i + 1 for i, c in enumerate(every)}
+    for m in makers:
+        print('  rank | %s | %d' % (m, ranks[m]))
+    keys = sorted(graph)
+    rng = random.Random(3)
+    for k in (10, 20, 40, 80, 160, 320, 640):
+        hits, share = 0, 0.0
+        for _ in range(2000):
+            members = set(rng.sample(keys, k))
+            lost = cluster_stranded(graph, members)
+            if lost:
+                hits += 1
+                share += len(lost) / k
+        print('  k | %d | %.4f | %.4f | %s' % (k, at_least_two(len(keys), len(makers), k), hits / 2000, '%.3f' % (share / hits) if hits else 'n/a'))
+    stars = {key(c): c.get('stars', 0) + 1 for c in charts}
+    weights = [stars[m] for m in keys]
+    rng = random.Random(4)
+    for k in (10, 20, 40, 80, 160, 320, 640):
+        hits = sum(1 for _ in range(2000) if cluster_stranded(graph, weighted_sample(keys, weights, k, rng)))
+        print('  weighted | %d | %.4f' % (k, hits / 2000))
+    order = [key(c) for c in charts]
+    for n in (10, 30, 100, 300, 600, 841):
+        print('  top | %d | %d' % (n, len(cluster_stranded(graph, set(order[:n])))))
+    for n in (100, 300, 841):
+        members = set(order[:n])
+        sub = {m: graph.get(m, set()) & members for m in members}
+        touched = {m for m, need in sub.items() if need} | {b for need in sub.values() for b in need}
+        print('  degrees | %d | %d | %d | %.3f' % (n, len(touched), sum(len(v) for v in sub.values()), degree_ratio(sub)))  # integer sum
+
+
+def t132():
+    print('T132 the start-time cycle on a real API server and ReplicaSet controller (Proposition 23, F37). Input: '
+          'cluster/recorded/cycle.json, made by cluster/demo_cycle.py: the released kube-apiserver, '
+          'kube-controller-manager and kube-scheduler with nodes emulated by kwok, two fail-closed injectors whose webhook '
+          'servers run only while a pod of theirs runs, and an application. Each case installs its members, then deletes '
+          'every pod at once and watches for the stored number of seconds. Rows: case | members | Running pods before | '
+          'Running pods after | creations the API server refused, by namespace, with the reason')
+    with open(recorded('cycle.json'), encoding='utf-8') as f:
+        run = json.load(f)
+    print('  server | %s | watch %d s' % (run['kubernetes'], run['watch_seconds']))
+    for c in run['cases']:
+        refused = c['refused_creations']
+        print('  %s | %s | %s | %s | %s' % (c['case'], ', '.join(c['members']),
+                                          ', '.join('%s %d' % kv for kv in sorted(c['running_before'].items())),
+                                          ', '.join('%s %d' % kv for kv in sorted(c['running_after'].items())),
+                                          ', '.join('%s %d' % kv for kv in sorted(refused.items())) + '; ' + ', '.join(c['refusal_reasons'])
+                                          if refused else 'none'))

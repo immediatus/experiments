@@ -19,6 +19,12 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def read_text(path):
+    """The text of a file, read as UTF-8 and closed at once."""
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
 def tools():
     """The java executable and the tla2tools.jar path, from $JAVA or PATH and $TLA2TOOLS, or (None, None)
     when either is missing."""
@@ -62,7 +68,7 @@ def run():
 if __name__ == '__main__':
     lines = run()
     if sys.argv[1:] == ['--check']:
-        expected = open(os.path.join(HERE, 'expected.txt'), encoding='utf-8').read().splitlines()
+        expected = read_text(os.path.join(HERE, 'expected.txt')).splitlines()
         if lines != expected:
             print('\n'.join(line for line in lines if line not in expected))
             sys.exit('TLC results differ from tla/expected.txt')
