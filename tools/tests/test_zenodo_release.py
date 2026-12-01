@@ -145,6 +145,26 @@ class ReleaseNotes(unittest.TestCase):
         self.assertEqual(html, '<p>Corrects one number.</p><ul><li><strong>T12</strong> moves to <code>0.32</code>, '
                                'see <a href="https://e.org/a">the post</a>.</li><li>Tests: 3 &lt; 4.</li></ul>')
 
+    def test_code_blocks_are_kept_verbatim(self):
+        html = zr.notes_html('Run it:\n\n```bash\npython3 a/reproduce.py --check   # prints "identical"\n  x < y\n```\n')
+        self.assertEqual(html, '<p>Run it:</p><pre><code>python3 a/reproduce.py --check   # prints &quot;identical&quot;\n'
+                               '  x &lt; y</code></pre>')
+
+    def test_every_release_carries_the_commands_that_reproduce_it(self):
+        block = zr.reproduce_block('alpha', '1.1', 'https://github.com/x/experiments')
+        for want in ('unzip alpha-v1.1.zip', 'cd alpha-v1.1', 'python3 alpha/reproduce.py --check',
+                     'python3 alpha/reproduce.py --figures --check', 'PYTHONHASHSEED=1',
+                     'git clone https://github.com/x/experiments', 'git checkout alpha-v1.1'):
+            self.assertIn(want, block)
+
+    def test_the_metadata_notes_end_with_the_reproduce_commands(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = _repo(d)
+            _write(os.path.join(repo, 'alpha', 'RELEASE_NOTES.md'), NOTES)
+            notes = zr.metadata(repo, 'alpha', '1.1')['notes']
+        self.assertLess(notes.index('Tests: 324.'), notes.index('<h3>Reproduce'))
+        self.assertIn('<pre><code>unzip alpha-v1.1.zip', notes)
+
     def test_the_notes_travel_in_the_metadata(self):
         with tempfile.TemporaryDirectory() as d:
             repo = _repo(d)

@@ -148,6 +148,8 @@ comes back empty, and every file has been read once.
 
 ## 7. Releases and errata
 
+[RELEASING.md](RELEASING.md) gives the steps; the rules are these.
+
 - A release is tagged `<slug>-v<major>.<minor>` and archived with a DOI (Zenodo). The tag that
   matches the published series is the reference for its numbers.
 - Each series is archived on its own: a release tag runs the checks, then the byte-for-byte
@@ -157,7 +159,9 @@ comes back empty, and every file has been read once.
   `zenodo` block of the series' `experiment.json`, with the record's `record_id` once it exists.
 - Each series keeps `RELEASE_NOTES.md` at its top level: one section per release, headed
   `## v<major>.<minor> (YYYY-MM-DD)`, newest first. The section of the tagged version becomes that
-  Zenodo version's notes, and a tag without one is not released.
+  Zenodo version's notes, and a tag without one is not released. Every version's notes end with the
+  commands that reproduce it, from its archive and from the repository at its tag, which the release
+  tool generates.
 - A published experiment changes only by a dated erratum: an entry in `CHANGELOG.md` saying
   what changed, why, and which numbers moved. If a number in a post moves, the post is
   corrected too.
