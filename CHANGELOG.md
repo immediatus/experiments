@@ -170,9 +170,10 @@ The release the four *Adoption Mechanics* posts rest on, archived on Zenodo as
   folder with only the shared tools it imports (`tools/zenodo_release.py`, tested), reruns the series inside the
   archive, and publishes it as a version of that series' Zenodo record; the metadata lives in each
   `experiment.json`, and each release's notes in its series' `RELEASE_NOTES.md`, which become the Zenodo
-  version's notes (no notes, no release). Before this, releases were archived through Zenodo's GitHub integration: `.zenodo.json` describes the record and
-  `CITATION.cff` carries the concept DOI [10.5281/zenodo.24671149](https://doi.org/10.5281/zenodo.24671149) and
-  each release's DOI; the README lists the release and DOI of each finished series.
+  version's notes (no notes, no release). `CITATION.cff` carries each series' concept DOI and the DOI of its latest
+  release, and the README lists them for each finished series: Adoption Mechanics is
+  [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863). Only the first release, adoption-mechanics-v1.0,
+  went through Zenodo's GitHub integration, as an archive of the whole repository.
 - A development container (`.devcontainer/`) with every tool the checks use, so TLC and P run instead of being
   skipped; TLA+, P and .NET build output kept out of version control.
 

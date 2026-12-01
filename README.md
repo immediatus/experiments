@@ -81,11 +81,9 @@ recorded as one.
 
 Each finished series is released as a tagged version and archived on Zenodo as its own record: the series folder
 with the shared tools it imports, rerun inside the archive before it is published. Cite the version a series'
-posts rest on to pin its numbers, or the series' concept DOI for its latest release.
+posts rest on to pin its numbers, or the series' concept DOI for its latest release. [RELEASING.md](RELEASING.md)
+explains how a series is released and gets its DOI.
 
 | Series | Latest release | Release DOI | Concept DOI |
 |---|---|---|---|
 | Adoption Mechanics | `adoption-mechanics-v1.1` | [10.5281/zenodo.24702864](https://doi.org/10.5281/zenodo.24702864) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24702863.svg)](https://doi.org/10.5281/zenodo.24702863) |
-
-The first release, adoption-mechanics-v1.0, was archived with the whole repository as
-[10.5281/zenodo.24671150](https://doi.org/10.5281/zenodo.24671150), before the series had its own record. Its numbers are those of v1.1.

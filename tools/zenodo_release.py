@@ -8,7 +8,8 @@ figure check there, so a missing file fails the release instead of the reader. I
 Zenodo's deposit API as a new version of the series' record, or as a new record when the manifest names none.
 
 Each version's notes come from the series' ``RELEASE_NOTES.md``, the section headed ``## v<major>.<minor>
-(YYYY-MM-DD)``; they go to Zenodo as the version's notes, and a tag without them is not released. The rest of the
+(YYYY-MM-DD)``; they go to Zenodo as the version's notes, followed by the commands that reproduce that version from
+its archive and from the repository at its tag, and a tag without notes is not released. The rest of the
 metadata comes from ``experiment.json``: its title and posts, and a ``zenodo`` block with ``description``,
 ``creators``, ``keywords`` and ``license``, and the ``record_id`` of any published version once there is one.
 
@@ -215,8 +216,9 @@ def _inline(text: str) -> str:
 
 def notes_html(text: str) -> str:
     """The small Markdown of release notes as the HTML Zenodo shows: paragraphs, bullet lists (with wrapped lines),
-    level-three headings, bold, emphasis, code and links; everything else is escaped."""
-    blocks, para, items = [], [], []
+    level-three headings, fenced code blocks (kept verbatim), bold, emphasis, code and links; everything else is
+    escaped."""
+    blocks, para, items, code = [], [], [], None
 
     def flush():
         if para:
@@ -227,7 +229,17 @@ def notes_html(text: str) -> str:
             items.clear()
     for line in text.splitlines():
         s = line.strip()
-        if not s:
+        if code is not None:
+            if s.startswith('```'):
+                blocks.append('<pre><code>%s</code></pre>' % html.escape('\n'.join(code)))
+                code = None
+            else:
+                code.append(line)
+            continue
+        if s.startswith('```'):
+            flush()
+            code = []
+        elif not s:
             flush()
         elif s.startswith('### '):
             flush()
@@ -243,7 +255,24 @@ def notes_html(text: str) -> str:
                 flush()
             para.append(s)
     flush()
+    if code is not None:
+        blocks.append('<pre><code>%s</code></pre>' % html.escape('\n'.join(code)))
     return ''.join(blocks)
+
+
+def reproduce_block(slug: str, version: str, repository: str) -> str:
+    """The commands that reproduce a release, from its archive and from the repository at its tag, as Markdown. Every
+    release's notes on Zenodo end with it, so a reader of any version can rerun it."""
+    name = '%s-v%s' % (slug, version)
+    return ('### Reproduce\n\nPython 3.10 or later, no dependencies. From the archive of this version:\n\n```bash\n'
+            'unzip %s.zip\ncd %s\n'
+            'python3 %s/reproduce.py --check                      # every result, byte for byte: prints "identical"\n'
+            'PYTHONHASHSEED=1 python3 %s/reproduce.py --check     # the same under a second hash seed\n'
+            'python3 %s/reproduce.py --figures --check            # every figure: prints "figures identical"\n'
+            '```\n\nOr from the repository at this release:\n\n```bash\n'
+            'git clone %s\ncd %s\ngit checkout %s\n'
+            'python3 %s/reproduce.py --check\n```\n'
+            % (name, name, slug, slug, slug, repository, repository.rstrip('/').rsplit('/', 1)[-1], name, slug))
 
 
 def metadata(repo: str, slug: str, version: str) -> dict:
@@ -257,7 +286,8 @@ def metadata(repo: str, slug: str, version: str) -> dict:
     return {'title': meta['title'], 'upload_type': 'software', 'description': z['description'],
             'creators': z['creators'], 'keywords': z.get('keywords', []), 'license': z.get('license', 'Apache-2.0'),
             'version': '%s-v%s' % (slug, version), 'related_identifiers': related, 'access_right': 'open',
-            'notes': notes_html(release_notes(repo, slug, version))}
+            'notes': notes_html(release_notes(repo, slug, version) + '\n\n' + reproduce_block(
+                slug, version, meta.get('repository', 'https://github.com/immediatus/experiments')))}
 
 
 def _http(token: str):
