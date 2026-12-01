@@ -42,5 +42,5 @@ def spread_order(k):
 
 def informers_to_bind(threshold, cost_list, capacity):
     """The fewest informers whose forced lists build a backlog B = N_I * cost_list / capacity above
-    the threshold: the order, counted in clients, of the shared-state seam."""
+    the threshold, in seconds: the size, counted in clients, of the shared-state seam."""
     return math.floor(threshold * capacity / cost_list) + 1

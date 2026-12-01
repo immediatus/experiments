@@ -45,6 +45,7 @@ def experiments(root: str) -> list[str]:
 
 
 def _read(path: str) -> str:
+    """A file's text, read as UTF-8."""
     with open(path, encoding='utf-8') as f:
         return f.read()
 
@@ -131,6 +132,8 @@ def check(root: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Checks every experiment of the repository and prints the problems or 'repository consistent'; exits 1 on any
+    problem."""
     if len(argv) > 1:
         print('usage: python3 tools/check_repo.py [repository-root]')
         return 2

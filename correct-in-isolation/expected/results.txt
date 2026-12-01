@@ -14,12 +14,12 @@ T1 relative gain of the horizontal loop: shared metric, recommended split, split
   CPU and memory, beta 2.0 theta 0.5 | beta theta 1.00 | singular
   CPU and memory, beta 2.0 theta 1.0 | beta theta 2.00 | -1.000
 T2 horizontal targets with an equilibrium (margin 0.15, tolerance 0.1; vertical tolerance 0 for a steady load, 0.1 the documented threshold): q | vertical utilisation | band, vertical tolerance 0 | common targets inside | band, vertical tolerance 0.1 | common targets inside
-  1.0 | 0.870 | 0.791 to 0.966 | 0.8, 0.9 | 0.719 to 1.074 | 0.8, 0.9
-  1.1 | 0.791 | 0.719 to 0.878 | 0.8 | 0.653 to 0.976 | 0.7, 0.8, 0.9
-  1.2 | 0.725 | 0.659 to 0.805 | 0.7, 0.8 | 0.599 to 0.895 | 0.6, 0.7, 0.8
-  1.3 | 0.669 | 0.608 to 0.743 | 0.7 | 0.553 to 0.826 | 0.6, 0.7, 0.8
-  1.4 | 0.621 | 0.565 to 0.690 | 0.6 | 0.513 to 0.767 | 0.6, 0.7
-  1.5 | 0.580 | 0.527 to 0.644 | 0.6 | 0.479 to 0.716 | 0.5, 0.6, 0.7
+  1.0 | 0.870 | 0.791 to 0.966 | 0.8, 0.9 | 0.711 to 1.063 | 0.8, 0.9
+  1.1 | 0.791 | 0.719 to 0.878 | 0.8 | 0.647 to 0.966 | 0.7, 0.8, 0.9
+  1.2 | 0.725 | 0.659 to 0.805 | 0.7, 0.8 | 0.593 to 0.886 | 0.6, 0.7, 0.8
+  1.3 | 0.669 | 0.608 to 0.743 | 0.7 | 0.547 to 0.818 | 0.6, 0.7, 0.8
+  1.4 | 0.621 | 0.565 to 0.690 | 0.6 | 0.508 to 0.759 | 0.6, 0.7
+  1.5 | 0.580 | 0.527 to 0.644 | 0.6 | 0.474 to 0.709 | 0.5, 0.6, 0.7
 T3 drift below the band (target 0.5, steady demand 100 cores, 10 replicas, documented recommender: 90th percentile, margin 0.15, half-life 24 h, floor 25 millicores): hour | replicas | request | utilisation | requested cores
   0 | 10 | 20.000 | 0.500 | 200.0
   12 | 32 | 6.414 | 0.487 | 205.2
@@ -309,16 +309,16 @@ T19 horizontal loop on a custom metric, vertical loop on CPU: gamma (service rat
   0.95 | 20.000
   1.00 | singular
 T20 vertical margin at which a shared-metric pairing rests (tolerance 0.1; vertical tolerance 0 and 0.1): horizontal target | margin at q 1.0, vtol 0 | margin at q 1.0, vtol 0.1 | margin at q 1.2, vtol 0 | request over mean usage, vtol 0 | request over mean usage, vtol 0.1
-  0.5 | 0.82 to 1.22 | 0.65 to 1.47 | 0.52 to 0.85 | 1.82 to 2.22 | 1.65 to 2.47
-  0.6 | 0.52 to 0.85 | 0.38 to 1.06 | 0.26 to 0.54 | 1.52 to 1.85 | 1.38 to 2.06
-  0.7 | 0.30 to 0.59 | 0.18 to 0.76 | 0.08 to 0.32 | 1.30 to 1.59 | 1.18 to 1.76
-  0.8 | 0.14 to 0.39 | 0.03 to 0.54 | -0.05 to 0.16 | 1.14 to 1.39 | 1.03 to 1.54
-  0.9 | 0.01 to 0.23 | -0.08 to 0.37 | -0.16 to 0.03 | 1.01 to 1.23 | 0.92 to 1.37
+  0.5 | 0.82 to 1.22 | 0.64 to 1.44 | 0.52 to 0.85 | 1.82 to 2.22 | 1.64 to 2.44
+  0.6 | 0.52 to 0.85 | 0.36 to 1.04 | 0.26 to 0.54 | 1.52 to 1.85 | 1.36 to 2.04
+  0.7 | 0.30 to 0.59 | 0.17 to 0.75 | 0.08 to 0.32 | 1.30 to 1.59 | 1.17 to 1.75
+  0.8 | 0.14 to 0.39 | 0.02 to 0.53 | -0.05 to 0.16 | 1.14 to 1.39 | 1.02 to 1.53
+  0.9 | 0.01 to 0.23 | -0.09 to 0.36 | -0.16 to 0.03 | 1.01 to 1.23 | 0.91 to 1.36
 T21 long-run replica doubling under the documented vertical update rule (200 days): target | bracket h | instant h | bounds closed h | age-and-threshold only h
   0.5 | 99.9 to 109.5 | 103.0 | 103.0 | 101.4
-  0.6 | 148.9 to 171.5 | 161.8 | 161.8 | 160.3
+  0.6 | 148.9 to 171.5 | 161.8 | 161.8 | 162.1
   0.7 | 254.8 to 328.7 | 284.5 | 284.5 | 284.0
-T22 targets near the band at q 1.0 (narrow band from 0.791, widened from 0.719), 200 days: target | instant: replicas, doubling h | bounds closed: replicas, doubling h | age-and-threshold only: replicas, doubling h
+T22 targets near the band at q 1.0 (narrow band from 0.791, widened from 0.711), 200 days: target | instant: replicas, doubling h | bounds closed: replicas, doubling h | age-and-threshold only: replicas, doubling h
   0.70 | 5715, 284.5 | 5715, 284.5 | 5524, 284.0
   0.72 | 5556, 365.6 | 5556, 365.6 | 5556, 360.4
   0.75 | 5334, 381.0 | 5334, 381.0 | 5334, 378.5
@@ -700,7 +700,7 @@ T47 a rolling node upgrade, every node drained once in order (9 nodes; webhook o
   documented practice: the webhook excludes its own namespace | 3 | 3 | -
   availability edge: failurePolicy Fail, the webhook must be up to admit its own pods | 3 | 3 | -
   rejection edge: the running webhook rejects its own pods, failurePolicy Fail | 0 | 2 | -
-  rejection edge, failurePolicy Ignore | 1 | 3 | -
+  rejection edge, failurePolicy Ignore | 3 | 3 | -
   rejection edge, failurePolicy Fail, disruption budget minAvailable 2 | 2 | 3 | 3
   rejection edge, failurePolicy Fail, disruption budget minAvailable 1 | 1 | 3 | 6
 T48 the life of a webhook that rejects its own pods, node failures independent, a lost replica never replaced: replicas | node mean time between failures, days | expected life, days, closed | simulated, 20000 draws
@@ -751,7 +751,7 @@ T52 the two cluster checks under the contract (all IfNeeded, two rounds), over e
   S5 mesh label and an injector selected by it (a match step) | 2 | 1 | 2 | 1 | 0 | 1 | 0 | 0
   S6 mesh label, injector, pull policy (a match step, then a value step) | 6 | 3 | 4 | 3 | 2 | 3 | 0 | 0
   S7 two webhooks that write one field (an override) | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2
-T53 seams of every order: k mechanisms whose every proper subset passes while the whole fails: k | signal: coupling where k symmetric loops are singular | relative gain of a pair there | of k - 1 loops there | 2 (k - 1) / k | assumption: stranded after full failure, the whole cycle of k | the worst proper subset | order: passes the spread order needs | the worst proper subset in the order it inherits
+T53 seams of every size: n mechanisms whose every proper subset passes while the whole fails: n | signal: coupling where n symmetric loops are singular | relative gain of a pair there | of n - 1 loops there | 2 (n - 1) / n | assumption: stranded after full failure, the whole cycle of n | the worst proper subset | order: passes the spread order needs | the worst proper subset in the order it inherits
   3 | -0.5000 | 1.3333 | 1.3333 | 1.3333 | 3 | 0 | 3 | 2
   4 | -0.3333 | 1.1250 | 1.5000 | 1.5000 | 4 | 0 | 3 | 2
   5 | -0.2500 | 1.0667 | 1.6000 | 1.6000 | 5 | 0 | 3 | 2
@@ -762,7 +762,7 @@ T55 the order verdict of the audited cluster under renamings of one configuratio
   admission-signer, image-digest, sidecar-injector | signer, digest, sidecar | 1 | 2 | 3 | not a common fixed point
   image-digest, sidecar-injector, signer | digest, sidecar, signer | 1 | 1 | 2 | a common fixed point
   image-digest, sidecar-injector, zz-signer | digest, sidecar, signer | 1 | 1 | 2 | a common fixed point
-T56 the order of an interaction, counted in what the seam needs: two webhooks handing facts back and forth (A writes f1, B writes f2 from f1, A writes f3 from f2, B writes f4 from f3), all IfNeeded | passes needed in the order A, B | in the order B, A | admitted object under the contract, order B, A; and the shared state counted in informers (LIST 100 seat-s, capacity 100 seat-s/s, history 300 s, watch 300 to 600 s) | informers for a second wave | for a storm under any order of service | for a storm in the idealized queue
+T56 the size of an interaction, counted in what the seam needs: two webhooks handing facts back and forth (A writes f1, B writes f2 from f1, A writes f3 from f2, B writes f4 from f3), all IfNeeded | passes needed in the order A, B | in the order B, A | admitted object under the contract, order B, A; and the shared state counted in informers (LIST 100 seat-s, capacity 100 seat-s/s, history 300 s, watch 300 to 600 s) | informers for a second wave | for a storm under any order of service | for a storm in the idealized queue
   pair | 2 | 3 | not a common fixed point
   state | 601 | 751 | 1051
 T57 how much history a watch through the watch cache has, and what the shared state does with less (as T41: 2000 informers, capacity 100 seat-s/s, watches 300 to 600 s, wait limit 15 s, Reflector backoff, one queue). Rows "rate": events per second | seconds of history the cache holds at that steady rate. Rows "history": seconds | idealized second-wave list cost | storm list cost under any order of service | rejections a 410 needs, any backoff state | least list cost at which a sudden trigger sustains a storm (LISTs in hour 8 above 0; one below has none) | of the trigger spreads 0, 450, 900, 1800 s, how many sustain it there | LISTs in hour 8 at the specimen list cost 100
@@ -868,25 +868,32 @@ T60 a full restart through two documented backoffs (DNS ready at the time given;
   1170 | 1180.0 | 1290.0 | 1270.0 | 1400.7 | 1.10
   1185 | 1195.0 | 1290.0 | 1285.0 | 1400.7 | 1.09
   1200 | 1210.0 | 1290.0 | 1300.0 | 1400.7 | 1.08
-T61 how long until a webhook that must admit its own replacements binds, node failures independent (a lost replica is down for the 300 s toleration plus a 90 s restart, 390 s, then returns on another node if any replica is up): replicas | node mean time between failures, days | mean time to bind, days, leading term 1 / (Z lam (lam w)^(Z - 1)) | in years. Rows "check": the same at accelerated rates (node mean 30, window in the units given), leading term against 4000 seeded simulations
+T61 how long until a webhook that must admit its own replacements binds, node failures independent (a lost replica is down for the 50 s before its node is marked unreachable, the 300 s toleration that starts then, and a 90 s restart, 440 s, then returns on another node if any replica is up): replicas | node mean time between failures, days | mean time to bind, days, leading term 1 / (Z lam (lam w)^(Z - 1)) | in years. Rows "check": the same at accelerated rates (node mean 30, window in the units given), leading term against 4000 seeded simulations
   1 | 30 | 30 | 0.08214
   1 | 90 | 90 | 0.2464
-  2 | 30 | 9.969e+04 | 272.9
-  2 | 90 | 8.972e+05 | 2456
-  3 | 30 | 4.417e+08 | 1.209e+06
-  3 | 90 | 1.193e+10 | 3.265e+07
+  2 | 30 | 8.836e+04 | 241.9
+  2 | 90 | 7.953e+05 | 2177
+  3 | 30 | 3.47e+08 | 9.501e+05
+  3 | 90 | 9.37e+09 | 2.565e+07
   check 2 | window 1 | 450.0 | 502.7
   check 2 | window 0.3 | 1500.0 | 1528.5
   check 3 | window 1 | 9000.0 | 9924.0
   check 3 | window 2 | 2250.0 | 2823.2
-T62 a validating webhook with failurePolicy Fail that matches Lease updates, failing each call with probability q (kubelet renews every 10 s, retries from 0.2 s doubling to 7 s; a node is Unknown after 50 s without a renewal; its pods are evicted after 300 s Unknown; 100 nodes in one zone; 200 simulated hours per node): q | renewal attempts before a node turns Unknown | share of time a node is Unknown | Unknown spells of 300 s or more per node-hour | node controller regime | nodes evicted per hour, at most
-  0.50 | 10 | 0.0006 | 0.000 | normal: 0.1 nodes per second | 0.0
-  0.70 | 10 | 0.0332 | 0.000 | normal: 0.1 nodes per second | 0.0
-  0.80 | 10 | 0.1388 | 0.000 | normal: 0.1 nodes per second | 0.0
-  0.90 | 10 | 0.4298 | 0.275 | normal: 0.1 nodes per second | 27.5
-  0.95 | 10 | 0.6764 | 1.910 | reduced: 0.01 nodes per second | 36.0
-  0.99 | 10 | 0.9286 | 3.260 | reduced: 0.01 nodes per second | 36.0
-  1.00 | 10 | 1.0000 | 0.005 | every node unhealthy: no evictions | 0.0
+T62 a validating webhook with failurePolicy Fail that matches Lease updates, failing each call with probability q (kubelet renews every 10 s, retries from 0.2 s doubling to 7 s; every 10 s it updates the node status once the stored status differs, as Unknown does, or every 300 s, up to 5 tries; a node is Unknown after 50 s with neither a renewal nor a status update; its pods are evicted after 300 s Unknown; 100 nodes in one zone; 200 simulated hours per node). The status path: "free" when the rules do not match nodes/status, as rules on Leases or on every resource do not, "matched" when they match it too: status path | q | renewal attempts before a node turns Unknown | share of time a node is Unknown | longest Unknown spell, s | Unknown spells of 300 s or more per node-hour | node controller regime | nodes evicted per hour, at most
+  free | 0.50 | 10 | 0.0002 | 9.7 | 0.000 | normal: 0.1 nodes per second | 0.0
+  free | 0.70 | 10 | 0.0075 | 10.0 | 0.000 | normal: 0.1 nodes per second | 0.0
+  free | 0.80 | 10 | 0.0275 | 10.0 | 0.000 | normal: 0.1 nodes per second | 0.0
+  free | 0.90 | 10 | 0.0749 | 10.0 | 0.000 | normal: 0.1 nodes per second | 0.0
+  free | 0.95 | 10 | 0.1141 | 10.0 | 0.000 | normal: 0.1 nodes per second | 0.0
+  free | 0.99 | 10 | 0.1547 | 10.0 | 0.000 | normal: 0.1 nodes per second | 0.0
+  free | 1.00 | 10 | 0.1666 | 10.0 | 0.000 | normal: 0.1 nodes per second | 0.0
+  matched | 0.50 | 10 | 0.0002 | 14.5 | 0.000 | normal: 0.1 nodes per second | 0.0
+  matched | 0.70 | 10 | 0.0095 | 42.6 | 0.000 | normal: 0.1 nodes per second | 0.0
+  matched | 0.80 | 10 | 0.0408 | 60.0 | 0.000 | normal: 0.1 nodes per second | 0.0
+  matched | 0.90 | 10 | 0.1623 | 130.5 | 0.000 | normal: 0.1 nodes per second | 0.0
+  matched | 0.95 | 10 | 0.3416 | 380.0 | 0.010 | normal: 0.1 nodes per second | 1.0
+  matched | 0.99 | 10 | 0.7529 | 1160.0 | 2.590 | reduced: 0.01 nodes per second | 36.0
+  matched | 1.00 | 10 | 1.0000 | 719950.0 | 0.005 | every node unhealthy: no evictions | 0.0
 T63 a webhook that rejects its own pods rolls out a new version of itself under the Deployment defaults (maxUnavailable 25% rounded down, maxSurge 25% rounded up): replicas | left running when the rollout stalls | lost for good | new pods the controller asks for, all rejected | expected life before, days, node failures every 30 days | after
   2 | 2 | 0 | 1 | 45.0 | 45.0
   3 | 3 | 0 | 1 | 55.0 | 55.0
@@ -1018,11 +1025,12 @@ T80 the cold start of T60 with the kubelet restart delay reconfigured (KubeletCr
   max 60 | 10 | 60 | 1.90 | 1.372 | 60 | 8
   max 30 | 10 | 30 | 1.88 | 1.343 | 30 | 5
   reduced decay | 1 | 60 | 2.10 | 1.406 | 63 | 10
-T81 Part 1's two fixes on Part 2's nested surge (specimen: 8 pods to a node, 90 s pod and 210 s node, a surge to 30 times the demand the pair rests at): fix | horizontal target | scale-up tolerance | resting utilization | starting pods | seconds until capacity meets the surge | with ample nodes
+T81 Part 1's two fixes on Part 2's nested surge (specimen: 8 pods to a node, 90 s pod and 210 s node, a surge to 30 times the demand the pair rests at): fix | horizontal target | scale-up tolerance | resting utilization | starting pods | seconds until capacity meets the surge | with ample nodes. Nine pods on nodes of eight leave seven slots free; the last row holds one pod per node, so that no slot is free
   none, drifting | 0.5 | 0.1 | 0.500 | 16 | 1200 | 360
   target moved | 0.87 | 0.1 | 0.870 | 16 | 6180 | 2070
   scale-up tolerance | 0.5 | 0.74 | 0.870 | 16 | 1500 | 450
   scale-up tolerance | 0.5 | 0.74 | 0.870 | 9 | 1290 | 450
+  scale-up tolerance, one pod per node | 0.5 | 0.74 | 0.870 | 9 | 1500 | 450
 T82 a chain of value links with a member whose configuration keeps the default reinvocationPolicy Never (Istio, Linkerd, Vault and Gatekeeper ship it), every other member IfNeeded, two passes, every order equally likely: members | position of the last Never member, the first counted as 0 | share of orders that converge, closed form [1 + sum over k from eta+1 to n-1 of (C(n,k) - 1)] / n! | enumerated over every order (to 5 members) | 1 / (eta + 1)!, the share of Proposition 30 with passes enough
   2 | 0 | 1.0000 | 1.0000 | 1.0000
   2 | 1 | 0.5000 | 0.5000 | 0.5000
@@ -1104,12 +1112,33 @@ T88 the audited order seam under the reinvocation policies the survey found (Par
   prevalence | 3 | 0.7692 | 3637 | 0.2117
   prevalence | 4 | 0.0000 | 4587 | 0.9503
   prevalence | 4 | 0.7692 | 17209 | 0.3139
-T89 the start-time graph of the surveyed projects at their shipped defaults, each in its own namespace (the AWS Load Balancer Controller and the vertical autoscaler in kube-system, as their installation guides place them), Kyverno with a policy on Pods; a full restart fails every node: variant | start-time cycles | components still down after the restart, of 15
+T89 the start-time graph of the surveyed projects at their shipped defaults, each in its own namespace (the AWS Load Balancer Controller and the vertical autoscaler in kube-system, as their installation guides place them), Kyverno with a policy on Pods; a full restart fails every node: variant | start-time cycles | components still down after the restart, of 15. Rows "needs": component | its namespace | the components whose webhooks it needs to start, at the defaults. Rows "rounds": variant | round | the components that start in it, each round starting every component whose needs are all up
   defaults | consul, kyverno | 12 of 15: azure-workload-identity, cert-manager, consul, dapr, eks-pod-identity-webhook, gatekeeper, istio, kuma, kyverno, linkerd, opentelemetry-operator, vault
   without Consul | none | 0 of 14: -
   without Kyverno | none | 0 of 14: -
   Consul excluding the kyverno namespace | none | 0 of 15: -
   Kyverno with forceFailurePolicyIgnore | none | 0 of 15: -
+  needs | aws-load-balancer-controller | kube-system | -
+  needs | azure-workload-identity | azure-workload-identity-system | consul, kyverno
+  needs | cert-manager | cert-manager | consul, kyverno
+  needs | consul | consul | kyverno
+  needs | coredns | kube-system | -
+  needs | dapr | dapr-system | consul, kyverno
+  needs | eks-pod-identity-webhook | default | consul, kyverno
+  needs | gatekeeper | gatekeeper-system | consul, kyverno
+  needs | istio | istio-system | consul, kyverno
+  needs | kuma | kuma-system | consul, kyverno
+  needs | kyverno | kyverno | consul
+  needs | linkerd | linkerd | consul, kyverno
+  needs | opentelemetry-operator | opentelemetry-operator-system | consul, kyverno
+  needs | vault | vault | consul, kyverno
+  needs | vertical-pod-autoscaler | kube-system | -
+  rounds | defaults | 1 | aws-load-balancer-controller, coredns, vertical-pod-autoscaler
+  rounds | Consul excluding the kyverno namespace | 1 | aws-load-balancer-controller, coredns, kyverno, vertical-pod-autoscaler
+  rounds | Consul excluding the kyverno namespace | 2 | consul
+  rounds | Consul excluding the kyverno namespace | 3 | azure-workload-identity, cert-manager, dapr, eks-pod-identity-webhook, gatekeeper, istio, kuma, linkerd, opentelemetry-operator, vault
+  rounds | Kyverno with forceFailurePolicyIgnore | 1 | aws-load-balancer-controller, consul, coredns, vertical-pod-autoscaler
+  rounds | Kyverno with forceFailurePolicyIgnore | 2 | azure-workload-identity, cert-manager, dapr, eks-pod-identity-webhook, gatekeeper, istio, kuma, kyverno, linkerd, opentelemetry-operator, vault
 T90 the paired loops over the tail weight of per-pod usage: each pod's samples are the mean times a lognormal factor of mean one and shape sigma, the horizontal loop holds the mean, the vertical loop sizes from the 90th percentile; margin 0.15, tolerance 0.1. Rows "edges": target | sigma at which the regime changes, closed form. Rows "regime": target | sigma | q = exp(1.2816 sigma - sigma^2/2) | regime by the band | replicas after 30 days from 10, simulated (seed 1, 20 samples a minute, request floor lowered to 1e-6 cores). Rows "floor": sigma | replicas after 60 days at the documented floor of 25 millicores. Rows "pareto": tail index | q for a Pareto factor of mean one | regime at target 0.5
   edges | 0.5 | 0.4294, 0.7116, 1.8515, 2.1337
   edges | 0.6 | 0.2371, 0.4512, 2.1119, 2.3260
@@ -1242,11 +1271,15 @@ T97 both safeguards keep their contracts in a storm (sudden full trigger, the se
   130 | 2768 | 2786 | 15.000 | 6 | 5
   150 | 2399 | 2433 | 15.000 | 5 | 20
   200 | 1800 | 1791 | 15.000 | 3 | 68
-T98 list costs Pareto with exponent alpha, one cost per informer, mean set so that 2,000 informers average a backlog of 2,260 s (the onset of identical informers). Rows "boundary": alpha | clusters run (seeds 1 to 40) | lowest backlog that stormed, s | highest that stayed calm, s | clusters on the wrong side of 2,240 to 2,290 s: backlog and largest list cost, seat-seconds. A storm is a 410 in hour 8. Rows "share": alpha | informers | share of 2,000 clusters, mean cost 112.5, whose backlog passes 2,250 s
+T98 list costs Pareto with exponent alpha, one cost per informer, mean set so that 2,000 informers average a backlog of 2,260 s (the onset of identical informers). Rows "boundary": alpha | clusters run (seeds 1 to 40) | lowest backlog that stormed, s | highest that stayed calm, s | clusters on the wrong side of 2,240 to 2,290 s: backlog and largest list cost, seat-seconds. A storm is a 410 in hour 8. Rows "share": alpha | informers | share of 2,000 clusters, mean cost 112.5, whose backlog passes 2,250 s. Rows "timeout": alpha | lists per cluster, over the same 40 clusters, that cost more than 600 seat-seconds, the most ten seats can run in the default one-minute request timeout | clusters with any
   boundary | 3.0 | 40 | 2245 | 2264 | none
   boundary | 2.0 | 40 | 2258 | 2251 | none
   boundary | 1.5 | 40 | 2236 | 2255 | 2236 8417
   boundary | 1.2 | 40 | 2288 | 2593 | 2593 52380; 2477 86843
+  timeout | 3.0 | 4.3 | 39
+  timeout | 2.0 | 16.9 | 40
+  timeout | 1.5 | 30.9 | 40
+  timeout | 1.2 | 30.9 | 40
   share | 3.0 | 1000 | 0.000
   share | 3.0 | 1500 | 0.000
   share | 3.0 | 1800 | 0.000
@@ -1325,7 +1358,7 @@ T100 random start-time graphs of 1,000 components, an edge i -> j (i needs j) wi
   share | Pareto 1.8 | 1.5 | 0.553
   share | Pareto 1.8 | 2.0 | 0.687
   threshold | Pareto 1.8 | 0.341
-T101 a recovery controller that relaxes the in-edges of components chosen greedily from the largest cycle core until none is left (1,000 components, seed 0). Rows "relax": weights | mean degree | components stranded without it | components it relaxes. Rows "hidden": weights | mean degree | share of edges the controller cannot see | components still stranded. Rows "hard": weights | mean degree | share of edges that cannot be relaxed | components stranded whatever it relaxes. Row "survey": components the smallest relaxation of the surveyed defaults (T89) relaxes
+T101 a recovery controller that relaxes the in-edges of components chosen greedily from the largest cycle core until none is left (1,000 components, seed 0). Rows "relax": weights | mean degree | components stranded without it | components it relaxes. Rows "hidden": weights | mean degree | share of edges the controller cannot see | components still stranded. Rows "hard": weights | mean degree | share of edges that cannot be relaxed | components stranded whatever it relaxes. Row "survey": components the smallest relaxation of the surveyed defaults (T89) relaxes. Rows "closed": as "hidden", for a controller that restarts, reads the needs that keep each stranded component down, and relaxes again (seed 5 for the hidden edges): weights | mean degree | share hidden | components still stranded | restarts used
   relax | equal | 0.8 | 9 | 1
   relax | equal | 1.2 | 179 | 3
   relax | equal | 1.5 | 567 | 17
@@ -1338,6 +1371,9 @@ T101 a recovery controller that relaxes the in-edges of components chosen greedi
   hidden | equal | 2.0 | 0.05 | 601
   hidden | equal | 2.0 | 0.10 | 650
   hidden | equal | 2.0 | 0.20 | 713
+  closed | equal | 2.0 | 0.05 | 0 | 2
+  closed | equal | 2.0 | 0.10 | 0 | 2
+  closed | equal | 2.0 | 0.20 | 0 | 2
   hard | equal | 2.0 | 0.1 | 0
   hard | equal | 2.0 | 0.2 | 0
   hard | equal | 2.0 | 0.3 | 0
@@ -1346,6 +1382,9 @@ T101 a recovery controller that relaxes the in-edges of components chosen greedi
   hidden | Pareto 1.8 | 2.0 | 0.05 | 378
   hidden | Pareto 1.8 | 2.0 | 0.10 | 442
   hidden | Pareto 1.8 | 2.0 | 0.20 | 509
+  closed | Pareto 1.8 | 2.0 | 0.05 | 0 | 2
+  closed | Pareto 1.8 | 2.0 | 0.10 | 0 | 2
+  closed | Pareto 1.8 | 2.0 | 0.20 | 0 | 2
   hard | Pareto 1.8 | 2.0 | 0.1 | 2
   hard | Pareto 1.8 | 2.0 | 0.2 | 70
   hard | Pareto 1.8 | 2.0 | 0.3 | 177
@@ -1486,10 +1525,10 @@ T106 the headroom frontier in slots rather than whole rounds: surges Pareto abov
   tread | 2.0 | 40 | 5931
   tread | 2.0 | 47 | 5833
   best | 2.0 | 48 | 628800
-T107 Part 1's history statistic: the remembered weight sets when the percentile lets go, and inside the band it selects where the pair rests. Rows "first": the pair at a 0.5 target, the histogram also holding a burst: multiple | hours before | samples | remembered weight, start units | first scale-up, closed form h log2(1 + ln2 (A0/(1-p) - H0)/(r h)), hours | first scale-up, simulated, hours. Rows "rest": the pair at a 0.8 target, inside the band, 20 days: multiple | hours before | samples | replicas at day 20 | replicas unchanged over the last five days
-  first | 2.0 | 6 | 200 | 169.2 | 19.0 | 18.9
+T107 Part 1's history statistic: the remembered weight sets when the percentile lets go, and inside the band it selects where the pair rests. Rows "first": the pair at a 0.5 target, the histogram also holding a burst: multiple | hours before | samples | remembered weight H0, start units, of which the burst's A0 = H0 - 1 lies above the usage once the horizontal loop scales in | first scale-up, closed form h log2(1 + ln2 (A0/(1-p) - H0)/(r h)), hours | first scale-up, simulated, hours. Rows "rest": the pair at a 0.8 target, inside the band, 20 days: multiple | hours before | samples | replicas at day 20 | replicas unchanged over the last five days
+  first | 2.0 | 6 | 200 | 169.2 | 18.9 | 18.9
   first | 2.0 | 6 | 2000 | 1682.8 | 73.2 | 73.2
-  first | 1.5 | 24 | 1000 | 501.0 | 40.0 | 39.9
+  first | 1.5 | 24 | 1000 | 501.0 | 39.9 | 39.9
   rest | 1.0 | 0 | 0 | 10 | yes
   rest | 2.0 | 6 | 200 | 5 | yes
   rest | 1.5 | 24 | 1000 | 7 | yes
@@ -1532,7 +1571,7 @@ T110 the storm onset against the list level's share of the server (2000 informer
   245 | 100.00 | 113 | 2260 | 113.0
 T111 the order of each seam: the size of the smallest set of mechanisms its test fails, which every check of fewer passes. Rows "signal": system | order (smallest principal submatrix, rows scaled to unit self-gain, with a non-positive determinant). Rows "signal-random": loops | couplings uniform in [-0.8, 0.8], 20000 draws, seed 3 | systems the test fails on as a whole | of those, share of order 2, 3, ... up to the loops. Rows "assumption": system | girth of the start-time graph. Rows "assumption-random": 1,000 components | weights | mean needs per component | girth, seeds 0 to 2. Rows "order": system | order. Rows "order-random": webhooks | random fact graphs as T73, every order needing more than 2 passes | count | share of order 2, 3, ... Row "signal-whole-passes": a system the whole-system test passes while every pair fails. Rows "state": informers | list costs | order, the fewest heaviest informers whose summed list work passes capacity x (mean watch + history), median and 10th percentile of 200 draws, seed 9
   signal | two autoscalers on one CPU metric | 2
-  signal | split pairing, Parallel collector (beta 1.28), live set following load, heap growing into its limit (xi 0.6) | 2
+  signal | split pairing, Parallel collector (beta 1.28), half the memory in a heap filled to elasticity 0.8 with a live set that ignores load, the rest following load | 2
   signal | split pairing, beta theta 0.55 | None
   signal | 3 symmetric loops at coupling -1/(n-1) | 3
   signal | 6 symmetric loops at coupling -1/(n-1) | 6
@@ -1600,28 +1639,46 @@ T113 the scope of the tail regimes (T90): per-pod samples the mean times a logno
   scope | 1.85 | 3.144, 1.722, 0.544, 0.172 | 2965 | 0.4211 | 0.5697
   scope | 2.00 | 4.227, 2.315, 0.732, 0.232 | 5360 | 0.4842 | 0.6205
   scope | 2.40 | 10.269, 5.624, 1.779, 0.562 | 31635 | 0.6306 | 0.7332
-T114 the heartbeat of T62 with failed calls that take time: a webhook that hangs fails each renewal only at its timeout, and the backoff starts then; one node, 200 hours, seed 1. Rows "attempts": seconds a failed call takes | attempts after a success that start in time to renew within the 50 s grace. Rows "regime": seconds a failed call takes | failure probability q | share of time Unknown | Unknown spells of 300 s or more per hour
+T114 the heartbeat of T62 with failed calls that take time: a webhook that hangs fails each renewal only at its timeout, and the backoff starts then; status updates fail at once; one node, 200 hours, seed 1. Rows "attempts": seconds a failed call takes | attempts after a success that start in time to renew within the 50 s grace. Rows "regime": status path | seconds a failed call takes | failure probability q | share of time Unknown | longest Unknown spell, s | Unknown spells of 300 s or more per hour
   attempts | 0 | 10
   attempts | 2 | 8
   attempts | 10 | 4
-  regime | 0 | 0.50 | 0.001 | 0.000
-  regime | 0 | 0.60 | 0.006 | 0.000
-  regime | 0 | 0.70 | 0.033 | 0.000
-  regime | 0 | 0.80 | 0.139 | 0.000
-  regime | 0 | 0.90 | 0.430 | 0.275
-  regime | 0 | 0.95 | 0.676 | 1.910
-  regime | 2 | 0.50 | 0.003 | 0.000
-  regime | 2 | 0.60 | 0.019 | 0.000
-  regime | 2 | 0.70 | 0.072 | 0.000
-  regime | 2 | 0.80 | 0.215 | 0.010
-  regime | 2 | 0.90 | 0.515 | 0.605
-  regime | 2 | 0.95 | 0.736 | 2.600
-  regime | 10 | 0.50 | 0.052 | 0.000
-  regime | 10 | 0.60 | 0.127 | 0.000
-  regime | 10 | 0.70 | 0.253 | 0.050
-  regime | 10 | 0.80 | 0.438 | 0.410
-  regime | 10 | 0.90 | 0.702 | 2.500
-  regime | 10 | 0.95 | 0.846 | 3.820
+  regime | free | 0 | 0.50 | 0.000 | 9.7 | 0.000
+  regime | free | 0 | 0.60 | 0.002 | 10.0 | 0.000
+  regime | free | 0 | 0.70 | 0.008 | 10.0 | 0.000
+  regime | free | 0 | 0.80 | 0.027 | 10.0 | 0.000
+  regime | free | 0 | 0.90 | 0.075 | 10.0 | 0.000
+  regime | free | 0 | 0.95 | 0.114 | 10.0 | 0.000
+  regime | free | 2 | 0.50 | 0.001 | 10.0 | 0.000
+  regime | free | 2 | 0.60 | 0.004 | 10.0 | 0.000
+  regime | free | 2 | 0.70 | 0.015 | 10.0 | 0.000
+  regime | free | 2 | 0.80 | 0.040 | 10.0 | 0.000
+  regime | free | 2 | 0.90 | 0.088 | 10.0 | 0.000
+  regime | free | 2 | 0.95 | 0.123 | 10.0 | 0.000
+  regime | free | 10 | 0.50 | 0.012 | 10.0 | 0.000
+  regime | free | 10 | 0.60 | 0.026 | 10.0 | 0.000
+  regime | free | 10 | 0.70 | 0.048 | 10.0 | 0.000
+  regime | free | 10 | 0.80 | 0.077 | 10.0 | 0.000
+  regime | free | 10 | 0.90 | 0.119 | 10.0 | 0.000
+  regime | free | 10 | 0.95 | 0.141 | 10.0 | 0.000
+  regime | matched | 0 | 0.50 | 0.000 | 14.5 | 0.000
+  regime | matched | 0 | 0.60 | 0.002 | 17.7 | 0.000
+  regime | matched | 0 | 0.70 | 0.009 | 42.6 | 0.000
+  regime | matched | 0 | 0.80 | 0.041 | 60.0 | 0.000
+  regime | matched | 0 | 0.90 | 0.162 | 130.5 | 0.000
+  regime | matched | 0 | 0.95 | 0.342 | 380.0 | 0.010
+  regime | matched | 2 | 0.50 | 0.001 | 14.3 | 0.000
+  regime | matched | 2 | 0.60 | 0.005 | 20.6 | 0.000
+  regime | matched | 2 | 0.70 | 0.018 | 40.0 | 0.000
+  regime | matched | 2 | 0.80 | 0.060 | 70.0 | 0.000
+  regime | matched | 2 | 0.90 | 0.189 | 143.1 | 0.000
+  regime | matched | 2 | 0.95 | 0.366 | 400.0 | 0.010
+  regime | matched | 10 | 0.50 | 0.013 | 20.7 | 0.000
+  regime | matched | 10 | 0.60 | 0.029 | 28.9 | 0.000
+  regime | matched | 10 | 0.70 | 0.059 | 49.6 | 0.000
+  regime | matched | 10 | 0.80 | 0.115 | 80.0 | 0.000
+  regime | matched | 10 | 0.90 | 0.244 | 168.6 | 0.000
+  regime | matched | 10 | 0.95 | 0.410 | 450.0 | 0.010
 T115 whole-system tests on incomplete descriptions: a share of the description dropped at random, as an inventory that missed it would. Rows "assumption": 30 components, equal weights, seeds 0 to 299 | mean needs | share of needs dropped | graphs with a cycle | share of them judged acyclic from the incomplete description | graphs judged cyclic that are not (always 0). Rows "assumption-1000": 1,000 components, mean needs 1.5, seed 0 | share dropped | components stranded by the complete description | by the incomplete one. Rows "order": random fact graphs of T111 with 4 webhooks, 1,500 draws, seed 7 | share of prerequisites dropped | orders needing more than 2 passes | share of them judged to converge | orders judged to fail that converge (always 0). Rows "signal": loops | couplings uniform in [-0.8, 0.8], one coupling set to zero, 20000 draws, seed 3 | failing systems | share judged to pass | passing systems | share judged to fail. Row "state": list cost at which the ratio of 2000 informers passes one, capacity 100, 450 + 300 s. Rows "example": the two systems of Proposition 40(b) | complete or with the coupling left out | determinant | relative gains | verdict
   assumption | 0.8 | 0.05 | 113 | 0.088 | 0
   assumption | 0.8 | 0.20 | 113 | 0.354 | 0
@@ -1655,14 +1712,14 @@ T117 a whole-system supervisor on the signal and time-scale seams of one deploym
   joint | slots | load metric | 0.50 | 16 | 0 | 0.000 | 1.000 | 350
   joint | slots, no load metric | scale-up tolerance | 0.50 | 9 | 135 | 1.000 | 1.000 | 660
   joint | time, no load metric | scale-up tolerance | 0.50 | 9 | 135 | 1.000 | 1.000 | 660
-T118 the split pairing with the heap structure explicit (Proposition 6), theta = 1: memory the vertical loop observes follows per-pod load. Columns: source | beta | relative gain with a live set that does not follow load and a heap that does not grow with its limit (theta_live = 0, xi = 0) | with the live set following load (theta_live = 1, xi = 0) | the critical xi, where a live set that follows load and a heap that grows into its limit make the pairing singular | relative gain at xi = 0.3 and 0.6 with theta_live = 1
-  Hertz-Berger 2x to 3x | 0.92 | 12.500 | 1.920 | 0.521 | 3.170 | -5.053
-  Hertz-Berger 3x to 5x | 0.31 | 1.449 | 1.310 | 0.763 | 1.511 | 2.449
-  Serial | 0.40 | 1.664 | 1.399 | 0.715 | 1.688 | 3.487
-  Parallel | 1.28 | -3.572 | 2.280 | 0.439 | 5.050 | -2.478
-  G1 | 0.58 | 2.385 | 1.581 | 0.633 | 2.104 | 12.262
-  Shenandoah | 0.55 | 2.208 | 1.547 | 0.646 | 2.021 | 8.634
-  ZGC | 0.60 | 2.490 | 1.598 | 0.626 | 2.150 | 15.612
+T118 the split pairing with the heap structure explicit (Proposition 6). Heap memory doubles when its live set and its limit both double, so observed memory follows per-pod load with theta = (s_H - xi) theta_live + (1 - s_H) theta_off, xi = s_H xi_H, and the determinant is (1 - xi) - beta (1 - s_H) (theta_off - theta_live). Columns: source | beta | relative gain when the live set and the memory outside the heap both follow load (theta_live = theta_off = 1), the same at every heap fill | with half the memory in the heap, a live set that ignores load and memory outside the heap that follows it (s_H 0.5, theta_live 0, theta_off 1): gain at heap fill xi_H 0 | at xi_H 0.8 | the heap fill at which that pairing turns singular, none where no fill does
+  Hertz-Berger 2x to 3x | 0.92 | 1.920 | 1.852 | 4.286 | none
+  Hertz-Berger 3x to 5x | 0.31 | 1.310 | 1.183 | 1.348 | none
+  Serial | 0.40 | 1.399 | 1.249 | 1.498 | none
+  Parallel | 1.28 | 2.280 | 2.777 | -15.014 | 0.720
+  G1 | 0.58 | 1.581 | 1.409 | 1.938 | none
+  Shenandoah | 0.55 | 1.547 | 1.377 | 1.838 | none
+  ZGC | 0.60 | 1.598 | 1.427 | 1.995 | none
 T119 the signal seam in transit (Part 1): the paired loops drifting at a 0.5 target from 10 replicas, demand 100 cores steady, a fix applied at an hour of the drift, run to day 40. Columns: fix | hour applied | replicas then | requested cores then | lowest replicas after | replicas at day 40 | requested cores at day 40 | utilization at day 40 | scaling actions after the fix
   none | 100 | 92 | 201.7 | 92 | 8000 | 200.0 | 0.500 | 8
   target 0.8 | 100 | 92 | 201.7 | 58 | 58 | 115.3 | 0.867 | 0
@@ -1832,3 +1889,303 @@ T121 the two headroom thresholds (n0 64, target 0.5, one pod per node, pod 90 s,
   30 | 2 | 192 | 176 | 780 | 1080
   30 | 3 | 448 | 416 | 570 | 870
   30 | 4 | 896 | 896 | 360 | 570
+T122 measured usage ratios against the rest band (Proposition 3, steady load, margin 0.15, tolerance 0.1). Input: data/vm_cpu_ratios.json, Azure 2019 virtual machines that ran the whole first day, five-minute average CPU; q is the 90th percentile of a machine's averages over their mean, a lower bound on the per-minute q the vertical autoscaler sees. Rows "q": category | machines | q at the 10th, 25th, 50th, 75th and 90th percentile of machines. Rows "target": horizontal target | the q range in which it rests | share of machines resting | below the band, replicas climb | above it | resting with q from the 95th percentile instead
+  q | all | 214444 | 1.043 | 1.169 | 1.314 | 1.436 | 1.675
+  q | Interactive | 65801 | 1.036 | 1.145 | 1.280 | 1.436 | 1.892
+  q | Delay-insensitive | 135841 | 1.047 | 1.184 | 1.328 | 1.434 | 1.582
+  q | Unknown | 12802 | 1.033 | 1.143 | 1.295 | 1.483 | 1.934
+  target | 0.5 | 1.581 to 1.932 | 0.0613 | 0.8750 | 0.0637 | 0.2041
+  target | 0.6 | 1.318 to 1.610 | 0.3763 | 0.5084 | 0.1153 | 0.4120
+  target | 0.7 | 1.129 to 1.380 | 0.4443 | 0.1996 | 0.3561 | 0.2618
+  target | 0.8 | 0.988 to 1.208 | 0.2845 | 0.0257 | 0.6898 | 0.1567
+  target | 0.9 | 0.878 to 1.074 | 0.1308 | 0.0103 | 0.8590 | 0.0751
+  median machine | q 1.314 | rests for targets 0.602 to 0.735
+T123 the horizontal CPU targets published charts ship (Part 1). Input: data/chart_census.json, the most starred Helm charts on Artifact Hub, their default values. Rows "census": charts | rendered at defaults | charts whose values set a CPU target. Rows "rendered": charts rendered | rendering a HorizontalPodAutoscaler at their defaults | rendering a VerticalPodAutoscaler | rendering both on one workload, each acting on CPU | charts whose values set a CPU target and that render the autoscaler it is for. Rows "target": CPU target, percent | charts setting it | share of the measured machines of T122 resting there | below the band, replicas climb
+  census | 1000 | 841 | 171
+  rendered | 841 | 16 | 0 | 0 | 9
+  target | 0 | 3 | n/a | n/a
+  target | 40 | 1 | 0.0265 | 0.9412
+  target | 50 | 27 | 0.0613 | 0.8750
+  target | 60 | 6 | 0.3763 | 0.5084
+  target | 70 | 15 | 0.4443 | 0.1996
+  target | 75 | 8 | 0.3334 | 0.1182
+  target | 80 | 117 | 0.2845 | 0.0257
+  target | 85 | 1 | 0.1936 | 0.0145
+  target | 100 | 3 | 0.0134 | 0.0058
+T124 measured surge sizes (Proposition 17, Corollary 3). Input: data/function_surges.json, Azure Functions 2019, 14 days of per-minute invocations summed per application; a surge starts where a minute reaches twice the mean of the hour before it, that mean at least 10 a minute, and its size is the peak over that mean. Rows "fit": trigger set | applications | surges | cutoff k_min | exponent | 95% interval, applications resampled (200, seed 7) | surges above the cutoff | Kolmogorov-Smirnov distance. Rows "cut": trigger set | cutoff | surges above it | exponent. Rows "test": trigger set | cutoff | surges above it | exponent | goodness-of-fit p-value of a Pareto law with the cutoff held fixed (100 resamples, seed 11) | Vuong statistic of the Pareto law against a lognormal truncated at the cutoff, positive favoring the Pareto law | its two-sided p-value | whether the lognormal's best location runs to its bound, where it becomes a power law. Rows "grid": trigger set | baseline minutes | floor per minute | applications | surges | cutoff | exponent | interval (200 resamples, seed 7, as the fit rows). Rows "consequence": trigger set | exponent | mean nested time, s | mean pod-seconds short, nested | slots of the cheapest cover at price 100, mean gap 3600 s (n0 16, pod 90 s, node 210 s)
+  fit | all | 3145 | 681081 | 5.39 | 1.508 | 1.381 to 1.615 | 131310 | 0.0240
+  cut | all | 2 | 681081 | 1.512
+  cut | all | 5 | 181976 | 1.861
+  cut | all | 10 | 50127 | 1.441
+  cut | all | 20 | 17424 | 1.250
+  cut | all | 50 | 5552 | 1.339
+  test | all | 5.39 | 131310 | 1.508 | 0.00 | 22.83 | 2.1e-115 | yes
+  test | all | 10.00 | 50127 | 1.441 | 0.00 | 20.07 | 1.4e-89 | yes
+  test | all | 20.00 | 17424 | 1.250 | 0.00 | -4.43 | 9.2e-06 | no
+  fit | http | 623 | 95457 | 2.00 | 1.879 | 1.672 to 2.102 | 95457 | 0.0181
+  cut | http | 2 | 95457 | 1.879
+  cut | http | 5 | 16444 | 1.795
+  cut | http | 10 | 4273 | 1.346
+  cut | http | 20 | 1676 | 1.209
+  cut | http | 50 | 623 | 1.656
+  test | http | 2.00 | 95457 | 1.879 | 0.00 | 12.96 | 2.1e-38 | yes
+  test | http | 10.00 | 4273 | 1.346 | 0.00 | 4.40 | 1.1e-05 | yes
+  test | http | 20.00 | 1676 | 1.209 | 0.00 | -4.06 | 4.9e-05 | no
+  grid | all | 30 | 1 | 8715 | 4243336 | 54.47 | 0.965 | 0.812 to 1.110
+  grid | all | 30 | 10 | 3476 | 682001 | 16.14 | 1.183 | 1.095 to 1.311
+  grid | all | 30 | 100 | 1215 | 147010 | 24.16 | 1.550 | 1.226 to 2.086
+  grid | all | 60 | 1 | 8026 | 4159421 | 119.30 | 1.035 | 0.966 to 1.105
+  grid | all | 60 | 10 | 3145 | 681081 | 5.39 | 1.508 | 1.381 to 1.615
+  grid | all | 60 | 100 | 1088 | 147502 | 5.46 | 1.547 | 1.290 to 1.890
+  grid | all | 240 | 1 | 6758 | 3949186 | 94.86 | 1.025 | 0.978 to 1.085
+  grid | all | 240 | 10 | 2533 | 682431 | 34.38 | 1.177 | 1.060 to 1.295
+  grid | all | 240 | 100 | 861 | 151618 | 32.75 | 1.516 | 1.348 to 1.718
+  grid | http | 30 | 1 | 2277 | 903665 | 30.81 | 1.322 | 1.178 to 1.471
+  grid | http | 30 | 10 | 716 | 99577 | 2.04 | 1.829 | 1.676 to 2.025
+  grid | http | 30 | 100 | 176 | 13662 | 8.64 | 1.353 | 1.055 to 1.811
+  grid | http | 60 | 1 | 1970 | 877542 | 125.40 | 1.113 | 0.977 to 1.309
+  grid | http | 60 | 10 | 623 | 95457 | 2.00 | 1.879 | 1.672 to 2.102
+  grid | http | 60 | 100 | 156 | 13843 | 24.70 | 1.766 | 1.249 to 2.362
+  grid | http | 240 | 1 | 1472 | 821315 | 121.40 | 1.083 | 0.939 to 1.308
+  grid | http | 240 | 10 | 471 | 100667 | 2.04 | 1.886 | 1.695 to 2.110
+  grid | http | 240 | 100 | 124 | 14958 | 2.00 | 2.306 | 2.098 to 2.612
+  consequence | all | 1.508 | 463 | 31876 | 112
+  consequence | http | 1.879 | 412 | 11968 | 48
+T125 the cluster-wide list rights published charts ship (Part 3, Proposition 22). Input: data/chart_census.json. A workload counts when a ClusterRoleBinding grants its service account list and watch on pods, secrets or configmaps in every namespace, so it can hold an informer over the whole collection. Rows "census": charts rendered | charts with such a workload | workloads | of them DaemonSets, one informer per node. Rows "resource": resource | workloads that may list it cluster-wide | of them DaemonSets. Rows "install": charts installed together, the first n rendered charts by stars | workloads that may list pods cluster-wide | DaemonSets among them
+  census | 841 | 227 | 333 | 37
+  resource | pods | 250 | 35
+  resource | secrets | 198 | 7
+  resource | configmaps | 197 | 11
+  install | 10 | 7 | 0
+  install | 30 | 11 | 1
+  install | 100 | 33 | 3
+T126 the admission webhooks published charts install at their defaults (Part 4, Propositions 23 and 25). Input: data/chart_census.json, each chart rendered in a namespace of its own name. Rows "census": charts rendered | charts with webhooks in their templates | webhooks | fail closed | charts whose controllers may create webhook configurations at run time, which a rendering cannot see. Rows "policy": type | failure policy | webhooks | of them on Pod creation. Rows "self": failure policy | webhooks on Pod creation | matching a pod that serves them | excluding kube-system. Rows "timeout": seconds | webhooks. Rows "edge": charts with a webhook | start-time edges between charts installed together | charts whose webhook pods some other chart's fail-closed webhook matches | two-chart cycles. Rows "matched": a chart whose fail-closed webhook on Pod creation matches other charts' webhook pods | how many charts. Rows "cycle": the two charts. Rows "self loop": a chart whose fail-closed webhook matches a pod serving it | its configuration
+  census | 841 | 72 | 431 | 300 | 67
+  policy | mutating | Fail | 92 | 21
+  policy | mutating | Ignore | 32 | 20
+  policy | validating | Fail | 208 | 1
+  policy | validating | Ignore | 99 | 2
+  self | Fail | 22 | 1 | 14
+  self | Ignore | 22 | 14 | 6
+  timeout | 1 | 1
+  timeout | 3 | 2
+  timeout | 5 | 51
+  timeout | 10 | 362
+  timeout | 30 | 15
+  edge | 65 | 255 | 65 | 6
+  matched | connaisseur | 64
+  matched | consul | 64
+  matched | k8tz | 64
+  matched | keptn | 63
+  cycle | connaisseur | consul
+  cycle | connaisseur | k8tz
+  cycle | connaisseur | keptn
+  cycle | consul | k8tz
+  cycle | consul | keptn
+  cycle | k8tz | keptn
+  self loop | connaisseur | connaisseur-webhook
+T127 the mutating webhooks published charts install on Pod creation (Part 5, Propositions 30 and 32). Input: data/chart_census.json. Rows "census": charts rendered | mutating webhooks on Pod creation | in how many charts | reinvocation IfNeeded | Never, the default. Rows "unconditional": mutating webhooks on Pod creation that match a pod in a namespace with no labels but its name | charts. Rows "names": webhook names, each counted once however many charts ship it | of them, names every copy of which runs once. Rows "upstream": charts joined by a shared webhook name (census.upstream_groups) | of them, groups whose every webhook runs once. Rows "hook": chart | webhook configuration | failure policy | reinvocation | matches an unlabelled pod
+  census | 841 | 41 | 30 | 8 | 33
+  unconditional | 22 | 22
+  names | 32 | 25
+  upstream | 24 | 17
+  hook | actions-runner-controller | census-actions-runner-controller-mutating-webhook-configuration | Fail | Never | no
+  hook | ambient | istio-sidecar-injector-ambient | Fail | Never | no
+  hook | ambient | istio-sidecar-injector-ambient | Fail | Never | no
+  hook | ambient | istio-sidecar-injector-ambient | Fail | Never | no
+  hook | ambient | istio-sidecar-injector-ambient | Fail | Never | no
+  hook | autocert | census-autocert-webhook-config | Ignore | Never | no
+  hook | connaisseur | connaisseur-webhook | Fail | Never | yes
+  hook | consul | census-consul-connect-injector | Fail | Never | yes
+  hook | dapr | dapr-sidecar-injector | Ignore | IfNeeded | yes
+  hook | dash0-operator | dash0-operator-injector | Ignore | Never | yes
+  hook | dynatrace-operator | dynatrace-webhook | Ignore | IfNeeded | no
+  hook | gatekeeper | gatekeeper-mutating-webhook-configuration | Ignore | Never | yes
+  hook | instana-autotrace-webhook | census | Ignore | IfNeeded | yes
+  hook | istio | istio-sidecar-injector | Fail | Never | no
+  hook | istiod | istio-sidecar-injector-istiod | Fail | Never | no
+  hook | istiod | istio-sidecar-injector-istiod | Fail | Never | no
+  hook | istiod | istio-sidecar-injector-istiod | Fail | Never | no
+  hook | istiod | istio-sidecar-injector-istiod | Fail | Never | no
+  hook | k8tz | census-k8tz | Fail | Never | yes
+  hook | keptn | lifecycle-mutating-webhook-configuration | Fail | Never | yes
+  hook | kube-image-keeper | census-kube-image-keeper-webhook | Ignore | IfNeeded | yes
+  hook | kuma | kuma-admission-mutating-webhook-configuration | Fail | Never | no
+  hook | kuma | kuma-admission-mutating-webhook-configuration | Fail | Never | no
+  hook | kuma | kuma-admission-mutating-webhook-configuration | Fail | Never | no
+  hook | linkerd-jaeger | linkerd-jaeger-injector-webhook-config | Ignore | IfNeeded | yes
+  hook | linkerd-viz | linkerd-tap-injector-webhook-config | Ignore | IfNeeded | yes
+  hook | linkerd-viz | linkerd-tap-injector-webhook-config | Ignore | IfNeeded | yes
+  hook | nginx-service-mesh | sidecar-injector-webhook-cfg.internal.builtin.nsm.nginx | Fail | Never | no
+  hook | nginx-service-mesh | sidecar-injector-webhook-cfg.internal.builtin.nsm.nginx | Fail | Never | no
+  hook | nginx-service-mesh | sidecar-injector-webhook-cfg.internal.builtin.nsm.nginx | Fail | Never | no
+  hook | nginx-service-mesh | sidecar-injector-webhook-cfg.internal.builtin.nsm.nginx | Fail | Never | no
+  hook | open-feature-operator | open-feature-operator-mutating-webhook-configuration | Ignore | Never | yes
+  hook | openbao | census-openbao-agent-injector-cfg | Ignore | Never | yes
+  hook | opentelemetry-kube-stack | census-opentelemetry-operator-mutation | Ignore | Never | yes
+  hook | opentelemetry-operator | census-opentelemetry-operator-mutation | Ignore | Never | yes
+  hook | tailing-sidecar-operator | tailing-sidecar-mutating-webhook-configuration | Ignore | Never | yes
+  hook | telepresence-oss | agent-injector-webhook-telepresence-oss | Ignore | IfNeeded | yes
+  hook | vault | census-vault-agent-injector-cfg | Ignore | Never | yes
+  hook | vault | census-vault-vault-injector | Ignore | Never | yes
+  hook | vertical-pod-autoscaler | census-vertical-pod-autoscaler-webhook-config | Ignore | Never | yes
+  hook | vpa | census-vpa-webhook-config | Ignore | Never | yes
+T128 measured LIST times against the thresholds of T86. Input: data/scale_lists.json, the load test of the Kubernetes project's 5,000-node scalability jobs on GCE, every stored run: the latency of cluster-wide LIST requests for pods, whose flow-control wait is small. Rows "job": job | cloud | nodes | runs of the job | median pods held | median over runs of the 50th percentile, s | lowest and highest run | median of the 99th percentile, s | largest flow-control wait at the 99th percentile on workload-low and global-default, s. Rows "threshold": nodes | execution time at which a DaemonSet that watches all pods, one informer per node, reaches a backlog of 750 s and of 2,260 s on the default server (T86) | share of runs whose median LIST takes longer, each threshold. Rows "run": order by start date | job | start date | 50th and 99th percentile, s; the server reports them from Prometheus histogram buckets, so values such as 10, 37.5 and 60 are bucket edges
+  job | gce-scale-performance-5000 | gce | 5000 | 22 | 170519 | 14.21 | 10.00 to 37.50 | 29.81 | 0.838
+  job | gce-scale-performance-5000-experimental | gce | 5000 | 9 | 170519 | 30.00 | 10.00 to 60.00 | 44.85 | 0.759
+  threshold | 5000 | 3.67 | 11.07 | 1.000 | 0.839
+  run | 1 | gce-scale-performance-5000-experimental | 2026-10-17 | 10.00 | 14.90
+  run | 2 | gce-scale-performance-5000 | 2026-10-17 | 10.00 | 14.90
+  run | 3 | gce-scale-performance-5000 | 2026-10-19 | 15.00 | 24.84
+  run | 4 | gce-scale-performance-5000 | 2026-10-21 | 14.17 | 29.59
+  run | 5 | gce-scale-performance-5000-experimental | 2026-10-24 | 16.30 | 44.52
+  run | 6 | gce-scale-performance-5000 | 2026-10-25 | 17.50 | 59.72
+  run | 7 | gce-scale-performance-5000-experimental | 2026-10-27 | 15.83 | 51.75
+  run | 8 | gce-scale-performance-5000 | 2026-10-27 | 16.35 | 52.57
+  run | 9 | gce-scale-performance-5000 | 2026-10-29 | 10.00 | 14.90
+  run | 10 | gce-scale-performance-5000 | 2026-10-31 | 13.75 | 44.27
+  run | 11 | gce-scale-performance-5000 | 2026-11-01 | 10.00 | 14.90
+  run | 12 | gce-scale-performance-5000 | 2026-11-03 | 37.50 | 60.00
+  run | 13 | gce-scale-performance-5000 | 2026-11-05 | 18.55 | 52.19
+  run | 14 | gce-scale-performance-5000-experimental | 2026-11-07 | 37.50 | 44.85
+  run | 15 | gce-scale-performance-5000 | 2026-11-07 | 13.57 | 44.27
+  run | 16 | gce-scale-performance-5000 | 2026-11-09 | 14.26 | 29.44
+  run | 17 | gce-scale-performance-5000-experimental | 2026-11-10 | 37.50 | 44.85
+  run | 18 | gce-scale-performance-5000 | 2026-11-11 | 14.17 | 36.35
+  run | 19 | gce-scale-performance-5000 | 2026-11-13 | 10.00 | 19.89
+  run | 20 | gce-scale-performance-5000-experimental | 2026-11-14 | 60.00 | 60.00
+  run | 21 | gce-scale-performance-5000 | 2026-11-15 | 17.50 | 60.00
+  run | 22 | gce-scale-performance-5000 | 2026-11-17 | 14.17 | 29.75
+  run | 23 | gce-scale-performance-5000 | 2026-11-19 | 14.17 | 29.72
+  run | 24 | gce-scale-performance-5000-experimental | 2026-11-21 | 37.50 | 44.85
+  run | 25 | gce-scale-performance-5000 | 2026-11-21 | 17.85 | 50.77
+  run | 26 | gce-scale-performance-5000 | 2026-11-23 | 23.32 | 29.87
+  run | 27 | gce-scale-performance-5000-experimental | 2026-11-24 | 30.00 | 51.13
+  run | 28 | gce-scale-performance-5000 | 2026-11-25 | 30.00 | 59.83
+  run | 29 | gce-scale-performance-5000 | 2026-11-27 | 12.50 | 19.86
+  run | 30 | gce-scale-performance-5000-experimental | 2026-11-28 | 13.21 | 19.77
+  run | 31 | gce-scale-performance-5000 | 2026-11-29 | 14.53 | 19.89
+T129 clusters assembled from published defaults (Proposition 23, and the counting of Proposition 24). Input: data/chart_census.json, the 841 rendered charts, each installed in a namespace of its own name; a chart needs another when the other's fail-closed webhook on Pod creation matches a pod that serves its webhooks or an unlabeled pod of its namespace, and the one self-loop of T126 is set aside. Rows "rank": chart of a start-time cycle | its rank by stars among the 1,000. Rows "k": charts drawn at random | probability of a start-time cycle, C(841 - 4, k) and k C(837, k - 1) counted out | the same over 2,000 draws, seed 3 | mean share of the cluster stranded when a cycle forms. Rows "weighted": charts drawn with probability in proportion to their stars plus one, 2,000 draws, seed 4 | probability of a start-time cycle. Rows "top": the n most starred rendered charts installed together | charts stranded. Rows "degrees": the n most starred charts installed together, or all 841 | components that need or are needed | edges | Proposition 26's mean product of in- and out-degree over the mean degree
+  rank | connaisseur/connaisseur | 671
+  rank | hashicorp/consul | 59
+  rank | k8tz/k8tz | 378
+  rank | lifecycle-toolkit/keptn | 797
+  k | 10 | 0.0008 | 0.0005 | 1.000
+  k | 20 | 0.0031 | 0.0035 | 1.000
+  k | 40 | 0.0125 | 0.0115 | 1.000
+  k | 80 | 0.0473 | 0.0515 | 1.000
+  k | 160 | 0.1656 | 0.1665 | 1.000
+  k | 320 | 0.4910 | 0.4890 | 1.000
+  k | 640 | 0.9556 | 0.9495 | 1.000
+  weighted | 10 | 0.0000
+  weighted | 20 | 0.0025
+  weighted | 40 | 0.0095
+  weighted | 80 | 0.0370
+  weighted | 160 | 0.1580
+  weighted | 320 | 0.5305
+  weighted | 640 | 0.9740
+  top | 10 | 0
+  top | 30 | 0
+  top | 100 | 0
+  top | 300 | 0
+  top | 600 | 600
+  top | 841 | 841
+  degrees | 100 | 100 | 99 | 0.000
+  degrees | 300 | 299 | 298 | 0.000
+  degrees | 841 | 841 | 3357 | 3.000
+T130 chains of mutating webhooks in clusters assembled from published defaults (Propositions 28 to 32). Input: data/chart_census.json, the 841 rendered charts. A chart joins the chain of a pod in an unlabeled namespace when it installs a mutating webhook on Pod creation that matches such a pod. Rows "chain": charts that join it | of them, charts whose every such webhook runs once. Rows "k": charts drawn at random | probability that two or more join one pod's chain, counted out | over 2,000 draws, seed 5, the probability that two or more join and one of them runs once | mean length of the chain when two or more join. Rows "weighted": charts drawn with probability in proportion to their stars plus one, 2,000 draws, seed 6 | probability that two or more join and one of them runs once. Rows "top": the n most starred rendered charts installed together | chain length | members that run once. Rows "upstream k": as "k" with charts that share a webhook name counted as one upstream (census.upstream_groups), 2,000 draws, seed 7 | probability that two or more upstreams join and one of them runs once
+  chain | 22 | 15
+  k | 10 | 0.0259 | 0.0235 | 2.11
+  k | 20 | 0.0934 | 0.0795 | 2.17
+  k | 40 | 0.2816 | 0.2645 | 2.36
+  k | 80 | 0.6362 | 0.5985 | 2.96
+  k | 160 | 0.9429 | 0.9325 | 4.39
+  k | 320 | 0.9997 | 0.9990 | 8.38
+  weighted | 10 | 0.0190
+  weighted | 20 | 0.0975
+  weighted | 40 | 0.3030
+  weighted | 80 | 0.7015
+  weighted | 160 | 0.9770
+  weighted | 320 | 1.0000
+  top | 10 | 0 | 0
+  top | 30 | 1 | 1
+  top | 100 | 2 | 2
+  top | 300 | 8 | 6
+  top | 841 | 22 | 15
+  upstream k | 10 | 0.0215
+  upstream k | 20 | 0.0870
+  upstream k | 40 | 0.2480
+  upstream k | 80 | 0.5905
+  upstream k | 160 | 0.9210
+  upstream k | 320 | 0.9990
+T131 what a check of pairs sees in clusters assembled from published defaults (Definition 19, Propositions 36 and 38). Input: data/chart_census.json, the graph of needs of T129 with its one self-loop set aside. A chart is flagged by a pairwise check when it is stranded in the cluster made of it and one other member. Rows "k": charts drawn at random | draws, seed 7 | clusters with a stranded chart | mean stranded charts there | share of the stranded that no check of one or two charts flags | (n - 2) / n, the share when one cycle of two injectors that every chart needs strands the whole cluster | the smallest interaction that strands an unflagged chart (the size of Definition 19). Rows "top": the n most starred rendered charts | stranded | unflagged
+  k | 40 | 20000 | 236 | 40.0 | 0.949 | 0.950 | 3
+  k | 80 | 20000 | 902 | 80.0 | 0.974 | 0.975 | 3
+  k | 160 | 20000 | 3351 | 160.0 | 0.987 | 0.988 | 3
+  k | 320 | 20000 | 9758 | 320.0 | 0.993 | 0.994 | 3
+  top | 300 | 0 | 0
+  top | 600 | 600 | 597
+  top | 841 | 841 | 837
+T132 the start-time cycle on a real API server and ReplicaSet controller (Proposition 23, F37). Input: cluster/recorded/cycle.json, made by cluster/demo_cycle.py: the released kube-apiserver, kube-controller-manager and kube-scheduler with nodes emulated by kwok, two fail-closed injectors whose webhook servers run only while a pod of theirs runs, and an application. Each case installs its members, then deletes every pod at once and watches for the stored number of seconds. Rows: case | members | Running pods before | Running pods after | creations the API server refused, by namespace, with the reason
+  server | v1.37.3 | watch 90 s
+  application alone | app | app 2 | app 2 | none
+  application with injector a | app, inj-a | app 2, inj-a 2 | app 2, inj-a 2 | app 7; webhook unreachable
+  application with injector b | app, inj-b | app 2, inj-b 2 | app 2, inj-b 2 | app 7; webhook unreachable
+  the two injectors | inj-a, inj-b | inj-a 2, inj-b 2 | inj-a 0, inj-b 0 | inj-a 14, inj-b 13; webhook unreachable
+  all three | app, inj-a, inj-b | app 2, inj-a 2, inj-b 2 | app 0, inj-a 0, inj-b 0 | app 15, inj-a 14, inj-b 15; webhook unreachable
+  all three, injector b excludes injector a | app, inj-a, inj-b | app 2, inj-a 2, inj-b 2 | app 2, inj-a 2, inj-b 2 | app 8, inj-b 6; webhook unreachable
+  injector a matching its own pods | inj-a | inj-a 2 | inj-a 0 | inj-a 14; webhook unreachable
+T133 the order of mutating webhooks on a real API server (Propositions 28, 30 and 32; F49 and F52). Input: cluster/recorded/order.json, made by cluster/demo_order.py: the released kube-apiserver, an injector that adds a sidecar, a reader that stamps every container it is shown, and an enabler that labels the pod. Rows: case | configurations in name order | reinvocation policies | containers | containers stamped | calls per webhook
+  server | v1.37.3
+  reader first, runs once | a-stamp, b-inject | a-stamp Never, b-inject Never | app, sidecar | app | inject 1, stamp 1
+  reader first, opted in | a-stamp, b-inject | a-stamp IfNeeded, b-inject Never | app, sidecar | app, sidecar | inject 1, stamp 2
+  injector first, runs once | a-inject, b-stamp | a-inject Never, b-stamp Never | app, sidecar | app, sidecar | inject 1, stamp 1
+  selected reader first, opted in | a-stamp, b-label | a-stamp IfNeeded, b-label IfNeeded | app | none | label 1
+  enabler first, reader runs once | a-label, b-stamp | a-label Never, b-stamp Never | app | app | label 1, stamp 1
+T134 sustained re-listing on a real API server, reached through 410s in the middle of a watch rather than the trigger path of Propositions 21 and 22. Input: cluster/recorded/storm.json and storm-control.json, made by cluster/demo_storm.py: the released kube-apiserver, the watch cache off for configmaps and etcd compacted every 15 s, so a watch has 15 to 30 seconds of history, and N service-account informers listing and watching one namespace of 6,000 objects. Rows "run": concurrency | informers | lists in the minute before the server restart | lists in each minute after it | share of lists after it that a 410 preceded | 429s after it | median seconds a list took after it | lists per minute over the last five minutes, per informer. Rows "refusals": informers | 410s after the restart | share preceded by four or more 429s to the same client
+  server | v1.37.3 | --max-requests-inflight=4 --max-mutating-requests-inflight=2 --watch-cache-sizes=configmaps#0 --etcd-compaction-interval=15s | 6000 objects of 4000 bytes
+  run | small | 50 | 16 | 0, 9, 14, 0, 13, 0, 10, 0, 10, 0 | 1.000 | 191 | 0.29 | 4.0 | 0.08
+  refusals | small | 50 | 56 | 0.000
+  run | small | 100 | 59 | 89, 0, 115, 29, 74, 46, 23, 100, 9, 77 | 1.000 | 1058 | 0.97 | 51.0 | 0.51
+  refusals | small | 100 | 616 | 0.000
+  run | small | 150 | 51 | 0, 4, 182, 33, 115, 46, 30, 145, 140, 110 | 1.000 | 1299 | 1.36 | 94.2 | 0.63
+  refusals | small | 150 | 805 | 0.000
+  run | small | 200 | 141 | 51, 13, 207, 30, 133, 69, 29, 216, 0, 200 | 1.000 | 1927 | 1.73 | 102.8 | 0.51
+  refusals | small | 200 | 948 | 0.000
+  run | small | 300 | 46 | 307, 190, 237, 208, 222, 216, 234, 207, 234, 209 | 0.994 | 3580 | 2.35 | 220.0 | 0.73
+  refusals | small | 300 | 2250 | 0.000
+  run | default | 300 | 0 | 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 | n/a | 0 | n/a | 0.0 | 0.00
+  refusals | default | 300 | 0 | n/a
+T135 the specimen on the seats API Priority and Fairness runs (Part 3): the level is 100 seats of one seat-second per second, a list holds ten of them for its cost over ten, a watch one, each request starts in arrival order once enough seats are free; otherwise as T41 (wait limit, one queue, sudden full trigger). A storm is a 410 in hour 8. Rows "onset": service | seed | lowest list cost of 104 to 130 that storms | highest that stays calm. Rows "mixed": as T68, 1,900 small and 100 large informers, ten seats: size ratio | lowest uniform cost of the same total work, 110 to 150, that storms | highest that stays calm. Rows "tail": as T98 with a mean of 120 (the seat onset), seeds 1 to 40, ten seats: alpha | clusters that storm | lowest backlog that stormed, s | highest that stayed calm, s | largest list cost in a calm cluster, seat-seconds. Rows "one heavy": 1,999 informers at a list cost of 110 and one at the cost shown: service | that cost | storms
+  onset | one at a time | 1 | 113 | 112
+  onset | one at a time | 2 | 113 | 112
+  onset | one at a time | 3 | 113 | 112
+  onset | one at a time | 4 | 113 | 112
+  onset | one at a time | 5 | 113 | 112
+  onset | one at a time | 6 | 113 | 112
+  onset | one at a time | 7 | 114 | 113
+  onset | one at a time | 8 | 113 | 112
+  onset | one at a time | 9 | 113 | 112
+  onset | one at a time | 10 | 114 | 113
+  onset | ten seats | 1 | 120 | 119
+  onset | ten seats | 2 | 119 | 118
+  onset | ten seats | 3 | 120 | 119
+  onset | ten seats | 4 | 120 | 119
+  onset | ten seats | 5 | 120 | 119
+  onset | ten seats | 6 | 120 | 119
+  onset | ten seats | 7 | 120 | 119
+  onset | ten seats | 8 | 120 | 119
+  onset | ten seats | 9 | 120 | 119
+  onset | ten seats | 10 | 120 | 119
+  mixed | 20 | 121 | 122
+  mixed | 100 | 128 | 127
+  tail | 3.0 | 25 | 2380 | 2413 | 1960
+  tail | 2.0 | 16 | 2372 | 2422 | 7274
+  tail | 1.5 | 4 | 2547 | 2556 | 34128
+  tail | 1.2 | 0 | none | 3935 | 156472
+  one heavy | one at a time | 11400 | yes
+  one heavy | one at a time | 52380 | yes
+  one heavy | one at a time | 86843 | yes
+  one heavy | ten seats | 11400 | no
+  one heavy | ten seats | 52380 | no
+  one heavy | ten seats | 86843 | yes

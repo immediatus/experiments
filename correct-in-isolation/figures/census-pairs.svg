@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Pairs find the root cause, not the blast radius</title>
+<desc>Average number of charts per cluster that a full restart strands, and that some check of one or two charts flags, in clusters of n charts drawn from the census. 40 charts: 0.47 stranded, 0.024 flagged; 80 charts: 3.61 stranded, 0.094 flagged; 160 charts: 26.81 stranded, 0.349 flagged; 320 charts: 156.13 stranded, 1.093 flagged.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="300" class="f-bg"/>
+<path d="M48.00 243.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="247.85" text-anchor="end" class="f-sub">0.01</text>
+<path d="M48.00 194.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="197.85" text-anchor="end" class="f-sub">0.1</text>
+<path d="M48.00 145.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="149.85" text-anchor="end" class="f-sub">1</text>
+<path d="M48.00 96.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="99.85" text-anchor="end" class="f-sub">10</text>
+<path d="M48.00 47.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="51.85" text-anchor="end" class="f-sub">100</text>
+<text x="117.00" y="272.80" text-anchor="middle" class="f-sub">40</text>
+<text x="284.00" y="272.80" text-anchor="middle" class="f-sub">80</text>
+<text x="451.00" y="272.80" text-anchor="middle" class="f-sub">160</text>
+<text x="618.00" y="272.80" text-anchor="middle" class="f-sub">320</text>
+<path d="M48.00 258.50 H684.00" class="s-sub" fill="none"/>
+<text x="48.00" y="12.80" text-anchor="start" class="f-ink">charts per cluster, on average</text>
+<text x="684.00" y="295.80" text-anchor="end" class="f-ink">charts installed, drawn from the census</text>
+<path d="M117.33 161.28 L284.38 118.02 L451.42 75.37 L618.47 37.89" class="s-a" fill="none" stroke-width="2.5"/>
+<circle cx="117.33" cy="161.28" r="3" class="f-a"/>
+<circle cx="284.38" cy="118.02" r="3" class="f-a"/>
+<circle cx="451.42" cy="75.37" r="3" class="f-a"/>
+<circle cx="618.47" cy="37.89" r="3" class="f-a"/>
+<path d="M117.33 224.55 L284.38 195.65 L451.42 167.73 L618.47 143.42" class="s-b" fill="none" stroke-width="2.5"/>
+<circle cx="117.33" cy="224.55" r="3" class="f-b"/>
+<circle cx="284.38" cy="195.65" r="3" class="f-b"/>
+<circle cx="451.42" cy="167.73" r="3" class="f-b"/>
+<circle cx="618.47" cy="143.42" r="3" class="f-b"/>
+<text x="612.00" y="29.80" text-anchor="end" class="f-a" font-weight="bold">stranded: the whole-system test</text>
+<text x="313.00" y="223.85" text-anchor="start" class="f-b" font-weight="bold">flagged by a check of one or two</text>
+</svg>

@@ -1,0 +1,41 @@
+{
+ "about": "Every stored input of the experiment: where it came from, when, under what terms, its SHA-256 and size, and the commands that rebuild it and check a refetch against it. tests/test_data.py keeps this file true.",
+ "files": {
+  "chart_census.json": {
+   "build": "python3 data/fetch_charts.py --top 1000",
+   "bytes": 679735,
+   "check": "python3 data/fetch_charts.py --check",
+   "retrieved": "2026-11-30",
+   "sha256": "b045f6c4e89e880d74f885d1a66754f0913a982a1d98503f8f8ece6dfb03a539",
+   "source": "Artifact Hub API, https://artifacthub.io/api/v1, Helm charts sorted by stars, the 1,000 most starred; each chart archive at its version on the retrieval date, rendered at its default values with Helm v3.16.4 for Kubernetes 1.31.0, each in a namespace of its own name",
+   "terms": "charts are published for installation, mostly under Apache-2.0; only derived facts are stored: per webhook its type, failure policy, Pod-creation match, selectors, reinvocation policy, timeout and the labels of the pods that serve it; per chart its CPU targets and the kinds of workload with cluster-wide list rights; no template, value text or image"
+  },
+  "function_surges.json": {
+   "build": "python3 data/fetch_functions.py",
+   "bytes": 3969069,
+   "check": "python3 data/fetch_functions.py --check",
+   "retrieved": "2026-12-01",
+   "sha256": "c67262b4e310f9dc9be693269263d7d835e232ec1177e5407587abdad2801f43",
+   "source": "Microsoft Azure Public Dataset, Azure Functions trace 2019 (Shahrad et al., USENIX ATC 2020), https://github.com/Azure/AzurePublicDataset, release dataset-functions-2019: per-minute invocation counts of every function of a sample of applications over 14 days of July 2019",
+   "terms": "CC BY 4.0 (the dataset repository's licence), cited in the posts; only derived surge sizes per application and whether the application is wholly HTTP triggered are stored, with no identifier"
+  },
+  "scale_lists.json": {
+   "build": "python3 data/fetch_scale.py",
+   "bytes": 9391,
+   "check": "python3 data/fetch_scale.py --check",
+   "retrieved": "2026-11-30",
+   "sha256": "a228c8c7cd1f7bc10143a33230ba960c8024601cea346a24b294f26f45a988e5",
+   "source": "The Kubernetes project, SIG Scalability: the public bucket kubernetes-ci-logs, jobs ci-kubernetes-e2e-gce-scale-performance-5000 and its experimental variant, every run with cluster-wide pod lists in its load test: APIResponsivenessPrometheus_load, ObjectCount and APFRequestWaitDuration summaries",
+   "terms": "public CI results of the Kubernetes project (Apache-2.0); only derived values are stored: per run the job, id, start date, nodes, pods held, list-latency percentiles and count, and the largest workload-level queue wait"
+  },
+  "vm_cpu_ratios.json": {
+   "build": "python3 data/fetch_vm.py",
+   "bytes": 6182266,
+   "check": "python3 data/fetch_vm.py --check",
+   "retrieved": "2026-11-30",
+   "sha256": "092c3565007f9d024897af3501e8b138ddfb7237cbc7bc39fb97c65b01f7bee0",
+   "source": "Microsoft Azure Public Dataset V2 (Cortez et al., SOSP 2017), https://github.com/Azure/AzurePublicDataset, release dataset-v2: the virtual-machine table and CPU readings files 1 to 7 of 195, the first 26 hours; machines that ran through the whole first day",
+   "terms": "CC BY 4.0 (the dataset repository's licence), cited in the posts; only derived per-machine values are stored: category, mean utilization and three percentile ratios, with no identifier"
+  }
+ }
+}

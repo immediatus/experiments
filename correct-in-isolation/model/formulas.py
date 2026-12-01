@@ -26,6 +26,7 @@ from formulas_order import (  # noqa: F401
     typed_chain_share,
 )
 from formulas_signal import (  # noqa: F401
+    above_weight,
     coupled_relative_gain,
     critical_xi,
     custom_metric_gain,

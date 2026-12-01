@@ -1,7 +1,12 @@
-"""Part 6: the order of an interaction, computed for each seam. A seam's order is the size of the smallest
-set of mechanisms whose seam test fails. That set fails while every proper subset passes (a smaller failing
-set would be smaller still), so it is an interaction of exactly that order, and a check of every subset of a
-smaller size passes the system. Each function returns that size, or None when no set fails.
+"""Part 6: the size of an interaction (Definition 19), computed for each seam. A seam's size is that of the
+smallest set of mechanisms whose seam test fails. That set fails while every proper subset passes (a smaller
+failing set would be smaller still), so it is an interaction of exactly that size, and a check of every subset
+of a smaller size passes the system. Each function returns that size, or None when no set fails.
+
+Shared parameters:
+- g: a square gain matrix as a list of rows, g[i][j] the effect of loop j's input on loop i's output
+- s: the indices of the loops in a subset
+- needs: component -> the components it needs started before it can start
 """
 from __future__ import annotations
 
@@ -24,7 +29,7 @@ def normalized_gains(g: Matrix, s: Iterable[int]) -> Matrix:
 
 def determinant(m: Matrix) -> float:
     """The determinant of a square matrix by Gaussian elimination with partial pivoting; zero when a pivot
-    falls below 1e-12, which the tests read as singular."""
+    falls below 1e-12, which the tests read as singular. m is the matrix as a list of rows."""
     n = len(m)
     a = [list(map(float, row)) for row in m]
     d = 1.0
@@ -62,7 +67,7 @@ def is_p_matrix(g: Matrix) -> bool:
     return all(determinant(normalized_gains(g, s)) > 1e-12 for k in range(1, n + 1) for s in itertools.combinations(range(n), k))
 
 
-def signal_order(g: Matrix) -> Optional[int]:
+def signal_size(g: Matrix) -> Optional[int]:
     """Size of the smallest principal submatrix, rows scaled to unit self-gain, with a non-positive
     determinant: the smallest set of loops the signal test fails. Found by enumeration, which is all one can
     promise in general: deciding whether a matrix is a P-matrix is co-NP-complete (Coxson 1994)."""
@@ -89,7 +94,7 @@ def has_cycle(needs: Needs, keep: set) -> bool:
     return any(u not in state and visit(u) for u in keep)
 
 
-def assumption_order(needs: Needs) -> Optional[int]:
+def assumption_size(needs: Needs) -> Optional[int]:
     """The girth of the start-time graph: the length of its shortest directed cycle, found by a breadth-first
     search from every component, O(V (V + E)). Any cycle's components fail together; a set with no cycle
     recovers, so no smaller set fails."""
@@ -109,11 +114,11 @@ def assumption_order(needs: Needs) -> Optional[int]:
     return best
 
 
-def order_order(order: list, facts: Facts, passes: int = 2) -> Optional[int]:
+def order_size(order: list, facts: Facts, passes: int = 2) -> Optional[int]:
     """The smallest set of webhooks whose admission, in the order it inherits, needs more passes than allowed.
     A failing set must write some fact f whose rank (Proposition 37) reaches `passes`, and to write f at all it
     must keep the writer of every fact f needs, followed back; that closure already gives f its full rank,
-    because the rank depends only on those facts and the order. So the order of the seam is the least, over
+    because the rank depends only on those facts and the order. So the size of the seam is the least, over
     the facts of rank at least `passes`, number of writers in the fact's closure. Linear in the facts and their
     prerequisites once the ranks are known."""
     pos = {w: i for i, w in enumerate(order)}
@@ -137,10 +142,10 @@ def order_order(order: list, facts: Facts, passes: int = 2) -> Optional[int]:
     return best
 
 
-def state_order(costs: list[float], capacity: float, mean_watch: float, retention: float) -> Optional[int]:
+def state_size(costs: list[float], capacity: float, mean_watch: float, retention: float) -> Optional[int]:
     """The fewest informers whose full trigger can saturate the server: Proposition 22 needs the summed list
     work over the capacity to pass mean_watch + retention, so the smallest such set takes the heaviest lists
-    first."""
+    first. costs holds one list cost per informer, in seat-seconds."""
     need = capacity * (mean_watch + retention)
     total = 0.0
     for k, c in enumerate(sorted(costs, reverse=True), 1):

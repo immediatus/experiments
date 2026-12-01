@@ -3,7 +3,7 @@
 Companion to [The Guarantee Nobody Breaks](https://e-mindset.space/blog/correct-in-isolation-part4-the-guarantee-nobody-breaks/).
 The post states the argument; this page shows where each number comes from and how to change the inputs.
 Layer tags follow the series: **Bound** (proof or source), **Fit** (reading or approximation), **Estimate**
-(simulation).
+(simulation), **Measured** (read from real data).
 
 ## The question
 
@@ -32,26 +32,40 @@ setting". It honours disruption budgets as the Eviction API does.
 - **Bound. Every guarantee holds, vacuously.** Every component's conditional guarantee holds on the trace in which nothing in the cycle
   starts (checked by the tests on every failure set).
 - **Bound. Proposition 25.** A webhook that rejects its own pods never replaces a lost replica while it runs; one
-  rolling drain removes it under Fail, leaves one replica under Ignore, and stalls after $n_w - a_w$ evictions with a
-  budget (T47). What the drain takes from the application depends on the drain order (T49).
-- **Bound. Corollary 4.** Such a webhook lasts, on average, the harmonic number of its replicas times a node's mean time
-  between failures (T48).
+  rolling drain removes it under Fail, takes it to none and back whole, unchecked, under Ignore, and stalls after
+  $n_w - a_w$ evictions with a budget (T47). What the drain takes from the application depends on the drain order (T49).
+- **Bound. Corollary 4.** Such a webhook, failing closed, lasts on average the harmonic number of its replicas times a
+  node's mean time between failures; failing open, that is the mean time between windows with no replica (T48).
 - **Bound. Ignore fixes half.** Failure policy Ignore removes availability edges and leaves rejection edges (T47).
-- **Estimate. A webhook in every heartbeat.** A webhook that fails closed and matches Lease updates turns nodes
-  unknown in spells; one that fails nine calls in ten evicts more nodes than one that fails them all (T62). Failed
-  calls that wait out a ten-second timeout leave four renewals per grace period, and full-rate evictions start at a
-  failure rate of 0.7, against 0.9 when a failure costs nothing (T114).
+- **Estimate. A webhook in every heartbeat.** A webhook that fails closed and matches Lease updates only flickers
+  nodes unknown, for up to 10 s, because the kubelet's status update is a second heartbeat it does not match. One
+  whose rules match node status too (`"*/*"`) and fails 99 calls in 100 evicts more nodes than one that fails them all
+  (T62). Failed calls that wait out a ten-second timeout leave four renewals per grace period and lengthen the
+  unknown spells; five-minute spells still start only at a failure rate of 0.95 (T114).
 
 ## The gap and the intervention
 
 - **Bound. Vacuous guarantees and Abadi and Lamport.** Each guarantee holds; circular reasoning from them is sound for
   safety, and recovery is liveness.
 - **Bound. Proposition 26.** In a large random start-time graph a giant stranded core appears where the mean
-  product of in- and out-degree passes the mean degree; hubs move that point toward zero (T100).
+  product of in- and out-degree passes the mean degree; hubs move that point toward zero (T100). On the census
+  graph the ratio is 0 for the 100 or 300 most starred charts and 3.0 for all 841 (T129).
 - **Bound. A relaxation set.** Relaxing the edges into a feedback vertex set frees the core; a greedy controller
   frees all of it with a set small beside what it frees, and leaves it stranded when a few edges are missing
-  from its graph or cannot be relaxed ([`model/percolation.py`](../model/percolation.py), T101).
+  from its graph or cannot be relaxed; closing its loop, restarting and reading the refusals, recovers every
+  missing edge in a second restart, and no edge that cannot be relaxed
+  ([`model/percolation.py`](../model/percolation.py), T101).
 - **Estimate. A relaxation is a cliff.** Prefixes of the relaxation free almost nothing until it is complete (T104).
+- **Measured. Published defaults.** Of the 841 rendered charts, 72 install 431 webhooks, 300 failing closed. One
+  fail-closed webhook on Pod creation matches its own pods; four unselective fail-closed injectors (Consul,
+  Connaisseur, k8tz, Keptn) make six two-chart cycles, and 67 charts register webhooks at run time, unseen (T126).
+- **Measured. Assembled clusters.** A cluster of n charts drawn from the census has a start-time cycle with
+  probability 1.2% at 40 and 49% at 320, counted and sampled, and a cycle strands every chart (T129,
+  [census-cycle](../figures/census-cycle.svg)).
+- **Measured. On a real API server.** With Kubernetes 1.37.3's own API server, controller manager and scheduler
+  and emulated nodes, two fail-closed injectors that need each other stay down after every pod is lost, and so
+  does an application beside them that recovers beside each alone; one excluded namespace frees all three (T132,
+  [cluster kit](../cluster/README.md)).
 
 ## The results
 

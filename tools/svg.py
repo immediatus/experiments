@@ -37,6 +37,7 @@ DASH = ' stroke-dasharray="5 4"'
 
 
 def _css(palette: dict) -> str:
+    """One fill and one stroke class per palette colour."""
     rules = []
     for k, v in palette.items():
         rules.append('.f-%s{fill:%s}.s-%s{stroke:%s}' % (k, v, k, v))
@@ -44,6 +45,7 @@ def _css(palette: dict) -> str:
 
 
 def _f(v: float) -> str:
+    """A coordinate to two decimals."""
     return '%.2f' % v
 
 

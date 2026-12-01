@@ -1,8 +1,12 @@
-"""Sections of Part 3, a shared state: T10, T11, T12, T41, T42, T43, T44, T45, T46, T57, T65, T66, T67, T68, T69, T70, T86, T87, T97, T98, T99, T104, T105, T108."""
+"""Sections of Part 3, a shared state: T10, T11, T12, T41, T42, T43, T44, T45, T46, T57, T65, T66, T67, T68, T69, T70, T86, T87, T97, T98, T99, T104, T105, T108, T125, T128, T134, T135."""
+import json
 import math
 import random
+import statistics
 from concurrent.futures import ProcessPoolExecutor
 
+from datafiles import path as datafile
+from datafiles import recorded
 from formulas import (
     backlog,
     failed_list_rate,
@@ -24,10 +28,9 @@ from formulas import (
 from percolation import gen_needs, greedy_relaxation, pareto_weights, relax, stranded
 from relist import simulate as relist
 from relist import simulate_fair as relist_fair
-from relist import simulate_limited as limited
 from relist import simulate_limited as relist_limited
-from relist import simulated_no_bookmark_gone
-from tail_lists import pareto_costs, storm_share
+from relist import simulated_no_bookmark_gone, storm_onset
+from tail_lists import mixed_costs, pareto_costs, storm_share
 
 from .common import CLIENTS, MEAN, RETENTION, SEATS, SHORT
 
@@ -58,7 +61,7 @@ def t12():
                           ('both, idealized queue (no wait limit)', relist, {}),
                           ('both, with the documented wait limit', relist_limited, {})):
         per_hour = run(100.0, **kw)[0]
-        print('  %s | %d | %d | %.0f' % (name, sum(per_hour), per_hour[-1], failed_list_rate(100.0, SEATS) * 3600))
+        print('  %s | %d | %d | %.0f' % (name, sum(per_hour), per_hour[-1], failed_list_rate(100.0, SEATS) * 3600))  # integer sum
 
 
 def t41():
@@ -132,16 +135,9 @@ def t57():
     for retention in (300.0, 150.0, 75.0):
         def storms(c, sp=0.0):
             return relist_limited(float(c), retention=retention, spread=sp)[0][-1] > 0
-        lo, hi = 30, 120
-        while hi - lo > 1:
-            mid = (lo + hi) // 2
-            if storms(mid):
-                hi = mid
-            else:
-                lo = mid
-        assert storms(hi) and not storms(hi - 1)
-        spreads = sum(storms(hi, sp) for sp in (0.0, 450.0, 900.0, 1800.0))
-        print('  history %.0f | %.2f | %.2f | %d | %d | %d | %d' % (retention, (SHORT + retention) * 100.0 / CLIENTS, (MEAN + retention) * 100.0 / CLIENTS,
+        hi = storm_onset(storms, 30, 120)
+        spreads = sum(storms(hi, sp) for sp in (0.0, 450.0, 900.0, 1800.0))  # integer sum
+        print('  history %.0f | %.2f | %.2f | %d | %d | %d | %d' % (retention, (SHORT + retention) * SEATS / CLIENTS, (MEAN + retention) * SEATS / CLIENTS,
                                                       rejections_before_gone(retention), hi, spreads, relist_limited(100.0, retention=retention)[0][-1]))
 
 
@@ -181,14 +177,7 @@ def t67():
         cap = 100.0 * share
         def storms(c):
             return relist_limited(float(c), capacity=cap)[0][-1] > 0
-        lo, hi = 5, 130
-        while hi - lo > 1:
-            mid = (lo + hi) // 2
-            if storms(mid):
-                hi = mid
-            else:
-                lo = mid
-        assert storms(hi) and not storms(hi - 1)
+        hi = storm_onset(storms, 5, 130)
         print('  %.2f | %.0f | %d | %.0f' % (share, cap, hi, backlog(hi, CLIENTS, cap)))
 
 
@@ -198,23 +187,13 @@ def t68():
           'seat-s/s): size ratio | queue | onset as the uniform list cost of the same total work (storm still '
           'running in hour 8; one below has none) | seconds one large list holds the server at the onset | '
           're-watches answered 410 per small informer | per large informer')
-    def mix(c, ratio, small=1900, large=100):
-        cs = 2000 * c / (small + large * ratio)
-        return [cs] * small + [cs * ratio] * large
     for ratio in (20.0, 100.0):
         for name, sim in (('one queue', relist_limited), ('fair queuing', relist_fair)):
             def storms(c):
-                return sim(mix(float(c), ratio))[0][-1] > 0
-            lo, hi = 90, 130
-            while hi - lo > 1:
-                mid = (lo + hi) // 2
-                if storms(mid):
-                    hi = mid
-                else:
-                    lo = mid
-            assert storms(hi) and not storms(hi - 1)
-            g = sim(mix(float(hi), ratio))[-1]['gone']
-            print('  %.0f | %s | %d | %.1f | %.2f | %.2f' % (ratio, name, hi, mix(float(hi), ratio)[-1] / 100.0,
+                return sim(mixed_costs(float(c), ratio))[0][-1] > 0
+            hi = storm_onset(storms, 90, 130)
+            g = sim(mixed_costs(float(hi), ratio))[-1]['gone']
+            print('  %.0f | %s | %d | %.1f | %.2f | %.2f' % (ratio, name, hi, mixed_costs(float(hi), ratio)[-1] / 100.0,
                                                        math.fsum(g[:1900]) / 1900, math.fsum(g[1900:]) / 100))
 
 
@@ -241,7 +220,7 @@ def t70():
             print('  %.0f | %g | %.3f | %s | %.3f' % (h, per_hour, no_bookmark_gone_probability(lam, h),
                                                    '%.3f' % sim if h == 300.0 else '-', no_bookmark_load(lam, h)))
     for h in (300.0, 150.0):
-        print('  critical %.0f | %.1f' % (h, 3600.0 * math.log(2000 * 100.0 / 100.0 / 450.0) / h))
+        print('  critical %.0f | %.1f' % (h, 3600.0 * math.log(CLIENTS * 100.0 / SEATS / MEAN) / h))
 
 
 def t86():
@@ -266,7 +245,7 @@ def t87():
     def onset(**kw):
         first_any = None
         for c in costs:
-            got = [limited(float(c), seed=seed, **kw)[0][-1] >= 0.9 * 100.0 / c * 3600 for seed in (1, 2, 3, 4)]
+            got = [relist_limited(float(c), seed=seed, **kw)[0][-1] >= 0.9 * SEATS / c * 3600 for seed in (1, 2, 3, 4)]
             if any(got) and first_any is None:
                 first_any = c
             if all(got):
@@ -304,16 +283,20 @@ def t98():
           'run (seeds 1 to 40) | lowest backlog that stormed, s | highest that stayed calm, s | clusters on '
           'the wrong side of 2,240 to 2,290 s: backlog and largest list cost, seat-seconds. A storm is a 410 '
           'in hour 8. Rows "share": alpha | informers | share of 2,000 clusters, mean cost 112.5, whose '
-          'backlog passes 2,250 s')
+          'backlog passes 2,250 s. Rows "timeout": alpha | lists per cluster, over the same 40 clusters, that cost more '
+          'than 600 seat-seconds, the most ten seats can run in the default one-minute request timeout | clusters with any')
     for alpha in (3.0, 2.0, 1.5, 1.2):
         pts = []
         for seed in range(1, 41):
-            c = pareto_costs(2000, alpha, 113.0, random.Random(700 + seed))
-            pts.append((math.fsum(c) / 100.0, relist_limited(c, seed=seed)[6]['gone_per_hour'][-1] > 0, max(c)))
+            c = pareto_costs(CLIENTS, alpha, 113.0, random.Random(700 + seed))
+            pts.append((math.fsum(c) / SEATS, relist_limited(c, seed=seed)[6]['gone_per_hour'][-1] > 0, max(c)))
         storm = [b for b, x, _ in pts if x]
         calm = [b for b, x, _ in pts if not x]
         odd = ['%.0f %.0f' % (b, m) for b, x, m in pts if (x and b < 2240) or (not x and b > 2290)]
         print('  boundary | %.1f | %d | %.0f | %.0f | %s' % (alpha, len(pts), min(storm), max(calm), '; '.join(odd) or 'none'))
+    for alpha in (3.0, 2.0, 1.5, 1.2):
+        over = [sum(1 for x in pareto_costs(CLIENTS, alpha, 113.0, random.Random(700 + seed)) if x > 600.0) for seed in range(1, 41)]
+        print('  timeout | %.1f | %.1f | %d' % (alpha, sum(over) / 40, sum(1 for n in over if n)))  # integer sum
     for alpha in (3.0, 2.0, 1.5, 1.2):
         for n in (1000, 1500, 1800, 2000, 2200, 2500, 3000):
             print('  share | %.1f | %d | %.3f' % (alpha, n, storm_share(n, alpha, trials=2000)))
@@ -369,13 +352,15 @@ def t105():
     for cost in (100.0, 142.0, 150.0):
         for hours in (1, 2, 4, 8):
             e = relist_limited(cost, waves=[(0.0, 1.0 / 3.0)], hours=hours)[6]
-            forced = sum(g for g, f in zip(e['gone'], e['forced']) if f)
-            never = sum(g for g, f in zip(e['gone'], e['forced']) if not f)
+            forced = sum(g for g, f in zip(e['gone'], e['forced']) if f)  # integer sum
+            never = sum(g for g, f in zip(e['gone'], e['forced']) if not f)  # integer sum
             touched = sum(1 for g, f in zip(e['gone'], e['forced']) if g and not f)
-            print('  %.0f | %d | %d | %d | %d | %d' % (cost, hours, sum(e['forced']), forced, never, touched))
+            print('  %.0f | %d | %d | %d | %d | %d' % (cost, hours, sum(e['forced']), forced, never, touched))  # integer sum
 
 
 def _hyst_run(args):
+    """One run of the hysteresis experiment (a process-pool job): the backlog at the end with this list cost, from
+    cold or after a warm hour at 116."""
     cost, warm, seed = args
     out = relist_limited(116.0 if warm else cost, seed=seed, cost_switch=(3600.0, cost) if warm else None)
     return cost, warm, seed, out[0][-1]
@@ -403,3 +388,138 @@ def t108():
         cold = sum(1 for cc, w, sd, v in res if cc == c and not w and v > 0)
         warm = sum(1 for cc, w, sd, v in res if cc == c and w and v > 0)
         print('  sweep | %.0f | %d | %d' % (c, cold, warm))
+
+
+def t125():
+    print('T125 the cluster-wide list rights published charts ship (Part 3, Proposition 22). Input: '
+          'data/chart_census.json. A workload counts when a ClusterRoleBinding grants its service account list and '
+          'watch on pods, secrets or configmaps in every namespace, so it can hold an informer over the whole '
+          'collection. Rows "census": charts rendered | charts with such a workload | workloads | of them '
+          'DaemonSets, one informer per node. Rows "resource": resource | workloads that may list it cluster-wide | '
+          'of them DaemonSets. Rows "install": charts installed together, the first n rendered charts by stars | '
+          'workloads that may list pods cluster-wide | DaemonSets among them')
+    with open(datafile('chart_census.json'), encoding='utf-8') as f:
+        charts = [c for c in json.load(f)['charts'] if c['rendered']]
+    listers = [w for c in charts for w in c['listers']]
+    print('  census | %d | %d | %d | %d' % (len(charts), sum(1 for c in charts if c['listers']), len(listers),
+                                           sum(1 for w in listers if w['kind'] == 'DaemonSet')))
+    for res in ('pods', 'secrets', 'configmaps'):
+        got = [w for w in listers if res in w['resources']]
+        print('  resource | %s | %d | %d' % (res, len(got), sum(1 for w in got if w['kind'] == 'DaemonSet')))
+    for n in (10, 30, 100):
+        got = [w for c in charts[:n] for w in c['listers'] if 'pods' in w['resources']]
+        print('  install | %d | %d | %d' % (n, len(got), sum(1 for w in got if w['kind'] == 'DaemonSet')))
+
+
+def t128():
+    print('T128 measured LIST times against the thresholds of T86. Input: data/scale_lists.json, the load test of the '
+          'Kubernetes project\'s 5,000-node scalability jobs on GCE, every stored run: the latency of cluster-wide LIST '
+          'requests for pods, whose flow-control wait is small. Rows "job": job | cloud | nodes | runs of the job | median pods held '
+          '| median over runs of the 50th percentile, s | lowest and highest run | median of the 99th percentile, s '
+          '| largest flow-control wait at the 99th percentile on workload-low and global-default, s. Rows "threshold": '
+          'nodes | execution time at which a DaemonSet that watches all pods, one informer per node, reaches a '
+          'backlog of 750 s and of 2,260 s on the default server (T86) | share of runs whose median LIST takes longer, '
+          'each threshold. Rows "run": order by start date | job | start date | 50th and 99th percentile, s; the server '
+          'reports them from Prometheus histogram buckets, so values such as 10, 37.5 and 60 are bucket edges')
+    with open(datafile('scale_lists.json'), encoding='utf-8') as f:
+        runs = json.load(f)['runs']
+    levels = level_limits()
+    cl, mx = levels['workload-low']
+    seats = list_seats(10 ** 6, 1, True, mx)
+    for job in sorted({r['job'] for r in runs}):
+        got = [r for r in runs if r['job'] == job]
+        cloud, nodes = got[0]['cloud'], got[0]['nodes']
+        p50 = sorted(r['p50_s'] for r in got)
+        p99 = sorted(r['p99_s'] for r in got)
+        pods = sorted(r['pods'] for r in got if r['pods'])
+        waits = [r['workload_wait_p99_s'] for r in got if r['workload_wait_p99_s'] is not None]
+        print('  job | %s | %s | %d | %d | %s | %.2f | %.2f to %.2f | %.2f | %s' % (
+            job.replace('ci-kubernetes-e2e-', ''), cloud, nodes, len(got), '%d' % statistics.median(pods) if pods else 'n/a', statistics.median(p50),
+            p50[0], p50[-1], statistics.median(p99), '%.3f' % max(waits) if waits else 'n/a'))
+    for nodes in (5000,):
+        got = [r['p50_s'] for r in runs if r['nodes'] == nodes]
+        lo, hi = list_time_threshold(nodes, seats, cl, 750.0), list_time_threshold(nodes, seats, cl, 2260.0)
+        print('  threshold | %d | %.2f | %.2f | %.3f | %.3f' % (nodes, lo, hi, sum(1 for x in got if x > lo) / len(got),
+                                                              sum(1 for x in got if x > hi) / len(got)))
+    for i, r in enumerate(sorted(runs, key=lambda r: (r['started'] or '', r['run']))):
+        print('  run | %d | %s | %s | %.2f | %.2f' % (i + 1, r['job'].replace('ci-kubernetes-e2e-', ''), r['started'], r['p50_s'], r['p99_s']))
+
+
+def t134():
+    print('T134 sustained re-listing on a real API server, reached through 410s in the middle of a watch rather than the trigger path of Propositions 21 and 22. Input: cluster/recorded/storm.json and '
+          'storm-control.json, made by cluster/demo_storm.py: the released kube-apiserver, the watch cache off for '
+          'configmaps and etcd compacted every 15 s, so a watch has 15 to 30 seconds of history, and N service-account '
+          'informers listing and watching one namespace of 6,000 objects. Rows "run": concurrency | informers | lists in '
+          'the minute before the server restart | lists in each minute after it | share of lists after it that a 410 '
+          'preceded | 429s after it | median seconds a list took after it | lists per minute over the last five minutes, '
+          'per informer. Rows "refusals": informers | 410s after the restart | share preceded by four or more 429s to the '
+          'same client')
+    for name, label in (('storm.json', 'small'), ('storm-control.json', 'default')):
+        with open(recorded(name), encoding='utf-8') as f:
+            run = json.load(f)
+        if label == 'small':
+            print('  server | %s | %s | %d objects of %d bytes' % (run['kubernetes'], ' '.join(run['server_flags']), run['objects'], run['payload_bytes']))
+        for r in run['runs']:
+            after = r['per_minute_after']
+            lists = sum(after['list'])  # integer sum
+            late = after['list'][-5:]
+            print('  run | %s | %d | %d | %s | %s | %d | %s | %.1f | %.2f' % (
+                label, r['informers'], r['last_minute_before']['list'], ', '.join(str(x) for x in after['list']),
+                '%.3f' % (sum(after['410']) / lists) if lists else 'n/a', sum(after['429']),  # integer sum
+                '%.2f' % r['median_list_seconds_after'] if r['median_list_seconds_after'] is not None else 'n/a',
+                sum(late) / len(late), sum(late) / len(late) / r['informers']))  # integer sum
+            ref = r.get('refusals_before_each_410_after') or {}
+            print('  refusals | %s | %d | %d | %s' % (label, r['informers'], ref.get('count') or 0,
+                                                    '%.3f' % ref['share_at_least_4'] if ref.get('share_at_least_4') is not None else 'n/a'))
+
+
+def _seat_run(job):
+    """One run of T135 (a process-pool job): whether hour 8 still has a 410, on the documented seats or one request
+    at a time, for one list cost or one cost per informer."""
+    costs, seed, seats = job
+    return relist_limited(costs, seed=seed, list_seats=seats)[6]['gone_per_hour'][-1] > 0
+
+
+def t135():
+    print('T135 the specimen on the seats API Priority and Fairness runs (Part 3): the level is 100 seats of one '
+          'seat-second per second, a list holds ten of them for its cost over ten, a watch one, each request starts in '
+          'arrival order once enough seats are free; otherwise as T41 (wait limit, one queue, sudden full trigger). A '
+          'storm is a 410 in hour 8. Rows "onset": service | seed | lowest list cost of 104 to 130 that storms | '
+          'highest that stays calm. Rows "mixed": as T68, 1,900 small and 100 large informers, ten seats: size ratio '
+          '| lowest uniform cost of the same total work, 110 to 150, that storms | highest that stays calm. Rows '
+          '"tail": as T98 with a mean of 120 (the seat onset), seeds 1 to 40, ten seats: alpha | clusters that storm '
+          '| lowest backlog that stormed, s | highest that stayed calm, s | largest list cost in a calm cluster, '
+          'seat-seconds. Rows "one heavy": 1,999 informers at a list cost of 110 and one at the cost shown: service '
+          '| that cost | storms')
+    services = (('one at a time', None), ('ten seats', 10))
+    seeds = range(1, 11)
+    onset_jobs = [(float(c), s, seats) for _, seats in services for s in seeds for c in range(104, 131)]
+    mixed_jobs = [(mixed_costs(float(c), r), 1, 10) for r in (20.0, 100.0) for c in range(110, 151)]
+    tails = {a: [pareto_costs(CLIENTS, a, 120.0, random.Random(700 + s)) for s in range(1, 41)] for a in (3.0, 2.0, 1.5, 1.2)}
+    tail_jobs = [(c, s, 10) for a in tails for s, c in enumerate(tails[a], 1)]
+    heavy = (11400.0, 52380.0, 86843.0)
+    heavy_jobs = [([110.0] * 1999 + [h], 1, seats) for _, seats in services for h in heavy]
+    with ProcessPoolExecutor() as ex:
+        out = list(ex.map(_seat_run, onset_jobs + mixed_jobs + tail_jobs + heavy_jobs))
+    k = 0
+    for name, _ in services:
+        for s in seeds:
+            row = out[k:k + 27]
+            k += 27
+            print('  onset | %s | %d | %d | %d' % (name, s, 104 + row.index(True), 104 + max(i for i, x in enumerate(row) if not x)))
+    for r in (20.0, 100.0):
+        row = out[k:k + 41]
+        k += 41
+        print('  mixed | %.0f | %d | %d' % (r, 110 + row.index(True), 110 + max(i for i, x in enumerate(row) if not x)))
+    for a in tails:
+        row = out[k:k + 40]
+        k += 40
+        back = [math.fsum(c) / SEATS for c in tails[a]]
+        storm = [b for b, x in zip(back, row) if x]
+        calm = [(b, max(c)) for b, x, c in zip(back, row, tails[a]) if not x]
+        print('  tail | %.1f | %d | %s | %.0f | %.0f' % (a, len(storm), '%.0f' % min(storm) if storm else 'none',
+                                                         max(b for b, _ in calm), max(m for _, m in calm)))
+    for name, _ in services:
+        for h in heavy:
+            print('  one heavy | %s | %.0f | %s' % (name, h, 'yes' if out[k] else 'no'))
+            k += 1

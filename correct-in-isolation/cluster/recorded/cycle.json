@@ -1,0 +1,169 @@
+{
+ "cases": [
+  {
+   "case": "application alone",
+   "extra_exclusion": [],
+   "members": [
+    "app"
+   ],
+   "refusal_reasons": [],
+   "refused_creations": {},
+   "running_after": {
+    "app": 2
+   },
+   "running_before": {
+    "app": 2
+   },
+   "self_match": false
+  },
+  {
+   "case": "application with injector a",
+   "extra_exclusion": [],
+   "members": [
+    "app",
+    "inj-a"
+   ],
+   "refusal_reasons": [
+    "webhook unreachable"
+   ],
+   "refused_creations": {
+    "app": 7
+   },
+   "running_after": {
+    "app": 2,
+    "inj-a": 2
+   },
+   "running_before": {
+    "app": 2,
+    "inj-a": 2
+   },
+   "self_match": false
+  },
+  {
+   "case": "application with injector b",
+   "extra_exclusion": [],
+   "members": [
+    "app",
+    "inj-b"
+   ],
+   "refusal_reasons": [
+    "webhook unreachable"
+   ],
+   "refused_creations": {
+    "app": 7
+   },
+   "running_after": {
+    "app": 2,
+    "inj-b": 2
+   },
+   "running_before": {
+    "app": 2,
+    "inj-b": 2
+   },
+   "self_match": false
+  },
+  {
+   "case": "the two injectors",
+   "extra_exclusion": [],
+   "members": [
+    "inj-a",
+    "inj-b"
+   ],
+   "refusal_reasons": [
+    "webhook unreachable"
+   ],
+   "refused_creations": {
+    "inj-a": 14,
+    "inj-b": 13
+   },
+   "running_after": {
+    "inj-a": 0,
+    "inj-b": 0
+   },
+   "running_before": {
+    "inj-a": 2,
+    "inj-b": 2
+   },
+   "self_match": false
+  },
+  {
+   "case": "all three",
+   "extra_exclusion": [],
+   "members": [
+    "app",
+    "inj-a",
+    "inj-b"
+   ],
+   "refusal_reasons": [
+    "webhook unreachable"
+   ],
+   "refused_creations": {
+    "app": 15,
+    "inj-a": 14,
+    "inj-b": 15
+   },
+   "running_after": {
+    "app": 0,
+    "inj-a": 0,
+    "inj-b": 0
+   },
+   "running_before": {
+    "app": 2,
+    "inj-a": 2,
+    "inj-b": 2
+   },
+   "self_match": false
+  },
+  {
+   "case": "all three, injector b excludes injector a",
+   "extra_exclusion": [
+    "inj-a"
+   ],
+   "members": [
+    "app",
+    "inj-a",
+    "inj-b"
+   ],
+   "refusal_reasons": [
+    "webhook unreachable"
+   ],
+   "refused_creations": {
+    "app": 8,
+    "inj-b": 6
+   },
+   "running_after": {
+    "app": 2,
+    "inj-a": 2,
+    "inj-b": 2
+   },
+   "running_before": {
+    "app": 2,
+    "inj-a": 2,
+    "inj-b": 2
+   },
+   "self_match": false
+  },
+  {
+   "case": "injector a matching its own pods",
+   "extra_exclusion": [],
+   "members": [
+    "inj-a"
+   ],
+   "refusal_reasons": [
+    "webhook unreachable"
+   ],
+   "refused_creations": {
+    "inj-a": 14
+   },
+   "running_after": {
+    "inj-a": 0
+   },
+   "running_before": {
+    "inj-a": 2
+   },
+   "self_match": true
+  }
+ ],
+ "kubernetes": "v1.37.3",
+ "watch_seconds": 90
+}

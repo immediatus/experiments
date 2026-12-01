@@ -3,7 +3,7 @@
 Companion to [The Second Pass Is the Last](https://e-mindset.space/blog/correct-in-isolation-part5-the-second-pass-is-the-last/).
 The post states the argument; this page shows where each number comes from and how to change the inputs.
 Layer tags follow the series: **Bound** (proof or source), **Fit** (reading or approximation), **Estimate**
-(simulation).
+(simulation), **Measured** (read from real data).
 
 ## The question
 
@@ -39,20 +39,35 @@ annotation records it. `final_round_clean` reads that trail; `readmission_clean`
   order, and the share that converges at any number of passes is $1/(\eta + 1)!$ (T50, T51).
 - **Bound. A policy changes nothing.** A mutating admission policy has the same reinvocation contract, with may in place of will
   (the API reference).
-- **Bound. Proposition 34.** A clean last pass certifies every webhook that was called, and none its match rules
+- **Bound. Proposition 31.** For webhooks that write one field, two passes admit the value of the last writer in the
+  order that opts in, or of the last writer in the order when none does (T83).
+- **Bound. Proposition 32.** A value-chain member that runs once fails as a match link fails; under two passes the
+  share that converges is $\big(1 + \sum_{k=\eta+1}^{n_c-1} (\binom{n_c}{k} - 1)\big)/n_c!$ (T82).
+- **Bound. Proposition 33.** A clean last pass certifies every webhook that was called, and none its match rules
   skipped (T52).
-- **Bound. Proposition 35.** Some webhook patches a second admission of the admitted object exactly when it is not a
+- **Estimate. Corollary 5.** With fields read as the paths patches name, a field two webhooks patch marks a conflict
+  or override, a second-pass patch on a webhook's own fields a link out of order, and neither mark on an object that
+  is not a common fixed point a match link or a member that runs once (T84).
+- **Bound. Proposition 34.** Some webhook patches a second admission of the admitted object exactly when it is not a
   common fixed point; the returned object shows it only when no webhook removes what another wrote (T52).
 
 ## The gap and the intervention
 
 - **Estimate. A frontier in passes.** The share of orders that converge within P passes rises to all of them at
   P equal to the chain's length; at the contract's two it falls faster than exponentially (T102).
-- **Bound. Proposition 33.** Iterating dry-run admission reaches a common fixed point within as many admissions
+- **Bound. Proposition 35.** Iterating dry-run admission reaches a common fixed point within as many admissions
   as there are things the webhooks add. Run as it must, stopping on a dry run that returns the object unchanged and
   then creating it, it costs 4.24 admissions and 43.4 webhook calls at seven webhooks against 14.0 for one;
   conflicting writers have no fixed point and fool that stopping rule (`orchestrate` in
   [`model/admission.py`](../model/admission.py), T102).
+- **Measured. Published defaults.** Of 41 mutating webhooks on Pod creation in 28 of the thousand most starred
+  charts, 33 run once and 8 opt in; 22 are called for a pod in an unlabeled namespace (T127).
+- **Measured. Assembled clusters.** 22 charts join the chain of an unlabeled pod, 15 running once; a cluster of
+  40 charts gives such a pod two or more with probability 28%, 80 charts 64% (T130,
+  [census-chain](../figures/census-chain.svg)).
+- **Measured. On a real API server.** On Kubernetes 1.37.3's own API server a reader that runs once misses a
+  sidecar added after it, opted in it stamps both, and a reader its selector skipped is never called again (T133,
+  [cluster kit](../cluster/README.md)).
 
 ## The results
 

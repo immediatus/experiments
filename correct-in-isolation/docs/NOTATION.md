@@ -6,14 +6,14 @@ Every symbol the series uses, grouped by the seam that introduces it. Each part 
 
 **The tags on each paragraph**
 
-- L1 · Bound, L2 · Fit and L3 · Estimate - the tag on each paragraph: a proof or a cited fact, a judgment or approximation the text argues for, and a worked example computed from the model
+- L1 · Bound, L2 · Fit, L3 · Estimate and L4 · Measured - the tag on each paragraph: a proof or a cited fact, a judgment or approximation the text argues for, a worked example computed from the model, and a number read from real data
 
 **A shared signal**
 
 - $N$ and $r$ - the replica count and the CPU request of one pod
 - $D$ and $u = D/(N r)$ - the deployment's CPU demand and its utilization
 - $u_h$ and $\text{tol}$ - the horizontal autoscaler's target and its tolerance, 0.1 by default
-- $\delta_v$ - the vertical autoscaler's update tolerance: how far a running pod's request may sit from the target before it is updated, at most 0.1
+- $\delta_v$ - the vertical autoscaler's update tolerance: how far the target may sit from a running pod's request, relative to that request, before the request is updated, at most 0.1
 - $u_r$ - the utilization at which the two loops rest: the vertical target $v = 1/((1+m)q)$ on a steady load, and anywhere the update tolerance allows otherwise
 - $m$ and $q$ - the vertical autoscaler's margin fraction, 0.15 by default, and the ratio of the usage percentile it sizes from to mean usage
 - $h$ and $p$ - the half-life of the vertical autoscaler's usage history, 24 hours by default, and the usage percentile it sizes from, 0.9 by default
@@ -24,6 +24,7 @@ Every symbol the series uses, grouped by the seam that introduces it. Each part 
 - $\beta$ and $\theta$ - the elasticity of CPU use with respect to the heap over its live set, which the memory request sets through the limit, and the share of memory use that grows in proportion to per-pod load
 - $\theta_L$ and $\xi$ - the share of a runtime's live set that grows in proportion to per-pod load, and the elasticity of observed memory with respect to the memory request
 - $s_H$ - the heap's share of the memory the vertical loop observes
+- $\xi_H$ and $\theta_{\text{off}}$ - the heap's own elasticity with respect to its limit, and the elasticity with which memory outside the heap follows per-pod load; heap memory that doubles when its live set and limit both double gives $\xi = s_H\xi_H$ and $\theta = (s_H - \xi)\theta_L + (1 - s_H)\theta_{\text{off}}$
 - $\gamma$ - the elasticity of a pod's service rate with respect to its CPU request, on a custom metric
 - $\sigma$ and $z_p$ - the shape of a lognormal factor on per-pod usage, and the standard normal quantile of the percentile $p$
 - $\Phi$ - a composite's history statistic: the least function of its past that, added to the observed state, makes it Markov again
@@ -54,13 +55,15 @@ Every symbol the series uses, grouped by the seam that introduces it. Each part 
 - $T_h$ - the retained history: how long after a change a watch can still resume from it
 - $T_{\min}$ and $\bar{T}$ - the shortest and the mean watch period
 - $T_q$ and $T_b$ - the server's queue wait limit and the cap on the client's backoff
-- $p_r$, $\varphi$, $b_i$ and $E$ - in a saturated storm, the probability an attempt is rejected, the share of cycles that end in a list, the backoff after the $i$-th rejection, and the time a turned-away client spends trying
+- $p_r$, $\varphi$, $b_i$ and $E$ - in a saturated storm, the probability an attempt is rejected, the share of cycles that end in a list, the backoff after the $(i+1)$-th rejection in a row, and the time a turned-away client spends trying
 
 **A shared assumption**
 
 - $Q$, $K$ and $Z$ - the nodes of a cluster, the nodes that fail, and the distinct nodes the replicas of a start-time cycle occupy
 - $n_w$ and $a_w$ - a webhook's replicas, and the minimum its disruption budget keeps available
 - $n_a$ and $\tau_f$ - the replicas of an application the webhook checks, and a node's mean time between failures
+- $\bar{k}$ - the mean number of needs per component in a random start-time graph (Proposition 26)
+- $\phi$ - the probability that one call to a failing webhook fails (the heartbeat section of Part 4)
 
 **A shared order**
 
@@ -77,3 +80,15 @@ Every symbol the series uses, grouped by the seam that introduces it. Each part 
 - $\rho(f)$ - for a fact $f$ a webhook writes, the most inversions along any path of the facts it needs, in a given order
 - $\text{anc}(f)$ - the fact $f$ with every fact it needs, directly or through others
 - $\Pi$ and $\mathcal{N}$ - a seam's ratio of what the composite asks to what the contracts give, and the matrix of a start-time graph's needs
+
+## Letters that change meaning between parts
+
+Each part's symbols are local to it. These letters appear in more than one part with different meanings:
+
+- $\lambda$ - Part 1: $\lambda_{11}$, Bristol's relative gain; Part 3: the rate of events matching a watch's selector;
+  Part 4: a node's failure rate, $1/\tau_f$; Part 5: the rate an image tag moves; Part 6: $\lambda_{\max}$, the
+  spectral radius of the matrix of needs
+- $r$ - Parts 1, 2 and 6: the CPU request of one pod; Part 5: the rate pods are replaced
+- $H$ - Part 2: free pod slots held in advance; Part 5: the horizon a probability is read over
+- $c$ - Parts 2 and 6: the rounds the free slots cover
+- $k$ - Parts 2 and 6: the size of a surge as a multiple of the load before it

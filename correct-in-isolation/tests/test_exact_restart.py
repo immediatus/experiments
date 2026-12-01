@@ -15,7 +15,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '
 import unittest
 
 from audit import cyclic_components, exact_restart_statistics, min_feedback_arc_set, min_feedback_vertex_set
-from recovery import recover
+from recovery import recover, start_rounds
 
 
 class ExactRestart(unittest.TestCase):
@@ -45,6 +45,22 @@ class ExactRestart(unittest.TestCase):
         s = exact_restart_statistics(3, (p,))[p]
         for key in tot:
             self.assertAlmostEqual(s[key], tot[key])
+
+
+class StartRounds(unittest.TestCase):
+    """The rounds in which a full restart brings components back: in each round every down component whose needs
+    are all up starts; what never starts is a cycle or waits on one (Proposition 23)."""
+
+    def test_rounds_follow_the_needs(self):
+        needs = {'a': set(), 'b': {'a'}, 'c': {'a', 'b'}, 'd': {'e'}, 'e': {'d'}, 'f': {'d'}}
+        rounds = start_rounds(needs, set(needs))
+        self.assertEqual(rounds, {'a': 1, 'b': 2, 'c': 3})
+
+    def test_rounds_agree_with_recover(self):
+        needs = {'a': {'b'}, 'b': set(), 'c': {'a'}, 'x': {'y'}, 'y': {'x'}}
+        comps = set(needs)
+        down = recover({c: {c} for c in comps}, needs, comps)
+        self.assertEqual(set(start_rounds(needs, comps)), comps - down)
 
 
 if __name__ == '__main__':

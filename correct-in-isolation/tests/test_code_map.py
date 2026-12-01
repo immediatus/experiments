@@ -1,11 +1,14 @@
 """Checks that the experiment links every file of its code: each code folder has a README that links every file
-in it, and the experiment's README links each of those indexes, so a reader arriving from a claim or from the
+in it, the experiment's README links each of those indexes, and each section module's docstring and the
+sections index list exactly the sections the module defines, so a reader arriving from a claim or from the
 README can reach any module, section, test, specification or example by following links.
 
 Run: python3 -m unittest discover -s tests
 """
+import ast
 import glob
 import os
+import re
 import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -17,6 +20,8 @@ FOLDERS = {
     'audit': ('*.py', '*.json'),
     'tla': ('*.tla', '*.cfg', 'run.py', 'expected.txt'),
     'p': ('**/*.p', 'run.py', 'expected.txt', 'Seams.pproj'),
+    'data': ('*.py', '*.json'),
+    'cluster': ('*.py', 'recorded/*.json'),
 }
 
 
@@ -43,6 +48,26 @@ class CodeMap(unittest.TestCase):
         for folder in FOLDERS:
             with self.subTest(folder=folder):
                 self.assertIn('](%s/README.md)' % folder, readme)
+
+
+
+class SectionLists(unittest.TestCase):
+    """Each section module's docstring names exactly the sections it defines, in numeric order, and the sections index
+    repeats that docstring."""
+
+    def test_docstrings_and_index_list_every_section(self):
+        index = read(os.path.join('sections', 'README.md'))
+        for name in sorted(os.listdir(os.path.join(ROOT, 'sections'))):
+            if not re.fullmatch(r'part\d\.py', name):
+                continue
+            with self.subTest(module=name):
+                tree = ast.parse(read(os.path.join('sections', name)))
+                defined = sorted(int(m.group(1)) for n in tree.body if isinstance(n, ast.FunctionDef)
+                                 for m in [re.fullmatch(r't(\d+)', n.name)] if m)
+                doc = ast.get_docstring(tree)
+                listed = [int(x) for x in re.findall(r'\bT(\d+)\b', doc)]
+                self.assertEqual(listed, defined)
+                self.assertIn('| [`%s`](%s) | %s |' % (name, name, doc.split('\n')[0]), index)
 
 
 if __name__ == '__main__':

@@ -25,6 +25,12 @@ CASES = (('tcBackoffFresh', 20000), ('tcBackoffFreshTight', 20000), ('tcBackoffR
          ('tcRepairNudged', 500), ('tcAdmissionNoFirstCall', 2000), ('tcAdmissionFixedPoint', 2000))
 
 
+def read_text(path):
+    """The text of a file, read as UTF-8 and closed at once."""
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
 def tool():
     """The p executable on PATH, or None."""
     return shutil.which('p')
@@ -43,7 +49,7 @@ def verdict(out):
     msg = 'assertion'
     for name in sorted(os.listdir(log)):
         if name.endswith('_0_0.txt'):
-            m = re.search(r'Assertion Failed: \S+ (.+)', open(os.path.join(log, name), encoding='utf-8').read())
+            m = re.search(r'Assertion Failed: \S+ (.+)', read_text(os.path.join(log, name)))
             if m:
                 msg = m.group(1).strip()
     return 'violated in schedule %s: %s' % (found, msg)
@@ -67,7 +73,7 @@ def run():
 if __name__ == '__main__':
     lines = run()
     if sys.argv[1:] == ['--check']:
-        expected = open(os.path.join(HERE, 'expected.txt'), encoding='utf-8').read().splitlines()
+        expected = read_text(os.path.join(HERE, 'expected.txt')).splitlines()
         if lines != expected:
             print('\n'.join(lines))
             sys.exit('P verdicts differ from expected.txt')

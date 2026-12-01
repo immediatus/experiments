@@ -1,14 +1,14 @@
-"""Checks Part 6's interaction-order law. A seam's order is the size of its smallest failing set of
-mechanisms; that set fails while every proper subset passes, so it is an interaction of exactly that order.
+"""Checks Part 6's interaction-size law. A seam's size is that of its smallest failing set of
+mechanisms; that set fails while every proper subset passes, so it is an interaction of exactly that size.
 Each seam's smallest failing set has a closed characterization, checked here against brute force over every
 subset of random systems:
   signal: with each loop's row scaled to unit self-gain, a set and all its subsets pass the relative-gain
-          test exactly when the set's matrix is a P-matrix, every principal minor positive; the order is the
+          test exactly when the set's matrix is a P-matrix, every principal minor positive; the size is the
           size of the smallest principal submatrix with a non-positive determinant;
-  assumption: the order is the length of the shortest directed cycle of the start-time graph (its girth);
-  order: the order is the fewest webhooks that write a fact with more inversions than the passes allow,
+  assumption: the size is the length of the shortest directed cycle of the start-time graph (its girth);
+  order: the size is the fewest webhooks that write a fact with more inversions than the passes allow,
          together with every fact it needs;
-  state: the order is the fewest informers, heaviest first, whose lists exceed capacity x (mean watch + history).
+  state: the size is the fewest informers, heaviest first, whose lists exceed capacity x (mean watch + history).
 
 Run: python3 -m unittest discover -s tests
 """
@@ -22,7 +22,7 @@ import random
 import unittest
 
 from formulas import fact_passes, singular_coupling, spread_order, subset_facts, symmetric_gain
-from interaction import assumption_order, has_cycle, is_p_matrix, order_order, signal_order, signal_set_passes, state_order
+from interaction import assumption_size, has_cycle, is_p_matrix, order_size, signal_set_passes, signal_size, state_size
 
 
 def brute_min_failing(items, fails):
@@ -41,8 +41,8 @@ def random_gain(n, spread, rng):
 
 
 class Signal(unittest.TestCase):
-    """P matrix iff every subset passes; order is the smallest failing set; rows scaled by self gain; symmetric
-    loops have order n."""
+    """P matrix iff every subset passes; size is the smallest failing set; rows scaled by self gain; symmetric
+    loops have size n."""
 
     def test_p_matrix_iff_every_subset_passes(self):
         rng = random.Random(7)
@@ -52,25 +52,25 @@ class Signal(unittest.TestCase):
             every = all(signal_set_passes(g, s) for k in range(1, n + 1) for s in itertools.combinations(range(n), k))
             self.assertEqual(is_p_matrix(g), every)
 
-    def test_order_is_the_smallest_failing_set(self):
+    def test_size_is_the_smallest_failing_set(self):
         rng = random.Random(11)
         for _ in range(300):
             n = rng.choice((3, 4, 5))
             g = random_gain(n, 0.95, rng)
             brute = brute_min_failing(range(n), lambda s: not signal_set_passes(g, s))
-            self.assertEqual(signal_order(g), brute)
+            self.assertEqual(signal_size(g), brute)
 
     def test_rows_scaled_by_self_gain(self):
         g = [[-1.0, -1.0], [-1.0, -1.0]]            # Part 1's shared metric: singular, order two
-        self.assertEqual(signal_order(g), 2)
+        self.assertEqual(signal_size(g), 2)
 
-    def test_symmetric_loops_have_order_n(self):
+    def test_symmetric_loops_have_size_n(self):
         for n in (3, 4, 5, 6):
-            self.assertEqual(signal_order(symmetric_gain(n, singular_coupling(n))), n)
+            self.assertEqual(signal_size(symmetric_gain(n, singular_coupling(n))), n)
 
 
 class Assumption(unittest.TestCase):
-    """Girth is the smallest failing set; a cycle of n has order n."""
+    """Girth is the smallest failing set; a cycle of n has size n."""
 
     def test_girth_is_the_smallest_failing_set(self):
         rng = random.Random(3)
@@ -78,15 +78,15 @@ class Assumption(unittest.TestCase):
             n = rng.choice((4, 5, 6))
             needs = {i: {j for j in range(n) if j != i and rng.random() < 0.3} for i in range(n)}
             brute = brute_min_failing(range(n), lambda s: has_cycle(needs, set(s)))
-            self.assertEqual(assumption_order(needs), brute)
+            self.assertEqual(assumption_size(needs), brute)
 
-    def test_a_cycle_of_n_has_order_n(self):
+    def test_a_cycle_of_n_has_size_n(self):
         for n in (2, 3, 6):
-            self.assertEqual(assumption_order({i: {(i + 1) % n} for i in range(n)}), n)
+            self.assertEqual(assumption_size({i: {(i + 1) % n} for i in range(n)}), n)
 
 
 class Order(unittest.TestCase):
-    """Closure is the smallest failing set; spread chain has order n."""
+    """Closure is the smallest failing set; spread chain has size n."""
 
     def test_closure_is_the_smallest_failing_set(self):
         rng = random.Random(5)
@@ -105,24 +105,24 @@ class Order(unittest.TestCase):
                 return bool(sub) and fact_passes([x for x in order if x in s], sub) > 2
 
             brute = brute_min_failing(range(w), fails)
-            self.assertEqual(order_order(order, facts), brute)
+            self.assertEqual(order_size(order, facts), brute)
             checked += brute is not None
         self.assertGreater(checked, 20)
 
-    def test_spread_chain_has_order_n(self):
+    def test_spread_chain_has_size_n(self):
         for n in (3, 4, 5, 6):
             facts = {i: (i, {i - 1} if i else set()) for i in range(n)}
-            self.assertEqual(order_order(spread_order(n), facts), n)
+            self.assertEqual(order_size(spread_order(n), facts), n)
 
 
 class State(unittest.TestCase):
     """Identical informers; heaviest first."""
 
     def test_identical_informers(self):
-        self.assertEqual(state_order([100.0] * 2000, 100.0, 450.0, 300.0), 751)
+        self.assertEqual(state_size([100.0] * 2000, 100.0, 450.0, 300.0), 751)
 
     def test_heaviest_first(self):
-        self.assertEqual(state_order([50000.0, 30000.0] + [10.0] * 100, 100.0, 450.0, 300.0), 2)
+        self.assertEqual(state_size([50000.0, 30000.0] + [10.0] * 100, 100.0, 450.0, 300.0), 2)
 
 
 class CorrectedSignalTest(unittest.TestCase):

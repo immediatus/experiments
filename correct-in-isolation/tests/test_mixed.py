@@ -1,6 +1,6 @@
 """Checks Part 3's mixed informers: a list cost given per client reproduces the single-cost runs when
 every client has the same cost, under one queue and under fair queuing, and the per-client counts of
-re-watches answered 410 add up to the total.
+re-watches answered 410 add up to the total; mixed list costs keep the total work of the uniform ones.
 
 Run: python3 -m unittest discover -s tests
 """
@@ -12,6 +12,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '
 import unittest
 
 from relist import simulate_fair, simulate_limited
+from tail_lists import mixed_costs
 
 
 class Mixed(unittest.TestCase):
@@ -44,11 +45,13 @@ class EqualWork(unittest.TestCase):
     """Mixed sizes storm at the same total work."""
 
     def test_mixed_sizes_storm_at_the_same_total_work(self):
-        def mix(c, ratio, small=1900, large=100):
-            cs = 2000 * c / (small + large * ratio)
-            return [cs] * small + [cs * ratio] * large
-        self.assertGreater(simulate_limited(mix(113.0, 20.0))[0][-1], 0)
-        self.assertEqual(simulate_limited(mix(112.0, 20.0))[0][-1], 0)
+        self.assertGreater(simulate_limited(mixed_costs(113.0, 20.0))[0][-1], 0)
+        self.assertEqual(simulate_limited(mixed_costs(112.0, 20.0))[0][-1], 0)
+
+    def test_mixed_costs_keep_the_total_work(self):
+        costs = mixed_costs(113.0, 20.0)
+        self.assertEqual((len(costs), costs.count(costs[0]), costs[-1] / costs[0]), (2000, 1900, 20.0))
+        self.assertAlmostEqual(sum(costs), 2000 * 113.0, places=6)
 
 
 if __name__ == '__main__':

@@ -10,6 +10,15 @@ the chain a second time and returns. passes = 2 is that contract; passes = 1 is 
 
 An object is a pod-like value: containers (name, image, pull policy, capabilities), labels and
 annotations, all immutable so that outcomes can be compared and counted.
+
+Shared parameters:
+- obj: a pod-like object, as pod() builds it
+- order: the webhooks, in the order the API server calls them in each round
+- webhooks: the webhooks of a chain, in any order
+- passes: rounds the chain runs; 2 is the documented contract
+- reinvoke_if_needed: True when the webhooks' reinvocationPolicy is IfNeeded
+- builtins: the in-tree mutating plugins, run before every webhook in each round
+- max_admissions: the most admissions an orchestrator submits before it gives up
 """
 import hashlib
 import itertools
@@ -123,7 +132,8 @@ def admit_trace(obj, order, reinvoke_if_needed=True, passes=2, builtins=()):
 def changed_fields(before, after):
     """The fields a call changed, as the paths of its JSON patch would name them: a container's
     image, pull policy or capabilities (containers keyed by name, so that an insertion does not
-    shift the others' paths), a container added or removed, a label, an annotation."""
+    shift the others' paths), a container added or removed, a label, an annotation. before and after are the object
+    as the call received it and as it returned it."""
     out = set()
     cb, ca = {x[0]: x for x in before[0]}, {x[0]: x for x in after[0]}
     for n in set(cb) | set(ca):
@@ -167,7 +177,7 @@ def classify_patches(trail):
 
 def writer(name, value, never=False):
     """A webhook that sets the annotation owner to its own value: one side of a conflict on one
-    field. never marks its configuration reinvocationPolicy Never."""
+    field. never marks its configuration reinvocationPolicy Never. The webhook is named `name` and writes `value`."""
     def w(obj):
         c, labels, a = obj
         rest = tuple(x for x in a if x[0] != 'owner')
@@ -199,7 +209,8 @@ def admit(obj, order, reinvoke_if_needed=True, passes=2, builtins=()):
 
 
 def final_round_clean(trace, passes=2):
-    """The audit check: no webhook mutated the object in the last round the contract runs."""
+    """The audit check: no webhook mutated the object in the last round the contract runs. trace is the audit trace
+    of admit_trace."""
     return not any(r == passes - 1 and mutated for r, _, _, mutated in trace)
 
 
@@ -258,7 +269,7 @@ def orchestrate(obj, order, max_admissions=50):
 
 def outcomes(webhooks, start=None, reinvoke_if_needed=True, passes=2):
     """Distinct admitted objects over every order of the webhooks, and whether each is a common
-    fixed point (every webhook that matches it leaves it unchanged)."""
+    fixed point (every webhook that matches it leaves it unchanged). start is the object admitted, pod() by default."""
     start = start if start is not None else pod()
     seen = {admit(start, order, reinvoke_if_needed, passes) for order in itertools.permutations(webhooks)}
     return {o: all(w(o) == o for w in webhooks if matches(w, o)) for o in seen}

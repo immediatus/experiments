@@ -1,0 +1,66 @@
+{
+ "kubernetes": "v1.37.3",
+ "objects": 6000,
+ "observe_seconds": 600,
+ "payload_bytes": 4000,
+ "runs": [
+  {
+   "informers": 300,
+   "last_minute_before": {
+    "410": 0,
+    "429": 0,
+    "list": 0
+   },
+   "median_list_seconds_after": null,
+   "per_minute_after": {
+    "410": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "429": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "list": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_before_each_410_after": {
+    "count": 0,
+    "median": null,
+    "min": null,
+    "share_at_least_4": null
+   }
+  }
+ ],
+ "server_flags": [
+  "--watch-cache-sizes=configmaps#0",
+  "--etcd-compaction-interval=15s"
+ ],
+ "warmup_seconds": 120
+}

@@ -64,6 +64,8 @@ def measure(folder: str) -> dict[str, tuple[int, int]]:
 
 
 def main(argv: list[str]) -> int:
+    """Prints each model file's line coverage and the total; exits 1 when --floor is given and the total is below
+    it."""
     if not argv or len(argv) not in (1, 3) or (len(argv) == 3 and argv[1] != '--floor'):
         print('usage: python3 tools/coverage.py <experiment-folder> [--floor PERCENT]', file=sys.stderr)
         return 2

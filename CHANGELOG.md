@@ -3,6 +3,11 @@
 Releases are tagged `<series-slug>-v<major>.<minor>`. A published experiment changes only by a
 dated erratum recorded here, with what changed, why, and which numbers moved.
 
+## correct-in-isolation-v1.0 (2026-11-30)
+
+The release the six *Correct in Isolation* posts rest on, the first archive of the series on its own Zenodo record,
+holding the series folder and the shared tools it imports. Later changes to this experiment are dated errata.
+
 ## adoption-mechanics-v1.1 (2026-11-30)
 
 The first archive of *Adoption Mechanics* on its own Zenodo record, holding the series folder and the shared tools
@@ -157,7 +162,9 @@ The release the four *Adoption Mechanics* posts rest on, archived on Zenodo as
   explicit file encodings) and a standard-library fallback; `tools/coverage.py` measures model coverage;
   `tools/check_docs.py` checks every document against the code and the results.
 - CONVENTIONS.md sets the standard every experiment follows: one function per closed form and per simulated
-  mechanism, constants called from the function that computes them, `math.fsum` for floating-point sums, and a
+  mechanism, constants called from the function that computes them, `math.fsum` for floating-point sums (the built-in `sum`
+  only for counts and integers, marked), each random draw written once, recurring parameters named once in a
+  module's shared-parameter list, and a
   part page per post that restates its belief, mechanism, law, results, bill and reversal condition.
 - Every experiment's SOURCES.md now lists every reference its posts cite: Correct in Isolation's tables were
   rebuilt to match the posts' reference lists after their consolidation, and Capacity in Arrears gained a
@@ -180,9 +187,9 @@ The release the four *Adoption Mechanics* posts rest on, archived on Zenodo as
 ### correct-in-isolation
 
 - The experiment behind *Correct in Isolation* (six parts, November and December 2026): the simulations and
-  closed forms of the five seams and the whole, 121 sections, 395 unit tests, 33 figures, TLA+ models of each
+  closed forms of the five seams and the whole, 135 sections, 482 unit tests, 39 figures, TLA+ models of each
   seam's formal side (5) and P models of three, a companion page per part with its bill and reversal condition,
-  the claim map, 67 falsification criteria, the assumptions, a notation page and a field guide, and
+  the claim map, 74 falsification criteria, measured inputs from four public sources (Azure virtual-machine and Functions traces, the Kubernetes 5,000-node load test, the 1,000 most starred Helm charts) with their fetchers and manifest, a cluster kit that replays Parts 3 to 5 on the released Kubernetes API server, the assumptions, a notation page and a field guide, and
   `audit/seam_audit.py`, which runs the five whole-system tests on a cluster's own objects, with its input format
   and two tested example inputs. Every code folder has an index that links each file, and a test keeps it so.
 

@@ -81,7 +81,9 @@ listing the experiment.
 - Entry points find `model/`, `figures/` and `tools/` from their own location, so every
   command works from any directory.
 - Files in `model/` are libraries: no `__main__` block, defaults equal to the series' specimen,
-  and a docstring for every public function that names its inputs, outputs and units. Each
+  and a docstring for every public function that names its inputs, outputs and units. A parameter
+  that recurs across a module, such as a surge factor or a seeded generator, may be named once in
+  a `Shared parameters:` list in the module's docstring instead. Each
   closed-form result of the posts is one function, used by every section that compares with it,
   and each mechanism the model simulates (a draw, a decision rule) is one function, used by every
   module and section that needs it rather than written again.
@@ -95,6 +97,9 @@ listing the experiment.
 - Files are read and written as UTF-8 explicitly.
 - Floating-point sums use `math.fsum`, which is exactly rounded on every Python version; the
   built-in `sum` of floats changed in Python 3.12 and would make results depend on the version.
+  The built-in `sum` only counts, or adds integers and says so with the comment `# integer sum`.
+- Each random draw a simulation uses (a Pareto size, a weighted sample) is one function, and
+  every module and section calls it rather than writing the transform again.
 
 ## 4. Figures
 
@@ -109,7 +114,8 @@ every number the text quotes. A numeric table of four or more rows is drawn as a
 - `README.md` explains the experiment to someone arriving from the blog and links to every post.
 - One page per part restates the post's belief, mechanism, law, results, bill and what a
   reader can vary, with the series' layer tag on each result: **Bound** (proof or source),
-  **Fit** (reading or approximation), **Estimate** (simulation). Pages never add claims the
+  **Fit** (reading or approximation), **Estimate** (simulation), and **Measured** (read from real data) where a
+  series uses that fourth tag. Pages never add claims the
   posts do not make.
 - `docs/CLAIMS.md` maps every claim to its section, figure and post paragraph.
 - `docs/SOURCES.md` lists every reference each post cites, by part and in the order of the post's list, with

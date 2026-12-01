@@ -11,6 +11,20 @@ after the scheduler has placed what fits), add the nodes they need beyond the no
 being provisioned; a node is ready tau_node after it
 is requested. Scheduler: a pending pod starts as soon as a slot is free and is ready tau_pod
 later.
+
+Shared parameters (times in seconds):
+- k: the surge, a multiple of the demand the running pods carry
+- n0: pods running before the surge
+- target: the horizontal autoscaler's utilization target, a fraction of the request
+- limit: the pod's CPU limit, a multiple of its request
+- per_node: pods one node holds
+- tau_pod: a pod's dead time, from scheduling to ready
+- tau_node: a node's provisioning time, from request to ready
+- scan: the node autoscaler's scan interval
+- sync: the pod autoscaler's sync period
+- tol: the pod autoscaler's tolerance, a fraction
+- dt: the simulation's time step
+- trace: True to return the run's events as well
 """
 import math
 
@@ -90,7 +104,7 @@ def simulate_two_surges(gap, k=30, n0=16, target=0.5, limit=1.0, per_node=8, tau
     needed, a node free of the deployment's pods is unneeded; after `unneeded` seconds (10 min) it
     is terminated, empty nodes in bulk of up to `bulk` (10) per scan, and none within
     `delay_after_add` (10 min) of a scale-up. Running pods are taken as packed onto as few nodes as
-    possible, so free slots form whole empty nodes.
+    possible, so free slots form whole empty nodes. first_len is how long the first surge lasts.
     """
     base = n0 * target
     t_start2 = first_len + gap

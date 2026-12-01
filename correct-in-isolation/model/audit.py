@@ -5,6 +5,12 @@ A pairwise test looks at two mechanisms with the rest left out. The whole-system
 - assumption: strongly connected components of the start-time graph (Tarjan, linear time);
 - order: the longest enabling chain among mutators, against the passes the contract gives,
   with a cycle of enabling (one mutator undoing another) reported as having no fixed point.
+
+Shared parameters:
+- needs: component -> the components it needs started before it can start
+- g: a square gain matrix as a list of rows, g[i][j] the effect of loop j's input on loop i's output
+- m: a square matrix as a list of rows
+- k: the number of webhooks, each a component of the start-time graph
 """
 import itertools
 import math
@@ -85,8 +91,8 @@ def cyclic_components(needs):
 
 
 def enabling_depth(enables):
-    """Longest chain in the enabling graph (mutator -> mutators that act on what it writes), or
-    None if the graph has a cycle, where some mutator undoes another and no common fixed point
+    """Longest chain in the enabling graph `enables` (mutator -> mutators that act on what it writes),
+    or None if the graph has a cycle, where some mutator undoes another and no common fixed point
     need exist."""
     if cyclic_components(enables):
         return None
@@ -136,7 +142,9 @@ def admission_order(webhook_configs, policies, builtins=()):
     """The order of one mutating pass in the current kube-apiserver (pkg/kubeapiserver/options/plugins.go,
     AllOrderedPlugins): the built-in mutating plugins first, then the MutatingAdmissionPolicy plugin, then
     the MutatingAdmissionWebhook plugin, whose webhooks run sorted by configuration name. Policies are
-    taken in name order here; the contract promises no order among them either."""
+    taken in name order here; the contract promises no order among them either. webhook_configs and policies are the
+    names of the mutating webhook configurations and MutatingAdmissionPolicies, builtins the built-in mutating
+    plugins in their compiled order."""
     return list(builtins) + sorted(policies) + sorted(webhook_configs)
 
 
@@ -236,7 +244,8 @@ def restart_counts_range(k, lo, hi):
 
 
 def merge_restart_counts(parts):
-    """The tallies of restart_counts_range over several ranges, added by number of needs."""
+    """The tallies of restart_counts_range over several ranges, added by number of needs. parts holds one tally of
+    restart_counts_range per range."""
     total = {}
     for part in parts:
         for m, row in part.items():
@@ -248,7 +257,8 @@ def merge_restart_counts(parts):
 
 def weigh_restart_counts(counts, k, p):
     """Expectations from the tallies when each of the k (k - 1) needs is present with probability p: share of
-    clusters with a cycle, mean stranded, mean smallest arc fix and mean smallest vertex fix."""
+    clusters with a cycle, mean stranded, mean smallest arc fix and mean smallest vertex fix. counts is the tally
+    over every graph on k components, as merge_restart_counts adds it up."""
     n = k * (k - 1)
     weight = {m: p ** m * (1 - p) ** (n - m) for m in counts}
     return {key: math.fsum(weight[m] * counts[m][i] for m in counts)
@@ -258,6 +268,7 @@ def weigh_restart_counts(counts, k, p):
 def exact_restart_statistics(k, ps):
     """The exact expectations for k webhooks that fail closed and exclude their own namespace, each matching
     another's pods with probability p: share of clusters with a start-time cycle, components a full restart
-    strands, and the sizes of the smallest arc and vertex fixes, by enumerating all 2^(k(k-1)) graphs."""
+    strands, and the sizes of the smallest arc and vertex fixes, by enumerating all 2^(k(k-1)) graphs. ps are the
+    probabilities p; the result maps each to its expectations."""
     counts = restart_counts_range(k, 0, 1 << (k * (k - 1)))
     return {p: weigh_restart_counts(counts, k, p) for p in ps}

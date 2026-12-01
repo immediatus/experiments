@@ -1,6 +1,11 @@
 """Part 6: whole-system tests on incomplete descriptions. Each function drops part of a description at random,
 as an inventory that missed it would, so that a test's verdict on the part can be set against its verdict on
-the whole."""
+the whole.
+
+Shared parameters:
+- rng: a seeded random.Random, owned by the caller
+- needs: component -> the components it needs started before it can start
+"""
 from __future__ import annotations
 
 import random
@@ -26,7 +31,7 @@ def omit_prereqs(facts: Facts, share: float, rng: random.Random) -> Facts:
 
 def random_facts(webhooks: int, rng: random.Random, most: int = 8, link: float = 0.35) -> tuple[list[str], Facts]:
     """Webhooks w0.. and between their count and `most` facts, each written by a random webhook and needing
-    each earlier fact with probability `link`, the draws of Proposition 37's check."""
+    each earlier fact with probability `link`, the draws of Proposition 37's check. webhooks is their count."""
     writers = ['w%d' % i for i in range(webhooks)]
     facts = {}
     for f in range(rng.randint(webhooks, most)):
@@ -37,7 +42,8 @@ def random_facts(webhooks: int, rng: random.Random, most: int = 8, link: float =
 def signal_flips(loops: int, draws: int, rng: random.Random, span: float = 0.8) -> dict[str, int]:
     """Random gain matrices with unit self-gains and couplings uniform in [-span, span]; in each, one coupling
     chosen at random is set to zero, a coupling nobody measured. Counts the whole-system verdicts it moves:
-    {'fails', 'fail_to_pass', 'fail_kept', 'pass_to_fail', 'pass_kept'}."""
+    {'fails', 'fail_to_pass', 'fail_kept', 'pass_to_fail', 'pass_kept'}. loops is the size of each matrix and draws
+    the number of matrices."""
     out = {'fails': 0, 'fail_to_pass': 0, 'fail_kept': 0, 'pass_to_fail': 0, 'pass_kept': 0}
     every = list(range(loops))
     for _ in range(draws):

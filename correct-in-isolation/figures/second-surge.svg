@@ -33,7 +33,12 @@
 <text x="198.00" y="36.80" text-anchor="start" class="f-g">pods removed</text>
 <text x="190.00" y="36.80" text-anchor="end" class="f-a">pods still up: 0 s</text>
 <text x="482.00" y="36.80" text-anchor="start" class="f-g">nodes deleted</text>
-<path d="M52.00 298.00 L123.04 298.00 L123.04 298.00 L184.61 298.00 L184.61 298.00 L194.08 298.00 L194.08 227.54 L265.12 227.54 L265.12 227.54 L336.16 227.54 L336.16 227.54 L350.37 227.54 L350.37 186.44 L355.10 186.44 L355.10 186.44 L364.58 186.44 L364.58 186.44 L371.68 186.44 L371.68 186.44 L392.99 186.44 L392.99 145.34 L414.30 145.34 L414.30 145.34 L435.62 145.34 L435.62 104.24 L456.93 104.24 L456.93 104.24 L478.24 104.24 L478.24 63.14 L499.55 63.14 L499.55 63.14 L620.32 63.14 L620.32 63.14 L644.00 63.14" class="s-a" fill="none" stroke-width="2"/>
+<path d="M52.00 298.00 L194.08 298.00" class="s-a" fill="none" stroke-width="2"/>
+<path d="M194.08 227.54 L350.37 227.54" class="s-a" fill="none" stroke-width="2"/>
+<path d="M350.37 186.44 L392.99 186.44" class="s-a" fill="none" stroke-width="2"/>
+<path d="M392.99 145.34 L435.62 145.34" class="s-a" fill="none" stroke-width="2"/>
+<path d="M435.62 104.24 L478.24 104.24" class="s-a" fill="none" stroke-width="2"/>
+<path d="M478.24 63.14 L644.00 63.14" class="s-a" fill="none" stroke-width="2"/>
 <path d="M52.00 298.00 L123.04 260.42 L184.61 227.54 L194.08 222.85 L265.12 185.27 L336.16 146.13 L350.37 138.30 L355.10 136.73 L364.58 132.03 L371.68 127.34 L392.99 116.38 L414.30 105.42 L435.62 92.89 L456.93 81.93 L478.24 72.54 L499.55 72.54 L620.32 72.54 L644.00 72.54" class="s-g" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
 <circle cx="52.00" cy="298.00" r="3.5" class="f-a"/>
 <circle cx="123.04" cy="298.00" r="3.5" class="f-a"/>

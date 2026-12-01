@@ -1,14 +1,18 @@
 """Closed forms of Part 5, a shared order: passes an enabling chain needs, the Eulerian share of orders that
 converge, value and match links, the passes of a general fact graph, and mixed images under per-pod pinning.
 
-Every input is a documented contract or a named parameter; defaults are the series' specimen."""
+Every input is a documented contract or a named parameter; defaults are the series' specimen.
+
+Shared parameters:
+- kinds: the links of a typed chain in chain order, each 'value' or 'match'
+"""
 import itertools
 import math
 
 
 def eulerian(n, k):
     """Eulerian number A(n, k): permutations of n items with exactly k descents."""
-    return sum((-1) ** j * math.comb(n + 1, j) * (k + 1 - j) ** n for j in range(k + 2))
+    return sum((-1) ** j * math.comb(n + 1, j) * (k + 1 - j) ** n for j in range(k + 2))  # integer sum
 
 
 def passes_needed(order_positions):
@@ -21,7 +25,7 @@ def converged_share(n, passes):
     """Share of the n! orders of an n-member enabling chain that reach the common fixed point
     within `passes` passes, if every order is equally likely: sum of A(n, k) for k < passes, over
     n!. Two passes, the reinvocation contract: (2^n - n) / n!."""
-    return sum(eulerian(n, k) for k in range(min(passes, n))) / math.factorial(n)
+    return sum(eulerian(n, k) for k in range(min(passes, n))) / math.factorial(n)  # integer sum
 
 
 def never_share(n, eta):
@@ -33,7 +37,7 @@ def never_share(n, eta):
     Read in chain order, the members' positions then have at most one descent, and none before
     eta: one order with none, and C(n, k) - 1 with a single descent after the first k members, for
     k from eta + 1 to n - 1. eta = 0 gives (2^n - n) / n!; eta = n - 1 gives 1 / n!."""
-    return (1 + sum(math.comb(n, k) - 1 for k in range(eta + 1, n))) / math.factorial(n)
+    return (1 + sum(math.comb(n, k) - 1 for k in range(eta + 1, n))) / math.factorial(n)  # integer sum
 
 
 def mix_share(n, q):
@@ -52,7 +56,8 @@ def typed_chain_rounds(kinds, order_positions):
     """The round in which the last member of a typed chain acts, or None if some member never
     acts. Member 0 acts in round 0. Across a value link, member i + 1 acts in member i's round, or
     one round later if it is placed before member i. Across a match link, member i + 1 is called
-    at all only if member i acted in round 0, before it."""
+    at all only if member i acted in round 0, before it. order_positions gives each member's place in the order of
+    the chain's calls."""
     r = 0
     for i, kind in enumerate(kinds):
         before = order_positions[i + 1] < order_positions[i]
@@ -103,7 +108,8 @@ def fact_passes(order, facts):
 def subset_facts(facts, keep):
     """The facts a subset of the webhooks can still write: those whose writer is kept and whose
     prerequisites, followed back, are all written by kept webhooks. A fact whose prerequisite has no
-    writer in the subset never appears, so a check of the subset never sees it."""
+    writer in the subset never appears, so a check of the subset never sees it. keep is the set of webhooks kept;
+    facts maps each fact to (its writer, its prerequisites)."""
     out = {}
     pending = dict(facts)
     changed = True
@@ -126,7 +132,8 @@ def time_to_mixed(tag_rate, replace_rate):
 
 def mixed_within(tag_rate, replace_rate, horizon):
     """Probability that the ReplicaSet of time_to_mixed runs two images within the horizon: the
-    distribution function of a sum of two exponential times."""
+    distribution function of a sum of two exponential times. tag_rate and replace_rate are the rates of
+    time_to_mixed, per unit of the horizon."""
     a, b, h = tag_rate, replace_rate, horizon
     if abs(a - b) < 1e-12:
         return 1.0 - math.exp(-a * h) * (1.0 + a * h)

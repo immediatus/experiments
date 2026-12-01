@@ -1,5 +1,6 @@
-"""Sections of Part 6, the whole: T17, T18, T53, T54, T55, T56, T73, T74, T75, T81, T88, T109, T110, T111, T112, T115, T116, T117."""
+"""Sections of Part 6, the whole: T17, T18, T53, T54, T55, T56, T73, T74, T75, T81, T88, T109, T110, T111, T112, T115, T116, T117, T131."""
 import itertools
+import json
 import math
 import random
 from concurrent.futures import ProcessPoolExecutor
@@ -8,6 +9,9 @@ import hpa_vpa
 import relist
 from admission import admit, digest, fact_webhooks, outcomes, pod, sidecar, signer, typed_chain
 from audit import SURVEY_DEFAULTS, config_order, cyclic_components, default_start_graph, enabling_depth, pairwise_relative_gains, relative_gains
+from census import key, needs_graph, pairwise_flagged
+from census import stranded as cluster_stranded
+from datafiles import path as datafile
 from formulas import (
     backlog,
     bind_probability,
@@ -36,14 +40,15 @@ from formulas import (
     symmetric_gain,
     vpa_utilisation,
 )
-from formulas_signal import split_gain_matrix
+from formulas_signal import heap_elasticities, split_gain_matrix
 from incomplete import omit_needs, omit_prereqs, random_facts, signal_flips
-from interaction import assumption_order, determinant, order_order, signal_order, signal_set_passes, state_order
+from interaction import assumption_size, determinant, order_size, signal_set_passes, signal_size, state_size
 from nested import simulate as nested
 from percolation import gen_needs, pareto_weights, stranded
 from ratios import assumption_ratio, order_ratio, signal_ratio, state_ratio, time_ratio
 from recovery import recover
 from relist import simulate_limited as relist_limited
+from relist import storm_onset
 from supervisor_whole import greedy, joint
 from tail_lists import pareto_costs
 
@@ -103,9 +108,9 @@ def t18():
 
 
 def t53():
-    print('T53 seams of every order: k mechanisms whose every proper subset passes while the whole fails: k | '
-          'signal: coupling where k symmetric loops are singular | relative gain of a pair there | of k - 1 '
-          'loops there | 2 (k - 1) / k | assumption: stranded after full failure, the whole cycle of k | the '
+    print('T53 seams of every size: n mechanisms whose every proper subset passes while the whole fails: n | '
+          'signal: coupling where n symmetric loops are singular | relative gain of a pair there | of n - 1 '
+          'loops there | 2 (n - 1) / n | assumption: stranded after full failure, the whole cycle of n | the '
           'worst proper subset | order: passes the spread order needs | the worst proper subset in the order '
           'it inherits')
     for k in (3, 4, 5, 6):
@@ -176,7 +181,7 @@ def t55():
 
 
 def t56():
-    print('T56 the order of an interaction, counted in what the seam needs: two webhooks handing facts back '
+    print('T56 the size of an interaction, counted in what the seam needs: two webhooks handing facts back '
           'and forth (A writes f1, B writes f2 from f1, A writes f3 from f2, B writes f4 from f3), all '
           'IfNeeded | passes needed in the order A, B | in the order B, A | admitted object under the '
           'contract, order B, A; and the shared state counted in informers (LIST 100 seat-s, capacity 100 '
@@ -189,8 +194,8 @@ def t56():
     two = admit(pod(), ordered, passes=2)
     print('  pair | %d | %d | %s' % (fact_passes(('A', 'B'), facts), fact_passes(('B', 'A'), facts),
                                    'a common fixed point' if two == full else 'not a common fixed point'))
-    print('  state | %d | %d | %d' % (informers_to_bind(SHORT + RETENTION, SEATS, 100.0), informers_to_bind(MEAN + RETENTION, SEATS, 100.0),
-                                     informers_to_bind(MEAN + 2 * RETENTION, SEATS, 100.0)))
+    print('  state | %d | %d | %d' % (informers_to_bind(SHORT + RETENTION, 100.0, SEATS), informers_to_bind(MEAN + RETENTION, 100.0, SEATS),
+                                     informers_to_bind(MEAN + 2 * RETENTION, 100.0, SEATS)))
 
 
 def t73():
@@ -270,20 +275,13 @@ def t75():
           "carries the kubelets' lists | its share of the shares | seat-s/s | least list cost at which a storm "
           'is still running in hour 8 (one below has none) | backlog there, s')
     shares = {'catch-all': 5, 'system': 30, 'node-high': 40, 'leader-election': 10, 'workload-high': 40, 'workload-low': 100, 'global-default': 20}
-    total = sum(shares.values())
+    total = sum(shares.values())  # integer sum
     for label, part in (('the whole server', total), ('system, as configured', shares['system']),
                         ('system and node-high merged', shares['system'] + shares['node-high'])):
         cap = 100.0 * part / total
         def storms(c):
             return relist_limited(float(c), capacity=cap)[0][-1] > 0
-        lo, hi = 2, 130
-        while hi - lo > 1:
-            mid = (lo + hi) // 2
-            if storms(mid):
-                hi = mid
-            else:
-                lo = mid
-        assert storms(hi) and not storms(hi - 1)
+        hi = storm_onset(storms, 2, 130)
         print('  %s | %d/%d | %.2f | %d | %.0f' % (label, part, total, cap, hi, backlog(hi, CLIENTS, cap)))
 
 
@@ -291,7 +289,8 @@ def t81():
     print("T81 Part 1's two fixes on Part 2's nested surge (specimen: 8 pods to a node, 90 s pod and 210 s "
           'node, a surge to 30 times the demand the pair rests at): fix | horizontal target | scale-up '
           'tolerance | resting utilization | starting pods | seconds until capacity meets the surge | with '
-          'ample nodes')
+          'ample nodes. Nine pods on nodes of eight leave seven slots free; the last row holds one pod per node, '
+          'so that no slot is free')
     v = vpa_utilisation()
     tol = round(stopping_scale_up_tolerance(0.5), 2)
     k = 30 * v / 0.5
@@ -299,6 +298,7 @@ def t81():
     print('  target moved | %.2f | 0.1 | %.3f | 16 | %d | %d' % (round(v, 2), round(v, 2), nested(30, target=round(v, 2)), nested(30, target=round(v, 2), headroom=10 ** 4)))
     for n0 in (16, 9):
         print('  scale-up tolerance | 0.5 | %.2f | %.3f | %d | %d | %d' % (tol, v, n0, nested(k, n0=n0, tol=tol), nested(k, n0=n0, tol=tol, headroom=10 ** 4)))
+    print('  scale-up tolerance, one pod per node | 0.5 | %.2f | %.3f | 9 | %d | %d' % (tol, v, nested(k, n0=9, tol=tol, per_node=1), nested(k, n0=9, tol=tol, per_node=1, headroom=10 ** 4)))
 
 
 def t88():
@@ -366,18 +366,12 @@ def t109():
 
 
 def _onset_at(part):
+    """The smallest list cost that storms when the list level holds `part` of 245 shares, by bisection."""
     total = 245
     cap = 100.0 * part / total
     def storms(c):
         return relist_limited(float(c), capacity=cap)[0][-1] > 0
-    lo, hi = 2, 130
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        if storms(mid):
-            hi = mid
-        else:
-            lo = mid
-    return part, cap, hi
+    return part, cap, storm_onset(storms, 2, 130)
 
 
 def t110():
@@ -404,30 +398,31 @@ def t111():
           'system the whole-system test passes while every pair fails. Rows "state": informers | list costs | '
           'order, the fewest heaviest informers whose summed list work passes capacity x (mean watch + '
           'history), median and 10th percentile of 200 draws, seed 9')
-    print('  signal | two autoscalers on one CPU metric | %d' % signal_order([[-1.0, -1.0], [-1.0, -1.0]]))
-    print('  signal | split pairing, Parallel collector (beta 1.28), live set following load, heap growing into its limit (xi 0.6) | %d' % signal_order(split_gain_matrix(1.28, 1.0, 1.0, 0.6)))
-    print('  signal | split pairing, beta theta 0.55 | %s' % signal_order([[-1.0, -0.55], [-1.0, -1.0]]))
+    print('  signal | two autoscalers on one CPU metric | %d' % signal_size([[-1.0, -1.0], [-1.0, -1.0]]))
+    theta, xi = heap_elasticities(0.5, 0.8, 0.0, 1.0)
+    print('  signal | split pairing, Parallel collector (beta 1.28), half the memory in a heap filled to elasticity 0.8 with a live set that ignores load, the rest following load | %d' % signal_size(split_gain_matrix(1.28, theta, 0.0, xi)))
+    print('  signal | split pairing, beta theta 0.55 | %s' % signal_size([[-1.0, -0.55], [-1.0, -1.0]]))
     for n in (3, 6):
-        print('  signal | %d symmetric loops at coupling -1/(n-1) | %d' % (n, signal_order(symmetric_gain(n, singular_coupling(n)))))
+        print('  signal | %d symmetric loops at coupling -1/(n-1) | %d' % (n, signal_size(symmetric_gain(n, singular_coupling(n)))))
     rng = random.Random(3)
     for n in (3, 4, 5):
         orders = []
         for _ in range(20000):
             g = [[1.0 if i == j else rng.uniform(-0.8, 0.8) for j in range(n)] for i in range(n)]
-            k = signal_order(g)
+            k = signal_size(g)
             if k is not None:
                 orders.append(k)
         print('  signal-random | %d | %d | %s' % (n, len(orders), ' | '.join('%d: %.4f' % (k, orders.count(k) / len(orders)) for k in range(2, n + 1))))
-    print('  assumption | surveyed defaults (T89) | %s' % assumption_order(default_start_graph(SURVEY_DEFAULTS)))
+    print('  assumption | surveyed defaults (T89) | %s' % assumption_size(default_start_graph(SURVEY_DEFAULTS)))
     for label, exponent in (('equal', None), ('Pareto 1.8', 1.8)):
         for c in (0.5, 1.0, 2.0):
             gs = []
             for sd in (0, 1, 2):
                 r2 = random.Random(sd)
                 w = [1.0] * 1000 if exponent is None else pareto_weights(1000, exponent, r2)
-                gs.append(assumption_order(gen_needs(c, w, r2)))
+                gs.append(assumption_size(gen_needs(c, w, r2)))
             print('  assumption-random | %s | %.1f | %s' % (label, c, ', '.join(str(x) for x in gs)))
-    print('  order | audited chain signer, digest pin, injector (names admission-signer, image-digest, sidecar-injector) | %d' % order_order(
+    print('  order | audited chain signer, digest pin, injector (names admission-signer, image-digest, sidecar-injector) | %d' % order_size(
         ['signer', 'digest', 'sidecar'], {'sidecar': ('sidecar', set()), 'pin': ('digest', {'sidecar'}), 'sign': ('signer', {'pin'})}))
     rng = random.Random(7)
     for nw in (3, 4, 5):
@@ -439,12 +434,12 @@ def t111():
                 facts['f%d' % f] = (rng.choice(writers), {'f%d' % g for g in range(f) if rng.random() < 0.35})
             for order in itertools.permutations(writers):
                 if fact_passes(order, facts) > 2:
-                    orders.append(order_order(list(order), facts))
+                    orders.append(order_size(list(order), facts))
         print('  order-random | %d | %d | %s' % (nw, len(orders), ' | '.join('%d: %.4f' % (k, orders.count(k) / len(orders)) for k in range(2, nw + 1))))
-    print('  state | 2000 | 100 seat-seconds each | %d' % state_order([100.0] * 2000, 100.0, 450.0, 300.0))
+    print('  state | 2000 | 100 seat-seconds each | %d' % state_size([100.0] * CLIENTS, SEATS, MEAN, RETENTION))
     rng = random.Random(9)
     for alpha in (3.0, 1.5, 1.2):
-        ks = sorted(state_order(pareto_costs(2000, alpha, 112.5, rng), 100.0, 450.0, 300.0) or 2001 for _ in range(200))
+        ks = sorted(state_size(pareto_costs(CLIENTS, alpha, 112.5, rng), SEATS, MEAN, RETENTION) or CLIENTS + 1 for _ in range(200))
         print('  state | 2000 | Pareto %.1f, mean 112.5 | median %d, 10th percentile %d' % (alpha, ks[100], ks[20]))
     row = [1.0, 2.0, 2.0, -2.0]
     g = [[row[(j - i) % 4] for j in range(4)] for i in range(4)]
@@ -482,8 +477,8 @@ def t112():
     for h in (0, 16, 48, 112):
         m = covered_rounds(h, 16, 30)
         print('  time | %d | %d | %.3f' % (h, m, time_ratio(30, m)))
-    for n, cost in ((2000, 100.0), (2000, 120.0), (750, 100.0), (601, 100.0)):
-        print('  state | %d | %.0f | %.3f' % (n, cost, state_ratio(n, cost, 100.0, 450.0, 300.0)))
+    for n, cost in ((CLIENTS, 100.0), (CLIENTS, 120.0), (750, 100.0), (601, 100.0)):
+        print('  state | %d | %.0f | %.3f' % (n, cost, state_ratio(n, cost, SEATS, MEAN, RETENTION)))
     print('  order | audited chain | 3 | %.2f' % order_ratio(3))
     print('  order | renamed into chain order, every webhook reinvoked | 1 | %.2f' % order_ratio(1))
     print('  assumption | surveyed defaults (T89) | %.3f' % assumption_ratio(default_start_graph(SURVEY_DEFAULTS)))
@@ -499,18 +494,18 @@ def t112():
             for i in needs:
                 for j in needs[i]:
                     k_in[j] += 1
-            mean = sum(len(v) for v in needs.values()) / 1000.0
-            prod = sum(k_in[i] * len(needs[i]) for i in needs) / 1000.0
+            mean = sum(len(v) for v in needs.values()) / 1000.0  # integer sum
+            prod = sum(k_in[i] * len(needs[i]) for i in needs) / 1000.0  # integer sum
             print('  assumption-random | %s | %.1f | %.3f | %.3f | %d' % (label, c, assumption_ratio(needs), prod / mean, len(stranded(needs))))
     print('  tenth | signal, target 0.5 | %.2f | %.2f' % (hpa_vpa.simulate(0.5, demand=100.0, replicas=10, days=40)[1],
                                                          hpa_vpa.simulate(0.5, demand=10.0, replicas=1, days=40)[1]))
     print('  tenth | time, no headroom | %d | %d' % (nested(30, n0=160), nested(30, n0=16)))
     print('  tenth | time, headroom 1 pod in 1 | %d | %d' % (nested(30, n0=160, headroom=160), nested(30, n0=16, headroom=16)))
     print('  tenth | time, headroom 16 slots at both | %d | %d' % (nested(30, n0=160, headroom=16), nested(30, n0=16, headroom=16)))
-    full = relist.simulate_limited(120.0, clients=2000, capacity=100.0, hours=4)[0]
-    kept = relist.simulate_limited(120.0, clients=200, capacity=100.0, hours=4)[0]
-    scaled = relist.simulate_limited(120.0, clients=200, capacity=10.0, hours=4)[0]
-    grown = relist.simulate_limited(12.0, clients=200, capacity=1.0, hours=4)[0]
+    full = relist.simulate_limited(120.0, clients=CLIENTS, capacity=SEATS, hours=4)[0]
+    kept = relist.simulate_limited(120.0, clients=CLIENTS // 10, capacity=SEATS, hours=4)[0]
+    scaled = relist.simulate_limited(120.0, clients=CLIENTS // 10, capacity=SEATS / 10, hours=4)[0]
+    grown = relist.simulate_limited(120.0 / 10, clients=CLIENTS // 10, capacity=SEATS / 100, hours=4)[0]
     print('  tenth | state, list cost 120, 2000 informers and 200, capacity kept | %s | %s' % (full[1:], kept[1:]))
     print('  tenth | state, list cost 120, 2000 informers and 200, capacity a tenth | %s | %s' % (full[1:], scaled[1:]))
     print('  tenth | state, lists that grow with the cluster (cost 12), 2000 informers and 200, capacity a hundredth | %s | %s' % (full[1:], grown[1:]))
@@ -563,7 +558,7 @@ def t115():
     lo, hi = 0.0, 1000.0
     for _ in range(100):
         mid = (lo + hi) / 2.0
-        lo, hi = (lo, mid) if state_ratio(2000, mid, 100.0, 450.0, 300.0) > 1.0 else (mid, hi)
+        lo, hi = (lo, mid) if state_ratio(CLIENTS, mid, SEATS, MEAN, RETENTION) > 1.0 else (mid, hi)
     print('  state | %.1f' % hi)
     sym = [[1.0, -0.5, -0.5], [-0.5, 1.0, -0.5], [-0.5, -0.5, 1.0]]
     mixed = [[1.0, -0.8, -0.8], [-0.8, 1.0, 0.0], [-0.8, 0.8, 1.0]]
@@ -617,3 +612,43 @@ def t117():
         print('  joint | %s%s | %s | %.2f | %d | %d | %.3f | %.3f | %d' % (
             rank, '' if allow else ', no load metric', b['fix'], b['target'], b['pods'], b['slots'], b['signal_ratio'],
             b['time_ratio'], b['surge_s']))
+
+
+def t131():
+    print('T131 what a check of pairs sees in clusters assembled from published defaults (Definition 19, Propositions '
+          '36 and 38). Input: data/chart_census.json, the graph of needs of T129 with its one self-loop set aside. A '
+          'chart is flagged by a pairwise check when it is stranded in the cluster made of it and one other member. '
+          'Rows "k": charts drawn at random | draws, seed 7 | clusters with a stranded chart | mean stranded charts '
+          'there | share of the stranded that no check of one or two charts flags | (n - 2) / n, the share when one cycle of '
+          'two injectors that every chart needs strands the whole cluster | the smallest interaction '
+          'that strands an unflagged chart (the size of Definition 19). Rows "top": the n most starred rendered charts | stranded | unflagged')
+    with open(datafile('chart_census.json'), encoding='utf-8') as f:
+        charts = [c for c in json.load(f)['charts'] if c['rendered']]
+    graph = {m: need - {m} for m, need in needs_graph(charts).items()}
+    keys = sorted(graph)
+    rng = random.Random(7)
+    for k in (40, 80, 160, 320):
+        draws, hits, lost_total, unflagged, orders = 20000, 0, 0, 0, set()
+        for _ in range(draws):
+            members = set(rng.sample(keys, k))
+            lost = cluster_stranded(graph, members)
+            if not lost:
+                continue
+            hits += 1
+            missed = lost - pairwise_flagged(graph, members)
+            lost_total += len(lost)
+            unflagged += len(missed)
+            for m in sorted(missed)[:1]:
+                makers = sorted(a for a in graph[m] if a in members)
+                for a, b in itertools.combinations(makers, 2):
+                    if m in cluster_stranded(graph, {m, a, b}):
+                        orders.add(3)
+                        break
+        print('  k | %d | %d | %d | %s | %s | %.3f | %s' % (k, draws, hits, '%.1f' % (lost_total / hits) if hits else 'n/a',
+                                                         '%.3f' % (unflagged / lost_total) if lost_total else 'n/a', (k - 2) / k,
+                                                         min(orders) if orders else 'n/a'))
+    order = [key(c) for c in charts]
+    for n in (300, 600, 841):
+        members = set(order[:n])
+        lost = cluster_stranded(graph, members)
+        print('  top | %d | %d | %d' % (n, len(lost), len(lost - pairwise_flagged(graph, members))))

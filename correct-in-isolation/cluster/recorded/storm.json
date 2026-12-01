@@ -1,0 +1,280 @@
+{
+ "kubernetes": "v1.37.3",
+ "objects": 6000,
+ "observe_seconds": 600,
+ "payload_bytes": 4000,
+ "runs": [
+  {
+   "informers": 50,
+   "last_minute_before": {
+    "410": 13,
+    "429": 21,
+    "list": 16
+   },
+   "median_list_seconds_after": 0.291,
+   "per_minute_after": {
+    "410": [
+     0,
+     9,
+     14,
+     0,
+     13,
+     0,
+     10,
+     0,
+     10,
+     0
+    ],
+    "429": [
+     11,
+     38,
+     14,
+     27,
+     13,
+     25,
+     10,
+     19,
+     10,
+     24
+    ],
+    "list": [
+     0,
+     9,
+     14,
+     0,
+     13,
+     0,
+     10,
+     0,
+     10,
+     0
+    ]
+   },
+   "refusals_before_each_410_after": {
+    "count": 56,
+    "median": 0,
+    "min": 0,
+    "share_at_least_4": 0.0
+   }
+  },
+  {
+   "informers": 100,
+   "last_minute_before": {
+    "410": 18,
+    "429": 104,
+    "list": 59
+   },
+   "median_list_seconds_after": 0.974,
+   "per_minute_after": {
+    "410": [
+     89,
+     0,
+     115,
+     29,
+     74,
+     46,
+     23,
+     100,
+     9,
+     77
+    ],
+    "429": [
+     133,
+     112,
+     75,
+     70,
+     74,
+     82,
+     125,
+     134,
+     124,
+     129
+    ],
+    "list": [
+     89,
+     0,
+     115,
+     29,
+     74,
+     46,
+     23,
+     100,
+     9,
+     77
+    ]
+   },
+   "refusals_before_each_410_after": {
+    "count": 616,
+    "median": 0,
+    "min": 0,
+    "share_at_least_4": 0.0
+   }
+  },
+  {
+   "informers": 150,
+   "last_minute_before": {
+    "410": 46,
+    "429": 81,
+    "list": 51
+   },
+   "median_list_seconds_after": 1.357,
+   "per_minute_after": {
+    "410": [
+     0,
+     4,
+     182,
+     33,
+     115,
+     46,
+     30,
+     145,
+     140,
+     110
+    ],
+    "429": [
+     15,
+     174,
+     120,
+     102,
+     115,
+     114,
+     161,
+     96,
+     215,
+     187
+    ],
+    "list": [
+     0,
+     4,
+     182,
+     33,
+     115,
+     46,
+     30,
+     145,
+     140,
+     110
+    ]
+   },
+   "refusals_before_each_410_after": {
+    "count": 805,
+    "median": 0,
+    "min": 0,
+    "share_at_least_4": 0.0
+   }
+  },
+  {
+   "informers": 200,
+   "last_minute_before": {
+    "410": 73,
+    "429": 145,
+    "list": 141
+   },
+   "median_list_seconds_after": 1.73,
+   "per_minute_after": {
+    "410": [
+     51,
+     13,
+     207,
+     30,
+     133,
+     69,
+     29,
+     216,
+     0,
+     200
+    ],
+    "429": [
+     166,
+     256,
+     138,
+     135,
+     133,
+     144,
+     230,
+     148,
+     346,
+     231
+    ],
+    "list": [
+     51,
+     13,
+     207,
+     30,
+     133,
+     69,
+     29,
+     216,
+     0,
+     200
+    ]
+   },
+   "refusals_before_each_410_after": {
+    "count": 948,
+    "median": 0,
+    "min": 0,
+    "share_at_least_4": 0.0
+   }
+  },
+  {
+   "informers": 300,
+   "last_minute_before": {
+    "410": 42,
+    "429": 336,
+    "list": 46
+   },
+   "median_list_seconds_after": 2.346,
+   "per_minute_after": {
+    "410": [
+     293,
+     190,
+     237,
+     208,
+     222,
+     216,
+     234,
+     207,
+     234,
+     209
+    ],
+    "429": [
+     412,
+     323,
+     375,
+     337,
+     368,
+     358,
+     355,
+     342,
+     360,
+     350
+    ],
+    "list": [
+     307,
+     190,
+     237,
+     208,
+     222,
+     216,
+     234,
+     207,
+     234,
+     209
+    ]
+   },
+   "refusals_before_each_410_after": {
+    "count": 2250,
+    "median": 0,
+    "min": 0,
+    "share_at_least_4": 0.0
+   }
+  }
+ ],
+ "server_flags": [
+  "--max-requests-inflight=4",
+  "--max-mutating-requests-inflight=2",
+  "--watch-cache-sizes=configmaps#0",
+  "--etcd-compaction-interval=15s"
+ ],
+ "warmup_seconds": 120
+}

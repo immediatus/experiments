@@ -10,17 +10,13 @@ import math
 import os
 import sys
 
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model'), os.path.dirname(os.path.abspath(__file__))]
 
 import unittest
 
 from formulas import cover_cost, nesting_multiplier, optimal_cover, pareto_mean_time, pareto_mle, pareto_rounds_tail, pareto_shortfall, ramp_shortfall
 from nested import simulate
-
-
-def grid(alpha, n=20000, kmin=2.0):
-    """n surge sizes at the quantiles of a Pareto law of exponent alpha above kmin, a deterministic sample."""
-    return [kmin * (1.0 - (i + 0.5) / n) ** (-1.0 / alpha) for i in range(n)]
+from support import pareto_grid
 
 
 class Ramp(unittest.TestCase):
@@ -50,7 +46,7 @@ class Tail(unittest.TestCase):
     def test_rounds_tail_is_geometric(self):
         self.assertEqual(pareto_rounds_tail(1, 1.5), 1.0)
         self.assertAlmostEqual(pareto_rounds_tail(3, 1.5), 2 ** (-3.0))
-        ks = grid(1.5)
+        ks = pareto_grid(1.5)
         share = sum(1 for k in ks if ramp_rounds(k) >= 3) / len(ks)
         self.assertAlmostEqual(share, 2 ** (-3.0), places=3)
 
@@ -65,7 +61,7 @@ class Tail(unittest.TestCase):
 
     def test_closed_form_against_quantile_grid(self):
         for alpha in (2.5, 3.0):
-            ks = grid(alpha)
+            ks = pareto_grid(alpha)
             for c in (0, 2):
                 mean = math.fsum(ramp_shortfall(k, 16, 90, 210, c=c) for k in ks) / len(ks)
                 self.assertLess(abs(mean / pareto_shortfall(alpha, 16, 90, 210, c=c) - 1), 0.02)
@@ -112,10 +108,10 @@ class Estimate(unittest.TestCase):
     """Mle recovers alpha; censoring biases up and the fix removes it."""
 
     def test_mle_recovers_alpha(self):
-        self.assertAlmostEqual(pareto_mle(grid(1.5), 2.0), 1.5, places=2)
+        self.assertAlmostEqual(pareto_mle(pareto_grid(1.5), 2.0), 1.5, places=2)
 
     def test_censoring_biases_up_and_the_fix_removes_it(self):
-        ks = grid(1.5)
+        ks = pareto_grid(1.5)
         naive = pareto_mle([min(k, 20.0) for k in ks], 2.0)
         fixed = pareto_mle([min(k, 20.0) for k in ks], 2.0, cap=20.0)
         self.assertGreater(naive, 1.54)

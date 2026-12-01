@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Measured surges sit near or above the line</title>
+<desc>Fitted tail exponent of surge sizes in the Azure Functions 2019 trace against the floor of the baseline, with a one-hour baseline and its 95 percent interval, and open dots for 30 and 240 minute baselines. all, 30 min, floor 1: 0.965 (0.812 to 1.110); all, 30 min, floor 10: 1.183 (1.095 to 1.311); all, 30 min, floor 100: 1.550 (1.226 to 2.086); all, 60 min, floor 1: 1.035 (0.966 to 1.105); all, 60 min, floor 10: 1.508 (1.381 to 1.615); all, 60 min, floor 100: 1.547 (1.290 to 1.890); all, 240 min, floor 1: 1.025 (0.978 to 1.085); all, 240 min, floor 10: 1.177 (1.060 to 1.295); all, 240 min, floor 100: 1.516 (1.348 to 1.718); http, 30 min, floor 1: 1.322 (1.178 to 1.471); http, 30 min, floor 10: 1.829 (1.676 to 2.025); http, 30 min, floor 100: 1.353 (1.055 to 1.811); http, 60 min, floor 1: 1.113 (0.977 to 1.309); http, 60 min, floor 10: 1.879 (1.672 to 2.102); http, 60 min, floor 100: 1.766 (1.249 to 2.362); http, 240 min, floor 1: 1.083 (0.939 to 1.308); http, 240 min, floor 10: 1.886 (1.695 to 2.110); http, 240 min, floor 100: 2.306 (2.098 to 2.612). A line marks 1, below which the mean shortfall is infinite, and another the Borg job-size exponent 0.69.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="320" class="f-bg"/>
+<path d="M48.00 267.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="271.85" text-anchor="end" class="f-sub">0.69</text>
+<path d="M48.00 227.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="231.85" text-anchor="end" class="f-sub">1</text>
+<path d="M48.00 164.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="167.85" text-anchor="end" class="f-sub">1.5</text>
+<path d="M48.00 100.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="103.85" text-anchor="end" class="f-sub">2</text>
+<path d="M48.00 37.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="41.85" text-anchor="end" class="f-sub">2.5</text>
+<text x="76.00" y="292.80" text-anchor="middle" class="f-sub">1</text>
+<text x="366.00" y="292.80" text-anchor="middle" class="f-sub">10</text>
+<text x="656.00" y="292.80" text-anchor="middle" class="f-sub">100</text>
+<path d="M48.00 278.50 H684.00" class="s-sub" fill="none"/>
+<text x="48.00" y="12.80" text-anchor="start" class="f-ink">local tail exponent of surge sizes</text>
+<text x="684.00" y="315.80" text-anchor="end" class="f-ink">floor of the baseline, invocations a minute</text>
+<path d="M48.00 227.50 H684.00" class="s-g" fill="none" stroke-width="1"/>
+<text x="366.00" y="241.80" text-anchor="middle" class="f-g">at or below 1: no finite mean shortfall</text>
+<path d="M48.00 267.50 H684.00" class="s-g" fill="none" stroke-width="1"/>
+<text x="680.00" y="260.80" text-anchor="end" class="f-g">Borg job sizes, 0.69</text>
+<path d="M76.09 187.96 L366.00 87.25 L655.91 54.23 L655.91 195.58 L366.00 141.86 L76.09 230.12 Z" class="f-b" fill-opacity="0.15"/>
+<path d="M76.09 212.85 L366.00 115.57 L655.91 129.92" class="s-b" fill="none" stroke-width="2.5"/>
+<circle cx="76.09" cy="212.85" r="3" class="f-b"/>
+<circle cx="366.00" cy="115.57" r="3" class="f-b"/>
+<circle cx="655.91" cy="129.92" r="3" class="f-b"/>
+<circle cx="76.09" cy="186.31" r="3" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="366.00" cy="121.92" r="3" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="655.91" cy="182.37" r="3" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="76.09" cy="216.66" r="3" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="366.00" cy="114.68" r="3" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="655.91" cy="61.34" r="3" class="s-b" fill="none" stroke-width="1.8"/>
+<path d="M76.09 213.87 L366.00 149.09 L655.91 114.17 L655.91 190.37 L366.00 178.81 L76.09 231.52 Z" class="f-a" fill-opacity="0.15"/>
+<path d="M76.09 222.75 L366.00 162.68 L655.91 157.73" class="s-a" fill="none" stroke-width="2.5"/>
+<circle cx="76.09" cy="222.75" r="3" class="f-a"/>
+<circle cx="366.00" cy="162.68" r="3" class="f-a"/>
+<circle cx="655.91" cy="157.73" r="3" class="f-a"/>
+<circle cx="76.09" cy="231.65" r="3" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="366.00" cy="203.96" r="3" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="655.91" cy="157.35" r="3" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="76.09" cy="224.03" r="3" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="366.00" cy="204.72" r="3" class="s-a" fill="none" stroke-width="1.8"/>
+<circle cx="655.91" cy="161.67" r="3" class="s-a" fill="none" stroke-width="1.8"/>
+<text x="656.00" y="46.80" text-anchor="end" class="f-b" font-weight="bold">HTTP-triggered applications</text>
+<text x="656.00" y="203.80" text-anchor="end" class="f-a" font-weight="bold">every trigger</text>
+</svg>

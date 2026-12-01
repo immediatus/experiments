@@ -60,7 +60,14 @@ WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'sev
 
 
 def _pct(v):
+    """A share as a whole percentage."""
     return '%d%%' % round(v * 100)
+
+
+def _share(v):
+    """A probability as a percentage to one decimal, or to two when one decimal would round a value below 1 up to 100%."""
+    text = '%.1f%%' % (100 * v)
+    return '%.2f%%' % (100 * v) if text == '100.0%' and v < 1 else text
 
 
 # ---------- Part 1 ----------
@@ -101,6 +108,36 @@ def fig_rest_band():
     FIGS.append(Figure('rest-band', s, aria, cap))
 
 
+def fig_measured_q():
+    """Part 1, from T122: where measured workloads sit against the rest band."""
+    rows = [cells(r) for r in section('T122') if cells(r)[0] == 'target']
+    pts = [(_n(c[1]), _n(c[3]), _n(c[4]), _n(c[5]), _n(c[6])) for c in rows]
+    s = base('chart-measured-q', 320, ml=(40, 48), mr=(14, 16))
+    s['X'] = dict(lo=0.47, hi=0.93, ticks=[[t, _pct(t)] for t, *_ in pts], title="pod autoscaler's CPU target", ntitle='target')
+    s['Y'] = dict(lo=0, hi=1.0, ticks=[[v, _pct(v)] for v in (0, 0.25, 0.5, 0.75, 1.0)], title='share of measured machines', ntitle='share')
+    e = s['els']
+    e.append(dict(t='line', pts=[[t, b] for t, r, b, a, r95 in pts], c='a', w=2.5, mk=3))
+    e.append(dict(t='line', pts=[[t, a] for t, r, b, a, r95 in pts], c='g', w=2, mk=3))
+    e.append(dict(t='line', pts=[[t, r] for t, r, b, a, r95 in pts], c='b', w=2.5, mk=3))
+    e.append(dict(t='line', pts=[[t, r95] for t, r, b, a, r95 in pts], c='b', w=1.5, dash=True))
+    t0, r0, b0, a0, q0 = pts[0]
+    tz, rz, bz, az, qz = pts[-1]
+    e.append(dict(t='txt', x=t0, y=b0, s='below the band: replicas climb', n='climb', al='left', bl='bottom', dx=6, dy=-4, c='a', b=True))
+    e.append(dict(t='txt', x=tz, y=az, s='above the band: drift down', n='drift down', al='right', bl='bottom', dx=-6, dy=-4, c='g'))
+    mid = max(pts, key=lambda p: p[1])
+    e.append(dict(t='txt', x=mid[0], y=mid[1], s='both loops rest', n='rest', al='center', bl='bottom', dy=-8, c='b', b=True))
+    e.append(dict(t='txt', x=0.7, y=0.97, s='dashed: rest, q from the 95th percentile', n='dashed: 95th pct', al='center', bl='middle', c='b'))
+    aria = ('Share of 214,444 measured Azure virtual machines for which a horizontal CPU target rests with the vertical autoscaler on one '
+            'metric, sits below the band so replicas climb, or sits above it so the pair drifts down, at targets of 50 to 90 percent. %s.'
+            % '; '.join('%s: rest %.1f%%, climb %.1f%%, down %.1f%%, rest with the 95th percentile %.1f%%' % (_pct(t), 100 * r, 100 * b, 100 * a, 100 * q)
+                        for t, r, b, a, q in pts))
+    cap = ('Common targets miss most measured workloads. For each CPU target, the share of measured machines whose usage ratio lets both '
+           'autoscalers rest (blue), puts the target below the band so replicas climb (red), or above it so the pair drifts down (gray). '
+           'At 50%%, %.1f%% rest and %.1f%% climb. The dashed line reads each machine\'s ratio from its 95th percentile, a stand-in for '
+           'the larger per-minute ratio a pod shows.' % (100 * r0, 100 * b0))
+    FIGS.append(Figure('measured-q', s, aria, cap))
+
+
 def fig_drift():
     """Part 1, from T3: The drift every dashboard approves."""
     pts = []
@@ -125,12 +162,13 @@ def fig_drift():
     def at(day):
         return next(n for d, n, _ in pts if d >= day)
     aria = ('Specimen drift over %d days at a 50 percent target with the vertical autoscaler on the same CPU metric, steady demand. '
-            'On one scale of times the starting value, replicas rise in steps: %s, and stop at %s. Requested cores stay between %.1f and %.1f throughout.'
+            'On a logarithmic scale of multiples of the starting count, replicas rise in steps: %s, and stop at %s. Requested cores stay between %.1f and %.1f throughout.'
             % (dz, ', '.join('day %d %s' % (day, format(int(at(day)), ',')) for day in (0, 5, 10, 15, 20, 25, 30)),
                format(int(nz), ','), lo_r, hi_r))
     cap = ('The drift every dashboard approves. With steady demand and both autoscalers on one CPU metric at their defaults, '
-           'replicas climb a staircase from %d to %s, one step about every three and a third days, while the CPU requested in '
-           'total stays between %.1f and %.1f cores. A capacity dashboard draws the flat line.'
+           'replicas climb a staircase from %d to %s, quickly in the first day and then one step about every three '
+           'and a third days, while the CPU requested in total stays between %.1f and %.1f cores. A capacity '
+           'dashboard draws the flat line.'
            % (n0, format(int(nz), ','), lo_r, hi_r))
     FIGS.append(Figure('drift', s, aria, cap))
 
@@ -220,7 +258,7 @@ def fig_settings():
             % (base_factor, '; '.join('%s: step %.1f h, bracket %.1f to %.1f, simulated %.1f' % (n, st, lo, hi, sm)
                                       for n, st, f, lo, sm, hi in rows)))
     cap = ('Tuning the vertical autoscaler changes how fast the drift runs, not whether it runs. Another percentile or half-life '
-           'moves a setting along the band; the margin changes the slope: zero doubles the replicas at every step, 0.3 multiplies '
+           'moves a setting along the bracket; the margin changes the slope: zero doubles the replicas at every step, 0.3 multiplies '
            'them by 1.54. Bars are the closed form, dots the simulation.')
     FIGS.append(Figure('settings', s, aria, cap))
 
@@ -246,6 +284,8 @@ def fig_tail_regimes():
     s = base('chart-tail-regimes', 320, ml=(40, 48), mr=(14, 16))
     e = s['els']
     e.append(dict(t='hband', y0=round(lo, 4), y1=round(hi, 4), c='c', al=0.18))
+    e.append(dict(t='rect', x0=1.2, x1=2.6, y0=0.9, y1=2.55, c='g', al=0.1))   # the idealized limit of T113
+    e.append(dict(t='txt', x=1.9, y=1.0, s='shaded: many pods, nothing clipped', n='idealized', al='center', bl='middle', c='g'))
     for x in edges:
         e.append(dict(t='vline', x=x, c='g'))
     z = 1.2816   # the standard normal quantile of the 90th percentile, as T90 states it
@@ -268,7 +308,8 @@ def fig_tail_regimes():
             % ('; '.join('%s: %.3f' % (_g(x), y) for x, y in curve), lo, hi, ', '.join('%.2f' % x for x in edges)))
     cap = ('A heavier usage tail can reverse the drift. Inside the green band a 50%% target rests; below it the pair drifts up, '
            'above it down. As the tail grows the curve rises through the band, peaks at %.2f and falls back, so one setting drifts '
-           'up, rests, drifts down, rests and drifts up again. Past a shape of 1.2 this needs pods without a CPU limit.'
+           'up, rests, drifts down, rests and drifts up again. Past a shape of 1.2, shaded, the branches hold only in an idealized '
+           'limit: enough pods that their average is steady, and samples that no CPU limit or node core count clips.'
            % max(y for _, y in curve))
     FIGS.append(Figure('tail-regimes', s, aria, cap))
 
@@ -302,7 +343,7 @@ def fig_nested():
                 ', '.join('%dx %d s' % (a, b) for a, b in zip(k, ample))))
     cap = ('Every round waits for nodes. Time until capacity meets a surge, against the surge\'s size, with 90-second pods and 210-second nodes and no free slots. '
            'With ample nodes each round costs a pod\'s dead time. A node loop that saw the final need would add one node wait. '
-           'The node loop as documented sees only the pods already pending, so every round waits for nodes, and the gap grows with every round.')
+           'The node loop as documented sees only the pods already pending, so every round waits for nodes, and the delay grows with every round.')
     FIGS.append(Figure('nested', s, aria, cap))
 
 
@@ -403,15 +444,17 @@ def fig_second_surge():
     e.append(dict(t='vline', x=300, c='g', dash=True))
     e.append(dict(t='vline', x=900, c='g', dash=True))
     e.append(dict(t='txt', x=300, y=1400, s='pods removed', n='pods go', al='left', bl='top', dx=4, dy=4, c='g'))
-    e.append(dict(t='txt', x=300, y=1400, s='pods still up: 0 s', n='pods up: 0 s', al='right', bl='top', dx=-4, dy=4, c='a'))
+    e.append(dict(t='txt', x=300, y=1400, s='pods still up: 0 s', n='up: 0 s', al='right', bl='top', dx=-4, dy=4, c='a'))
     e.append(dict(t='txt', x=900, y=1400, s='nodes deleted', n='nodes go', al='left', bl='top', dx=4, dy=4, c='g'))
-    step = []
-    for i, (x, y) in enumerate(zip(gap, closed)):
-        if i:
-            step.append([x, closed[i - 1]])
-        step.append([x, y])
-    step.append([1250, closed[-1]])
-    e.append(dict(t='line', pts=step, c='a', w=2))
+    # the closed form is a step function of the gap: each level is drawn on its own, with no line across a jump
+    ends = gap[1:] + [1250]
+    i = 0
+    while i < len(gap):
+        j = i
+        while j + 1 < len(gap) and closed[j + 1] == closed[i]:
+            j += 1
+        e.append(dict(t='line', pts=[[gap[i], closed[i]], [ends[j], closed[i]]], c='a', w=2))
+        i = j + 1
     e.append(dict(t='line', pts=[[a, b] for a, b in zip(gap, held)] + [[1250, held[-1]]], c='g', w=1.5, dash=True, ax='R'))
     for x, a, b in zip(gap, inst, bulk):
         e.append(dict(t='pt', x=x, y=a, r=3.5, c='a'))
@@ -425,7 +468,7 @@ def fig_second_surge():
             'Node-hours held in the gap: %s.' % (
                 ', '.join('%d s: %d s' % (a, b) for a, b in zip(gap, closed)), ', '.join('%d s: %d s' % (a, b) for a, b in zip(gap, inst)),
                 ', '.join('%d s: %d s' % (a, b) for a, b in zip(gap, bulk)), ', '.join('%d s: %.1f' % (a, b) for a, b in zip(gap, held))))
-    cap = ('Leftover capacity helps only while it lasts. Time until capacity meets a second 30x surge (red, left axis) and the node-hours held in the gap (gray dashed, right axis). '
+    cap = ('Leftover capacity helps only while it lasts. Time until capacity meets a second 30x surge (red, left axis: the closed form as steps, the simulation with instant deletion as points) and the node-hours held in the gap (gray dashed, right axis). '
            'While the first surge\'s pods are still up, the second costs nothing. After that, each round the leftover nodes no longer '
            'cover adds a 210-second node wait, while the node-hours keep rising. Open blue points: the documented bulk deletion, which '
            'only shifts the steps.')
@@ -614,6 +657,44 @@ def fig_surge_tail():
     FIGS.append(Figure('surge-tail', s, aria, cap))
 
 
+def fig_measured_tail():
+    """Part 2, from T124: measured surge exponents against the line Proposition 17 draws."""
+    grid = [cells(r) for r in section('T124') if cells(r)[0] == 'grid']
+    s = base('chart-measured-tail', 320, ml=(40, 48), mr=(14, 16))
+    s['X'] = dict(lo=0.8, hi=125, log=True, ticks=[[1, '1'], [10, '10'], [100, '100']],
+                  title='floor of the baseline, invocations a minute', ntitle='floor per minute')
+    s['Y'] = dict(lo=0.6, hi=2.6, ticks=[[v, _g(v)] for v in (0.69, 1.0, 1.5, 2.0, 2.5)], title='local tail exponent of surge sizes', ntitle='local exponent')
+    e = s['els']
+    e.append(dict(t='hline', y=1.0, c='g', w=1))
+    e.append(dict(t='txt', x=10, y=1.0, s='at or below 1: no finite mean shortfall', n='no finite mean below 1', al='center', bl='top', dy=6, c='g'))
+    e.append(dict(t='hline', y=0.69, c='g', w=1))
+    e.append(dict(t='txt', x=125, y=0.69, s='Borg job sizes, 0.69', n='Borg, 0.69', al='right', bl='bottom', dx=-4, dy=-4, c='g'))
+    for trig, col in (('http', 'b'), ('all', 'a')):
+        rows = [c for c in grid if c[1] == trig and c[2] == '60']
+        band = [[_n(c[3]), _n(c[8].split(' to ')[0]), _n(c[8].split(' to ')[1])] for c in rows]
+        e.append(dict(t='band', pts=band, c=col, al=0.15))
+        e.append(dict(t='line', pts=[[_n(c[3]), _n(c[7])] for c in rows], c=col, w=2.5, mk=3))
+        for c in grid:
+            if c[1] == trig and c[2] != '60':
+                e.append(dict(t='pt', x=_n(c[3]), y=_n(c[7]), r=3, c=col, open=True))
+    e.append(dict(t='txt', x=100, y=2.4, s='HTTP-triggered applications', n='HTTP', al='right', bl='bottom', c='b', b=True))
+    e.append(dict(t='txt', x=100, y=1.25, s='every trigger', n='all', al='right', bl='top', c='a', b=True))
+    aria = ('Fitted tail exponent of surge sizes in the Azure Functions 2019 trace against the floor of the baseline, with a one-hour baseline '
+            'and its 95 percent interval, and open dots for 30 and 240 minute baselines. %s. A line marks 1, below which the mean shortfall '
+            'is infinite, and another the Borg job-size exponent 0.69.'
+            % '; '.join('%s, %s min, floor %s: %s (%s)' % (c[1], c[2], c[3], c[7], c[8]) for c in grid))
+    rows = {(c[1], c[3]): c for c in grid if c[2] == '60'}
+    low = min(grid, key=lambda c: _n(c[7]))
+    cap = ('Measured surges sit near or above the line. The local tail exponent of surge sizes in Azure\'s 2019 serverless trace, with a '
+           'one-hour baseline and its 95%% interval (bands), and with 30- and 240-minute baselines (open dots). The estimates for HTTP-triggered '
+           'applications sit above 1 at every floor and well above it at a floor of ten a minute, %s; with every trigger and a floor of one a minute the '
+           'exponent reaches %s, and '
+           'its lowest, %s with a %s-minute baseline, has an interval of %s that contains 1. A power law is rejected at every cutoff and '
+           'the far tail bends lighter. The Borg trace\'s job sizes, 0.69, are heavier than any measured surge.'
+           % (rows[('http', '10')][7], rows[('all', '1')][7], low[7], low[2], low[8]))
+    FIGS.append(Figure('measured-tail', s, aria, cap))
+
+
 def fig_cover_frontier():
     """Part 2, from T95: Heavier tails call for more headroom."""
     data = {}
@@ -694,12 +775,12 @@ def fig_storm():
     ideal = [number(r[4]) for r in rows]
     limited = [number(r[6]) for r in rows]
     s = base('chart-storm', 330, ml=(46, 54), mr=(14, 16))
-    s['X'] = dict(lo=25, hi=210, log=True, ticks=[[v, '%d' % v] for v in (30, 50, 90, 114, 200)], title='LIST cost, seat-seconds, log scale', ntitle='LIST cost (log)')
-    s['Y'] = dict(lo=0, hi=4500, ticks=[[v, '%d' % v] for v in (0, 1000, 2000, 3000, 4000)], title='LISTs in hour 8 after the trigger', ntitle='LISTs, hour 8')
+    s['X'] = dict(lo=25, hi=210, log=True, ticks=[[v, '%d' % v] for v in (30, 50, 90, 114, 200)], title='List cost, seat-seconds, log scale', ntitle='List cost (log)')
+    s['Y'] = dict(lo=0, hi=4500, ticks=[[v, '%d' % v] for v in (0, 1000, 2000, 3000, 4000)], title='Lists in hour 8 after the trigger', ntitle='Lists, hour 8')
     e = s['els']
     # a wide gray band under the storms: they run exactly at all capacity, so the band shows as a halo around them
     e.append(dict(t='band', pts=[[c, 3600 * 100.0 / c - 90, 3600 * 100.0 / c + 90] for c in (90, 100, 110, 120, 135, 150, 175, 200)], c='g', al=0.28))
-    e.append(dict(t='txt', x=200, y=1800, s='gray band: all capacity on LISTs', n='all capacity', al='right', bl='top', dx=-4, dy=12, c='g'))
+    e.append(dict(t='txt', x=200, y=1800, s='gray band: all capacity on lists', n='all capacity', al='right', bl='top', dx=-4, dy=12, c='g'))
     e.append(dict(t='vline', x=37.5, c='g', dash=True))
     e.append(dict(t='txt', x=37.5, y=4500, s='necessary: 37.5', n='37.5', al='left', bl='top', dx=4, dy=4, c='g'))
     # each series is calm up to its onset and storms after it; nothing was measured in between, so no line crosses the jump
@@ -711,11 +792,11 @@ def fig_storm():
     on_i = min(c for c, v in zip(cost, ideal) if v > 0)
     on_l = min(c for c, v in zip(cost, limited) if v > 0)
     e.append(dict(t='txt', x=on_i, y=[v for c, v in zip(cost, ideal) if c == on_i][0], s='idealized: %d' % on_i, n='%d' % on_i, al='right', bl='bottom', dx=-6, dy=-4, c='a', b=True))
-    e.append(dict(t='txt', x=on_l, y=0, s='documented: %d' % on_l, n='%d' % on_l, al='left', bl='bottom', dx=4, dy=-6, c='b', b=True))
-    aria = ('LISTs completed in the eighth hour after a trigger forcing all 2000 informers to LIST, against LIST cost. Idealized queue: %s. With the wait limit and the Reflector backoff: %s. '
+    e.append(dict(t='txt', x=on_l, y=0, s='server: %d' % on_l, n='%d' % on_l, al='left', bl='bottom', dx=4, dy=-6, c='b', b=True))
+    aria = ('Lists completed in the eighth hour after a trigger forcing all 2000 informers to list, against list cost. Idealized queue: %s. With the wait limit and the Reflector backoff: %s. '
             'A saturated storm is impossible below a cost of 37.5.' % (', '.join('%d: %d' % (a, b) for a, b in zip(cost, ideal)), ', '.join('%d: %d' % (a, b) for a, b in zip(cost, limited))))
-    cap = ('Past a threshold cost, the storm keeps itself going. LISTs still running eight hours after a trigger, against the cost of one LIST. A storm that holds spends all capacity on '
-           'LISTs, the gray band both storms sit on. The idealized queue storms from a cost of 90, the real server, with its wait limit and the client\'s '
+    cap = ('Past a threshold cost, the storm keeps itself going. Lists completed in the eighth hour after a trigger, against the cost of one list. A storm that holds spends all capacity on '
+           'lists, the gray band both storms sit on. The idealized queue storms from a cost of 90, the real server, with its wait limit and the client\'s '
            'backoff, from 114, and each line breaks where the count jumps. Below 37.5 no order of service can sustain a storm.')
     FIGS.append(Figure('storm', s, aria, cap))
 
@@ -727,7 +808,7 @@ def fig_second_wave():
     one = [math.fsum(number(x) for x in r[3].split()) / 3 for r in rows]
     fair = [math.fsum(number(x) for x in r[4].split()) / 3 for r in rows]
     s = base('chart-second-wave', 300, ml=(40, 48), mr=(14, 16))
-    s['X'] = dict(lo=29.5, hi=40.5, ticks=[[v, '%d' % v] for v in range(30, 41, 2)], title='LIST cost, seat-seconds', ntitle='LIST cost')
+    s['X'] = dict(lo=29.5, hi=40.5, ticks=[[v, '%d' % v] for v in range(30, 41, 2)], title='List cost, seat-seconds', ntitle='List cost')
     s['Y'] = dict(lo=0, hi=22, ticks=[[v, '%d' % v] for v in (0, 5, 10, 15, 20)], title='re-watches answered 410, mean of three runs', ntitle='410s (mean)')
     e = s['els']
     e.append(dict(t='vline', x=30.0, c='a', dash=True))
@@ -736,9 +817,9 @@ def fig_second_wave():
     e.append(dict(t='line', pts=[[a, b] for a, b in zip(cost, fair)], c='c', w=2, mk=3, dash=True))
     e.append(dict(t='txt', x=31, y=10, s='one queue, wait limit', n='one queue', al='left', bl='bottom', c='b', b=True))
     e.append(dict(t='txt', x=31, y=8.5, s='fair queuing (dashed)', n='fair (dashed)', al='left', bl='bottom', c='c'))
-    aria = ('Re-watches answered 410 in the three hours after a trigger, mean of three runs, against LIST cost. One queue with the wait limit: %s. Fair queuing: %s. '
+    aria = ('Re-watches answered 410 in the three hours after a trigger, mean of three runs, against list cost. One queue with the wait limit: %s. Fair queuing: %s. '
             'The idealized queue starts a second wave exactly above 30.' % (', '.join('%d: %.1f' % (a, b) for a, b in zip(cost, one)), ', '.join('%d: %.1f' % (a, b) for a, b in zip(cost, fair))))
-    cap = ('Where the second wave starts. The idealized queue answers its first re-watch with 410 exactly above a LIST cost of 30, where the forced '
+    cap = ('Where the second wave starts. The idealized queue answers its first re-watch with 410 exactly above a list cost of 30, where the forced '
            'backlog outlasts the shortest watch plus the history. With the wait limit and the client\'s backoff the first 410s appear at 31 to 33 '
            'and grow from there, with fair queuing and with one queue alike.')
     FIGS.append(Figure('second-wave', s, aria, cap))
@@ -789,7 +870,8 @@ def fig_tail_share():
     first = share[1.2][0]
     cap = ('A heavy tail scatters clusters across the boundary. Share of clusters that storm after a full trigger, against their number of informers, with list costs drawn from a Pareto '
            'law. With a light tail the share is a step at the boundary. With a heavy one a cluster\'s few largest collections decide: '
-           'at an exponent of 1.2, %.1f%% of half-size clusters storm, and nearly half of those a quarter larger do not.'
+           'at an exponent of 1.2, %.1f%% of half-size clusters storm, and nearly half of those a quarter larger do not. The share counts backlog, '
+           'as one request served at a time does; on the server\'s ten-seat lists the boundary holds at the same backlog only down to an exponent of 2.'
            % (100 * first[1]))
     FIGS.append(Figure('tail-share', s, aria, cap))
 
@@ -877,7 +959,17 @@ def fig_cold_start():
     e = s['els']
     e.append(dict(t='line', pts=[[a, min(2 * b, 1600)] for a, b in zip(dns, ideal) if 2 * b <= 1600], c='g', w=1, dash=True))
     e.append(dict(t='line', pts=[[a, b] for a, b in zip(dns, ideal)], c='b', w=2))
-    e.append(dict(t='line', pts=[[a, b] for a, b in zip(dns, real)], c='a', w=2))
+    # the documented backoffs give a step function: flat while the next retry is the same, a jump when it moves; each level
+    # is drawn on its own, a level seen at one sample as a point, with no line across a jump
+    segs, seg = [], [[dns[0], real[0]]]
+    for a, b, pb in zip(dns[1:], real[1:], real[:-1]):
+        if b != pb:
+            segs.append(seg)
+            seg = []
+        seg.append([a, b])
+    segs.append(seg)
+    for seg in segs:
+        e.append(dict(t='line', pts=seg, c='a', w=2) if len(seg) > 1 else dict(t='pt', x=seg[0][0], y=seg[0][1], r=2.5, c='a'))
     e.append(dict(t='txt', x=560, y=1450, s='twice the instant-retry time (dashed)', n='2 x (dashed)', al='right', bl='bottom', c='g'))
     e.append(dict(t='txt', x=900, y=900, s='instant retries', n='instant', al='left', bl='top', dx=4, dy=6, c='b', b=True))
     e.append(dict(t='txt', x=700, y=1500, s='documented backoffs', n='backoffs', al='left', bl='bottom', dx=6, c='a', b=True))
@@ -885,7 +977,7 @@ def fig_cold_start():
     aria = ('Seconds until the application is ready after a full restart, against seconds until DNS is ready, every 15 s from 30 to 1200. '
             'Instant retries and documented backoffs at selected points: ' + ', '.join('%d s: %.0f and %.0f' % (dns[i], ideal[i], real[i]) for i in pick) + '.')
     cap = ('The way back through two backoffs. With instant retries the application follows DNS by a fixed 100 seconds. With the kubelet\'s '
-           'restart backoff and the workqueue\'s retry backoff it climbs in steps, past twice that time and nearly three times at worst, and its ratio to it falls back only where '
+           'restart backoff and the workqueue\'s retry backoff it climbs in steps, past twice that time and about three times at worst, and its ratio to it falls back only where '
            'the caps of 300 and 1000 seconds bind.')
     FIGS.append(Figure('cold-start', s, aria, cap))
 
@@ -964,6 +1056,7 @@ def fig_relaxation_limits():
     """Part 4, from T101: A few unseen edges undo the plan."""
     rows_ = {}
     total = {}
+    closed = []
     for r in section('T101'):
         c = cells(r)
         if c[0] in ('hidden', 'hard') and c[2] == '2.0':
@@ -971,6 +1064,9 @@ def fig_relaxation_limits():
             rows_.setdefault((c[0], c[1]), []).append(('0' if share == 0 else c[3], 0 if share == 0 else share, int(c[4])))
         if c[0] == 'relax' and c[2] == '2.0':
             total[c[1]] = int(c[3])
+        if c[0] == 'closed':
+            closed.append((int(c[4]), int(c[5])))
+    assert closed, 'T101 prints no closed-loop rows'
     s = base('chart-relaxation-limits', 320, ml=(40, 48), mr=(14, 16))
     e = s['els']
     for kind, w, col, dash in (('hidden', 'equal', 'b', False), ('hidden', 'Pareto 1.8', 'a', False),
@@ -1002,8 +1098,10 @@ def fig_relaxation_limits():
                ', '.join('%s: %d' % (t, n) for t, _, n in rows_[('hard', 'equal')]),
                ', '.join('%d' % n for _, _, n in rows_[('hard', 'Pareto 1.8')])))
     cap = ('A few unseen edges undo the plan. Components still stranded after the recovery controller acts, at two needs per component, on one drawn graph for each kind of degree. Solid lines: edges missing from '
-           'the graph it plans on, where 5% missing leaves most of the stranded set in place. Dashed lines: edges nobody can relax, '
-           'which leave a floor, zero until half the edges with independent degrees, rising from a tenth with hubs.')
+           'the graph it plans on, where 5%% missing leaves most of the stranded set in place. Dashed lines: edges nobody can relax, '
+           'which leave a floor, zero until half the edges with independent degrees, rising from a tenth with hubs. A controller that '
+           'restarts and reads the refusals learns the missing edges: in every case shown it leaves %s stranded after %s restarts.'
+           % ('none' if all(n == 0 for n, _ in closed) else 'some', ' or '.join(sorted({str(k) for _, k in closed}))))
     FIGS.append(Figure('relaxation-limits', s, aria, cap))
 
 
@@ -1023,11 +1121,11 @@ def fig_chain_share():
     e.append(dict(t='line', pts=[[a, b] for a, b in zip(n, one)], c='a', w=2, mk=3))
     e.append(dict(t='txt', x=4.1, y=0.62, s='value links, opted in, two passes', n='opted in, 2 passes', al='left', bl='bottom', c='b', b=True))
     e.append(dict(t='txt', x=3.6, y=0.025, s='run once, or match links: 1/n!', n='run once, or match links', al='right', bl='top', c='a', b=True))
-    aria = ('Share of orders of an enabling chain of n webhooks that reach the common fixed point. Value links, opted in, two passes: ' +
+    aria = ('Share of orders of an enabling chain of n_c webhooks that reach the common fixed point. Value links, opted in, two passes: ' +
             ', '.join('%d: %.4f' % (a, b) for a, b in zip(n, two)) + '. Value links whose members run once, and match links at any number of passes: ' +
             ', '.join('%d: %.4f' % (a, b) for a, b in zip(n, one)) + '.')
     cap = ('What the second pass buys and what a match link takes away. With every webhook opted in, two passes keep a chain of value links '
-           'converging in a share of orders that falls slowly at first. When they run once, only the order with every enabler first converges, one in n!. '
+           'converging in a share of orders that falls slowly at first. When they run once, only the order with every enabler first converges, one in n_c!. '
            'A chain of match links falls to that same curve at any number of passes, because a webhook skipped in the first pass is never called.')
     FIGS.append(Figure('chain-share', s, aria, cap))
 
@@ -1110,7 +1208,7 @@ def fig_pairwise_misses():
     signal = [(number(r[1]), number(r[5])) for r in rows if r[0] == 'signal' and abs(number(r[2]) - 0.8) < 1e-9]
     s = base('chart-pairwise-misses', 300, ml=(40, 48), mr=(14, 16))
     s['X'] = dict(lo=2.7, hi=6.3, ticks=[[v, '%d' % v] for v in range(3, 7)], title='mechanisms in the set', ntitle='mechanisms')
-    s['Y'] = dict(lo=0, hi=1.12, ticks=[[0, '0%'], [0.25, '25%'], [0.5, '50%'], [0.75, '75%'], [1.0, '100%']], title='share of failing systems that every pair passes', ntitle='every pair passes')
+    s['Y'] = dict(lo=0, hi=1.12, ticks=[[0, '0%'], [0.25, '25%'], [0.5, '50%'], [0.75, '75%'], [1.0, '100%']], title='share of failing systems whose every pair looks safe', ntitle='pairs look safe')
     e = s['els']
     e.append(dict(t='line', pts=[[a, b] for a, b in order], c='a', w=2, mk=3))
     e.append(dict(t='line', pts=[[a, b] for a, b in signal], c='b', w=2, mk=3))
@@ -1123,64 +1221,71 @@ def fig_pairwise_misses():
             ', '.join('%d: %.4f' % (a, b) for a, b in signal) + '. Assumption, start-time graphs at probability 0.2 with no self-matching: ' +
             ', '.join('%d: %.4f' % (a, b) for a, b in assume) + '.')
     cap = ('How often a failure is one no pair shows, in random systems. Failing webhook orders almost always pass every pairwise check, '
-           'because a chain of depth two needs three webhooks. Reversed loops never show a reversal in any pair, and most read close to independent. '
+           'because a chain of depth two needs three webhooks. Reversed loops never show a reversal in any pair, so for the signal every pair passes in all of them; the line shows the stricter share in which every pair also reads below a relative gain of 2. '
            'Start-time cycles are the most forgiving: most contain two components that need each other, which a pairwise check finds.')
     FIGS.append(Figure('pairwise-misses', s, aria, cap))
 
 
 def fig_seam_ratios():
-    """Part 6, from T112: Where each seam binds."""
+    """Part 6, from T112: where each seam binds. One row per seam, read left to right along its own ratio; the
+    rows share only the line at one, not a scale. A dashed connector joins each specimen's setting to its fix."""
     rows_ = [cells(r) for r in section('T112')]
 
     def pick(kind):
         return [r for r in rows_ if r[0] == kind]
-    s = base('chart-seam-ratios', 320, ml=(34, 44), mr=(14, 16))
-    s['X'] = dict(lo=0.5, hi=5.6, ticks=[[1, 'signal'], [2, 'time scale'], [3, 'state'], [4, 'order'], [5, 'assumption']],
-                  title='seam', ntitle='seam')
-    s['Y'] = dict(lo=0, hi=4.3, ticks=[[v, '%d' % v] for v in range(5)], title='seam ratio', ntitle='ratio')
-    e = s['els']
-    e.append(dict(t='hline', y=1.0, c='g', w=1, dash=True))
-    e.append(dict(t='txt', x=5.45, y=1.0, s='binds above one', n='binds', al='right', bl='top', dy=7, c='g'))
-    signal = [(r[1], _n(r[2])) for r in pick('signal') if r[1] != '0.95']
-    time = [(int(r[1]), _n(r[3])) for r in pick('time')]
+    signal = {r[1]: _n(r[2]) for r in pick('signal')}
+    time = {int(r[1]): _n(r[3]) for r in pick('time')}
     state = {(int(r[1]), int(r[2])): _n(r[3]) for r in pick('state')}
-    state = [('list cost 120', state[(2000, 120)]), ('100', state[(2000, 100)]), ('750 informers', state[(750, 100)])]
     order = [_n(r[3]) for r in pick('order')]
     assume = [_n(r[2]) for r in pick('assumption')]
-    short = {'no slots': '0', '112 slots': '112', 'list cost 120': '120', '750 informers': '750 inf.', 'configured order': 'as named',
-             'surveyed defaults': 'defaults', 'Kyverno fails open': 'Kyverno open'}
-    points = ([(1, ('target ' if i == 0 else '') + _g(float(t)), v, v > 1) for i, (t, v) in enumerate(signal)]
-              + [(2, 'no slots' if k == 0 else ('%d slots' % k if i == len(time) - 1 else '%d' % k), v, v > 1) for i, (k, v) in enumerate(time)]
-              + [(3, lab, v, v > 1) for lab, v in state]
-              + [(4, 'configured order', order[0], order[0] > 1), (4, 'renamed', order[1], order[1] > 1)]
-              + [(5, 'surveyed defaults', assume[0], assume[0] >= 1), (5, 'Kyverno fails open', assume[1], assume[1] >= 1)])
-    # the targets 0.8 and 0.9 lie a few pixels apart: one label, to the left of both
-    close = [p for p in points if p[0] == 1 and p[1] in ('0.8', '0.9')]
-    for x, lab, v, binds in points:
-        e.append(dict(t='pt', x=x, y=v, r=4, c='a' if binds else 'c'))
-        if lab == '0.9':
-            continue
-        on_line = v in (0, 1)   # a label at the dashed line or the axis sits above its point
-        if lab == '0.8':
-            e.append(dict(t='txt', x=x, y=min(p[2] for p in close), s='0.8, 0.9', n='0.8, 0.9', al='left', bl='top', dx=7, dy=2, c='sub'))
-        elif x == 5:
-            e.append(dict(t='txt', x=x, y=v, s=lab, n=short.get(lab, lab), al='right', bl='bottom' if on_line else 'middle', dx=-7, dy=-3 if on_line else 0, c='sub'))
-        else:
-            e.append(dict(t='txt', x=x, y=v, s=lab, n=short.get(lab, lab.replace('target ', '')), al='left', bl='bottom' if on_line else 'middle',
-                          dx=7, dy=-3 if on_line else 0, c='sub'))
+    # row, setting label (wide, narrow), ratio, label above (1) or below (-1)
+    rows = [
+        (5, 'Shared signal: horizontal CPU target', 'Signal: CPU target', [
+            ('target 0.3', '0.3', signal['0.30'], 1), ('0.5', '0.5', signal['0.50'], 1), ('0.7', '0.7', signal['0.70'], 1, 'left'),
+            ('0.8', '0.8', signal['0.80'], -1), ('0.9', '0.9', signal['0.90'], 1, 'right')], (signal['0.50'], signal['0.80'])),
+        (4, 'Shared time scale: free slots for a thirtyfold surge', 'Time: free slots', [
+            ('no free slots', 'none', time[0], 1), ('16', '16', time[16], 1), ('48', '48', time[48], 1),
+            ('112 slots', '112', time[112], -1)], (time[0], time[112])),
+        (3, 'Shared state: informers and the cost of one list', 'State: informers, list cost', [
+            ('2,000 at cost 120', 'cost 120', state[(2000, 120)], 1), ('2,000 at 100', 'cost 100', state[(2000, 100)], -1),
+            ('750 at 100', '750 inf.', state[(750, 100)], -1)], (state[(2000, 100)], state[(750, 100)])),
+        (2, 'Shared order: the names of the webhook configurations', 'Order: webhook names', [
+            ('as named', 'as named', order[0], 1), ('renamed', 'renamed', order[1], 1)], (order[0], order[1])),
+        (1, 'Shared assumption: start-time cycles, binding at one', 'Assumption (binds at 1)', [
+            ('shipped defaults', 'defaults', assume[0], -1), ('Kyverno fails open', 'fails open', assume[1], 1)], (assume[0], assume[1])),
+    ]
+    s = base('chart-seam-ratios', 360, ml=(10, 12), mr=(14, 16))
+    s['X'] = dict(lo=0, hi=4.4, ticks=[[v, '%d' % v] for v in range(5)],
+                  title='seam ratio: what the composite asks over what the contracts give', ntitle='seam ratio')
+    s['Y'] = dict(lo=0.35, hi=5.95, ticks=[], title='', ntitle='')
+    e = s['els']
+    e.append(dict(t='rect', x0=1.0, x1=4.4, y0=0.35, y1=5.95, c='a', al=0.06))
+    e.append(dict(t='vline', x=1.0, c='g', dash=True))
+    e.append(dict(t='txt', x=0.97, y=5.95, s='rests', n='rests', al='right', bl='top', dy=4, c='c', b=True))
+    e.append(dict(t='txt', x=1.03, y=5.95, s='binds', n='binds', al='left', bl='top', dy=4, c='a', b=True))
+    for y, wide, narrow, pts, (start, fixed) in rows:
+        e.append(dict(t='txt', x=0, y=y + 0.42, s=wide, n=narrow, al='left', bl='bottom', c='ink', b=True))
+        e.append(dict(t='line', pts=[[start, y], [fixed, y]], c='g', w=1, dash=True))
+        for lab, nlab, v, side, *align in pts:
+            binds = v >= 1 if y == 1 else v > 1
+            e.append(dict(t='pt', x=v, y=y, r=5, c='a' if binds else 'c'))
+            al = align[0] if align else ('left' if v == 0 else 'center')
+            t = dict(t='txt', x=v, y=y, s=lab, n=nlab, al=al, bl='bottom' if side > 0 else 'top', dy=-8 if side > 0 else 8, c='sub')
+            if align:
+                t['dx'] = 2 if al == 'left' else -2
+            e.append(t)
     _axes_first(s)
 
     def val(v):
         return '0' if v == 0 else repr(v)
-    aria = ('Seam ratios of the specimens, binding above one. Signal: target %s. Time scale, thirtyfold surge from 16 pods: no slots %s, '
-            '%d slots %s, %s. State: list cost 120: %s, 100: %s, 750 informers at 100: %s. Order: configured order %s, renamed %s. '
-            'Assumption: surveyed defaults %s, Kyverno failing open %s.'
-            % (', '.join('%s: %s' % (_g(float(t)), val(v)) for t, v in signal), val(time[0][1]), time[1][0], val(time[1][1]),
-               ', '.join('%d: %s' % (k, val(v)) for k, v in time[2:]), val(state[0][1]), val(state[1][1]), val(state[2][1]),
-               val(order[0]), val(order[1]), val(assume[0]), val(assume[1])))
-    cap = ("Where each seam binds. Each seam's ratio on the specimens of the earlier parts, one point per setting. Points above the dashed line bind. The "
-           'assumption binds at one itself, since a single start-time cycle has a radius of exactly one. A fix moves a point down within '
-           'its seam, and can move the points of other seams that share its settings.')
+    aria = ('Seam ratios of the specimens, one row per seam, binding right of the dashed line at one (the assumption on it too). '
+            + ' '.join('%s: %s; fix from %s to %s.' % (wide, ', '.join('%s: %s' % (lab, val(v)) for lab, _, v, *_ in pts), val(a), val(b))
+                       for _, wide, _, pts, (a, b) in rows))
+    cap = ("Each seam binds on its specimen, and one setting brings it back to the line. Each row is one seam and each point a setting of the "
+           "specimen from the earlier parts, placed at the seam's ratio: what the composite asks of the shared thing over what the contracts "
+           "give it. Right of the dashed line the seam binds; the assumption binds on the line as well, since a single start-time cycle has a "
+           "radius of exactly one. A dashed connector joins each specimen's setting to its fix. Read each row on its own: the ratios share the "
+           "line, not a scale.")
     FIGS.append(Figure('seam-ratios', s, aria, cap))
 
 
@@ -1208,6 +1313,8 @@ def fig_cross_frontier():
     e = s['els']
     front = _pareto_front([(d, sec) for _, d, sec in target] + [(0, sec) for sec in seconds])
     e.append(dict(t='line', pts=[[d, sec] for d, sec in front], c='g', w=1, dash=True))
+    (x0, y0), (x1, y1) = front[0], front[1]
+    e.append(dict(t='txt', x=(x0 + x1) / 2, y=(y0 + y1) / 2, s='dashed: fastest surge for each drift', n='frontier', al='center', bl='top', dy=10, c='g'))
     e.append(dict(t='line', pts=[[d, sec] for _, d, sec in drifting], c='a', w=2, mk=3))
     for _, d, sec in in_band:
         e.append(dict(t='pt', x=d, y=sec, c='a', open=True))
@@ -1257,12 +1364,13 @@ def fig_share_onset():
     pts = [(int(c[0]), int(c[2]), int(c[3])) for c in rows_]
     whole = [c for c in rows_ if c[0] == '245'][0]
     s = base('chart-share-onset', 300, ml=(40, 48), mr=(14, 16))
-    s['X'] = dict(lo=0, hi=245, ticks=[[0, '0'], [30, '30'], [70, '70'], [122.5, '122.5'], [245, '245']],
+    s['X'] = dict(lo=0, hi=245, ticks=[[0, '0'], [30, '30'], [70, '70'], [245, '245']],
                   title="the list level's shares, of 245", ntitle='shares')
     s['Y'] = dict(lo=0, hi=120, ticks=[[v, '%d' % v] for v in (0, 30, 60, 90, 120)], title="list cost at the storm's onset", ntitle='onset')
     e = s['els']
     e.append(dict(t='line', pts=[[0, 0], [245, float(whole[4])]], c='g', w=1, dash=True))
     e.append(dict(t='line', pts=[[sh, cost] for sh, cost, _ in pts], c='b', w=2, mk=3))
+    e.append(dict(t='txt', x=170, y=170 * float(whole[4]) / 245, s='dashed: the whole server, scaled by share', n='scaled', al='left', bl='top', dx=6, dy=10, c='g'))
     e.append(dict(t='vline', x=30, c='a'))
     e.append(dict(t='vline', x=70, c='d'))
     e.append(dict(t='txt', x=30, y=110, s='system, as configured', n='default', al='left', bl='top', dx=4, c='a', b=True))
@@ -1281,13 +1389,122 @@ def fig_share_onset():
     FIGS.append(Figure('share-onset', s, aria, cap))
 
 
-BUILDERS = [fig_rest_band, fig_drift, fig_settings, fig_tail_regimes, fig_coupling,
+def fig_scale_lists():
+    """Part 3, from T128: measured list times against the seconds the storm needs."""
+    rows = [cells(r) for r in section('T128') if cells(r)[0] == 'run']
+    thr = [cells(r) for r in section('T128') if cells(r)[0] == 'threshold'][0]
+    lo, hi = _n(thr[2]), _n(thr[3])
+    n = len(rows)
+    s = base('chart-scale-lists', 300, ml=(40, 48), mr=(14, 16))
+    s['X'] = dict(lo=0, hi=n + 1, ticks=[[1, rows[0][3]], [n, rows[-1][3]]], title='runs of the 5,000-node test, by start date', ntitle='runs')
+    s['Y'] = dict(lo=1, hi=100, log=True, ticks=[[1, '1 s'], [3.67, _g(lo) + ' s'], [11.07, _g(hi) + ' s'], [30, '30 s'], [100, '100 s']],
+                  title='seconds per cluster-wide list of pods', ntitle='s per list')
+    e = s['els']
+    e.append(dict(t='hband', y0=lo, y1=hi, c='a', al=0.08))
+    e.append(dict(t='hline', y=lo, c='a', w=1))
+    e.append(dict(t='hline', y=hi, c='a', w=1))
+    e.append(dict(t='txt', x=n, y=lo, s='%s s: the backlog a storm needs' % _g(lo), n='needed', al='right', bl='bottom', dy=-4, c='a'))
+    e.append(dict(t='txt', x=n, y=hi, s="%s s: the specimen's onset" % _g(hi), n='onset', al='right', bl='top', dy=4, c='a'))
+    for i, c in enumerate(rows):
+        e.append(dict(t='pt', x=i + 1, y=_n(c[5]), r=3, c='g', open=True))
+        e.append(dict(t='pt', x=i + 1, y=_n(c[4]), r=4, c='b'))
+    e.append(dict(t='txt', x=n, y=80, s='blue: median list; gray: 99th percentile', n='blue: median', al='right', c='b', b=True))
+    aria = ('Seconds per cluster-wide list of pods in %d runs of the Kubernetes 5,000-node load test, median and 99th percentile, against '
+            '%s seconds, the list time at which a DaemonSet watching every pod reaches the backlog a storm needs, and %s seconds, the '
+            'specimen\'s onset. Medians: %s.' % (n, _g(lo), _g(hi), ', '.join(c[4] for c in rows)))
+    cap = ('Measured lists already take long enough. Each cluster-wide list of pods in the Kubernetes project\'s 5,000-node load test, '
+           'median (blue) and 99th percentile (gray) per run, against the list times at which a DaemonSet watching every pod reaches '
+           'the backlog a storm needs (%s s) and the specimen\'s onset (%s s) on a default server. Every run lies above the first, '
+           '%s%% above the second.' % (_g(lo), _g(hi), round(100 * _n(thr[5]))))
+    FIGS.append(Figure('scale-lists', s, aria, cap))
+
+
+def fig_census_cycle():
+    """Part 4, from T129: start-time cycles in clusters assembled from published defaults."""
+    rows = [cells(r) for r in section('T129') if cells(r)[0] == 'k']
+    s = base('chart-census-cycle', 300, ml=(40, 48), mr=(14, 16))
+    s['X'] = dict(lo=8, hi=800, log=True, ticks=[[int(c[1]), c[1]] for c in rows], title='charts installed, drawn from the census', ntitle='charts')
+    s['Y'] = dict(lo=0, hi=1.0, ticks=[[v, _pct(v)] for v in (0, 0.25, 0.5, 0.75, 1.0)], title='clusters with a start-time cycle', ntitle='with a cycle')
+    e = s['els']
+    e.append(dict(t='line', pts=[[_n(c[1]), _n(c[2])] for c in rows], c='b', w=2.5))
+    for c in rows:
+        e.append(dict(t='pt', x=_n(c[1]), y=_n(c[3]), r=4, c='a', open=True))
+    weighted = [cells(r) for r in section('T129') if cells(r)[0] == 'weighted']
+    for c in weighted:
+        e.append(dict(t='pt', x=_n(c[1]), y=_n(c[2]), r=3, c='c'))
+    e.append(dict(t='txt', x=20, y=0.62, s='line: counted, charts drawn uniformly', n='line: counted', al='left', c='b', b=True))
+    e.append(dict(t='txt', x=20, y=0.52, s='circles: sampled uniformly', n='circles: uniform', al='left', c='a'))
+    e.append(dict(t='txt', x=20, y=0.42, s='dots: sampled in proportion to stars', n='dots: by stars', al='left', c='c'))
+    aria = ('Probability that a cluster of n charts drawn from the 841 rendered charts contains a start-time cycle, counted and '
+            'sampled. %s. After a full restart every cluster with a cycle strands all its charts.'
+            % '; '.join('%s charts: %.1f%% counted, %.1f%% sampled' % (c[1], 100 * _n(c[2]), 100 * _n(c[3])) for c in rows))
+    small = [c for c in rows if c[1] == '40'][0]
+    half = [c for c in rows if c[1] == '320'][0]
+    cap = ('Two injectors make a cycle. The share of clusters assembled from n published charts that contain a start-time cycle, '
+           'counted from the four charts whose fail-closed injectors match nearly every namespace (line), sampled uniformly (circles) '
+           'and sampled in proportion to stars (dots). At %s charts it is %.1f%%, and it grows to %.0f%% at %s; after a full restart every '
+           'cluster with a cycle strands every chart in it. The 300 most starred charts together hold only one of the four.'
+           % (small[1], 100 * _n(small[2]), 100 * _n(half[2]), half[1]))
+    FIGS.append(Figure('census-cycle', s, aria, cap))
+
+
+def fig_census_chain():
+    """Part 5, from T130: chains of mutating webhooks in clusters assembled from published defaults."""
+    rows = [cells(r) for r in section('T130') if cells(r)[0] == 'k']
+    s = base('chart-census-chain', 300, ml=(40, 48), mr=(14, 16))
+    s['X'] = dict(lo=8, hi=400, log=True, ticks=[[int(c[1]), c[1]] for c in rows], title='charts installed, drawn from the census', ntitle='charts')
+    s['Y'] = dict(lo=0, hi=1.0, ticks=[[v, _pct(v)] for v in (0, 0.25, 0.5, 0.75, 1.0)], title="a pod's chain of two or more mutators", ntitle='chain of 2+')
+    e = s['els']
+    e.append(dict(t='line', pts=[[_n(c[1]), _n(c[2])] for c in rows], c='b', w=2.5))
+    e.append(dict(t='line', pts=[[_n(c[1]), _n(c[3])] for c in rows], c='a', w=2, mk=3, dash=True))
+    e.append(dict(t='txt', x=10, y=0.9, s='blue: two or more mutators call on the pod', n='blue: 2+ mutators', al='left', c='b', b=True))
+    e.append(dict(t='txt', x=10, y=0.8, s='red, dashed: and one of them runs once', n='red: one runs once', al='left', c='a'))
+    aria = ('Probability that a pod in an unlabeled namespace meets two or more mutating webhooks, counted, and that one of them '
+            'runs once, sampled, in clusters of a given number of charts drawn from the census. %s.'
+            % '; '.join('%s charts: %s and %s' % (c[1], _share(_n(c[2])), _share(_n(c[3]))) for c in rows))
+    r80 = [c for c in rows if c[1] == '80'][0]
+    cap = ('Chains form early. The share of clusters assembled from n published charts in which a pod with no labels meets two or '
+           'more mutating webhooks (blue), and in which one of those runs once (red). At %s charts it is %.0f%% and %.0f%%.'
+           % (r80[1], 100 * _n(r80[2]), 100 * _n(r80[3])))
+    FIGS.append(Figure('census-chain', s, aria, cap))
+
+
+def fig_census_pairs():
+    """Part 6, from T131: what the whole-system test finds against what checks of pairs flag."""
+    rows = [cells(r) for r in section('T131') if cells(r)[0] == 'k']
+    pts = []
+    for c in rows:
+        p = _n(c[3]) / _n(c[2])
+        stranded = p * _n(c[4])
+        pts.append((_n(c[1]), stranded, stranded * (1 - _n(c[5]))))
+    s = base('chart-census-pairs', 300, ml=(40, 48), mr=(14, 16))
+    s['X'] = dict(lo=30, hi=420, log=True, ticks=[[int(c[1]), c[1]] for c in rows], title='charts installed, drawn from the census', ntitle='charts')
+    s['Y'] = dict(lo=0.005, hi=300, log=True, ticks=[[0.01, '0.01'], [0.1, '0.1'], [1, '1'], [10, '10'], [100, '100']],
+                  title='charts per cluster, on average', ntitle='per cluster')
+    e = s['els']
+    e.append(dict(t='line', pts=[[k, round(a, 4)] for k, a, b in pts], c='a', w=2.5, mk=3))
+    e.append(dict(t='line', pts=[[k, round(b, 4)] for k, a, b in pts], c='b', w=2.5, mk=3))
+    e.append(dict(t='txt', x=pts[-1][0], y=pts[-1][1], s='stranded: the whole-system test', n='stranded', al='right', bl='bottom', dx=-6, dy=-6, c='a', b=True))
+    e.append(dict(t='txt', x=90, y=0.03, s='flagged by a check of one or two', n='flagged by pairs', al='left', bl='middle', c='b', b=True))
+    aria = ('Average number of charts per cluster that a full restart strands, and that some check of one or two charts flags, in clusters '
+            'of n charts drawn from the census. %s.' % '; '.join('%d charts: %.2f stranded, %.3f flagged' % (k, a, b) for k, a, b in pts))
+    cap = ('Pairs find the root cause, not the blast radius. Per cluster assembled from published charts, the average number of charts a loss of every replica strands '
+           '(red) and the number a check of one chart or two would flag (blue). A cluster holding two of the four injectors that match nearly every namespace '
+           'strands all its charts, and a check of pairs flags only the injectors, the cause, whose fix rescues every chart; the gap, '
+           '(n - 2)/n of what strands, is the blast radius a pairwise review leaves unnamed. At %d charts a cluster '
+           'strands %.2f charts on average and pairs flag %.3f; at %d, %.1f against %.2f.'
+           % (int(pts[1][0]), pts[1][1], pts[1][2], int(pts[-1][0]), pts[-1][1], pts[-1][2]))
+    FIGS.append(Figure('census-pairs', s, aria, cap))
+
+
+BUILDERS = [fig_rest_band, fig_measured_q, fig_drift, fig_settings, fig_tail_regimes, fig_coupling,
             fig_nested, fig_node_time, fig_headroom, fig_second_surge, fig_unneeded, fig_memoryless, fig_worst_gap, fig_pod_memory,
-            fig_hazard, fig_surge_tail, fig_cover_frontier, fig_tail_controller,
+            fig_hazard, fig_surge_tail, fig_measured_tail, fig_cover_frontier, fig_tail_controller,
             fig_storm, fig_second_wave, fig_tail_share, fig_hold_frontier,
             fig_placement, fig_cold_start, fig_percolation, fig_relaxation_cliff, fig_relaxation_limits,
             fig_chain_share, fig_position_share, fig_passes_frontier,
-            fig_pairwise_misses, fig_seam_ratios, fig_cross_frontier, fig_share_onset]
+            fig_pairwise_misses, fig_seam_ratios, fig_cross_frontier, fig_share_onset,
+            fig_scale_lists, fig_census_cycle, fig_census_chain, fig_census_pairs]
 
 
 def figures(results_path):

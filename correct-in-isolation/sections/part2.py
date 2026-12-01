@@ -1,8 +1,11 @@
-"""Sections of Part 2, a shared time scale: T6, T7, T8, T9, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34, T35, T36, T37, T38, T40, T79, T93, T94, T95, T96, T106."""
+"""Sections of Part 2, a shared time scale: T6, T7, T8, T9, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34, T35, T36, T37, T38, T40, T79, T93, T94, T95, T96, T106, T121, T124."""
+import json
 import math
 import random
 import statistics
 
+from datafiles import path as datafile
+from draws import pareto_draw
 from formulas import (
     WINDOW_CAP,
     break_even,
@@ -34,6 +37,7 @@ from formulas import (
     worst_ratio,
 )
 from formulas_time import headroom_for, step_slots
+from measure import cluster_bootstrap, lognormal_compare, pareto_fit, pareto_gof, pareto_mle
 from nested import penalty_bands
 from nested import simulate as nested
 from nested import simulate_two_surges as surges
@@ -298,18 +302,18 @@ def t94():
         m = nesting_multiplier(alpha)
         print('  tail | %.2f | %.4f | %.4f | %.3f | %.0f | %s | %s | %s | %s' % (
             alpha, pareto_rounds_tail(2, alpha), pareto_rounds_tail(4, alpha), 1.0 / (1.0 - 2.0 ** (-alpha)),
-            pareto_mean_time(alpha, 90, 210), f(pareto_shortfall(alpha, 16, 90, 0)),
-            f(pareto_shortfall(alpha, 16, 90, 210, separated=True)), f(pareto_shortfall(alpha, 16, 90, 210)),
+            pareto_mean_time(alpha, POD, NODE), f(pareto_shortfall(alpha, 16, POD, 0)),
+            f(pareto_shortfall(alpha, 16, POD, NODE, separated=True)), f(pareto_shortfall(alpha, 16, POD, NODE)),
             'inf' if math.isinf(m) else '%.2f' % m))
     for k in (5, 10, 30, 100):
         out = []
         nested(k, shortfall=out)
-        print('  ramp | %d | %.0f | %.0f' % (k, ramp_shortfall(k, 16, 90, 210), out[0]))
+        print('  ramp | %d | %.0f | %.0f' % (k, ramp_shortfall(k, 16, POD, NODE), out[0]))
     for alpha in (0.69, 1.5):
         rng = random.Random(1)
         acc, marks = [], {100, 1000, 10000, 100000}
         for i in range(1, 100001):
-            acc.append(ramp_shortfall(2.0 * (1.0 - rng.random()) ** (-1.0 / alpha), 16, 90, 210))
+            acc.append(ramp_shortfall(pareto_draw(rng, alpha, 2.0), 16, POD, NODE))
             if i in marks:
                 print('  sample | %.2f | %d | %.0f' % (alpha, i, math.fsum(acc) / i))
 
@@ -322,9 +326,9 @@ def t95():
           'round, 2^(1 - alpha)')
     for price in (10, 100, 1000):
         for alpha in (1.1, 1.2, 1.5, 2.0, 3.0):
-            x, c = optimal_cover(alpha, price, 3600, 210)
+            x, c = optimal_cover(alpha, price, 3600, NODE)
             print('  %d | %.1f | %.2f | %d | %d | %.0f | %.3f' % (price, alpha, x, c, 16 * (2 ** c - 1),
-                                                               cover_cost(c, alpha, 16, price, 3600, 90, 210), 2 ** (1 - alpha)))
+                                                               cover_cost(c, alpha, 16, price, 3600, POD, NODE), 2 ** (1 - alpha)))
 
 
 def t96():
@@ -361,12 +365,12 @@ def t106():
           '3600 x slots + 100 x mean shortfall over 0 to 2999 | its cost per surge')
     for alpha in (1.5, 2.0):
         for h in (16, 48, 112, 240, 496):
-            a, b = pareto_shortfall_slots(alpha, 16, 90, 210, h - 1), pareto_shortfall_slots(alpha, 16, 90, 210, h)
+            a, b = pareto_shortfall_slots(alpha, 16, POD, NODE, h - 1), pareto_shortfall_slots(alpha, 16, POD, NODE, h)
             print('  step | %.1f | %d | %.0f | %.0f | %.3f' % (alpha, h, a, b, 1 - b / a))
         for h in (16, 20, 30, 40, 47):
-            print('  tread | %.1f | %d | %.0f' % (alpha, h, pareto_shortfall_slots(alpha, 16, 90, 210, h)))
+            print('  tread | %.1f | %d | %.0f' % (alpha, h, pareto_shortfall_slots(alpha, 16, POD, NODE, h)))
         def cost(h):
-            return 3600.0 * h + 100.0 * pareto_shortfall_slots(alpha, 16, 90, 210, h)
+            return 3600.0 * h + 100.0 * pareto_shortfall_slots(alpha, 16, POD, NODE, h)
         best = min(range(3000), key=cost)
         print('  best | %.1f | %d | %.0f' % (alpha, best, cost(best)))
 
@@ -381,3 +385,41 @@ def t121():
             print('  %d | %d | %d | %d | %d | %d' % (k, c, headroom_for(c, 64, k), h,
                                                       nested(k, n0=64, headroom=h, per_node=1),
                                                       nested(k, n0=64, headroom=h - 1, per_node=1)))
+
+
+def t124():
+    print('T124 measured surge sizes (Proposition 17, Corollary 3). Input: data/function_surges.json, Azure Functions '
+          '2019, 14 days of per-minute invocations summed per application; a surge starts where a minute reaches '
+          'twice the mean of the hour before it, that mean at least 10 a minute, and its size is the peak over '
+          'that mean. Rows "fit": trigger set | applications | surges | cutoff k_min | exponent | 95% interval, '
+          'applications resampled (200, seed 7) | surges above the cutoff | Kolmogorov-Smirnov distance. Rows '
+          '"cut": trigger set | cutoff | surges above it | exponent. Rows "test": trigger set | cutoff | surges above it | exponent | '
+          'goodness-of-fit p-value of a Pareto law with the cutoff held fixed (100 resamples, seed 11) | Vuong statistic of the '
+          'Pareto law against a lognormal truncated at the cutoff, positive favoring the Pareto law | its two-sided p-value | '
+          'whether the lognormal\'s best location runs to its bound, where it becomes a power law. Rows "grid": trigger set | baseline minutes | '
+          'floor per minute | applications | surges | cutoff | exponent | interval (200 resamples, seed 7, as the fit rows). Rows '
+          '"consequence": trigger set | exponent | mean nested time, s | mean pod-seconds short, nested | slots of '
+          'the cheapest cover at price 100, mean gap 3600 s (n0 16, pod 90 s, node 210 s)')
+    with open(datafile('function_surges.json'), encoding='utf-8') as f:
+        data = json.load(f)
+    fits = {}
+    for trig in ('all', 'http'):
+        groups = [g for h, g in data['apps'] if trig == 'all' or h]
+        ks = [k for g in groups for k in g]
+        fit = pareto_fit(ks)
+        lo, hi = cluster_bootstrap(groups, fit['xmin'], resamples=200, seed=7)
+        fits[trig] = fit['a']
+        print('  fit | %s | %d | %d | %.2f | %.3f | %.3f to %.3f | %d | %.4f' % (trig, len(groups), len(ks), fit['xmin'], fit['a'], lo, hi, fit['tail'], fit['ks']))
+        for cut in (2, 5, 10, 20, 50):
+            tail = [k for k in ks if k >= cut]
+            print('  cut | %s | %d | %d | %.3f' % (trig, cut, len(tail), pareto_mle(tail, cut)))
+        for cut in (fit['xmin'], 10, 20):
+            tail = [k for k in ks if k >= cut]
+            lr = lognormal_compare(tail, cut)
+            print('  test | %s | %.2f | %d | %.3f | %.2f | %.2f | %.2g | %s' % (trig, cut, len(tail), lr['a'], pareto_gof(tail, cut, resamples=100, seed=11),
+                                                                         lr['z'], lr['p'], 'yes' if lr['edge'] else 'no'))
+    for r in data['grid']:
+        print('  grid | %s | %d | %d | %d | %d | %.2f | %.3f | %.3f to %.3f' % (r['trigger'], r['window'], r['floor'], r['apps'], r['surges'], r['xmin'], r['a'], r['lo'], r['hi']))
+    for trig, a in sorted(fits.items()):
+        x, c = optimal_cover(a, 100, 3600, NODE)
+        print('  consequence | %s | %.3f | %.0f | %.0f | %d' % (trig, a, pareto_mean_time(a, POD, NODE), pareto_shortfall(a, 16, POD, NODE), 16 * (2 ** c - 1)))

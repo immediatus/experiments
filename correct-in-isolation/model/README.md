@@ -9,6 +9,9 @@ and units.
 |---|---|
 | [`admission.py`](admission.py) | A chain of mutating admission webhooks under the documented reinvocation contract. |
 | [`audit.py`](audit.py) | Whole-system tests for the seams, and the pairwise tests they replace (Part 6). |
+| [`census.py`](census.py) | The chart census of Parts 4 to 6: whether a webhook matches the pods that serve it, the start-time edges and cycles between charts, and clusters assembled from charts: who needs whom, who is stranded, what a check of one or two charts flags, and the counted chance of two special charts among k. |
+| [`datafiles.py`](datafiles.py) | Where the sections find the measured inputs: data/, or the folder `CORRECT_IN_ISOLATION_DATA` names, so every section can rerun on a fresh fetch, and the cluster kit's recorded runs in cluster/recorded/. |
+| [`draws.py`](draws.py) | Random draws that more than one simulation uses, each written once: the Pareto draw by inverse transform. |
 | [`formulas.py`](formulas.py) | Every closed form of the series, one function each, so that every section and test comparing a simulation with a formula uses the same formula. |
 | [`formulas_assumption.py`](formulas_assumption.py) | Closed forms of Part 4, a shared assumption: how often a start-time cycle binds, how long a webhook that rejects its own pods lasts, and how long recovery waits on doubling retries. |
 | [`formulas_order.py`](formulas_order.py) | Closed forms of Part 5, a shared order: passes an enabling chain needs, the Eulerian share of orders that converge, value and match links, the passes of a general fact graph, and mixed images under per-pod pinning. |
@@ -19,7 +22,8 @@ and units.
 | [`gc_data.py`](gc_data.py) | Cycle lower-bound overheads of five OpenJDK 17 collectors, transcribed from Cai, Blackburn, Bond and Maas, "Distilling the Real Cost of Production Garbage Collectors", ISPASS 2022 (doi 10.1109/ISPASS55109.2022.00005), table "Cycle LBOs averaged over 16 benchmarks": the geometric mean, over 16 DaCapo benchmarks, of a lower bound on total CPU cycles relative to the distilled cost without collection, at heap sizes given as multiples of each benchmark's minimum heap. |
 | [`hpa_vpa.py`](hpa_vpa.py) | A horizontal and a vertical autoscaler holding the same utilisation metric, each following its documented rule. |
 | [`incomplete.py`](incomplete.py) | Part 6: whole-system tests on incomplete descriptions. |
-| [`interaction.py`](interaction.py) | Part 6: the order of an interaction, computed for each seam. |
+| [`interaction.py`](interaction.py) | Part 6: the size of an interaction (Definition 19), computed for each seam. |
+| [`measure.py`](measure.py) | Measurement functions: surge sizes cut from a demand series, the Pareto tail fit with a Kolmogorov-Smirnov cutoff and a resampling interval, the rest band read for a usage ratio, and label-selector matching. |
 | [`nested.py`](nested.py) | A pod autoscaler nested in a node autoscaler, each following its documented rule. |
 | [`percolation.py`](percolation.py) | Part 4's start-time graph at scale. |
 | [`ratios.py`](ratios.py) | Part 6: each seam's ratio of what the composite asks to what it can give. |

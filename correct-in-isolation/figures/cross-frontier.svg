@@ -22,6 +22,7 @@
 <text x="48.00" y="12.80" text-anchor="start" class="f-ink">seconds until capacity meets a 30x surge</text>
 <text x="684.00" y="315.80" text-anchor="end" class="f-ink">drift, doublings per 1,000 hours</text>
 <path d="M92.37 230.38 L388.48 239.90 L507.99 249.42 L662.11 258.00" class="s-g" fill="none" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="240.00" y="253.80" text-anchor="middle" class="f-g">dashed: fastest surge for each drift</text>
 <path d="M208.63 198.94 L290.86 220.85 L388.48 239.90 L507.99 249.42 L662.11 258.00" class="s-a" fill="none" stroke-width="2"/>
 <circle cx="208.63" cy="198.94" r="3" class="f-a"/>
 <circle cx="290.86" cy="220.85" r="3" class="f-a"/>

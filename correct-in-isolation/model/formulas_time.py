@@ -1,7 +1,32 @@
 """Closed forms of Part 2, a shared time scale: rounds of a nested surge, headroom and its price, the memory of the
 two scale-down windows, the cost of holding or releasing between surges, and the tail of surge sizes.
 
-Every input is a documented contract or a named parameter; defaults are the series' specimen."""
+Every input is a documented contract or a named parameter; defaults are the series' specimen.
+
+Shared parameters (times in seconds):
+- k: the surge, a multiple of the demand the running pods carry
+- n0: pods running before the surge
+- target: the horizontal autoscaler's utilization target u*, a fraction of the request
+- limit: the pod's CPU limit l, a multiple of its request; with target it sets the growth per round g = limit / target
+- g: the growth per round, limit / target, given directly
+- tau_pod: a pod's dead time, from scheduling to ready
+- tau_node: a node's provisioning time, from request to ready
+- m: rounds covered by free pod slots held in advance
+- c: rounds covered by free pod slots held in advance
+- headroom: free pod slots held in advance
+- slots: free pod slots held in advance
+- gap: time from the end of one surge to the start of the next
+- mean_gap: the mean of that gap
+- stabilization: the pod loop's scale-down stabilization window
+- unneeded: the node loop's scale-down-unneeded time
+- spare: nodes held above the base count after a surge
+- rate: the price of one second short of capacity, in node-seconds
+- price: slot-seconds charged for each pod-second short of capacity
+- shape: the Weibull shape of the gaps
+- steps: points of the midpoint rule for a numerical integral
+- alpha: the tail exponent of a Pareto law of surge sizes
+- separated: True for a node loop that provisions for the final need at the first pending pod
+"""
 import math
 
 
@@ -204,6 +229,7 @@ def hazard_window(shape, mean_gap, rate, k, tau_pod, tau_node, spare):
 
 
 def _weibull(shape, mean_gap):
+    """The survival and density of a Weibull gap with this shape and mean."""
     eta = weibull_scale(mean_gap, shape)
     def survival(t):
         return math.exp(-(t / eta) ** shape) if t > 0 else 1.0
@@ -332,7 +358,8 @@ def optimal_cover(alpha, price, mean_gap, tau_node, g=2.0):
 def pareto_mle(sample, kmin, cap=None):
     """Maximum-likelihood tail exponent for sizes Pareto above kmin: count over the sum of ln(k / kmin).
     With readings capped at `cap`, as a replica count capped by maxReplicas is, the capped readings
-    still add ln(cap / kmin) to the sum but are not counted, the estimate for right-censored data."""
+    still add ln(cap / kmin) to the sum but are not counted, the estimate for right-censored data. sample is the
+    readings."""
     if cap is None:
         return len(sample) / math.fsum(math.log(k / kmin) for k in sample)
     return (sum(1 for k in sample if k < cap) /

@@ -36,7 +36,7 @@ at one, since a single start-time cycle has a spectral radius of exactly one.
 | Seam | Read from | Assumed where the objects are silent |
 |---|---|---|
 | Signal | each workload's HorizontalPodAutoscaler metrics and VerticalPodAutoscaler | the vertical autoscaler at its documented defaults |
-| Assumption | every webhook configuration's rules, selectors and failure policy, matched against the namespaces | a webhook with an object selector skips its own pods and matches every other component's |
+| Assumption | every webhook configuration's rules (a rule on pods, `*` or `*/*` for CREATE admits pods), selectors and failure policy, matched against the namespaces | a webhook with an object selector skips its own pods and matches every other component's |
 | Order | the mutating configurations' names, sorted, and each webhook's reinvocation policy | no facts unless the description gives them, so one pass and a verdict that can only err toward *holds* |
 
 ## The description

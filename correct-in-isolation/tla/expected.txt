@@ -13,6 +13,7 @@ SharedQueue | SharedQueue_one | holds | 9 distinct states
 SharedQueue | SharedQueue_storm | violated: EventuallyCalm | 93 distinct states
 SharedSignal | SharedSignal_band | holds | 241 distinct states
 SharedSignal | SharedSignal_horizontal | holds | 212 distinct states
+SharedSignal | SharedSignal_horizontal_few | violated: HorizontalSettles | 30 distinct states
 SharedSignal | SharedSignal_pair | violated: PairSettles | 330 distinct states
 SharedSignal | SharedSignal_vertical | holds | 239 distinct states
 StartCycle | StartCycle_acyclic_AllUp | holds | 6 distinct states

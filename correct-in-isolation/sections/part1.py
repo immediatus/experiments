@@ -1,10 +1,12 @@
-"""Sections of Part 1, a shared signal: T1, T2, T3, T4, T5, T19, T20, T21, T22, T23, T24, T39, T78, T90, T91, T92, T103, T107, T113, T118, T119."""
+"""Sections of Part 1, a shared signal: T1, T2, T3, T4, T5, T19, T20, T21, T22, T23, T24, T39, T78, T90, T91, T92, T103, T107, T113, T118, T119, T120, T122, T123."""
+import json
 import math
 from concurrent.futures import ProcessPoolExecutor
 
+from datafiles import path as datafile
 from formulas import (
+    above_weight,
     coupled_relative_gain,
-    critical_xi,
     custom_metric_relative_gain,
     directional_band,
     doubling_bracket,
@@ -30,9 +32,10 @@ from formulas import (
     stopping_scale_up_tolerance,
     vpa_utilisation,
 )
-from formulas_signal import off_heap_gain, singular_heap_share
+from formulas_signal import heap_elasticities, off_heap_gain, singular_heap_fill, singular_heap_share
 from gc_data import CYCLE_LBO, pair_elasticities, peak_elasticity
 from hpa_vpa import simulate
+from measure import band_rests, rest_ratio_range
 from relist import simulate_limited as relist_limited
 
 TARGETS = (0.5, 0.6, 0.7, 0.8, 0.9)
@@ -112,7 +115,7 @@ def t20():
         a1, b1 = resting_margin(u_h, 1.0, vtol=0.1)
         c, d = resting_margin(u_h, 1.2)
         print('  %.1f | %.2f to %.2f | %.2f to %.2f | %.2f to %.2f | %.2f to %.2f | %.2f to %.2f' % (
-            u_h, a, b, a1, b1, c, d, 1 / (u_h * 1.1), 1 / (u_h * 0.9), 1 / (u_h * 1.1 * 1.1), 1 / (u_h * 0.9 * 0.9)))
+            u_h, a, b, a1, b1, c, d, 1 + a, 1 + b, 1 + a1, 1 + b1))
 
 
 def t21():
@@ -272,7 +275,7 @@ def t103():
         storms = list(ex.map(_storms_in_hour_eight, jobs, chunksize=8))
     for raised in (False, True):
         for cost in (112.0, 113.0, 114.0):
-            n = sum(s for (c, _, r), s in zip(jobs, storms) if c == cost and r == raised)
+            n = sum(s for (c, _, r), s in zip(jobs, storms) if c == cost and r == raised)  # integer sum
             print('  backoff | %s | %.0f | %d | %.3f' % ('raised' if raised else 'fresh', cost, n, n / 200))
 
 
@@ -285,14 +288,15 @@ def _storms_in_hour_eight(job):
 def t107():
     print("T107 Part 1's history statistic: the remembered weight sets when the percentile lets go, and inside "
           'the band it selects where the pair rests. Rows "first": the pair at a 0.5 target, the histogram '
-          'also holding a burst: multiple | hours before | samples | remembered weight, start units | first '
+          'also holding a burst: multiple | hours before | samples | remembered weight H0, start units, of which the burst\'s '
+          'A0 = H0 - 1 lies above the usage once the horizontal loop scales in | first '
           'scale-up, closed form h log2(1 + ln2 (A0/(1-p) - H0)/(r h)), hours | first scale-up, simulated, '
           'hours. Rows "rest": the pair at a 0.8 target, inside the band, 20 days: multiple | hours before | '
           'samples | replicas at day 20 | replicas unchanged over the last five days')
     for prior in ((2.0, 6.0, 200), (2.0, 6.0, 2000), (1.5, 24.0, 1000)):
         w = prior_weight((prior,))
         _, _, jumps = simulate(0.5, days=6, prior=(prior,), return_jumps=True)
-        print('  first | %.1f | %.0f | %d | %.1f | %.1f | %.1f' % (prior[0], prior[1], prior[2], w, first_step_delay(w, w), jumps[0][0]))
+        print('  first | %.1f | %.0f | %d | %.1f | %.1f | %.1f' % (prior[0], prior[1], prior[2], w, first_step_delay(above_weight((prior,)), w), jumps[0][0]))
     for prior in ((1.0, 0.0, 0), (2.0, 6.0, 200), (1.5, 24.0, 1000)):
         samples = simulate(0.8, days=20, prior=((prior,) if prior[2] else ()))[0]
         print('  rest | %.1f | %.0f | %d | %d | %s' % (prior[0], prior[1], prior[2], samples[-1][1], 'yes' if samples[-1][1] == samples[-6][1] else 'no'))
@@ -310,17 +314,27 @@ def t113():
 
 
 def t118():
-    print('T118 the split pairing with the heap structure explicit (Proposition 6), theta = 1: memory the '
-          'vertical loop observes follows per-pod load. Columns: source | beta | relative gain with a live set '
-          'that does not follow load and a heap that does not grow with its limit (theta_live = 0, xi = 0) | '
-          'with the live set following load (theta_live = 1, xi = 0) | the critical xi, where a live set that '
-          'follows load and a heap that grows into its limit make the pairing singular | relative gain at xi = '
-          '0.3 and 0.6 with theta_live = 1')
+    print('T118 the split pairing with the heap structure explicit (Proposition 6). Heap memory doubles when its '
+          'live set and its limit both double, so observed memory follows per-pod load with theta = (s_H - xi) '
+          'theta_live + (1 - s_H) theta_off, xi = s_H xi_H, and the determinant is (1 - xi) - beta (1 - s_H) '
+          '(theta_off - theta_live). Columns: source | beta | relative gain when the live set and the memory '
+          'outside the heap both follow load (theta_live = theta_off = 1), the same at every heap fill | with half '
+          'the memory in the heap, a live set that ignores load and memory outside the heap that follows it '
+          '(s_H 0.5, theta_live 0, theta_off 1): gain at heap fill xi_H 0 | at xi_H 0.8 | the heap fill at which '
+          'that pairing turns singular, none where no fill does')
     rows = [('Hertz-Berger 2x to 3x', 0.92), ('Hertz-Berger 3x to 5x', 0.31)] + [(gc, peak_elasticity(gc)[2]) for gc in CYCLE_LBO]
     for label, beta in rows:
-        print('  %s | %.2f | %s | %s | %.3f | %s | %s' % (label, beta, gain(split_relative_gain(beta, 1.0)), gain(split_relative_gain(beta, 1.0, 1.0)),
-                                                       critical_xi(beta, 1.0, 1.0), gain(split_relative_gain(beta, 1.0, 1.0, 0.3)), gain(split_relative_gain(beta, 1.0, 1.0, 0.6))))
+        both = split_relative_gain(beta, *heap_split(0.5, 0.8, 1.0, 1.0))
+        off0 = split_relative_gain(beta, *heap_split(0.5, 0.0, 0.0, 1.0))
+        off8 = split_relative_gain(beta, *heap_split(0.5, 0.8, 0.0, 1.0))
+        fill = singular_heap_fill(beta, 0.5)
+        print('  %s | %.2f | %s | %s | %s | %s' % (label, beta, gain(both), gain(off0), gain(off8), 'none' if fill is None else '%.3f' % fill))
 
+
+def heap_split(s_h, xi_h, theta_live, theta_off):
+    """split_relative_gain's arguments after beta, (theta, theta_live, xi), from the heap's structure."""
+    theta, xi = heap_elasticities(s_h, xi_h, theta_live, theta_off)
+    return theta, theta_live, xi
 
 def t119():
     print('T119 the signal seam in transit (Part 1): the paired loops drifting at a 0.5 target from 10 '
@@ -351,3 +365,65 @@ def t120():
     for name, beta in sources:
         for k in range(20):
             print('  curve | %s | %.2f | %s' % (name, k / 20, gain(off_heap_gain(beta, k / 20))))
+
+
+def t122():
+    print('T122 measured usage ratios against the rest band (Proposition 3, steady load, margin 0.15, tolerance 0.1). '
+          'Input: data/vm_cpu_ratios.json, Azure 2019 virtual machines that ran the whole first day, five-minute '
+          'average CPU; q is the 90th percentile of a machine\'s averages over their mean, a lower bound on the '
+          'per-minute q the vertical autoscaler sees. Rows "q": category | machines | q at the 10th, 25th, 50th, '
+          '75th and 90th percentile of machines. Rows "target": horizontal target | the q range in which it rests | '
+          'share of machines resting | below the band, replicas climb | above it | resting with q from the 95th '
+          'percentile instead')
+    with open(datafile('vm_cpu_ratios.json'), encoding='utf-8') as f:
+        rows = json.load(f)['machines']
+    names = {'I': 'Interactive', 'D': 'Delay-insensitive', 'U': 'Unknown'}
+    for c in ('all', 'I', 'D', 'U'):
+        q = sorted(r[3] for r in rows if c == 'all' or r[0] == c)
+        n = len(q)
+        print('  q | %s | %d | %s' % (names.get(c, 'all'), n, ' | '.join('%.3f' % q[int(p * (n - 1))] for p in (0.1, 0.25, 0.5, 0.75, 0.9))))
+    n = len(rows)
+    for target in (0.5, 0.6, 0.7, 0.8, 0.9):
+        lo, hi = rest_ratio_range(target)
+        rest = sum(1 for r in rows if band_rests(target, r[3]))
+        below = sum(1 for r in rows if r[3] < lo)
+        rest95 = sum(1 for r in rows if band_rests(target, r[4]))
+        print('  target | %.1f | %.3f to %.3f | %.4f | %.4f | %.4f | %.4f' % (target, lo, hi, rest / n, below / n, (n - rest - below) / n, rest95 / n))
+    med = sorted(r[3] for r in rows)[(n - 1) // 2]
+    lo, hi = equilibrium_band(0.15, med, 0.1)
+    print('  median machine | q %.3f | rests for targets %.3f to %.3f' % (med, lo, hi))
+
+
+def t123():
+    print('T123 the horizontal CPU targets published charts ship (Part 1). Input: data/chart_census.json, the most '
+          'starred Helm charts on Artifact Hub, their default values. Rows "census": charts | rendered at defaults | '
+          'charts whose values set a CPU target. Rows "rendered": charts rendered | rendering a HorizontalPodAutoscaler at '
+          'their defaults | rendering a VerticalPodAutoscaler | rendering both on one workload, each acting on CPU | charts '
+          'whose values set a CPU target and that render the autoscaler it is for. Rows "target": CPU target, percent | charts setting it | share of '
+          'the measured machines of T122 resting there | below the band, replicas climb')
+    with open(datafile('chart_census.json'), encoding='utf-8') as f:
+        charts = json.load(f)['charts']
+    with open(datafile('vm_cpu_ratios.json'), encoding='utf-8') as f:
+        q = [r[3] for r in json.load(f)['machines']]
+    setting = [c for c in charts if c.get('hpa_cpu_targets')]
+    print('  census | %d | %d | %d' % (len(charts), sum(1 for c in charts if c['rendered']), len(setting)))
+    rendered = [c for c in charts if c['rendered']]
+
+    def renders(c, kind):
+        return [a for a in c.get('autoscalers', []) if a['kind'] == kind]
+    paired = [c for c in rendered
+              if {a['target'] for a in renders(c, 'HorizontalPodAutoscaler') if a['cpu']}
+              & {a['target'] for a in renders(c, 'VerticalPodAutoscaler') if a['cpu'] and a['mode'] != 'Off'}]
+    print('  rendered | %d | %d | %d | %d | %d' % (len(rendered), sum(1 for c in rendered if renders(c, 'HorizontalPodAutoscaler')),
+                                                  sum(1 for c in rendered if renders(c, 'VerticalPodAutoscaler')), len(paired),
+                                                  sum(1 for c in setting if renders(c, 'HorizontalPodAutoscaler'))))
+    counts = {}
+    for c in setting:
+        for t in sorted(set(c['hpa_cpu_targets'])):
+            counts[t] = counts.get(t, 0) + 1
+    for t, k in sorted(counts.items()):
+        if t <= 0 or t > 100:
+            print('  target | %g | %d | n/a | n/a' % (t, k))
+            continue
+        lo, hi = rest_ratio_range(t / 100)
+        print('  target | %g | %d | %.4f | %.4f' % (t, k, sum(1 for x in q if lo <= x <= hi) / len(q), sum(1 for x in q if x < lo) / len(q)))

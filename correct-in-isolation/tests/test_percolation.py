@@ -16,7 +16,18 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '
 import unittest
 
 from audit import min_feedback_vertex_set
-from percolation import gen_needs, greedy_relaxation, hard_floor, pareto_weights, predicted_threshold, relax, residual_hidden, stranded
+from percolation import (
+    degree_ratio,
+    gen_needs,
+    greedy_relaxation,
+    hard_floor,
+    pareto_weights,
+    predicted_threshold,
+    relax,
+    residual_hidden,
+    residual_hidden_closed,
+    stranded,
+)
 
 
 def share(c, exponent=None, n=1000, seeds=3):
@@ -107,3 +118,39 @@ class Relaxation(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DegreeRatio(unittest.TestCase):
+    """Proposition 26's quantity, the mean product of in- and out-degree over the mean degree, read off a graph of
+    needs: one for a two-cycle, one for the surveyed defaults' fifteen components, and zero for a graph with no node
+    that both needs and is needed."""
+
+    def test_a_two_cycle_sits_at_one(self):
+        self.assertAlmostEqual(degree_ratio({'a': {'b'}, 'b': {'a'}}), 1.0)
+
+    def test_the_surveyed_defaults_sit_exactly_on_the_threshold(self):
+        g = {'kyverno': {'consul'}, 'consul': {'kyverno'}}
+        g.update({'app%d' % i: {'kyverno', 'consul'} for i in range(10)})
+        g.update({'sys%d' % i: set() for i in range(3)})
+        self.assertAlmostEqual(degree_ratio(g), 1.0)
+
+    def test_a_graph_without_hubs_that_need_sits_at_zero(self):
+        self.assertEqual(degree_ratio({'a': {'b'}, 'c': {'b'}, 'b': set()}), 0.0)
+
+
+class ClosedLoop(unittest.TestCase):
+    """A controller that restarts, reads which needs keep each stranded component down and plans again never does
+    worse than one that plans once, matches it when nothing is hidden, and frees the core when every edge it misses
+    belongs to a stranded component."""
+
+    def test_never_worse_than_planning_once(self):
+        for seed in range(3):
+            g = gen_needs(2.0, [1.0] * 300, random.Random(seed))
+            once = residual_hidden(g, 0.05, random.Random(9))
+            closed, rounds = residual_hidden_closed(g, 0.05, random.Random(9))
+            self.assertLessEqual(closed, once)
+            self.assertGreaterEqual(rounds, 1)
+
+    def test_nothing_hidden_needs_one_round(self):
+        g = gen_needs(2.0, [1.0] * 300, random.Random(1))
+        self.assertEqual(residual_hidden_closed(g, 0.0, random.Random(9)), (0, 1))

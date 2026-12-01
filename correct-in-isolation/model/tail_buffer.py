@@ -16,6 +16,7 @@ the replica count is capped by maxReplicas, and sets c for the next surge by its
 import math
 import random
 
+from draws import pareto_draw
 from formulas import cover_cost, optimal_cover, pareto_mle, ramp_shortfall
 
 
@@ -36,7 +37,7 @@ def run(alpha, rule='mle', surges=200, seed=1, n0=16, price=100.0, mean_gap=3600
         c = max_c
     readings, sizes, covers, costs, a = [], [], [], [], None
     for _ in range(surges):
-        k = kmin * (1.0 - rng.random()) ** (-1.0 / alpha)
+        k = pareto_draw(rng, alpha, kmin)
         sizes.append(k)
         covers.append(c)
         costs.append(mean_gap * n0 * (g ** c - 1.0) + price * ramp_shortfall(k, n0, tau_pod, tau_node, c, target, limit))

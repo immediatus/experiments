@@ -185,6 +185,8 @@ def check(folder: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Checks one experiment folder's documents and prints the problems or 'docs consistent'; exits 1 on any
+    problem."""
     if len(argv) != 1:
         print(__doc__.strip().splitlines()[0])
         print('usage: python3 tools/check_docs.py <experiment-folder>')

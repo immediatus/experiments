@@ -3,7 +3,7 @@
 Companion to [A Watch Delayed Becomes a List](https://e-mindset.space/blog/correct-in-isolation-part3-a-watch-delayed-becomes-a-list/).
 The post states the argument; this page shows where each number comes from and how to change the inputs.
 Layer tags follow the series: **Bound** (proof or source), **Fit** (reading or approximation), **Estimate**
-(simulation).
+(simulation), **Measured** (read from real data).
 
 ## The question
 
@@ -53,6 +53,16 @@ default request timeout and then a 429, and the client-go Reflector's backoff as
 - **Estimate. The hold's frontier.** A failing band of holds around the history (T104).
 - **Estimate. The controller.** Moving lists to a priority level of their own while 410s persist ends storms;
   without a hold it hunts; on the default streaming path no FlowSchema can express it (T99).
+- **Measured. Listers in published charts.** Of the thousand most starred Helm charts, 227 of the 841 that
+  render grant 333 workloads cluster-wide list rights on pods, secrets or configmaps; 250 may list pods, 35 of them
+  DaemonSets with one copy per node (T125).
+- **Measured. Measured list times.** In 31 runs of the Kubernetes 5,000-node load test a cluster-wide list of
+  pods took 10 to 60 s at the median; every run exceeds the 3.67 s at which a DaemonSet watching every pod reaches
+  the backlog a storm needs, 84% the specimen's 11.07 s (T128, [scale-lists](../figures/scale-lists.svg)).
+- **Measured. On a real API server.** With a six-seat concurrency limit and 15 to 30 seconds of history, informers'
+  lists keep themselves going after a restart, through 410s from etcd compaction in the middle of a watch rather than
+  through the trigger-driven path the propositions derive, 0.08 a minute each at 50 informers and 0.73 at 300, each after a 410;
+  with the default limit, 300 informers list not once (T134, [cluster kit](../cluster/README.md)).
 
 ## The results
 

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Measured lists already take long enough</title>
+<desc>Seconds per cluster-wide list of pods in 31 runs of the Kubernetes 5,000-node load test, median and 99th percentile, against 3.67 seconds, the list time at which a DaemonSet watching every pod reaches the backlog a storm needs, and 11.07 seconds, the specimen's onset. Medians: 10.00, 10.00, 15.00, 14.17, 16.30, 17.50, 15.83, 16.35, 10.00, 13.75, 10.00, 37.50, 18.55, 37.50, 13.57, 14.26, 37.50, 14.17, 10.00, 60.00, 17.50, 14.17, 14.17, 37.50, 17.85, 23.32, 30.00, 30.00, 12.50, 13.21, 14.53.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="300" class="f-bg"/>
+<path d="M48.00 258.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="261.85" text-anchor="end" class="f-sub">1 s</text>
+<path d="M48.00 192.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="195.85" text-anchor="end" class="f-sub">3.67 s</text>
+<path d="M48.00 136.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="139.85" text-anchor="end" class="f-sub">11.07 s</text>
+<path d="M48.00 85.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="89.85" text-anchor="end" class="f-sub">30 s</text>
+<path d="M48.00 24.50 H684.00" class="s-grid" fill="none"/>
+<text x="43.00" y="27.85" text-anchor="end" class="f-sub">100 s</text>
+<text x="68.00" y="272.80" text-anchor="middle" class="f-sub">2026-10-17</text>
+<text x="664.00" y="272.80" text-anchor="middle" class="f-sub">2026-11-29</text>
+<path d="M48.00 258.50 H684.00" class="s-sub" fill="none"/>
+<text x="48.00" y="12.80" text-anchor="start" class="f-ink">seconds per cluster-wide list of pods</text>
+<text x="684.00" y="295.80" text-anchor="end" class="f-ink">runs of the 5,000-node test, by start date</text>
+<rect x="48.00" y="135.83" width="636.00" height="56.10" class="f-a" fill-opacity="0.08"/>
+<path d="M48.00 192.50 H684.00" class="s-a" fill="none" stroke-width="1"/>
+<path d="M48.00 136.50 H684.00" class="s-a" fill="none" stroke-width="1"/>
+<text x="664.00" y="185.80" text-anchor="end" class="f-a">3.67 s: the backlog a storm needs</text>
+<text x="664.00" y="148.80" text-anchor="end" class="f-a">11.07 s: the specimen's onset</text>
+<circle cx="67.88" cy="120.74" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="67.88" cy="141.00" r="4" class="f-b"/>
+<circle cx="87.75" cy="120.74" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="87.75" cy="141.00" r="4" class="f-b"/>
+<circle cx="107.62" cy="94.77" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="107.62" cy="120.40" r="4" class="f-b"/>
+<circle cx="127.50" cy="85.88" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="127.50" cy="123.29" r="4" class="f-b"/>
+<circle cx="147.38" cy="65.12" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="147.38" cy="116.17" r="4" class="f-b"/>
+<circle cx="167.25" cy="50.19" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="167.25" cy="112.56" r="4" class="f-b"/>
+<circle cx="187.12" cy="57.47" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="187.12" cy="117.66" r="4" class="f-b"/>
+<circle cx="207.00" cy="56.67" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="207.00" cy="116.02" r="4" class="f-b"/>
+<circle cx="226.88" cy="120.74" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="226.88" cy="141.00" r="4" class="f-b"/>
+<circle cx="246.75" cy="65.41" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="246.75" cy="124.82" r="4" class="f-b"/>
+<circle cx="266.62" cy="120.74" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="266.62" cy="141.00" r="4" class="f-b"/>
+<circle cx="286.50" cy="49.96" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="286.50" cy="73.84" r="4" class="f-b"/>
+<circle cx="306.38" cy="57.04" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="306.38" cy="109.60" r="4" class="f-b"/>
+<circle cx="326.25" cy="64.74" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="326.25" cy="73.84" r="4" class="f-b"/>
+<circle cx="346.12" cy="65.41" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="346.12" cy="125.49" r="4" class="f-b"/>
+<circle cx="366.00" cy="86.13" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="366.00" cy="122.97" r="4" class="f-b"/>
+<circle cx="385.88" cy="64.74" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="385.88" cy="73.84" r="4" class="f-b"/>
+<circle cx="405.75" cy="75.42" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="405.75" cy="123.29" r="4" class="f-b"/>
+<circle cx="425.62" cy="106.06" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="425.62" cy="141.00" r="4" class="f-b"/>
+<circle cx="445.50" cy="49.96" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="445.50" cy="49.96" r="4" class="f-b"/>
+<circle cx="465.38" cy="49.96" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="465.38" cy="112.56" r="4" class="f-b"/>
+<circle cx="485.25" cy="85.60" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="485.25" cy="123.29" r="4" class="f-b"/>
+<circle cx="505.12" cy="85.65" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="505.12" cy="123.29" r="4" class="f-b"/>
+<circle cx="525.00" cy="64.74" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="525.00" cy="73.84" r="4" class="f-b"/>
+<circle cx="544.88" cy="58.44" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="544.88" cy="111.56" r="4" class="f-b"/>
+<circle cx="564.75" cy="85.40" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="564.75" cy="97.98" r="4" class="f-b"/>
+<circle cx="584.62" cy="58.08" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="584.62" cy="85.18" r="4" class="f-b"/>
+<circle cx="604.50" cy="50.10" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="604.50" cy="85.18" r="4" class="f-b"/>
+<circle cx="624.38" cy="106.14" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="624.38" cy="129.66" r="4" class="f-b"/>
+<circle cx="644.25" cy="106.37" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="644.25" cy="126.85" r="4" class="f-b"/>
+<circle cx="664.12" cy="106.06" r="3" class="s-g" fill="none" stroke-width="1.8"/>
+<circle cx="664.12" cy="122.01" r="4" class="f-b"/>
+<text x="664.00" y="38.85" text-anchor="end" class="f-b" font-weight="bold">blue: median list; gray: 99th percentile</text>
+</svg>

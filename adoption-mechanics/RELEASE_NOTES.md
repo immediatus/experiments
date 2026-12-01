@@ -10,11 +10,6 @@ Later changes to a published release are dated errata, recorded here and in the 
 The first archive of this series on its own record: the series folder with only the shared tools it imports, rerun
 inside the archive before it was published. Every result, figure and number is unchanged from v1.0.
 
-- The archive holds `adoption-mechanics/`, the three shared modules it imports from `tools/` (`harness.py`,
-  `results.py`, `svg.py`), the license, and a README and citation file for the series.
-- Release notes now live in the series' `RELEASE_NOTES.md`, one section per release, and each version's notes end
-  with the commands that reproduce it.
-
 ## v1.0 (2026-11-30)
 
 The experiment behind the four posts of *Adoption Mechanics: Why Correct Designs Die, and Where Human Attention

@@ -17,6 +17,19 @@ client-go Reflector then backs off before retrying, with one delay function per 
 by watch retries, failed LISTs and the relist after a 410: 0.8 s doubling to a 30 s cap, each
 delay jittered to [d, 2d), the sequence reset when more than 2 minutes have passed since its last
 reset (tools/cache/reflector.go; apimachinery wait.Backoff and backoffManager).
+
+Shared parameters (times in seconds, work in seat-seconds):
+- cost_list: the work of one list, one number for every client or a list with one per client
+- clients: informers that list and watch
+- cost_watch: the work of one watch request
+- capacity: seat-seconds per second the priority level serves
+- retention: history the server keeps behind its newest version (etcd compaction)
+- watch_period: (shortest, longest) watch, drawn uniformly
+- forced: the share of clients the trigger forces to list
+- spread: the time over which the trigger's forced lists start
+- hours: hours simulated after the trigger
+- seed: the seed of the run's random.Random
+- wait_limit: the longest a queued request waits before it is rejected
 """
 import heapq
 import random
@@ -125,28 +138,54 @@ class SplitController:
 
 class Server:
     """One priority level's capacity, served first come first served; divided, lists get `share` of it and
-    watches the rest, each in its own order."""
+    watches the rest, each in its own order.
 
-    def __init__(self, capacity: float):
-        self.capacity, self.share = capacity, None
+    With list_seats the level is `capacity` seats of one seat-second per second each, as API Priority and Fairness
+    runs it: a list holds list_seats of them (the estimator's cap for a list from the watch cache, ten) for its
+    cost over that width, a watch holds one, and each request starts, in arrival order, once enough seats are
+    free. Without it the whole capacity serves one request at a time; both conserve work, so they differ only
+    in how long one request holds the level and in what can run beside it."""
+
+    def __init__(self, capacity: float, list_seats: Optional[int] = None):
+        if list_seats is not None and not 1 <= list_seats <= capacity:
+            raise ValueError('a list takes from one seat to all %g of the level' % capacity)
+        self.capacity, self.share, self.list_seats = capacity, None, list_seats
         self.free_at = self.free_watch = self.free_list = 0.0
+        self.seats = [0.0] * int(capacity) if list_seats is not None else None
+        self.last_start = 0.0
+
+    def _width(self, is_list: bool) -> int:
+        """Seats one request holds when the level runs on seats."""
+        return self.list_seats if is_list else 1
 
     def start(self, t: float, is_list: bool) -> float:
         """The time, in seconds, at which a request arriving at t starts: when the server, or the list or watch share
-        it goes to while the server is split, is next free."""
+        it goes to while the server is split, is next free; on seats, when enough seats are free and every
+        request before it has started."""
+        if self.seats is not None:
+            return max(t, self.last_start, sorted(self.seats)[self._width(is_list) - 1])
         if self.share is None:
             return max(t, self.free_at)
         return max(t, self.free_list if is_list else self.free_watch)
 
     def rate(self, is_list: bool) -> float:
-        """Seat-seconds per second available to a list or a watch: the whole capacity, or its share while split."""
+        """Seat-seconds per second available to a list or a watch: the whole capacity, or its share while split,
+        or on seats the seats it holds."""
+        if self.seats is not None:
+            return float(self._width(is_list))
         if self.share is None:
             return self.capacity
         return self.capacity * (self.share if is_list else 1.0 - self.share)
 
-    def finish(self, done: float, is_list: bool) -> None:
-        """Mark the server, or the share the request used, busy until `done`, in seconds."""
-        if self.share is None:
+    def finish(self, start: float, done: float, is_list: bool) -> None:
+        """Mark the server, the share the request used, or the seats it holds busy from `start` until `done`, in
+        seconds."""
+        if self.seats is not None:
+            order = sorted(range(len(self.seats)), key=self.seats.__getitem__)
+            for k in order[:self._width(is_list)]:
+                self.seats[k] = done
+            self.last_start = start
+        elif self.share is None:
             self.free_at = done
         elif is_list:
             self.free_list = done
@@ -155,6 +194,8 @@ class Server:
 
     def divide(self, share: float) -> None:
         """Split the server, giving lists `share` of the capacity and watches the rest, both free when the server is."""
+        if self.seats is not None:
+            raise ValueError('a split level is modeled without seats')
         self.share, self.free_watch, self.free_list = share, self.free_at, self.free_at
 
     def merge(self) -> None:
@@ -207,7 +248,7 @@ def _trigger(rng: random.Random, clients: int, forced: float, spread: float, wav
 def simulate_limited(cost_list, clients=2000, cost_watch=0.05, capacity=100.0, retention=300.0,
                      watch_period=(300.0, 600.0), forced=1.0, spread=0.0, hours=8, seed=1,
                      wait_limit=15.0, waves=None, controller=None, backoff_raised=False,
-                     cost_switch=None) -> LimitedRun:
+                     cost_switch=None, list_seats=None) -> LimitedRun:
     """As simulate(), with the queue wait limit and the Reflector's backoff. A request is admitted iff the work
     ahead of it lets it start within wait_limit; otherwise it is rejected with 429 when the limit expires, and
     its client backs off and retries the same request. A re-watch served more than `retention` after its watch
@@ -218,7 +259,8 @@ def simulate_limited(cost_list, clients=2000, cost_watch=0.05, capacity=100.0, r
     share), each client falling in at most one wave with that wave's share as its probability; the informers
     that resume against one restarted server of several are one wave. controller is a SplitController, or the
     dict of its five settings. backoff_raised starts every backoff at its cap, memory the queue's state does
-    not show. cost_switch, (time, cost), makes every LIST cost the new value from that time on."""
+    not show. cost_switch, (time, cost), makes every LIST cost the new value from that time on. list_seats runs
+    the level on seats (Server), a list holding that many."""
     rng = random.Random(seed)
     if isinstance(controller, dict):
         controller = SplitController(**controller)
@@ -230,7 +272,7 @@ def simulate_limited(cost_list, clients=2000, cost_watch=0.05, capacity=100.0, r
         for b in backoff:
             b.duration, b.last_start = b.cap, 0.0
     events, forced_by, watch_end = _trigger(rng, clients, forced, spread, waves, watch_period)
-    server = Server(capacity)
+    server = Server(capacity, list_seats)
     horizon = hours * 3600.0
     per_hour, gone, rejected, worst = [0] * hours, 0, 0, 0.0
     streak, streaks = [0] * clients, []
@@ -256,7 +298,7 @@ def simulate_limited(cost_list, clients=2000, cost_watch=0.05, capacity=100.0, r
         worst_admitted = max(worst_admitted, start - t)
         list_cost = cost_switch[1] if cost_switch is not None and start >= cost_switch[0] else cost_of(i)
         done = start + (list_cost if is_list else cost_watch) / cap
-        server.finish(done, is_list)
+        server.finish(start, done, is_list)
         run, streak[i] = streak[i], 0
         if is_list:
             if done < horizon:
@@ -301,7 +343,8 @@ def simulate_fair(cost_list, clients=2000, cost_watch=0.05, capacity=100.0, rete
     rejected at once if that queue is full, and is removed and rejected if it waits longer than
     wait_limit. When the server frees, it serves the head of the non-empty queue that has received
     the least work, a queue that has been empty starting from the least work among busy queues.
-    Service is one request at a time at `capacity` seat-seconds per second."""
+    Service is one request at a time at `capacity` seat-seconds per second. queues, hand and queue_limit are those
+    three settings."""
     rng = random.Random(seed)
     cost_of = (lambda k: cost_list[k]) if isinstance(cost_list, (list, tuple)) else (lambda k: cost_list)
     gone_by, lists_by = [0] * clients, [0] * clients
@@ -428,3 +471,19 @@ def simulated_no_bookmark_gone(rate, history, watches=20000, watch_period=(300.0
             last = end
         t = end
     return gone / watches
+
+
+def storm_onset(storms, lo, hi):
+    """The least whole list cost, seat-seconds, at which a run storms: the boundary in (lo, hi] of the predicate
+    storms(cost), found by bisection from a lo that does not storm and a hi that does. Raises ValueError unless the
+    cost found storms and the one below it does not, so a bracket that misses the boundary, or a predicate that is
+    not a single step, cannot pass for an onset."""
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if storms(mid):
+            hi = mid
+        else:
+            lo = mid
+    if not storms(hi) or storms(hi - 1):
+        raise ValueError('no single onset between %s and %s' % (lo, hi))
+    return hi

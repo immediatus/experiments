@@ -65,6 +65,15 @@ class Audit(unittest.TestCase):
                 item['webhooks'][0]['failurePolicy'] = 'Ignore'
         self.assertEqual(sa.audit(cluster, DESCRIPTION)['assumption']['cycles'], [])
 
+    def test_every_resource_and_subresource_admits_pods(self):
+        """A rule on resources */* (every resource and subresource) admits pod creation as a rule on pods does, so the
+        cycle stays."""
+        cluster = json.loads(json.dumps(CLUSTER))
+        for item in cluster['items']:
+            if item['metadata']['name'] == 'kyverno-resource-validating':
+                item['webhooks'][0]['rules'][0]['resources'] = ['*/*']
+        self.assertEqual(sa.audit(cluster, DESCRIPTION)['assumption']['cycles'], [['consul', 'kyverno']])
+
     def test_malformed_input_is_reported(self):
         bad = {'kind': 'List', 'items': [{'kind': 'HorizontalPodAutoscaler', 'metadata': {'name': 'web'}, 'spec': {}}]}
         with self.assertRaises(sa.InputError) as ctx:
