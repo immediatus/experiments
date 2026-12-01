@@ -2,14 +2,16 @@ cff-version: 1.2.0
 message: "If you use this code or its results, please cite it as below."
 title: "Experiments: simulations and data behind the e-mindset.space series"
 type: software
-doi: 10.5281/zenodo.24671149
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.24671149
-    description: "The concept DOI: always the latest release"
+    value: 10.5281/zenodo.24702863
+    description: "Adoption Mechanics: the concept DOI of the series' own record, always its latest release"
+  - type: doi
+    value: 10.5281/zenodo.24702864
+    description: "Release adoption-mechanics-v1.1, the reference for the Adoption Mechanics series"
   - type: doi
     value: 10.5281/zenodo.24671150
-    description: "Release adoption-mechanics-v1.0, the reference for the Adoption Mechanics series"
+    description: "Release adoption-mechanics-v1.0, archived with the whole repository before the series had its own record"
 authors:
   - family-names: Polyulya
     given-names: Yuriy

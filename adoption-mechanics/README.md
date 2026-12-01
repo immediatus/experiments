@@ -13,9 +13,12 @@ make adopting it the rational choice.
 
 ## Release
 
-The published posts rest on release `adoption-mechanics-v1.0`, archived on Zenodo as
-[10.5281/zenodo.24671150](https://doi.org/10.5281/zenodo.24671150). Cite that DOI to pin these numbers. Changes after the release are dated errata in
-[`CHANGELOG.md`](../CHANGELOG.md).
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24702863.svg)](https://doi.org/10.5281/zenodo.24702863)
+
+The published posts rest on release `adoption-mechanics-v1.1`, archived on Zenodo as this series' own record:
+[10.5281/zenodo.24702864](https://doi.org/10.5281/zenodo.24702864) pins these numbers, and the concept DOI [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863) always resolves to the
+latest release. Each release's notes are in [`RELEASE_NOTES.md`](RELEASE_NOTES.md); changes after a release are dated
+errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## Check it yourself
 
