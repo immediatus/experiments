@@ -12,7 +12,8 @@ inside the archive before it was published. Every result, figure and number is u
 
 - The archive holds `adoption-mechanics/`, the three shared modules it imports from `tools/` (`harness.py`,
   `results.py`, `svg.py`), the license, and a README and citation file for the series.
-- Release notes now live in this file, one section per release.
+- Release notes now live in the series' `RELEASE_NOTES.md`, one section per release, and each version's notes end
+  with the commands that reproduce it.
 
 ## v1.0 (2026-11-30)
 
