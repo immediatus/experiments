@@ -6,7 +6,8 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
 ## adoption-mechanics-v1.1 (2026-11-30)
 
 The first archive of *Adoption Mechanics* on its own Zenodo record, holding the series folder and the shared tools
-it imports. Results, figures and numbers are unchanged from v1.0.
+it imports: [10.5281/zenodo.24702864](https://doi.org/10.5281/zenodo.24702864), concept DOI [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863). Results, figures and numbers
+are unchanged from v1.0.
 
 ## adoption-mechanics-v1.0 (2026-11-30)
 

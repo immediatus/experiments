@@ -1,7 +1,5 @@
 # Experiments
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671149.svg)](https://doi.org/10.5281/zenodo.24671149)
-
 The simulations, data and figures behind the blog series on
 **[e-mindset.space](https://e-mindset.space)**. Each series that rests on executed code has
 a folder here. It holds the code that produced every number the posts quote and the output it
@@ -83,9 +81,11 @@ recorded as one.
 
 Each finished series is released as a tagged version and archived on Zenodo as its own record: the series folder
 with the shared tools it imports, rerun inside the archive before it is published. Cite the version a series'
-posts rest on to pin its numbers. The first release, adoption-mechanics-v1.0, was archived with the whole
-repository, concept DOI [10.5281/zenodo.24671149](https://doi.org/10.5281/zenodo.24671149).
+posts rest on to pin its numbers, or the series' concept DOI for its latest release.
 
-| Series | Release | DOI |
-|---|---|---|
-| Adoption Mechanics | `adoption-mechanics-v1.0` | [10.5281/zenodo.24671150](https://doi.org/10.5281/zenodo.24671150) |
+| Series | Latest release | Release DOI | Concept DOI |
+|---|---|---|---|
+| Adoption Mechanics | `adoption-mechanics-v1.1` | [10.5281/zenodo.24702864](https://doi.org/10.5281/zenodo.24702864) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24702863.svg)](https://doi.org/10.5281/zenodo.24702863) |
+
+The first release, adoption-mechanics-v1.0, was archived with the whole repository as
+[10.5281/zenodo.24671150](https://doi.org/10.5281/zenodo.24671150), before the series had its own record. Its numbers are those of v1.1.

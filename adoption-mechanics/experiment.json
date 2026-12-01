@@ -32,9 +32,9 @@
   "dependencies": [],
   "criteria": 25,
   "release": {
-    "tag": "adoption-mechanics-v1.0",
-    "doi": "10.5281/zenodo.24671150",
-    "concept_doi": "10.5281/zenodo.24671149"
+    "tag": "adoption-mechanics-v1.1",
+    "doi": "10.5281/zenodo.24702864",
+    "concept_doi": "10.5281/zenodo.24702863"
   },
   "zenodo": {
     "description": "<p>The experiment behind the four-part series Adoption Mechanics on e-mindset.space: why a review of people, AI agents or both rejects a correct design, and where human attention belongs. One model of a review composes correlated judgments, voting in order, hand-off through layers and veto gates; the closed forms of its propositions are checked against simulation. It measures error dependence among language models on Stanford HELM per-question results, the IESG's ballot records from the IETF Datatracker and the Rust project's design proposals, storing only derived counts, and computes the Residual Protocol's routing, energy and attention budgets. Every result reruns byte for byte; 25 falsification criteria state what would refute each claim.</p><p>The archive holds the series folder and the shared modules from the repository's tools folder that it imports.</p>",
@@ -55,6 +55,7 @@
       "rational inattention",
       "human-AI collaboration"
     ],
-    "license": "Apache-2.0"
+    "license": "Apache-2.0",
+    "record_id": 24702864
   }
 }
