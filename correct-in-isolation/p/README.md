@@ -1,6 +1,6 @@
 # P models of the seams' hidden memory
 
-TLC (`../tla/`) checks each seam's contracts as predicates on the visible state. The models here check
+TLC ([`../tla/`](../tla/)) checks each seam's contracts as predicates on the visible state. The models here check
 the state the predicates leave out: a client's backoff, a reconciler's timer against a ReplicaSet's
 retry, and the calls a first admission pass made. They are written in P, the language of communicating
 state machines of Desai and five coauthors (PLDI 2013, doi:10.1145/2491956.2462184), and checked with
@@ -53,5 +53,5 @@ which the API server does.
 
 ## Checks and their frozen verdicts
 
-`expected.txt` holds one line per check. The tight backoff checks ask for one rejection more than the bound,
+[`expected.txt`](expected.txt) holds one line per check. The tight backoff checks ask for one rejection more than the bound,
 so the checker must find a 410 at exactly the bound: it is reached, not only respected.

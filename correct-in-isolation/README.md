@@ -34,11 +34,12 @@ python3 reproduce.py --figures --check  # redraws all 39 figures and compares: "
 python3 reproduce.py T41                # one section: the numbers behind one table or figure
 ```
 
-The full check takes about four minutes on one core of a recent machine; it starts with the tests.
+The full check takes about twenty-five minutes on one core of a recent machine; it starts with the tests, which
+take about five.
 
 ## Audit your own cluster
 
-`audit/seam_audit.py` runs the five whole-system tests of Part 6 on a cluster's own objects, with no cluster access of its own:
+[`audit/seam_audit.py`](audit/seam_audit.py) runs the five whole-system tests of Part 6 on a cluster's own objects, with no cluster access of its own:
 
 ```bash
 kubectl get mutatingwebhookconfigurations,validatingwebhookconfigurations,namespaces,hpa,vpa -A -o json > cluster.json
@@ -56,7 +57,7 @@ failure but never invent one, and a coupling it leaves out can move the signal's
 | Folder | Contents |
 |---|---|
 | [`model/`](model/) | The simulations: the two autoscalers on one metric with the vertical recommender's decaying histogram (`hpa_vpa.py`), the pod autoscaler nested in the node autoscaler with scale-up and scale-down (`nested.py`), informers behind a queue, idealized, with its wait limit and the client's backoff, and with fair queuing (`relist.py`), recovery from failures with start-time dependencies (`recovery.py`) and random start-time graphs (`percolation.py`), mutating admission in sequence, with an orchestrator that iterates it (`admission.py`), the tails of surge sizes and list costs (`tail_buffer.py`, `tail_lists.py`), the whole-system tests (`audit.py`), the size of a seam, its ratio and incomplete descriptions (`interaction.py`, `ratios.py`, `incomplete.py`), a supervisor for the whole (`supervisor_whole.py`), current collectors' cost data (`gc_data.py`), and every closed form of the posts by seam (`formulas_signal.py`, `formulas_time.py`, `formulas_state.py`, `formulas_assumption.py`, `formulas_order.py`, `formulas_whole.py`), gathered under one name by `formulas.py`; [the index](model/README.md) links every module |
-| [`sections/`](sections/) | The sections `reproduce.py` collects, one module per part (`part1.py` to `part6.py`), and the constants two parts share (`common.py`); [the index](sections/README.md) lists each module's sections |
+| [`sections/`](sections/) | The sections [`reproduce.py`](reproduce.py) collects, one module per part (`part1.py` to `part6.py`), and the constants two parts share (`common.py`); [the index](sections/README.md) lists each module's sections |
 | [`cluster/`](cluster/) | A real Kubernetes 1.37.3 control plane run as processes, with kwok for nodes, and the demonstrations of Parts 3 to 5 on it; [the index](cluster/README.md) lists every file |
 | [`data/`](data/) | The measured inputs, their manifest and the scripts that fetch them; [the index](data/README.md) lists every file |
 | [`tests/`](tests/) | Each closed form against the simulation, each safeguard alone, the client backoff against its source, the transcribed data, the model checkers' frozen verdicts and the audit tool; [the index](tests/README.md) links every test file by part |
@@ -70,27 +71,27 @@ failure but never invent one, and a coupling it leaves out can move the signal's
 [`reproduce.py`](reproduce.py) is the entry point for the results and [`audit/seam_audit.py`](audit/seam_audit.py) for auditing a cluster; the model files are
 libraries with no entry point of their own. The simulators take their settings as one record (`PairSettings` in
 `hpa_vpa.py`; a `SplitController` in `relist.py`) and return one (`PairRun`, `LimitedRun`). The model's defaults are the series' specimen, and each function's docstring lists its
-inputs and outputs. `experiment.json` describes this experiment for the repository's tools.
+inputs and outputs. [`experiment.json`](experiment.json) describes this experiment for the repository's tools.
 
 ## Data
 
 The models rest on documented contracts; ten sections measure how common their preconditions are, on public data.
 Every stored file is listed in [`data/manifest.json`](data/manifest.json) with its source, terms, hash and the
-command that rebuilds and checks it. `reproduce.py` reads the stored files and never fetches.
+command that rebuilds and checks it. [`reproduce.py`](reproduce.py) reads the stored files and never fetches.
 
 - **Usage ratios** (T122, Part 1). Microsoft's Azure Public Dataset V2 (CC BY 4.0): the five-minute CPU averages of
   the first day for the 214,444 virtual machines that ran through it. Stored per machine: its category, mean and
-  the ratios of three percentiles to the mean, with no identifier. `data/fetch_vm.py` rebuilds them.
+  the ratios of three percentiles to the mean, with no identifier. [`data/fetch_vm.py`](data/fetch_vm.py) rebuilds them.
 - **Surge sizes** (T124, Part 2). The Azure Functions 2019 trace (CC BY 4.0): per-minute invocation counts over 14
   days. Stored per application: whether it is wholly HTTP triggered and the sizes of its surges, with no identifier,
-  and the fitted tails of 18 other cuts. `data/fetch_functions.py` rebuilds them.
+  and the fitted tails of 18 other cuts. [`data/fetch_functions.py`](data/fetch_functions.py) rebuilds them.
 - **List times** (T128, Part 3). The Kubernetes project's 5,000-node load test, public results in the bucket
   kubernetes-ci-logs: per run the pods held and the latency percentiles of cluster-wide pod lists.
-  `data/fetch_scale.py` rebuilds them.
+  [`data/fetch_scale.py`](data/fetch_scale.py) rebuilds them.
 - **Chart census** (T123, T125 to T127, T129 to T131, Parts 1 and 3 to 6). The 1,000 most starred Helm charts on Artifact Hub,
   rendered at their default values with Helm v3.16.4. Stored per chart: its webhooks' failure policy, Pod-creation
   match, selectors, reinvocation policy, timeout and the labels of the pods that serve them, its CPU targets and the
-  kinds of workload with cluster-wide list rights; no template or value text. `data/fetch_charts.py` rebuilds it
+  kinds of workload with cluster-wide list rights; no template or value text. [`data/fetch_charts.py`](data/fetch_charts.py) rebuilds it
   and needs Helm and PyYAML, which nothing else here does.
 
 ## How far to trust it

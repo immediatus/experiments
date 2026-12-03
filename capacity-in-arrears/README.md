@@ -32,7 +32,7 @@ python3 reproduce.py --figures --check  # redraws all 24 figures and compares: "
 python3 reproduce.py T12                # one section: the numbers behind one table or figure
 ```
 
-The full check takes about six minutes on one core of a recent machine; it starts with the
+The full check takes about seven minutes on one core of a recent machine; it starts with the
 tests, so a port that does not match Kubernetes, or a model that loses work, stops it within
 seconds.
 
@@ -47,9 +47,9 @@ seconds.
 | [`docs/`](docs/) | A page per part; [CLAIMS](docs/CLAIMS.md), every claim mapped to its evidence; [SECTIONS](docs/SECTIONS.md), what each section prints; [FALSIFICATION](docs/FALSIFICATION.md), the cluster predictions and their status; [ASSUMPTIONS](docs/ASSUMPTIONS.md); [SOURCES](docs/SOURCES.md), the Kubernetes and KEDA source read |
 | [`cluster/`](cluster/) | A kind-based kit and `run_suite.py`, which runs every falsification criterion on a real cluster and judges it |
 
-`reproduce.py` is the single entry point; the model files are libraries with no entry point of
+[`reproduce.py`](reproduce.py) is the single entry point; the model files are libraries with no entry point of
 their own. The model's defaults are the series' specimen, and each function's docstring lists
-its inputs and outputs. `experiment.json` describes this experiment for the repository's
+its inputs and outputs. [`experiment.json`](experiment.json) describes this experiment for the repository's
 tools: its title, slug and posts.
 
 ## How far to trust it

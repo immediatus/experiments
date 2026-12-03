@@ -3,7 +3,7 @@
 Each part of the series states its mechanisms' contracts as properties and proves them in isolation.
 This folder checks the same properties with TLC, the TLA+ model checker, on small specifications: each
 contract on its own, where it holds, and composed, where TLC finds the counterexample. The posts quote
-the verdicts in `expected.txt`.
+the verdicts in [`expected.txt`](expected.txt).
 
 | Specification | Part | Holds alone | Fails composed |
 |---|---|---|---|

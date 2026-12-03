@@ -138,7 +138,7 @@ and loses 7.5%; the 5-second run serves none, peaks at 21 and loses 1.2%. *Refut
 ## Reporting a run
 
 Open an issue with the repository's
-[falsification-run template](../../.github/ISSUE_TEMPLATE/falsification-run.md) and include:
+[falsification-run template](https://github.com/immediatus/experiments/blob/main/.github/ISSUE_TEMPLATE/falsification-run.md) and include:
 
 - the verdict line for the criterion from `runs/verdicts.txt`;
 - the calibration: `runs/cluster.json` and the `calibrate` verdict, with the measured dead

@@ -14,7 +14,7 @@ replication, whatever it finds.
 ## What to record
 
 One record per decision. [`review-record.schema.json`](review-record.schema.json) states every field for JSON
-Schema tools; `score.py` checks the same rules and names each problem it finds.
+Schema tools; [`score.py`](score.py) checks the same rules and names each problem it finds.
 
 | Field | What it holds | Criteria it serves |
 |---|---|---|
@@ -41,7 +41,7 @@ used here are the ones they define as of November 2026.
 
 Use pseudonyms that stay the same across reviews and never names; the statistics need only that the same person
 carries the same id. Record no design content: titles can be generic, and the pieces of `listed`, `added` and
-`flaw` need only be names the team recognizes. Nothing in a report needs more than the counts `score.py`
+`flaw` need only be names the team recognizes. Nothing in a report needs more than the counts [`score.py`](score.py)
 prints with `--json`.
 
 ## Score it
