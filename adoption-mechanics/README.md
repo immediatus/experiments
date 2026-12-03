@@ -81,19 +81,19 @@ The per-question results come from the public bucket of Stanford HELM (Lite and 
 the repository stores only counts: for each model its accuracy, and for each pair of models the number of
 questions both answered right, one right, the other right, and both wrong, overall and within 5 and 10 strata
 of question difficulty. No prompt, question or answer is
-stored. `data/fetch_helm.py` refetches them from the pinned releases, Lite up to v1.13.0 and Capabilities up to
+stored. [`data/fetch_helm.py`](data/fetch_helm.py) refetches them from the pinned releases, Lite up to v1.13.0 and Capabilities up to
 v1.15.0.
 
 The IESG's ballot positions come from the IETF Datatracker's public API, which the IETF points to for
 programmatic access; its records are public by policy. The repository stores derived facts only, one row per
 Approve ballot on a draft: the year, the number of directors holding a blocking DISCUSS, how long each took to
 clear, and whether and when the document was approved. No person, document name or comment is stored.
-`data/fetch_ietf.py` refetches them.
+[`data/fetch_ietf.py`](data/fetch_ietf.py) refetches them.
 
 The Rust project's design proposals come from GitHub's public API for github.com/rust-lang/rfcs. The
 repository stores derived facts only, one row per proposal: the year, the teams it was routed to, its number of
 comments, its fate and the days it stayed open. No number, title, text or person is stored.
-`data/fetch_rust_rfcs.py` refetches them.
+[`data/fetch_rust_rfcs.py`](data/fetch_rust_rfcs.py) refetches them.
 
 The position curves of Part 3 are transcribed from the tables of Liu and coauthors (TACL 2024, CC BY 4.0), named
 in the manifest, and are checked by reading those tables.

@@ -3,7 +3,7 @@
 The notes of each release of this experiment, newest first. A release tag `correct-in-isolation-v<major>.<minor>`
 publishes the section of its version to Zenodo as that version's notes; a tag without a section is not released.
 Later changes to a published release are dated errata, recorded here and in the repository's
-[`CHANGELOG.md`](../CHANGELOG.md).
+[`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
 ## v1.0 (2026-11-30)
 

@@ -8,7 +8,7 @@ their reinvocation and the ReplicaSet controller's retries are Kubernetes's own 
 
 | File | What it does |
 |---|---|
-| [`controlplane.py`](controlplane.py) | Makes the certificates and starts or stops etcd, the API server, the controller manager, the scheduler and kwok; the helpers every demonstration shares: `kubectl`, `ca_bundle`, `server_version` and `record`, which writes a result to `recorded/` |
+| [`controlplane.py`](controlplane.py) | Makes the certificates and starts or stops etcd, the API server, the controller manager, the scheduler and kwok; the helpers every demonstration shares: `kubectl`, `ca_bundle`, `server_version` and `record`, which writes a result to [`recorded/`](recorded/) |
 | [`webhooks.py`](webhooks.py) | The webhooks: an injector, a reader of every container, an enabler that labels the pod, and one that only admits; `start` runs one as a child process |
 | [`demo_order.py`](demo_order.py) | Part 5: the order of mutating webhooks and their reinvocation decide the admitted pod (T133) |
 | [`demo_storm.py`](demo_storm.py) | Part 3: with a small concurrency limit and a short history, informers whose watches fall behind the compacted history are answered 410 in the middle of a watch and list again, and above a count the lists keep themselves going: Part 3's sustained re-listing, reached by a sibling of the trigger path its propositions derive (T134) |
@@ -43,7 +43,7 @@ python3 cluster/controlplane.py down /tmp/control
 
 What it does not show: a real kubelet, real injectors, or network failures. The storm runs on one machine whose
 processor the server, etcd and every client share, so it shows the mechanism and its two regimes, not the threshold's
-value at production scale. In `demo_cycle.py` a webhook's server runs
+value at production scale. In [`demo_cycle.py`](demo_cycle.py) a webhook's server runs
 exactly while a pod of its deployment runs, and stops at the instant its pods are lost, which is what a webhook served
 by its own pods does. A reboot of nodes that keep their pods would not reach admission at all, because the kubelet
 restarts the pods it has without creating new ones; the cycle binds when pods must be created again.
