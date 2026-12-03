@@ -33,8 +33,8 @@ at $1/((1+m)q)$, 0.870 at the defaults and a steady load (T2).
 - **Bound. Proposition 2.** On one metric the two loops' gain matrix is singular, so Bristol's relative gain is
   undefined (T1).
 - **Bound. Proposition 3.** The pair rests only for targets inside a band set by both loops' tolerances: 0.791
-  to 0.966 for a steady load, at most 0.711 to 1.063 with the vertical update threshold, only the lower side on a strictly steady load (T2,
-  [rest-band](../figures/rest-band.svg)).
+  to 0.966 for a steady load, at most 0.711 to 1.063 with the vertical update threshold, only the lower side on a strictly steady load; the recommender's 5% buckets can lower the top of the
+  steady-load band to 0.920 (T2, [rest-band](../figures/rest-band.svg)).
 - **Measured. Measured workloads.** On the five-minute CPU averages of 214,444 Azure machines a 50% target rests
   for 6.1% and sits below the band for 87.5%; 80% rests for 28.4%. Published charts suggest 80% in 117 of 171 and
   50% in 27, but none of the 841 that render ships a vertical autoscaler (T122, T123, [measured-q](../figures/measured-q.svg)).
