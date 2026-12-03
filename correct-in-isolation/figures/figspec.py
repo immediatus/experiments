@@ -1316,8 +1316,10 @@ def fig_cross_frontier():
     (x0, y0), (x1, y1) = front[0], front[1]
     e.append(dict(t='txt', x=(x0 + x1) / 2, y=(y0 + y1) / 2, s='dashed: fastest surge for each drift', n='frontier', al='center', bl='top', dy=10, c='g'))
     e.append(dict(t='line', pts=[[d, sec] for _, d, sec in drifting], c='a', w=2, mk=3))
-    for _, d, sec in in_band:
+    for tgt, d, sec in in_band:
         e.append(dict(t='pt', x=d, y=sec, c='a', open=True))
+        top = sec == in_band[-1][2]   # on a phone the top label would meet the axis's top tick; its range label names it
+        e.append(dict(t='txt', x=d, y=sec, s=_g(float(tgt)), n='' if top else _g(float(tgt)), al='right', bl='middle', dx=-8, c='a'))
     e.append(dict(t='line', pts=[[0, sec] for sec in seconds], c='b', w=2, mk=3))
     e.append(dict(t='pt', x=load[0], y=load[1], c='c', r=5))
     mid = [t for t in drifting if t[0] == '0.50'][0]
@@ -1326,7 +1328,7 @@ def fig_cross_frontier():
     e.append(dict(t='txt', x=drifting[0][1], y=drifting[0][2], s='target %s' % _g(float(drifting[0][0])), n=_g(float(drifting[0][0])),
                   al='right', bl='middle', dx=-8, c='a'))
     e.append(dict(t='txt', x=0, y=in_band[-1][2], s='target moved into the band, %s to %s' % (_g(float(in_band[0][0])), _g(float(in_band[-1][0]))),
-                  n='target in band', al='left', bl='middle', dx=10, c='a'))
+                  n='in band, %s to %s' % (_g(float(in_band[0][0])), _g(float(in_band[-1][0]))), al='left', bl='middle', dx=10, c='a'))
     floor = seconds[0]
     upto = max(float(t) for t, sec in matched if sec == floor)
     beside = seconds[-2]   # above the drifting line, which starts at 2,490 s
@@ -1351,10 +1353,12 @@ def fig_cross_frontier():
             % (', '.join(_g(float(t)) for t, _, _ in drifting),
                ', '.join('%s and %d%s' % (d, sec, ' s' if i == 0 else '') for i, (_, d, sec) in enumerate(drifting)),
                '; '.join(zero), '; '.join('%s, %d' % (_g(float(t)), sec) for t, _, sec in in_band), load[1]))
+    shared = next((t, sec) for t, _, sec in in_band if (t, sec) in set(matched))
     cap = ('Stopping the drift slows the surge. Fixes for the shared signal, placed by what they cost a 30x surge. Drifting targets (red) trade drift for speed. Every '
            'fix that stops the drift on the utilization metric sits at zero drift: the matched tolerance (blue) is never faster than '
-           '%s seconds, and a target moved into the band (red, open) is slower still. The dashed line is the best that metric allows; '
-           'only a load metric (green) has neither drift nor delay.' % format(floor, ','))
+           '%s seconds, and a target moved into the band (red, open, labeled by target) is slower still; at %s the two coincide, at %s seconds. '
+           'The dashed line is the best that metric allows; only a load metric (green) has neither drift nor delay.'
+           % (format(floor, ','), _g(float(shared[0])), format(shared[1], ',')))
     FIGS.append(Figure('cross-frontier', s, aria, cap))
 
 

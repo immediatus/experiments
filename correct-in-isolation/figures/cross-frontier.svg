@@ -30,8 +30,11 @@
 <circle cx="507.99" cy="249.42" r="3" class="f-a"/>
 <circle cx="662.11" cy="258.00" r="3" class="f-a"/>
 <circle cx="92.37" cy="144.65" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<text x="84.00" y="148.85" text-anchor="end" class="f-a">0.8</text>
 <circle cx="92.37" cy="103.69" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<text x="84.00" y="107.85" text-anchor="end" class="f-a">0.85</text>
 <circle cx="92.37" cy="25.59" r="4" class="s-a" fill="none" stroke-width="1.8"/>
+<text x="84.00" y="29.85" text-anchor="end" class="f-a">0.9</text>
 <path d="M92.37 230.38 L92.37 220.85 L92.37 211.33 L92.37 182.75 L92.37 144.65" class="s-b" fill="none" stroke-width="2"/>
 <circle cx="92.37" cy="230.38" r="3" class="f-b"/>
 <circle cx="92.37" cy="220.85" r="3" class="f-b"/>
