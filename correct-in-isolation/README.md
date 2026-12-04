@@ -20,6 +20,15 @@ closed forms they are checked against, their frozen output, and the figures draw
 | 6 | [Every Pair Passes](https://e-mindset.space/blog/correct-in-isolation-part6-every-pair-passes/) | Seams of every size for a shared signal, assumption and order, invisible to every smaller check; a whole-system test for each seam, run as an audit in the order the seams bind | [docs/part6](docs/part6-every-pair-passes.md) |
 
 
+## Release
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24808324.svg)](https://doi.org/10.5281/zenodo.24808324)
+
+The published posts rest on release `correct-in-isolation-v1.0`, archived on Zenodo as this series' own record:
+[10.5281/zenodo.24808325](https://doi.org/10.5281/zenodo.24808325) pins these numbers, and the concept DOI [10.5281/zenodo.24808324](https://doi.org/10.5281/zenodo.24808324) always resolves to the
+latest release. Each release's notes are in [`RELEASE_NOTES.md`](RELEASE_NOTES.md); changes after a release are dated
+errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
+
 ![LISTs still running eight hours after a trigger, against the cost of one LIST](figures/storm.svg)
 
 *Past a threshold cost, the storm keeps itself going. Lists completed in the eighth hour after a trigger, against the cost of one list. A storm that holds spends all capacity on lists, the gray band both storms sit on. The idealized queue storms from a cost of 90, the real server, with its wait limit and the client's backoff, from 114, and each line breaks where the count jumps. Below 37.5 no order of service can sustain a storm.*

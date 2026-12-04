@@ -10,6 +10,12 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.24702864
     description: "Release adoption-mechanics-v1.1, the reference for the Adoption Mechanics series"
+  - type: doi
+    value: 10.5281/zenodo.24808324
+    description: "Correct in Isolation: the concept DOI of the series' own record, always its latest release"
+  - type: doi
+    value: 10.5281/zenodo.24808325
+    description: "Release correct-in-isolation-v1.0, the reference for the Correct in Isolation series"
 authors:
   - family-names: Polyulya
     given-names: Yuriy
