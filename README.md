@@ -93,3 +93,4 @@ explains how a series is released and gets its DOI.
 | Series | Latest release | Release DOI | Concept DOI |
 |---|---|---|---|
 | Adoption Mechanics | `adoption-mechanics-v1.1` | [10.5281/zenodo.24702864](https://doi.org/10.5281/zenodo.24702864) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24702863.svg)](https://doi.org/10.5281/zenodo.24702863) |
+| Correct in Isolation | `correct-in-isolation-v1.0` | [10.5281/zenodo.24808325](https://doi.org/10.5281/zenodo.24808325) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24808324.svg)](https://doi.org/10.5281/zenodo.24808324) |

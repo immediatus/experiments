@@ -151,6 +151,9 @@ The archive stage runs [`tools/zenodo_release.py`](tools/zenodo_release.py), whi
 5. **Publishes it** through Zenodo's API, on zenodo.org when `ZENODO_TARGET` is `zenodo` and on the sandbox
    otherwise: a new record for a series' first release, or a new version of the record named by `record_id`. It
    uploads the zip, sets the metadata and the version's notes, with the Reproduce commands appended, and publishes.
+   Before it creates anything, it lists every deposition of the account and stops if this version is already
+   there, published or as a draft, or if the series already has a record but its `experiment.json` has no
+   `record_id`. A second run of the same tag therefore fails instead of minting a second DOI.
 
 The run keeps the zip as a downloadable artifact, and the archive job's summary shows the record id, the DOI and the
 concept DOI. Its log ends with a line such as:
@@ -184,7 +187,8 @@ record never reaches zenodo.org, and a later real release under the same tag is 
 A tag that has already passed its checks can be published without running them again. Open **Actions → zenodo → Run
 workflow**, enter the tag, choose the target, `sandbox` or `zenodo`, and run it. The target chosen here overrides the
 `ZENODO_TARGET` variable. This is the way to publish to zenodo.org a tag that went to the sandbox, or to retry after a
-failure in the publish step.
+failure in the publish step. Do not start it while the tag's own checks run is still going: that run publishes the
+same tag when its reproduction finishes, about an hour after the push. Whichever run reaches Zenodo second stops.
 
 ## When something goes wrong
 
@@ -211,6 +215,17 @@ token, a token from the wrong site, or missing scopes. Then publish the tag by h
 **A published release has a mistake.** Published versions cannot be changed or deleted, and their DOIs stay valid.
 Fix it in a new version: write a dated entry in `RELEASE_NOTES.md` and the CHANGELOG saying what was wrong and which
 numbers moved, and release `v<major>.<minor + 1>`. The concept DOI then resolves to the corrected version.
+
+**The run stopped because the version is already on Zenodo.** Another run published it first; the message names its
+DOI. Nothing was created. If an unpublished draft of the version is named instead, publish or delete it on Zenodo.
+
+**The run stopped because the series has a record but no `record_id`.** Add the `record_id` the message points to
+in the `zenodo` block of `experiment.json`, commit, push, move the tag, and run again; the release then becomes a new
+version of that record instead of a record of its own.
+
+**Two records of one version.** Before the duplicate check existed, a manual run and the tag's checks run each
+published `correct-in-isolation-v1.0`, as records 24805569 and 24808325 with the same bytes. The series references
+the later one; only Zenodo's support can remove the other.
 
 **A tag pushed by mistake.** If it has not been published, delete it as above. If it has, release the next version
 with a note; do not reuse a published version's tag.

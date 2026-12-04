@@ -233,11 +233,16 @@ class Metadata(unittest.TestCase):
 class FakeTransport:
     """Records each call and answers like Zenodo's deposit API."""
 
-    def __init__(self):
+    def __init__(self, existing=()):
         self.calls = []
+        self.existing = list(existing)
 
     def __call__(self, method, url, body=None, content_type=None):
         self.calls.append((method, url.replace('https://z.test', '')))
+        if method == 'GET' and '/api/deposit/depositions?' in url:
+            page = int(url.split('page=')[1].split('&')[0])
+            size = int(url.split('size=')[1].split('&')[0])
+            return self.existing[(page - 1) * size:page * size]
         if method == 'POST' and url.endswith('/api/deposit/depositions'):
             return {'id': 7, 'links': {'bucket': 'https://z.test/api/files/b7'}, 'files': []}
         if url.endswith('/actions/newversion'):
@@ -264,20 +269,67 @@ class Publish(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             t = FakeTransport()
             out = zr.Zenodo('https://z.test', 'token', t).publish(self._zip(d), {'title': 'A'}, record_id=None)
-        self.assertEqual([c[0] for c in t.calls], ['POST', 'PUT', 'PUT', 'POST'])
-        self.assertEqual(t.calls[1], ('PUT', '/api/files/b7/alpha-v1.1.zip'))
+        self.assertEqual([c[0] for c in t.calls], ['GET', 'POST', 'PUT', 'PUT', 'POST'])
+        self.assertEqual(t.calls[2], ('PUT', '/api/files/b7/alpha-v1.1.zip'))
         self.assertEqual(out, {'record_id': 7, 'doi': '10.5072/zenodo.7', 'concept_doi': '10.5072/zenodo.4'})
 
     def test_a_later_release_is_a_new_version_without_the_old_files(self):
         with tempfile.TemporaryDirectory() as d:
             t = FakeTransport()
             out = zr.Zenodo('https://z.test', 'token', t).publish(self._zip(d), {'title': 'A'}, record_id=5)
-        self.assertEqual(t.calls[:3], [('POST', '/api/deposit/depositions/5/actions/newversion'),
-                                       ('GET', '/api/deposit/depositions/9'),
-                                       ('DELETE', '/api/deposit/depositions/9/files/old')])
-        self.assertEqual(t.calls[3], ('PUT', '/api/files/b9/alpha-v1.1.zip'))
+        self.assertEqual(t.calls[1:4], [('POST', '/api/deposit/depositions/5/actions/newversion'),
+                                        ('GET', '/api/deposit/depositions/9'),
+                                        ('DELETE', '/api/deposit/depositions/9/files/old')])
+        self.assertEqual(t.calls[4], ('PUT', '/api/files/b9/alpha-v1.1.zip'))
         self.assertEqual(t.calls[-1], ('POST', '/api/deposit/depositions/9/actions/publish'))
         self.assertEqual(out['doi'], '10.5072/zenodo.9')
+
+    def _published(self, title, version, dep_id, state='done'):
+        return {'id': dep_id, 'state': state, 'doi': '10.5072/zenodo.%d' % dep_id,
+                'metadata': {'title': title, 'version': version}}
+
+    def test_a_version_already_on_zenodo_is_not_published_again(self):
+        for record_id in (None, 5):
+            with self.subTest(record_id=record_id), tempfile.TemporaryDirectory() as d:
+                t = FakeTransport([self._published('A', 'alpha-v1.1', 31)])
+                with self.assertRaises(RuntimeError) as err:
+                    zr.Zenodo('https://z.test', 'token', t).publish(
+                        self._zip(d), {'title': 'A', 'version': 'alpha-v1.1'}, record_id=record_id)
+                self.assertIn('10.5072/zenodo.31', str(err.exception))
+                self.assertEqual([c[0] for c in t.calls], ['GET'])
+
+    def test_an_unpublished_draft_of_the_version_also_stops_the_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = FakeTransport([self._published('A', 'alpha-v1.1', 32, state='unsubmitted')])
+            with self.assertRaises(RuntimeError) as err:
+                zr.Zenodo('https://z.test', 'token', t).publish(
+                    self._zip(d), {'title': 'A', 'version': 'alpha-v1.1'}, record_id=5)
+            self.assertIn('draft', str(err.exception))
+
+    def test_a_series_with_a_record_needs_its_record_id(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = FakeTransport([self._published('A', 'alpha-v1.0', 21)])
+            with self.assertRaises(RuntimeError) as err:
+                zr.Zenodo('https://z.test', 'token', t).publish(
+                    self._zip(d), {'title': 'A', 'version': 'alpha-v1.1'}, record_id=None)
+            self.assertIn('record_id', str(err.exception))
+            self.assertEqual([c[0] for c in t.calls], ['GET'])
+
+    def test_other_series_and_earlier_versions_do_not_stop_a_new_version(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = FakeTransport([self._published('B', 'beta-v1.1', 40), self._published('A', 'alpha-v1.0', 21)])
+            out = zr.Zenodo('https://z.test', 'token', t).publish(
+                self._zip(d), {'title': 'A', 'version': 'alpha-v1.1'}, record_id=21)
+        self.assertEqual(out['doi'], '10.5072/zenodo.9')
+
+    def test_every_page_of_the_account_is_searched(self):
+        others = [self._published('B', 'beta-v1.%d' % i, 100 + i) for i in range(150)]
+        with tempfile.TemporaryDirectory() as d:
+            t = FakeTransport(others + [self._published('A', 'alpha-v1.1', 31)])
+            with self.assertRaises(RuntimeError):
+                zr.Zenodo('https://z.test', 'token', t).publish(
+                    self._zip(d), {'title': 'A', 'version': 'alpha-v1.1'}, record_id=None)
+        self.assertGreater(len(t.calls), 1)
 
     def test_publishing_needs_a_token(self):
         with self.assertRaises(ValueError):

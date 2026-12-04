@@ -6,7 +6,8 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
 ## correct-in-isolation-v1.0 (2026-11-30)
 
 The release the six *Correct in Isolation* posts rest on, the first archive of the series on its own Zenodo record,
-holding the series folder and the shared tools it imports. Later changes to this experiment are dated errata.
+holding the series folder and the shared tools it imports: [10.5281/zenodo.24808325](https://doi.org/10.5281/zenodo.24808325), concept DOI
+[10.5281/zenodo.24808324](https://doi.org/10.5281/zenodo.24808324). Later changes to this experiment are dated errata.
 
 ## adoption-mechanics-v1.1 (2026-11-30)
 
@@ -181,6 +182,10 @@ The release the four *Adoption Mechanics* posts rest on, archived on Zenodo as
   release, and the README lists them for each finished series: Adoption Mechanics is
   [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863). Only the first release, adoption-mechanics-v1.0,
   went through Zenodo's GitHub integration, as an archive of the whole repository.
+- Releases refuse to publish twice: before creating anything, `tools/zenodo_release.py` lists the account's
+  depositions and stops if the version is already there, published or as a draft, or if the series has a record but
+  no `record_id`. It was added after `correct-in-isolation-v1.0` was published twice, as records 24805569 and
+  24808325 with the same archive; the series references 24808325.
 - A development container (`.devcontainer/`) with every tool the checks use, so TLC and P run instead of being
   skipped; TLA+, P and .NET build output kept out of version control.
 

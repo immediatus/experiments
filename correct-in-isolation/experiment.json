@@ -46,8 +46,13 @@
   "python": ">=3.10",
   "dependencies": [],
   "criteria": 74,
+  "release": {
+    "tag": "correct-in-isolation-v1.0",
+    "doi": "10.5281/zenodo.24808325",
+    "concept_doi": "10.5281/zenodo.24808324"
+  },
   "zenodo": {
-    "description": "<p>The experiment behind the six-part series Correct in Isolation on e-mindset.space: why mechanisms of one control plane that each keep their documented contract fail together, and how to find the seams between them. It models five seams of Kubernetes, two autoscalers on one metric, a pod autoscaler nested in a node autoscaler, overload protection against the client's re-list, start-time dependencies through admission webhooks, and mutating webhooks in an unpromised order, and checks the closed forms of the posts' propositions against simulation, with TLA+ and P models of their formal side. It derives seams of every order, a whole-system test for each, and an audit tool that runs those tests on a cluster's own objects. It measures how common each seam's precondition is on public data: CPU usage ratios of 214,444 Azure virtual machines, surge sizes in the Azure Functions 2019 trace, list times in the Kubernetes project's 5,000-node load test, and the admission webhooks, CPU targets and list rights of the 1,000 most starred Helm charts, with clusters assembled from them. A cluster kit replays the list storm and the admission failures on the released Kubernetes API server and controllers, with nodes emulated. Every result reruns byte for byte; 74 falsification criteria state what would refute each claim. No production cluster has run it.</p><p>The archive holds the series folder and the shared modules from the repository's tools folder that it imports.</p><p><strong>Reproduce.</strong> Python 3.10 or later, no dependencies. Download the archive, unzip it, and inside its folder run:</p><pre><code>python3 correct-in-isolation/reproduce.py --check            # every result, byte for byte: prints \"identical\"\npython3 correct-in-isolation/reproduce.py --figures --check  # every figure: prints \"figures identical\"</code></pre><p>Each version's notes give the exact commands for that version, from its archive and from the repository at its tag.</p>",
+    "description": "<p>The experiment behind the six-part series Correct in Isolation on e-mindset.space: why mechanisms of one control plane that each keep their documented contract fail together, and how to find the seams between them. It models five seams of Kubernetes, two autoscalers on one metric, a pod autoscaler nested in a node autoscaler, overload protection against the client's re-list, start-time dependencies through admission webhooks, and mutating webhooks in an unpromised order, and checks the closed forms of the posts' propositions against simulation, with TLA+ and P models of their formal side. It derives seams of every size, a whole-system test for each, and an audit tool that runs those tests on a cluster's own objects. It measures how common each seam's precondition is on public data: CPU usage ratios of 214,444 Azure virtual machines, surge sizes in the Azure Functions 2019 trace, list times in the Kubernetes project's 5,000-node load test, and the admission webhooks, CPU targets and list rights of the 1,000 most starred Helm charts, with clusters assembled from them. A cluster kit replays the admission failures, and shows sustained re-listing, on the released Kubernetes API server and controllers, with nodes emulated. Every result reruns byte for byte; 74 falsification criteria state what would refute each claim. No production cluster has run it.</p><p>The archive holds the series folder and the shared modules from the repository's tools folder that it imports.</p><p><strong>Reproduce.</strong> Python 3.10 or later, no dependencies. Download the archive, unzip it, and inside its folder run:</p><pre><code>python3 correct-in-isolation/reproduce.py --check            # every result, byte for byte: prints \"identical\"\npython3 correct-in-isolation/reproduce.py --figures --check  # every figure: prints \"figures identical\"</code></pre><p>Each version's notes give the exact commands for that version, from its archive and from the repository at its tag.</p>",
     "creators": [
       {
         "name": "Polyulya, Yuriy"
@@ -66,6 +71,7 @@
       "composition",
       "formal methods"
     ],
-    "license": "Apache-2.0"
+    "license": "Apache-2.0",
+    "record_id": 24808325
   }
 }

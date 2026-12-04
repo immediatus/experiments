@@ -323,10 +323,42 @@ class Zenodo:
         self.base = base.rstrip('/')
         self.call = transport or _http(token)
 
+    def depositions(self, size: int = 100) -> list[dict]:
+        """Every deposition of the account, published or draft, all versions, read page by page."""
+        out, page = [], 1
+        while True:
+            batch = self.call('GET', '%s/api/deposit/depositions?page=%d&size=%d&all_versions=true'
+                              % (self.base, page, size)) or []
+            out += batch
+            if len(batch) < size:
+                return out
+            page += 1
+
+    def refuse_duplicates(self, meta: dict, record_id: int | None) -> None:
+        """Raises before anything is created when the account already holds this version, published or as a draft,
+        or when the series already has a record but no ``record_id`` was given, which would start a second record
+        with its own concept DOI instead of adding a version to the first."""
+        existing = self.depositions()
+        for dep in existing:
+            if dep.get('metadata', {}).get('version') == meta.get('version'):
+                if dep.get('state') == 'done':
+                    raise RuntimeError('%s is already published on Zenodo as DOI %s; a release is published once'
+                                       % (meta.get('version'), dep.get('doi')))
+                raise RuntimeError('an unpublished draft of %s exists on Zenodo (deposition %s); publish or discard '
+                                   'it there first' % (meta.get('version'), dep.get('id')))
+        if record_id is None:
+            same = [d for d in existing if d.get('metadata', {}).get('title') == meta.get('title')]
+            if same:
+                raise RuntimeError('"%s" already has a record on Zenodo (DOI %s); add its "record_id" to the zenodo '
+                                   'block of experiment.json so this release becomes a new version of it'
+                                   % (meta.get('title'), same[0].get('doi')))
+
     def publish(self, zip_path: str, meta: dict, record_id: int | None) -> dict:
         """Uploads the archive as a new version of record ``record_id`` (any of its versions), or as a new record
-        when it is None, sets the metadata and publishes; returns the record id, its DOI and the concept DOI."""
+        when it is None, sets the metadata and publishes; returns the record id, its DOI and the concept DOI. It
+        refuses first, creating nothing, when the version is already there (refuse_duplicates)."""
         deps = self.base + '/api/deposit/depositions'
+        self.refuse_duplicates(meta, record_id)
         if record_id is None:
             dep = self.call('POST', deps, {})
         else:
