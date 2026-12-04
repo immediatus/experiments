@@ -976,9 +976,22 @@ def fig_cold_start():
     pick = [i for i, a in enumerate(dns) if a in (30, 90, 120, 300, 600, 1200)]
     aria = ('Seconds until the application is ready after a full restart, against seconds until DNS is ready, every 15 s from 30 to 1200. '
             'Instant retries and documented backoffs at selected points: ' + ', '.join('%d s: %.0f and %.0f' % (dns[i], ideal[i], real[i]) for i in pick) + '.')
+    # the longest flat step, and why it is flat: the workqueue's doubling retries skip over every time the webhook comes back in it
+    hook = [number(r[2]) for r in rows]
+    runs, start = [], 0
+    for i in range(1, len(real) + 1):
+        if i == len(real) or real[i] != real[start]:
+            runs.append((start, i - 1))
+            start = i
+    lo, hi = max(runs, key=lambda r: r[1] - r[0])
+    pod = float(re.search(r'its pod ready (\d+) s after admission', RESULTS['T60']).group(1))
+    retry = real[lo] - pod
     cap = ('The way back through two backoffs. With instant retries the application follows DNS by a fixed 100 seconds. With the kubelet\'s '
            'restart backoff and the workqueue\'s retry backoff it climbs in steps, past twice that time and about three times at worst, and its ratio to it falls back only where '
-           'the caps of 300 and 1000 seconds bind.')
+           'the caps of 300 and 1000 seconds bind. The long flat step is exact, not a gap in the data: for DNS from %d to %d seconds the webhook '
+           'returns between %d and %d, and the workqueue, doubling, retries at %.1f and next at %.1f, so the application is ready %d seconds '
+           'after that, at %.1f, wherever DNS lands in the range.'
+           % (dns[lo], dns[hi], hook[lo], hook[hi], retry / 2, retry, pod, real[lo]))
     FIGS.append(Figure('cold-start', s, aria, cap))
 
 
