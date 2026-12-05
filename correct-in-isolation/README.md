@@ -4,20 +4,23 @@
 [Correct in Isolation: Why Correct Parts Fail Together, and How to Find the Seams](https://e-mindset.space/blog/correct-in-isolation-part1-two-setpoints-for-one-number/)
 on [e-mindset.space](https://e-mindset.space).**
 
+*When every part meets its contract, the contract stops describing the system.*
+
 The most dangerous sentence in a design review is "every component is correct", because it is
-usually true. The series takes mechanisms of one control plane that each honour their documented
-contract, finds what two of them share, and derives the condition under which the pair fails while
-each part passes. This folder holds everything the series' numbers come from: the simulations, the
+usually true. The whole fails in what the parts share and nobody owns. The series
+takes mechanisms of one control plane that each honour their documented contract, finds what they share,
+derives the condition under which the whole fails while each part passes, and shows why a review of pairs
+finds the cause but not the blast radius. This folder holds everything the series' numbers come from: the simulations, the
 closed forms they are checked against, their frozen output, and the figures drawn from it.
 
 | Part | Post | What it finds | Here |
 |---|---|---|---|
-| 1 | [Two Setpoints for One Number](https://e-mindset.space/blog/correct-in-isolation-part1-two-setpoints-for-one-number/) | A horizontal and a vertical autoscaler on one CPU metric rest only inside a narrow band of targets; below it the replica count climbs a staircase with requested CPU unchanged | [docs/part1](docs/part1-two-setpoints-for-one-number.md) |
-| 2 | [Headroom Bought by the Round](https://e-mindset.space/blog/correct-in-isolation-part2-headroom-bought-by-the-round/) | A pod autoscaler nested in a node autoscaler pays a node wait every round; headroom is bought by the round, and the memory a surge leaves pays only when kept as pods | [docs/part2](docs/part2-headroom-bought-by-the-round.md) |
-| 3 | [A Watch Delayed Becomes a List](https://e-mindset.space/blog/correct-in-isolation-part3-a-watch-delayed-becomes-a-list/) | Overload protection and the client's re-list rule share the delay; past a list cost they lock into a storm that spends all capacity on lists, which the server's wait limit delays but does not prevent | [docs/part3](docs/part3-a-watch-delayed-becomes-a-list.md) |
-| 4 | [The Guarantee Nobody Breaks](https://e-mindset.space/blog/correct-in-isolation-part4-the-guarantee-nobody-breaks/) | A start-time cycle strands a cluster while every component keeps its guarantee; a webhook that rejects its own pods cannot heal, and one rolling upgrade removes it or stalls at a stuck eviction | [docs/part4](docs/part4-the-guarantee-nobody-breaks.md) |
-| 5 | [The Second Pass Is the Last](https://e-mindset.space/blog/correct-in-isolation-part5-the-second-pass-is-the-last/) | Idempotent webhooks in an order nobody promises: two passes repair one enabling step, a link through a selector is never repaired, and a second admission of the admitted pod tells which | [docs/part5](docs/part5-the-second-pass-is-the-last.md) |
-| 6 | [Every Pair Passes](https://e-mindset.space/blog/correct-in-isolation-part6-every-pair-passes/) | Seams of every size for a shared signal, assumption and order, invisible to every smaller check; a whole-system test for each seam, run as an audit in the order the seams bind | [docs/part6](docs/part6-every-pair-passes.md) |
+| 1 | [Two Setpoints for One Number](https://e-mindset.space/blog/correct-in-isolation-part1-two-setpoints-for-one-number/) | A horizontal and a vertical autoscaler on one CPU metric rest only inside a narrow band of targets, which most measured cloud machines miss at common targets; below it the replica count climbs a staircase with requested CPU unchanged, and the recommended split is safe except under an old collector near a full heap | [docs/part1](docs/part1-two-setpoints-for-one-number.md) |
+| 2 | [Headroom Bought by the Round](https://e-mindset.space/blog/correct-in-isolation-part2-headroom-bought-by-the-round/) | A pod autoscaler nested in a node autoscaler pays a node wait every round; headroom is bought by the round, a little of it can make a surge slower than none, leftover nodes are best released at once or held through the gap, and measured surges are lighter than a power law | [docs/part2](docs/part2-headroom-bought-by-the-round.md) |
+| 3 | [A Watch Delayed Becomes a List](https://e-mindset.space/blog/correct-in-isolation-part3-a-watch-delayed-becomes-a-list/) | Overload protection and the client's re-list rule share the delay; past a list cost they lock into a storm that spends all capacity on lists, set by total work rather than any one list, which the server's wait limit delays but does not prevent; sustained re-listing is observed on the real API server | [docs/part3](docs/part3-a-watch-delayed-becomes-a-list.md) |
+| 4 | [The Guarantee Nobody Breaks](https://e-mindset.space/blog/correct-in-isolation-part4-the-guarantee-nobody-breaks/) | A start-time cycle strands a cluster while every component keeps its guarantee, and published charts form such cycles at their defaults; a webhook that rejects its own pods cannot heal, and one rolling upgrade removes it or stalls at a stuck eviction | [docs/part4](docs/part4-the-guarantee-nobody-breaks.md) |
+| 5 | [The Second Pass Is the Last](https://e-mindset.space/blog/correct-in-isolation-part5-the-second-pass-is-the-last/) | Idempotent webhooks in an order nobody promises, set by configuration names: two passes repair one enabling step, a link through a selector is never repaired, and a second admission of the admitted pod tells which | [docs/part5](docs/part5-the-second-pass-is-the-last.md) |
+| 6 | [Every Pair Passes](https://e-mindset.space/blog/correct-in-isolation-part6-every-pair-passes/) | Seams of every size for a shared signal, assumption and order, invisible to every smaller check, so that in published charts a review of pairs finds the cause and misses the blast radius; a whole-system test for each seam, run as an audit in the order the seams bind | [docs/part6](docs/part6-every-pair-passes.md) |
 
 
 ## Release
