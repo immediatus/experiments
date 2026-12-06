@@ -797,7 +797,7 @@ def fig_storm():
             'A saturated storm is impossible below a cost of 37.5.' % (', '.join('%d: %d' % (a, b) for a, b in zip(cost, ideal)), ', '.join('%d: %d' % (a, b) for a, b in zip(cost, limited))))
     cap = ('Past a threshold cost, the storm keeps itself going. Lists completed in the eighth hour after a trigger, against the cost of one list. A storm that holds spends all capacity on '
            'lists, the gray band both storms sit on. The idealized queue storms from a cost of 90, the real server, with its wait limit and the client\'s '
-           'backoff, from 114, and each line breaks where the count jumps. Below 37.5 no order of service can sustain a storm.')
+           'backoff, from 114 after any trigger (113 after a sudden one), and each line breaks where the count jumps. Below 37.5 no order of service can sustain a storm.')
     FIGS.append(Figure('storm', s, aria, cap))
 
 
