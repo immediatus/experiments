@@ -34,7 +34,7 @@ errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
 
 ![LISTs still running eight hours after a trigger, against the cost of one LIST](figures/storm.svg)
 
-*Past a threshold cost, the storm keeps itself going. Lists completed in the eighth hour after a trigger, against the cost of one list. A storm that holds spends all capacity on lists, the gray band both storms sit on. The idealized queue storms from a cost of 90, the real server, with its wait limit and the client's backoff, from 114, and each line breaks where the count jumps. Below 37.5 no order of service can sustain a storm.*
+*Past a threshold cost, the storm keeps itself going. Lists completed in the eighth hour after a trigger, against the cost of one list. A storm that holds spends all capacity on lists, the gray band both storms sit on. The idealized queue storms from a cost of 90, the real server, with its wait limit and the client's backoff, from 114 after any trigger (113 after a sudden one), and each line breaks where the count jumps. Below 37.5 no order of service can sustain a storm.*
 
 ## Check it yourself
 
