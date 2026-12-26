@@ -44,10 +44,13 @@ what drives outcomes from the reasons people record.
   sustain a wrong belief while the pilot share stays below -rbar/theta, rbar the stories' mean (T51; writeback.selected_fixed_points).
 - **Bound. Definition 4.** An upgrade path: panels whose members' error and correlation change together, with
   the margin of each step.
-- **Bound. Proposition 6.** Along an upgrade path a large panel improves if and only if the margin is positive
-  (T11). It follows from Proposition 1.
-- **Bound. Corollary 1.** A small upgrade improves a large panel if and only if the elasticity of correlation
-  with respect to error is below 2p/(abs(z) phi(z)), which falls toward zero as members improve (T11, T12).
+- **Bound. Proposition 6.** A small upgrade improves a large panel if and only if the elasticity of correlation
+  with respect to error is below the critical elasticity 2p/(abs(z) phi(z)), z = Phi^-1(p), and a finite step of
+  an upgrade path improves it if and only if its margin is positive (T11, T12). It follows from Proposition 1 by
+  the chain rule.
+- **Bound. Corollary 1.** The critical elasticity rises with p and behaves as 2/z^2 as p falls toward zero,
+  because the Mills ratio decreases, so the better the members, the less correlation growth an upgrade can
+  absorb (T11).
 - **Bound. Proposition 5.** Common-mode dilution: in a large panel pooled without weights by a threshold at the share
   expected when the successor is worse, agents that share a blind spot set the chance of adopting a worse design,
   Phi(Phi^-1(y0)(1 - sqrt(1 - rho))/sqrt(rho)), whatever the people know; the gap the people can open shrinks as rho
@@ -86,7 +89,7 @@ what drives outcomes from the reasons people record.
 
 ![Odds that two models share a mistake, by fifth of model pairs, over all questions and among questions of similar difficulty](../figures/correlation.svg)
 
-*What stronger models share (T13, T19). The better two models are, the likelier they make the same mistake: for the strongest fifth of pairs the odds are 13, 9 and 19 times those of independent errors on three benchmarks. Compared on questions of similar difficulty, the grey lines, most of that disappears: hard questions are hard for every model. What remains for the strongest pairs, 1.2 to 1.8 times, lies beyond difficulty: shared blind spots, or item and subject structure a richer null would absorb.*
+*What stronger models share (T13, T19). The better two models are, the likelier they make the same mistake: for the strongest fifth of pairs the odds are 13, 9 and 19 times those of independent errors on three benchmarks. Compared on questions of similar difficulty, the gray lines, most of that disappears: hard questions are hard for every model. What remains for the strongest pairs, 1.2 to 1.8 times, lies beyond difficulty: shared blind spots, or item and subject structure a richer null would absorb.*
 
 ![How often one model and a large panel of them are wrong, across four measured tiers of models](../figures/upgrade.svg)
 

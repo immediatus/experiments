@@ -176,7 +176,7 @@ def fig_frontier():
             'with the status quo inside the approvers\' hull. ' +
             ' '.join('%s: better %d%%, worse %d%%.' % (lab, round(100 * g), round(100 * bd)) for lab, (g, bd) in order))
     cap = ("What each choice buys. Blue is how often a review adopts a better design, red how often it adopts a worse "
-           "one, and the dotted lines mark today's %d%% and %d%%. Five levers move both dots the same way; only the "
+           "one, and the dotted lines mark today's %d%% and %d%%. Five levers move both dots the same way. Only the "
            "decorrelated panel moves them apart, which is why every widest gap includes it. All six together keep a "
            "better design near %d%% and cut a worse one to %d%%. With the status quo inside the approvers' hull, "
            "nothing passes." % (round(100 * today[0]), round(100 * today[1]), round(100 * named[six][0]),
@@ -207,16 +207,16 @@ def fig_correlation():
         e.append(dict(t='line', pts=[[x, v] for x, v in zip(xs, within)], c='g', w=1.5, dash=True, mk=2.5))
         e.append(dict(t='line', pts=[[x, v] for x, v in zip(xs, pooled)], c=colors[name], w=2.5, mk=3.5))
         e.append(dict(t='txt', x=5, y=pooled[-1], s=name, n=name, al='left', bl='middle', dx=8, c=colors[name], b=True))
-    e.append(dict(t='txt', x=0.8, y=2.2, s='grey: compared on questions of similar difficulty', n='grey: same difficulty',
+    e.append(dict(t='txt', x=0.8, y=2.2, s='gray: compared on questions of similar difficulty', n='gray: same difficulty',
                   al='left', bl='bottom', c='g'))
     aria = ('Odds that two language models make the same mistake, against independent errors, by fifth of model pairs '
             'ordered by accuracy, on three benchmarks from Stanford HELM. ' + ' '.join(
-                '%s, all questions: %s; questions of similar difficulty: %s.' % (
+                '%s, all questions: %s. Questions of similar difficulty: %s.' % (
                     n, ', '.join('%.2f' % v for v in lines[n][0]), ', '.join('%.2f' % v for v in lines[n][1]))
                 for n in ('MMLU', 'GPQA', 'MMLU-Pro')))
     cap = ('What stronger models share. The better two models are, the likelier they make the same mistake: for the '
            'strongest fifth of pairs the odds are %.0f, %.0f and %.0f times those of independent errors on three benchmarks. '
-           'Compared on questions of similar difficulty, the grey lines, most of that disappears: hard questions are hard '
+           'Compared on questions of similar difficulty, the gray lines, most of that disappears: hard questions are hard '
            'for every model. What remains for the strongest pairs, %.1f to %.1f times, lies beyond difficulty: shared blind '
            'spots, or item and subject structure a richer null would absorb.'
            % (lines['MMLU'][0][-1], lines['GPQA'][0][-1], lines['MMLU-Pro'][0][-1],
@@ -229,7 +229,7 @@ def fig_lifecycle():
     names = {'groups decide apart': 'Groups decide apart', 'the groups meet in one room': 'One room',
              'one room, the champion speaks first': 'One room, champion first',
              "one room, the champion speaks first, the status quo among the approvers' priorities":
-                 'Status quo among priorities'}
+                 'Status quo among priorities, champion first'}
     data = {}
     for r in section('T26'):
         c = cells(r)
@@ -269,9 +269,9 @@ def fig_lifecycle():
         '%s, %s design: stopped in the team review %s, lost in the hand-off %s, stopped at the approvals %s, adopted %s.'
         % ((names[key], kind) + tuple(pc(v) for v in data[(key, kind)])) for key in order for kind in ('better', 'worse')))
     apart = data[('groups decide apart', 'better')]
-    cap = ("Where designs die. Each bar is all the reviews of one design: grey is where the team review stopped it, orange "
+    cap = ("Where designs die. Each bar is all the reviews of one design: gray is where the team review stopped it, orange "
            "the managers' hand-off, purple the approvals, and the end of the bar is adoption. Most failures end in the team "
-           "review, not at the approvals: with groups deciding apart, %s of reviews of a better design stop there. The "
+           "review. With groups deciding apart, %s of reviews of a better design stop there. The "
            "approvals stop a design only when the status quo sits among their priorities, and then they stop every one, "
            "better or worse." % pc(apart[0]))
     FIGS.append(Figure('lifecycle', s, aria, cap))
@@ -306,8 +306,8 @@ def fig_upgrade():
     for x, t in zip(xs, tiers):
         e.append(dict(t='txt', x=x, y=t[0], s='mistakes alike: %.2f' % t[1], n='%.2f' % t[1], al='center', bl='bottom',
                       dy=-10, c='sub'))
-    aria = ('For four tiers of measured models, weakest to strongest: how often one model is wrong, %s; how often a large '
-            'panel of them is wrong, %s; and how alike their mistakes are, a latent correlation of %s.' % (
+    aria = ('Four tiers of measured models, weakest to strongest. How often one model is wrong: %s. How often a large '
+            'panel of them is wrong: %s. How alike their mistakes are, as a latent correlation: %s.' % (
                 ', '.join(pc(t[0]) for t in tiers), ', '.join(pc(t[2]) for t in tiers),
                 ', '.join('%.2f' % t[1] for t in tiers)))
     cap = ('Where an upgrade takes a panel. Stronger models are wrong less often, and so is a large panel of them: every '
@@ -341,7 +341,7 @@ def fig_reading():
     aria = ('The chance a model uses the decisive fact of a design document that fills its context window, read whole or '
             'in 2, 4 or 8 overlapping parts. A fact in one place: %s. A fact that needs two distant passages: %s.' % (
                 ', '.join('%.0f%%' % (100 * v) for v in loc), ', '.join('%.0f%%' % (100 * v) for v in rel)))
-    cap = ('Split the reading, not the design. Read in more parts, a model uses a fact in one place more often, %.0f%% '
+    cap = ('Reading in parts helps local facts and loses facts that span the document. Read in more parts, a model uses a fact in one place more often, %.0f%% '
            'whole and %.0f%% in eight parts, and a fact that spans two distant passages less often, %.0f%% and %.0f%%, '
            'because the two passages rarely land in the same part. The same holds at every document length and recall '
            'curve tried.' % (100 * loc[0], 100 * loc[3], 100 * rel[0], 100 * rel[3]))
@@ -451,16 +451,16 @@ def fig_instruments():
     s['els'].append(dict(t='txt', x=0, y=max(v[1] for v in s0), s='worse designs, all three rules (red, dashed)', n='worse, dashed',
                          al='left', bl='bottom', dx=8, dy=-10, c='a'))
     aria = ('How often a better and a worse design are adopted as instruments heard before the vote are added one at a '
-            'time, for each of three ways the groups combine their views. Meeting alone: better designs %s, %s and %s; '
-            'worse %s, %s and %s. With a debate heard first, better %s and worse %s; with a reader added, better %s and '
-            'worse %s; with a verified critic, better %s and worse %s.' % (
+            'time, for each of three ways the groups combine their views. Meeting alone: better designs %s, %s and %s, and '
+            'worse %s, %s and %s. With a debate heard first, better %s and worse %s. With a reader added, better %s and '
+            'worse %s. With a verified critic, better %s and worse %s.' % (
                 pc(s0[0][0]), pc(s0[1][0]), pc(s0[2][0]), pc(s0[0][1]), pc(s0[1][1]), pc(s0[2][1]), span(1, 0), span(1, 1),
                 span(2, 0), span(2, 1), span(3, 0), span(3, 1)))
     cap = ('Instruments take over the meeting, one group at a time. Without instruments, how the groups combine their views '
            'moves adoption of a better design from %s to %s. A debate heard first outweighs the two weaker groups but not the '
            'pilot team, so the rules still differ, %s. The reader and the verified critic add evidence until it outweighs '
            'every member, and the three rules converge on %s better against %s worse. Every instrument here is heard '
-           'before the vote, the protocol\'s fallback; with answers recorded first and the instrument pooled by the '
+           'before the vote, the protocol\'s fallback. With answers recorded first and the instrument pooled by the '
            'tally\'s exact likelihood, a review is right at least as often as either alone.' % (
                pc(min(v[0] for v in s0)), pc(max(v[0] for v in s0)), span(1, 0), span(3, 0), span(3, 1)))
     FIGS.append(Figure('instruments', s, aria, cap))
@@ -503,16 +503,16 @@ def fig_capture():
                       n='%s, %s' % (pc(pooled[0.75]), pc(pooled[0.9])), al='center', bl='middle', c='b', b=True)]
     aria = ('How often a review of %d members, each right %s of the time with errors correlated at %s, is right, '
             'against how often an AI verdict is right. Heard first, the verdict is ignored up to %s, where the review is '
-            'right %s of the time; above it every member follows the verdict and the review is right exactly as often as '
+            'right %s of the time. Above it every member follows the verdict and the review is right exactly as often as '
             'the verdict, which is worse than the room between %s and %s. With answers recorded first and the verdict pooled '
-            'after them at the room\'s true weight, the review is at least as good as both, and better wherever the verdict carries information: right %s with a verdict right 75%% of the time and '
+            'after them at the room\'s true weight, the review is at least as good as both, and better unless one of them is strong enough to decide alone, which here means any verdict right between about 56%% and 99%% of the time: right %s with a verdict right 75%% of the time and '
             '%s with one right 90%%.' % (n, pc(q), rho, pc(q), pc(room), pc(q), pc(room), pc(pooled[0.75]), pc(pooled[0.9])))
     cap = ('Who speaks first (Proposition 7). Heard first, an AI verdict is ignored by a blind vote until it is surer than '
            'one reviewer, though in a vote taken in order even a weaker one gives the first voice a head start '
            '(Corollary 3). Above one reviewer, '
            'everyone copies it, and the review becomes exactly as good as the AI: worse than the room between %s and '
            '%s, better above. With answers recorded first and the AI pooled after them at the room\'s true weight, the review '
-           'does at least as well as both, and better wherever the AI carries information: %s with an AI right 75%% of the time, %s with one right 90%%.' % (pc(q), pc(room), pc(pooled[0.75]),
+           'does at least as well as both, and better unless one of them is strong enough to decide alone, which here means any AI right between about 56%% and 99%% of the time: %s with an AI right 75%% of the time, %s with one right 90%%.' % (pc(q), pc(room), pc(pooled[0.75]),
                                                                                    pc(pooled[0.9])))
     FIGS.append(Figure('capture', s, aria, cap))
 
@@ -575,9 +575,9 @@ def fig_energy():
                 text += ', %d more than a quarter holds' % round(n - fits)
             s['els'].append(dict(t='txt', x=x0, y=y - 0.78, s=text, c='a' if over else 'sub', b=over, bl='middle'))
     rule(s, 0.5)
-    s['els'].append(dict(t='txt', x=1, y=0.25, s='Adopts: how often a better and a worse design pass. Dots: disagreements on a sound design; box: one quarter, %d.' % fits, c='sub', bl='middle'))
+    s['els'].append(dict(t='txt', x=1, y=0.25, s='Adopts: how often a better and a worse design pass. Dots: disagreements on a sound design. Box: one quarter, %d.' % fits, c='sub', bl='middle'))
     aria = ('How often a review adopts a better and a worse design, and how many disagreements people must settle on a sound design, as '
-            'the design is split into 1, 2, 4 or 8 pieces; a %.0f-week quarter fits %d. The meeting: %s, %s, %s and %s, '
+            'the design is split into 1, 2, 4 or 8 pieces. A %.0f-week quarter fits %d. The meeting: %s, %s, %s and %s, '
             'with %.0f, %.0f, %.0f and %.0f disagreements. The Residual Protocol: %s, %s, %s and %s, with at most %.1f.'
             % tuple([window, fits] + [verdict(meet[p]) for p in pieces] + [meet[p]['settle'] for p in pieces]
                     + [verdict(fact[p]) for p in pieces] + [fact[8]['settle']]))
@@ -629,14 +629,14 @@ def fig_iesg():
     aria = ('IESG Approve ballots on drafts, 2008 to 2024, %s ballots, by the number of directors holding a blocking '
             'DISCUSS. Share approved: %s. The same share kept per objection, fitted, predicts: %s. A hard deadline with exponential settlements, fitted, predicts: '
             '%s. Median days from ballot to approval: %s.'
-            % (format(period, ','), '; '.join('%s: %.1f%%' % (lb, 100 * o['share']) for lb, o in zip(label, obj)),
-               '; '.join('%.1f%%' % (100 * o['geo']) for o in obj), '; '.join('%.1f%%' % (100 * o['dead']) for o in obj),
-               '; '.join('%d' % o['days'] for o in obj)))
+            % (format(period, ','), ', '.join('%.1f%% at %s' % (100 * o['share'], lb) for lb, o in zip(label, obj)),
+               ', '.join('%.1f%%' % (100 * o['geo']) for o in obj), ', '.join('%.1f%%' % (100 * o['dead']) for o in obj),
+               ', '.join('%d' % o['days'] for o in obj)))
     cap = ('Each objection costs time first and the design later. On %s IESG ballots from 2008 to 2024, approval falls '
            'from %.0f%% with no blocking DISCUSS to %.0f%% with %s. The median wait for approval rises from %d to %d '
            'days. The same small share lost at every objection (solid), the law of memoryless patience and of objections '
            'fatal one by one, fits. A hard deadline with exponential settlements (dashed) spares the first few objections '
-           'and then collapses, and the ballots reject it; drawn with the board\'s own wide settlement times, a deadline '
+           'and then collapses, and the ballots reject it. Drawn with the board\'s wide settlement times, a deadline '
            'fits as well. The approval axis starts at 75%%.'
            % (format(period, ','), 100 * obj[0]['share'], 100 * obj[-1]['share'], 'seven or more', obj[0]['days'],
               obj[-1]['days']))
@@ -739,11 +739,12 @@ def fig_loafing():
                       dx=8, c=colors[loaf], b=True))
     aria = ('The chance the majority of a panel is wrong against its size, 1 to 61 reviewers each right 70%% of the time '
             'alone with errors correlated at 0.25, when each attends less in a larger room. Without loafing the error falls '
-            'with every reviewer added, to %.1f%% at %d. Best size and its error: %s.'
+            'with every reviewer added, to %.1f%% at %d. %s'
             % (100 * best[0.0][1], best[0.0][0],
-               '; '.join('%s, %s, %.1f%%' % (names[x], '1 reviewer' if best[x][0] == 1 else '%d reviewers' % best[x][0],
-                                              100 * best[x][1]) for x in (0.1, 0.25, 0.5))))
-    cap = ('A panel has a best size once its members slack off (Proposition 10 (iii)); dots mark it. Without loafing '
+               ' '.join('At %s the best size is %s, wrong %.1f%% of the time.'
+                        % (names[x], '1 reviewer' if best[x][0] == 1 else '%d reviewers' % best[x][0], 100 * best[x][1])
+                        for x in (0.1, 0.25, 0.5))))
+    cap = ('A panel has a best size once its members slack off (Proposition 10 (iii)), and dots mark it. Without loafing '
            'the majority keeps improving, to %.0f%% wrong at %d reviewers. When attention falls as the panel to the '
            'power of minus 0.1, the best panel has %d reviewers, and at 0.25 it has %d. At 0.5 one reviewer alone, '
            'wrong %.0f%% of the time, beats every panel.'

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 400" width="700" height="400" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
 <title>What the review costs (Proposition 9)</title>
-<desc>How often a review adopts a better and a worse design, and how many disagreements people must settle on a sound design, as the design is split into 1, 2, 4 or 8 pieces; a 13-week quarter fits 52. The meeting: adopts 74% better, 24% worse, adopts 35% better, 5% worse, stalls: adopts nothing and stalls: adopts nothing, with 4, 24, 134 and 758 disagreements. The Residual Protocol: adopts 98% better, 11% worse, adopts 96% better, 11% worse, adopts 93% better, 10% worse and adopts 86% better, 9% worse, with at most 1.6.</desc>
+<desc>How often a review adopts a better and a worse design, and how many disagreements people must settle on a sound design, as the design is split into 1, 2, 4 or 8 pieces. A 13-week quarter fits 52. The meeting: adopts 74% better, 24% worse, adopts 35% better, 5% worse, stalls: adopts nothing and stalls: adopts nothing, with 4, 24, 134 and 758 disagreements. The Residual Protocol: adopts 98% better, 11% worse, adopts 96% better, 11% worse, adopts 93% better, 10% worse and adopts 86% better, 9% worse, with at most 1.6.</desc>
 <style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
 <rect x="0" y="0" width="700" height="400" class="f-bg"/>
 <path d="M8.00 392.50 H692.00" class="s-sub" fill="none"/>
@@ -451,5 +451,5 @@
 <rect x="582.56" y="322.18" width="4.92" height="5.59" class="f-grid" fill-opacity="1"/>
 <text x="412.00" y="345.85" text-anchor="start" class="f-sub">2 disagreements</text>
 <path d="M8.00 357.50 H692.00" class="s-grid" fill="none" stroke-width="1"/>
-<text x="15.00" y="378.85" text-anchor="start" class="f-sub">Adopts: how often a better and a worse design pass. Dots: disagreements on a sound design; box: one quarter, 52.</text>
+<text x="15.00" y="378.85" text-anchor="start" class="f-sub">Adopts: how often a better and a worse design pass. Dots: disagreements on a sound design. Box: one quarter, 52.</text>
 </svg>

@@ -79,7 +79,7 @@ class BelowCapture(unittest.TestCase):
     """One agreeing voice starts the cascade; a cascade against it needs two more; a blind member ignores it;
     probing weight lengthens the head start."""
 
-    # Corollary 2 (ii): an input whose log-odds do not exceed one member's by more than the probing weight leaves a
+    # Corollary 3 (ii): an input whose log-odds do not exceed one member's by more than the probing weight leaves a
     # blind vote alone and acts in a sequence as a head start of its log-odds in signals
 
     def test_one_agreeing_voice_starts_the_cascade(self):

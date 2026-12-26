@@ -104,15 +104,15 @@ Each adoption probability comes from 20,000 simulated reviews, so its standard e
 
 ![The four gates' ideal points, their hull, the changes all four prefer from a status quo outside it, and the status quo inside it](../figures/cliff.svg)
 
-*The veto cliff (Proposition 3, T5). From a status quo outside the gates' hull the changes all four prefer form a lens, and the design lies in it; from a status quo inside the hull there are none.*
+*The veto cliff (Proposition 3, T5). From a status quo outside the gates' hull, the changes all four prefer form the blue lens, and the design lies in it. Move the status quo inside the hull and the lens is empty: every direction moves it away from some gate, and no evidence about the design changes that.*
 
 ![How often a review adopts a better and a worse design, today, with each lever alone, with all six, and with the status quo inside the hull](../figures/frontier.svg)
 
-*What each choice buys (T18). Blue is how often a review adopts a better design, red how often it adopts a worse one, and the dotted lines mark today's 72% and 20%. Five levers move both dots the same way; only the decorrelated panel moves them apart, which is why every widest gap includes it. All six together keep a better design near 71% and cut a worse one to 7%. With the status quo inside the approvers' hull, nothing passes.*
+*What each choice buys (T18). Blue is how often a review adopts a better design, red how often it adopts a worse one, and the dotted lines mark today's 72% and 20%. Five levers move both dots the same way. Only the decorrelated panel moves them apart, which is why every widest gap includes it. All six together keep a better design near 71% and cut a worse one to 7%. With the status quo inside the approvers' hull, nothing passes.*
 
 ![Where reviews of a better and a worse design end, in four settings: the team review, the hand-off, the approvals, or adoption](../figures/lifecycle.svg)
 
-*Where designs die (T26). Each bar is all the reviews of one design: grey is where the team review stopped it, orange the managers' hand-off, purple the approvals, and the end of the bar is adoption. Most failures end in the team review, not at the approvals: with groups deciding apart, 54% of reviews of a better design stop there. The approvals stop a design only when the status quo sits among their priorities, and then they stop every one, better or worse.*
+*Where designs die (T26). Each bar is all the reviews of one design: gray is where the team review stopped it, orange the managers' hand-off, purple the approvals, and the end of the bar is adoption. Most failures end in the team review. With groups deciding apart, 54% of reviews of a better design stop there. The approvals stop a design only when the status quo sits among their priorities, and then they stop every one, better or worse.*
 
 The post's step-through of the gates draws the ideal points, status quo positions and gate removal printed by
 T5.
@@ -123,7 +123,7 @@ The sensors and the aggregation stage are calibrated against scientific peer rev
 (T22, [`model/calibration.py`](../model/calibration.py)). Journal peer review's mean reliability, 0.34, implies a
 reviewer right 70% of the time. The NeurIPS consistency experiments, in which two committees reviewed the same
 papers, imply a shared within-committee error that gives a latent error correlation of 0.23 to 0.32. The model
-reproduces the observation of Pier and coauthors that discussion raises agreement within panels and lowers it
+reproduces the observation of Pier and six coauthors that discussion raises agreement within panels and lowers it
 between them. T23 reruns the running case with the field corrections (sharper rejection, negativity bias); the
 conclusions hold.
 

@@ -86,11 +86,11 @@ make it grow; harder documents drawing more and slower objections would do the s
 
 ![The majority error of a panel against its size, for four loafing exponents, with each best size marked](../figures/loafing.svg)
 
-*A panel has a best size once its members slack off (Proposition 10 (iii), T65); dots mark it. Without loafing the majority keeps improving, to 16% wrong at 61 reviewers. When attention falls as the panel to the power of minus 0.1, the best panel has 39 reviewers, and at 0.25 it has 13. At 0.5 one reviewer alone, wrong 30% of the time, beats every panel.*
+*A panel has a best size once its members slack off (Proposition 10 (iii), T65), and dots mark it. Without loafing the majority keeps improving, to 16% wrong at 61 reviewers. When attention falls as the panel to the power of minus 0.1, the best panel has 39 reviewers, and at 0.25 it has 13. At 0.5 one reviewer alone, wrong 30% of the time, beats every panel.*
 
 ![Approval and time to approval against blocking objections on the IESG's ballots, 2008 to 2024](../figures/iesg.svg)
 
-*Each objection costs time first and the design later (T44, T60). On 4,276 IESG ballots from 2008 to 2024, approval falls from 98% with no blocking DISCUSS to 87% with seven or more. The median wait for approval rises from 26 to 253 days. The same small share lost at every objection (solid), the law of memoryless patience and of objections fatal one by one, fits. A hard deadline with exponential settlements (dashed) spares the first few objections and then collapses, and the ballots reject it; drawn with the board's own wide settlement times, a deadline fits as well. The approval axis starts at 75%.*
+*Each objection costs time first and the design later (T44, T60). On 4,276 IESG ballots from 2008 to 2024, approval falls from 98% with no blocking DISCUSS to 87% with seven or more. The median wait for approval rises from 26 to 253 days. The same small share lost at every objection (solid), the law of memoryless patience and of objections fatal one by one, fits. A hard deadline with exponential settlements (dashed) spares the first few objections and then collapses, and the ballots reject it. Drawn with the board's wide settlement times, a deadline fits as well. The approval axis starts at 75%.*
 
 ![The chance a review decides in time against the groups consulted, under a hard deadline and memoryless patience](../figures/clocks.svg)
 

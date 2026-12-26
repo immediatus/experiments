@@ -33,18 +33,20 @@ their public sources and rerun every number on them:
 ```bash
 python3 adoption-mechanics/data/fetch_helm.py lite --check     # also gpqa, mmlu_pro: byte for byte
 python3 adoption-mechanics/data/fetch_ietf.py --check          # the ballots up to 2024, row for row
+python3 adoption-mechanics/data/fetch_rust_rfcs.py --check     # the proposals opened up to 2024, row for row
 mkdir fresh
 python3 adoption-mechanics/data/fetch_helm.py lite --out fresh/model_errors.json
 python3 adoption-mechanics/data/fetch_helm.py gpqa --out fresh/model_errors_gpqa.json
 python3 adoption-mechanics/data/fetch_helm.py mmlu_pro --out fresh/model_errors_mmlu_pro.json
 python3 adoption-mechanics/data/fetch_ietf.py --out fresh/ietf_iesg_ballots.json
+python3 adoption-mechanics/data/fetch_rust_rfcs.py --out fresh/rust_rfcs.json
 cp adoption-mechanics/data/liu2024_positions.json fresh/      # transcribed from a paper, not fetched
-ADOPTION_MECHANICS_DATA=fresh python3 adoption-mechanics/reproduce.py T12 T44
+ADOPTION_MECHANICS_DATA=fresh python3 adoption-mechanics/reproduce.py T12 T44 T49
 ```
 
 The HELM fetcher is pinned to the releases the stored files came from, so its refetch is exact. The Datatracker
-keeps changing as ballots open and positions move, so a later refetch may differ in a few ballots; the check
-says how many. [`data/manifest.json`](data/manifest.json) records each input's source, retrieval date, terms,
+and GitHub keep changing as ballots open, positions move and proposals close, so a later refetch may differ in a
+few rows; the check says how many. [`data/manifest.json`](data/manifest.json) records each input's source, retrieval date, terms,
 SHA-256 and the commands above, and the tests keep it true.
 
 ## Test it on your own reviews
@@ -72,7 +74,7 @@ describes counts as a replication, refutations included.
 | [`expected/results.txt`](expected/results.txt) | The frozen output every claim is checked against |
 | [`figures/`](figures/) | The fourteen figures, drawn from the frozen output by [`figspec.py`](figures/figspec.py): thirteen in the posts, and the region of all 81 combinations of instruments in the Part 3 companion |
 | [`telemetry/`](telemetry/README.md) | The review record format ([schema](telemetry/review-record.schema.json)), the scorer [`score.py`](telemetry/score.py) and a synthetic [example](telemetry/example-reviews.json) |
-| [`data/`](data/) | Pairwise right/wrong counts, overall and within difficulty strata, for Stanford HELM Lite MMLU and HELM Capabilities GPQA and MMLU-Pro, and the script that fetched them; [the index](data/README.md) lists every file |
+| [`data/`](data/) | The measured inputs and their fetchers: pairwise right/wrong counts of Stanford HELM Lite MMLU and HELM Capabilities GPQA and MMLU-Pro, overall and within difficulty strata, the IESG's ballots, the Rust project's design proposals, and the position curves transcribed from Liu and coauthors; [the index](data/README.md) lists every file |
 | [`docs/`](docs/) | [Claims](docs/CLAIMS.md), [falsification criteria](docs/FALSIFICATION.md), [assumptions](docs/ASSUMPTIONS.md), [sources](docs/SOURCES.md), the [psycho-social coverage map](docs/COVERAGE.md), and a companion page per part |
 
 ## Data
@@ -113,4 +115,5 @@ refute each part, and [`telemetry/`](telemetry/README.md) is how a team records 
 ## Cite
 
 See the repository's [CITATION.cff](../CITATION.cff). The benchmark counts in [`data/`](data/) derive from
-Stanford HELM's public results, which state no licence; only counts are stored.
+Stanford HELM's public results, which state no licence; only counts are stored. The ballots and proposals are stored
+as derived facts only, as [Data](#data) describes.

@@ -2,7 +2,8 @@
 
 The measured inputs. HELM states no licence for its per-question outputs, so for HELM only counts are stored, no
 question text, answer or per-question vector. The IETF's records are public by policy; for them only derived
-facts are stored, no person, document name or comment.
+facts are stored, no person, document name or comment. The Rust project's proposals are public on GitHub; for them too only derived facts are stored, no number,
+title, text or person. Liu and coauthors' tables are CC BY 4.0 and transcribed as published.
 
 | File | What it holds |
 |---|---|

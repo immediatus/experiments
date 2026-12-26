@@ -8,33 +8,33 @@ review records or an agent panel can test them and report the outcome, refutatio
 
 ## Status
 
-| Criterion | Part | What it tests | Predictions from | Status |
+| Criterion | Post | What it tests | Predictions from | Status |
 |---|---|---|---|---|
-| F1 | [1](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Correlated experience sets a floor | T1, T2 | predicted, not yet run |
-| F2 | [1](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Sequential votes lock in | T3, T8 | predicted, not yet run |
-| F3 | [1](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | The endorsed senior stays silent | T4 | predicted, not yet run |
-| F4 | [1](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | The veto cliff | T5, T9 | predicted, not yet run |
-| F5 | [1](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Reversibility narrows the band | T6, T9 | predicted, not yet run |
-| F6 | [1](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Groups that decide apart stall the review | T26 | predicted, not yet run |
-| F7 | [1](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | The window closes on conversations | T27 | predicted, not yet run |
-| F8 | [1](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Simple pieces stall the review | T27 | predicted, not yet run |
-| F9 | [2](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | Stated reasons mislead the record | T7 | predicted, not yet run |
-| F10 | [2](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | Stronger models, fewer opinions | T12, T13, T19 | predicted, not yet run |
-| F11 | [2](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | The upgrade condition | T11, T12 | predicted, not yet run |
-| F12 | [2](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | Correlation erases the cost of herding | T14 | predicted, not yet run |
-| F13 | [2](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | The informed minority, diluted | T15, T17 | predicted, not yet run |
-| F14 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | A debate heard first captures the panel | T31, T59 | predicted, not yet run |
-| F15 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | A persuasive single advocate captures the review | T31 | predicted, not yet run |
-| F16 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | Agreement mediation depends on who speaks first | T30 | predicted, not yet run |
-| F17 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | Roles of one model are one instrument | T35, T36 | predicted, not yet run |
-| F18 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | A critic helps only through its verification | T33, T34 | predicted, not yet run |
-| F19 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | A long document loses its middle | T29 | predicted, not yet run |
-| F20 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | The residual surfaces unwritten facts | T39, T41, Definition 5 | predicted, not yet run |
-| F21 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | Probes sharpen without aligning | T40 | predicted, not yet run |
-| F22 | [3](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | Holders find what the list misses | T42 | predicted, not yet run |
-| F23 | [4](https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/) | The clock: a constant share or a cliff | T44, T45, T49, Proposition 8 | partly run on the IESG's public ballots (T44), where no deadline is set: approval falls with the objections, so the null fails, and the share kept per objection is constant within the deviance test in every period, as the prediction for no deadline says; a hard deadline with exponential settlements is rejected for 2008 to 2024 and from 2016 (bootstrap chances 0.005 and 0.020, T52), but a deadline drawn with the measured clearing times, which are far wider than an exponential, fits slightly better than the constant share in every period (T60), so the record is silent on the clock; the timing of the deaths, from 53 ballots, has intervals that hold one half and is bracketed by censoring between 0.42 and 0.82 (T58), so it does not single out patience over objections fatal one by one; the Rust project's proposals (T49) record no disagreements and cannot test it |
-| F24 | [4](https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/) | Attention spread thin buys less judgment | T47, Proposition 10 | predicted, not yet run |
-| F25 | [4](https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/) | The departure rate shows capture | T39 (constants), Definition 5 | predicted, not yet run |
+| F1 | [Correct, and Rejected](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Correlated experience sets a floor | T1, T2 | predicted, not yet run |
+| F2 | [Correct, and Rejected](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Sequential votes lock in | T3, T8 | predicted, not yet run |
+| F3 | [Correct, and Rejected](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | The endorsed senior stays silent | T4 | predicted, not yet run |
+| F4 | [Correct, and Rejected](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | The veto cliff | T5, T9 | predicted, not yet run |
+| F5 | [Correct, and Rejected](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Reversibility narrows the band | T6, T9 | predicted, not yet run |
+| F6 | [Correct, and Rejected](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Groups that decide apart stall the review | T26 | predicted, not yet run |
+| F7 | [Correct, and Rejected](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | The window closes on conversations | T27 | predicted, not yet run |
+| F8 | [Correct, and Rejected](https://e-mindset.space/blog/adoption-mechanics-part1-correct-and-rejected/) | Simple pieces stall the review | T27 | predicted, not yet run |
+| F9 | [Smarter Agents, Fewer Opinions](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | Stated reasons mislead the record | T7 | predicted, not yet run |
+| F10 | [Smarter Agents, Fewer Opinions](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | Stronger models, fewer opinions | T12, T13, T19 | predicted, not yet run |
+| F11 | [Smarter Agents, Fewer Opinions](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | The upgrade condition | T11, T12 | predicted, not yet run |
+| F12 | [Smarter Agents, Fewer Opinions](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | Correlation erases the cost of herding | T14 | predicted, not yet run |
+| F13 | [Smarter Agents, Fewer Opinions](https://e-mindset.space/blog/adoption-mechanics-part2-smarter-agents-fewer-opinions/) | The informed minority, diluted | T15, T17 | predicted, not yet run |
+| F14 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | A debate heard first captures the panel | T31, T59 | predicted, not yet run |
+| F15 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | A persuasive single advocate captures the review | T31 | predicted, not yet run |
+| F16 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | Agreement mediation depends on who speaks first | T30 | predicted, not yet run |
+| F17 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | Roles of one model are one instrument | T35, T36 | predicted, not yet run |
+| F18 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | A critic helps only through its verification | T33, T34 | predicted, not yet run |
+| F19 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | A long document loses its middle | T29 | predicted, not yet run |
+| F20 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | The residual surfaces unwritten facts | T39, T41, Definition 5 | predicted, not yet run |
+| F21 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | Probes sharpen without aligning | T40 | predicted, not yet run |
+| F22 | [The Machine Speaks Last](https://e-mindset.space/blog/adoption-mechanics-part3-the-machine-gets-the-first-word/) | Holders find what the list misses | T42 | predicted, not yet run |
+| F23 | [Listen Less, Hear More](https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/) | The clock: a constant share or a cliff | T44, T45, T49, Proposition 8 | partly run on the IESG's public ballots (T44), where no deadline is set: approval falls with the objections, so the null fails, and the share kept per objection is constant within the deviance test in every period, as the prediction for no deadline says; a hard deadline with exponential settlements is rejected for 2008 to 2024 and from 2016 (bootstrap chances 0.005 and 0.020, T52), but a deadline drawn with the measured clearing times, which are far wider than an exponential, fits slightly better than the constant share in every period (T60), so the record is silent on the clock; the timing of the deaths, from 53 ballots, has intervals that hold one half and is bracketed by censoring between 0.42 and 0.82 (T58), so it does not single out patience over objections fatal one by one; the Rust project's proposals (T49) record no disagreements and cannot test it |
+| F24 | [Listen Less, Hear More](https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/) | Attention spread thin buys less judgment | T47, Proposition 10 | predicted, not yet run |
+| F25 | [Listen Less, Hear More](https://e-mindset.space/blog/adoption-mechanics-part4-attention-is-the-scarce-input/) | The departure rate shows capture | T39 (constants), Definition 5 | predicted, not yet run |
 
 ## The criteria
 

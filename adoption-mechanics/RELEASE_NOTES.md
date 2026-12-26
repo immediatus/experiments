@@ -5,6 +5,38 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
+## Unreleased
+
+To be released as `adoption-mechanics-v1.2`, a new version of the same record under the same concept DOI. It
+corrects what v1.1 says about its numbers and keeps every claim of the series. No number moved:
+`expected/results.txt` is byte for byte the file of v1.1, every test and section is the same, and every figure plots
+the same data.
+
+- **Two results restated.** Proposition 6 of Part 2 now states the critical-elasticity condition, derived from
+  Proposition 1 by the chain rule: a small upgrade from error p lowers a large panel's floor if and only if the
+  elasticity of correlation with respect to error is below 2p/(abs(z) phi(z)), z = Phi^-1(p), and a finite step of
+  an upgrade path lowers it if and only if its margin is positive. Corollary 1 is now what follows: the critical
+  elasticity rises with p and behaves as 2/z^2 as p falls toward zero, so the better the members, the less
+  correlation growth an upgrade can absorb. v1.1 gave the margin condition alone as Proposition 6 and the
+  elasticity condition as Corollary 1.
+- **Two claims narrowed to the data.** The label-noise row keeps only the GPQA residual of the weakest fifth of
+  models, 1.36 against a null of 1.17 (1.12 to 1.22). Their 1.16 on MMLU-Pro sits below its null of 1.25, and v1.1
+  counted it as a residual. The capture figure of Part 3 says a verdict pooled after the room's answers makes the
+  review better than both unless one of them can decide alone, here a verdict right between about 56% and 99% of
+  the time. v1.1 said better wherever the verdict carries information.
+- **Sources read again.** The judge correlations of Hossain and coauthors, 0.36 to 0.39, are between judges that
+  differ only in training seed, where v1.1 said two runs of one model. Pier has six coauthors, Kim's 9.95% comes
+  from the version 2 abstract, and the Hao row gives the paper's own results (37% of pairs unstable, 29% of stable
+  pairs adopted, corrections outnumbering harmful adoptions). Dixit (1991) is added. `docs/SOURCES.md` lists each
+  part in the order of its post's reference list, and the two papers the experiment read that no post cites,
+  Turkmen and coauthors (2026) and Perkins and coauthors (2026), in a table of their own.
+- **Figures in words only.** Nine figures change their titles, captions or descriptions and no mark: capture,
+  correlation, energy, iesg, instruments, lifecycle, loafing, reading and upgrade. Their words now match the posts
+  byte for byte.
+- **Documents.** Links to the posts carry the posts' titles, where the claim and criteria tables named them by part
+  number, and the criteria tables call that column Post. The README and `data/README.md` cover the Rust RFC data,
+  its fetcher and its terms. A test comment names Corollary 3 (ii), where it named Corollary 2 (ii).
+
 ## v1.1 (2026-11-30)
 
 The first archive of this series on its own record: the series folder with only the shared tools it imports, rerun
