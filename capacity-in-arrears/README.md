@@ -1,11 +1,11 @@
 # Capacity in Arrears
 
 **The code and data behind the blog series
-[Capacity in Arrears: Autoscaling Under Dead Time, Saturated Metrics, and Retry Debt](https://e-mindset.space/blog/capacity-in-arrears-part1-one-bit-per-dead-time/)
+[Capacity in Arrears: Autoscaling Under Dead Time, Saturated Metrics, and Retry Debt](https://e-mindset.space/series/capacity-in-arrears/)
 on [e-mindset.space](https://e-mindset.space).**
 
-An autoscaler adds capacity for the load it can measure, and an overload is the load it
-cannot. The series takes the Kubernetes Horizontal Pod Autoscaler (v1.34.0) and KEDA (2.19),
+Once a service is overloaded, its CPU metric stops rising, and the autoscaler can no longer
+see how much capacity is missing. The series takes the Kubernetes Horizontal Pod Autoscaler (v1.34.0) and KEDA (2.19),
 reads what they actually compute, and derives what that costs during the minutes a new pod
 takes to start. This folder holds everything the series' numbers come from. At its core is a Python port
 of the autoscaler's replica calculation, with the simulations built on it and their frozen

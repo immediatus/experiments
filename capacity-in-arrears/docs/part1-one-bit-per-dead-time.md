@@ -47,7 +47,7 @@ rounds before capacity meets it.
 **Bound. Corollary 1.** If $g$ lies inside the tolerance band, a saturated metric never
 scales: with the limit at the request, at every target of 91% or more (T22).
 
-**Bound. Corollary 2.** Meeting a k-fold overload within R rounds needs
+**Bound. The hottest target.** Meeting a k-fold overload within R rounds needs
 $u^\ast \le (\ell/r)\,k^{-1/(R+1)}$. The condition is necessary, not sufficient: the
 tolerance band can still cost a round (T21, T23).
 

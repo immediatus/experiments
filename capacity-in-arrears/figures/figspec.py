@@ -60,7 +60,7 @@ def fig_stale():
             'which touches the exact bound at one period and lies above it from two periods on.')
     cap = ('The largest gain at which the stale ratio rule still settles, against how many sync periods old its replica count is. '
            'The rule\'s gain of 1 meets the exact bound at one stale period, where it oscillates forever, and exceeds it from two periods on, '
-           'where it diverges. The sufficient bound, Proposition 22 of Self-Healing Without Connectivity, sits well inside the exact one.')
+           'where it diverges. The sufficient bound, Proposition 10 of Self-Healing Without Connectivity, sits well inside the exact one.')
     FIGS.append(Figure('stale', s, aria, cap))
 
 
@@ -94,8 +94,8 @@ def fig_staircase_stats():
         lab = '{:,}'.format(int(b))
         e.append(dict(t='txt', x=a, y=b, s=lab, n=lab if a in (3, 30, 300) else '', al='left' if a < 4 else 'right', bl='top' if a < 4 else 'bottom', dx=6 if a < 4 else -6, dy=8 if a < 4 else -6, c='a'))
     aria = ('Peak backlog in seconds of the original load against overload, both on log scales: 105 at 3x, 447 at 5x, 1,836 at 10x, 10,530 at 30x, '
-            '55,869 at 100x and 224,841 at 300x. A dashed line shows growth in proportion to the overload from the 3x point, reaching 10,500 at 300x; '
-            'the measured backlog rises above it more steeply.')
+            '55,869 at 100x and 224,841 at 300x. A dashed line shows growth in proportion to the overload from the 3x point, reaching 10,500 at 300x. '
+            'The measured backlog rises above it more steeply.')
     cap = ('Peak backlog against the size of the overload, both on log scales. The dashed line is what growth in proportion to the overload would look like. '
            'The backlog climbs more steeply than that, because every round is paid in full at the new rate. Model: as in the figure above.')
     FIGS.append(Figure('staircase-backlog', s, aria, cap))
@@ -168,12 +168,12 @@ def fig_hottest():
                 else:
                     e.append(dict(t='txt', x=0.95, y=84, s='circled: %s at %d%%, %s' % (k, t, lab), n='', al='left', bl='middle', c='a'))
                     e.append(dict(t='txt', x=R, y=t, s='', n='%d%%' % t, al='right', bl='bottom', dx=-10, dy=-6, c='a'))
-    aria = ('Hottest target allowed by Corollary 2 against the round budget, one curve per overload. 3x: 57, 69, 80, 85 and 93% for budgets of 1, 2, 4, 6 '
+    aria = ('Hottest target that the hottest-target condition allows, against the round budget, one curve per overload. 3x: 57, 69, 80, 85 and 93% for budgets of 1, 2, 4, 6 '
             'and 15 rounds. 10x: 31, 46, 63, 71, 86%. 30x: 18, 32, 50, 61, 80%. 100x: 10, 21, 39, 51, 74%. Targets of 91% and above fall in a shaded dead band. '
             'Three simulated cells miss their budget and are circled: 3x at 93% never scales, 10x at 63% takes 585 s, 100x at 10% takes 210 s.')
-    cap = ('The hottest whole-percent target Corollary 2 allows for each overload and round budget, with the limit equal to the request. Each point was '
+    cap = ('The hottest whole-percent target for each overload and round budget, from the hottest-target condition with the limit equal to the request. Each point was '
            'then simulated at that target. Circled points missed their budget: the 93% target sits in the dead band of Corollary 1, the tolerance band ends a '
-           'round early at 63%, and truncation leaves the 10% order one pod short. A round costs about 120 s in the specimen; a point counts as late only beyond R rounds plus one 15-second sync of alignment.')
+           'round early at 63%, and truncation leaves the 10% order one pod short. A round costs about 120 s in the specimen, and a point counts as late only beyond R rounds plus one 15-second sync of alignment.')
     FIGS.append(Figure('hottest', s, aria, cap))
 
 
@@ -255,7 +255,7 @@ def fig_phi():
     e.append(dict(t='txt', x=3.33, y=ph[i3], s='default window: %.3f' % ph[i3], n='default %.2f' % ph[i3], al='left', bl='top', dx=8, dy=6, c='b'))
     aria = ('Standing delay needed, in dead times, against the window over the dead time on a log scale. The computed curve rises from 0.119 at w = 0.1 '
             'to 0.384 at 0.5, 0.573 at 1, 0.916 at 3.33, 1.213 at 10, 1.539 at 40, %.3f at 100 and %.3f at 400. The closed-form harmonic-balance '
-            'approximation follows it closely from 1 to about 3 and then rises too fast; the asymptotic form e over one plus %.1f over the squared log of w over %.2f '
+            'approximation follows it closely from 1 to about 3 and then rises too fast. The asymptotic form e over one plus %.1f over the squared log of w over %.2f '
             'follows it from about 3 to 400. Dashed lines mark e, the ceiling of Proposition 5, and 2 over pi for the pure-delay loop.') % (longp[100.0], longp[400.0], cc, w0)
     cap = ('Φ(w), the standing delay the idealized loop needs, against the window measured in dead times. Blue points: computed. Green dashed: the closed form of '
            'Proposition 5a, derived by harmonic balance and drawn for w from 1 to 6. Orange dashed: the asymptotic form e/(1 + c/ln²(w/w₀)), whose shape comes from '
@@ -290,11 +290,11 @@ def fig_agreement():
     e.append(dict(t='txt', x=number(worst[4]), y=number(worst[2]), s='largest miss, 14%', n='', al='left', bl='top', dx=8, dy=8, c='ink'))
     aria = ('Observed hunting boundary of the deployed loop against the prediction with ten seconds of sampling delay, for sixteen pairs of dead time and window. '
             'Points lie along the diagonal. Four fall outside the ten percent band, all with the prediction above the observation: dead time 30 s with windows '
-            'of 120 and 300 s, 60 s with 300 s, and 90 s with 600 s, the last by a hair; the largest miss is 30 s and 120 s, predicted 36.4 s, observed 31.8 s. '
+            'of 120 and 300 s, 60 s with 300 s, and 90 s with 600 s, the last by a hair. The largest miss is 30 s and 120 s, predicted 36.4 s, observed 31.8 s. '
             'At a 90 s dead time the default 300 s window is predicted at 89.6 s and observed at 85.5 s.')
-    cap = ('Each point is one pair of dead time and window; for each dead time, the windows of 60, 120, 300 and 600 seconds give the four points from left to right. '
-           'Points on the dashed diagonal would be perfect predictions; the shaded band is ±10%. The prediction lands within 6% on average and 14% at worst. Every '
-           'miss larger than 10% is an overestimate, three of the four at the two shortest dead times. '
+    cap = ('The prediction lands within 6% on average and 14% at worst. Every miss larger than 10% is an overestimate, three of the four at the two shortest '
+           'dead times. Each point is one pair of dead time and window, and for each dead time the windows of 60, 120, 300 and 600 seconds give the four points '
+           'from left to right. Points on the dashed diagonal would be perfect predictions, and the shaded band is ±10%. '
            'Model: ported controller, 15-second sync, demand stepping from 50 to 200 pods needed, last hour of a 20-hour run.')
     FIGS.append(Figure('agreement', s, aria, cap))
 
@@ -337,9 +337,7 @@ def fig_cost():
             + 'Mean pods, red line: ' + ', '.join('%d at %d s' % (a[2], d) for d, a in hunting)
             + ' and %d to %d from 100 s on, that is ' % (min(a[2] for a in settled), max(a[2] for a in settled))
             + _series(['%d%%' % math.floor(100.0 * (a[2] - 200) / 200 + 0.5) for d, a in hunting]) + ' above the need, and then within 1% of it.')
-    cap = ('The price of stability at a 90-second dead time and the default window. Blue band: pods from the 5th to the 95th percentile over the last hour, noise-free. '
-           'Orange outline: the same band with 30% demand noise. Red: mean pods, noise-free, labelled with its excess over the need. Every quantity changes regime at the same '
-           'standing delay, and noise widens the band without moving the boundary.')
+    cap = ('What stability costs at a 90-second dead time and the default window: every quantity changes regime at the same standing delay, and noise widens the band without moving the boundary. Blue band: pods from the 5th to the 95th percentile over the last hour, noise-free. Orange outline: the same band with 30% demand noise. Red: mean pods, noise-free, labeled with its excess over the need.')
     FIGS.append(Figure('cost', s, aria, cap))
 
 
@@ -475,8 +473,8 @@ def fig_trap():
             '3,750 s at 0.6, 10,500 s at 0.8, 19,500 s at 0.88 and 64,500 s at 0.96, diverging at 1. Fluid-model points (open circles), request-level runs (small dots) '
             'and retry-budget runs (green) sit on it. At A times rho of 1.0, 1.2, 1.5 and 1.6 every run is stuck.')
     cap = ('Recovery time of a fixed-capacity service after a 300-second tenfold spike, against A·ρ. Blue: the derived formula. Open circles: the fluid model. '
-           'Small orange dots: request-level runs, three seeds each. Green: runs with a retry budget instead of capped retries. Right of the red line, every '
-           'run stayed failed; those runs are drawn as open circles at the top edge because they have no recovery time to plot.')
+           'Small orange dots: request-level runs, three seeds each. Green: runs that limit retries with a retry budget. Right of the red line, every '
+           'run stayed failed. Those runs have no recovery time to plot, so they are drawn as open circles at the top edge.')
     FIGS.append(Figure('trap', s, aria, cap))
 
 
@@ -512,11 +510,11 @@ def fig_scaler():
             e.append(dict(t='pt', x=sec, y=ym, c='b', r=6))
             e.append(dict(t='txt', x=sec, y=ym, s='{:,} s'.format(sec), al='left', dx=10, c='b', b=True))
         e.append(dict(t='txt', x=100, y=y1, s='%s   A·ρ = %.2f' % (name, ar), n='%s  A·ρ %.2f' % (name.replace(', retry budget', ', budget'), ar), al='left', bl='bottom', dy=-2, c='ink'))
-    aria = ('Time until healthy after a sustained tenfold step, for an autoscaler driven by first attempts only. Sorted by amplified utilization: retry budget 20% at a '
-            '50% target, A times rho 0.60, 274 s; budget 50%, 0.75, 422 s; 2 retries at 25%, 0.75, 384 s; at 30%, 0.90, 922 s; at 33%, 0.99, 8,909 s. Trapped, never '
+    aria = ('Time until healthy after a sustained tenfold step, for an autoscaler driven by first attempts only. Sorted by amplified utilization. Retry budget 20% at a '
+            '50% target: A times rho 0.60, 274 s. Budget 50%: 0.75, 422 s. 2 retries at 25%: 0.75, 384 s. At 30%: 0.90, 922 s. At 33%: 0.99, 8,909 s. Trapped, never '
             'healthy: 2 retries at a 50% target, 1.50, with or without a 5-second backoff.')
     cap = ('An autoscaler that counts first attempts only holds ρ at its target, so it lands at A·ρ = A × target. Every configuration below 1 recovers, more slowly '
-           'the closer it gets; every configuration at or above 1 stays trapped, however fast it scaled. Backoff delays retries without removing any, and changes '
+           'the closer it gets, and every configuration at or above 1 stays trapped, however fast it scaled. Backoff delays retries without removing any, and changes '
            'nothing. Model: sustained tenfold step, 10-second timeout, wasted work.')
     FIGS.append(Figure('scaler', s, aria, cap))
 
@@ -548,11 +546,11 @@ def fig_anatomy():
             e.append(dict(t='txt', x=900, y=last[2] / 2, s='good work: all 5,000 requests a second', n='good 5,000/s', al='center', bl='middle', c='ink'))
         FIGS.append((fid, s))
     aria_f = ('First-attempt scaler after a tenfold step, over 1,200 seconds. Pods rise to 100 by 150 seconds and stay there. From then on, all of the 10,000 '
-              'requests served each second are abandoned attempts; good work stays at zero.')
+              'requests served each second are abandoned attempts, and good work stays at zero.')
     aria_i = ('Ingress-rate scaler after the same step. Pods rise to 300 by 180 seconds, the work served is all abandoned attempts until between 240 and 270 seconds, then good work returns to '
               'all 5,000 requests a second, wasted work falls to zero, and pods fall back to 100.')
-    cap_f = ('The first-attempt scaler. Red: abandoned attempts served each second; green: good work; blue, right axis: pods. The right axis is scaled at 100 requests a '
-             'second per pod, so the pod line also reads as capacity. It provisions exactly the need, and the need is spent entirely on debt. Model: 10-second timeout, two '
+    cap_f = ('The first-attempt scaler provisions exactly the need, and the need is spent entirely on debt. Red: abandoned attempts served each second. Green: good '
+             'work. Blue, right axis: pods. The right axis is scaled at 100 requests a second per pod, so the pod line also reads as capacity. Model: 10-second timeout, two '
              'retries, abandoned work still served.')
     cap_i = ('The ingress-rate scaler under the same step and on the same scales. It sees the retries, buys three times the need, clears the debt within about five '
              'minutes, and returns to the need once good work is flowing. The pod line again reads as capacity on the left axis.')
@@ -593,10 +591,10 @@ def fig_ceiling():
     for m, t in rec:
         e.append(dict(t='pt', x=m, y=t, c='b', r=5))
         e.append(dict(t='txt', x=m, y=t, s='{:,} s'.format(int(t)), al='right' if m >= 35 else 'left', bl='top' if m >= 35 else 'bottom', dx=-6 if m >= 35 else 6, dy=8 if m >= 35 else -6, c='b'))
-    aria = ('Recovery time after a tenfold 300-second spike against the replica ceiling, with two retries and a CPU signal; the amplified load needs 15 pods. '
+    aria = ('Recovery time after a tenfold 300-second spike against the replica ceiling, with two retries and a CPU signal. The amplified load needs 15 pods. '
             'Ceilings of 14 and 15 never recover. A ceiling of 16 recovers after 40,293 seconds, 20 after 7,921, 25 after 3,925 and 40 after 1,530, '
             'close to a constant divided by the margin above 15.')
-    cap = ('A replica ceiling against the amplified load. With two retries the failing service needs 15 pods to drain; at or below that ceiling it never '
+    cap = ('A replica ceiling against the amplified load. With two retries the failing service needs 15 pods to drain. At or below that ceiling it never '
            'recovers, drawn as open circles at the top edge, and above it recovery time falls roughly as one over the margin. Model: CPU signal, 10-second timeout, two retries, abandoned work served.')
     FIGS.append(Figure('ceiling', s, aria, cap))
 
@@ -628,7 +626,7 @@ def fig_time_vs_size():
             'overloads.')
     cap = ('Size against time under heavy-tailed overloads, at matching percentiles. On a log scale for the overload, the CPU signal\'s points lie close to a straight line: '
            'time grows with the logarithm of size, about fourteenfold more overload for less than five times the time. Behind an admission bound the first-attempt '
-           'signal barely moves. Model: CPU run without timeouts or retries; bounded run with a 10-second timeout and two retries.')
+           'signal barely moves. Model: a CPU run without timeouts or retries and a bounded run with a 10-second timeout and two retries.')
     FIGS.append(Figure('time-size', s, aria, cap))
 
 
@@ -673,10 +671,8 @@ def fig_tail():
     e.append(dict(t='txt', x=0.9, y=300, s='peak backlog', al='left', c='b', b=True))
     aria = ('99th percentiles over 3,000 Pareto overloads with tail index 1.5, CPU signal, 10-second timeout, two retries, by admission bound. Peak backlog: 50,563 with no '
             'bound, 27,181 at 60 s, 9,810 at 20 s, 1,633 at 12 s, 190 at 8 s, 113 at 5 s and 32 at 2 s. Rejected or lost: 30,905, 29,088, 26,080, 22,064, 10,979, 11,056 and 11,137. '
-            'Between 12 s and 8 s, either side of the timeout, the loss halves. A dashed line at 11,170 marks the peak backlog of the same overloads with no timeouts or retries at all. Filled points are peak backlog, open points rejected or lost; the bounds are categories, so the points are not joined.')
-    cap = ('What an admission bound does to the tail, in 99th percentiles over 3,000 heavy-tailed overloads. Bounds longer than the client timeout leave the debt in place and '
-           'barely change what is lost, even at 12 seconds, just above the timeout. Bounds shorter than the timeout remove the debt: the backlog collapses, and what is rejected falls to almost exactly what a queue with '
-           'no retries would have held, the size of the overload itself. Model: CPU signal, 10-second timeout, two retries.')
+            'Between 12 s and 8 s, either side of the timeout, the loss halves. A dashed line at 11,170 marks the peak backlog of the same overloads with no timeouts or retries at all. Filled points are peak backlog, open points rejected or lost. The bounds are categories, so the points are not joined.')
+    cap = ('What an admission bound does to the tail, in 99th percentiles over 3,000 heavy-tailed overloads. Bounds longer than the client timeout leave the debt in place and most of the loss with it, even at 12 seconds, just above the timeout. Bounds shorter than the timeout remove the debt: the backlog collapses, and what is rejected falls to almost exactly what a queue with no retries would have held, the size of the overload itself. Model: CPU signal, 10-second timeout, two retries.')
     FIGS.append(Figure('tail', s, aria, cap))
 
 
@@ -779,13 +775,14 @@ def fig_map():
     def say(name):
         x, y, failed = by[name]
         full = name.replace('cpu', 'CPU').replace('first', 'first attempts')
-        return '%s %.2f pods and %s s lost%s' % (full, x, '{:,}'.format(int(y)), ' with the service still failing' if failed else '')
+        full = full[0].upper() + full[1:]
+        return '%s: %.2f pods and %s s lost%s' % (full, x, '{:,}'.format(int(y)), ' with the service still failing' if failed else '')
     aria = ('Every signal and lever under the same sustained tenfold step, on common axes: pods held over the hour after the step per pod of stepped demand at full rate, '
-            'against first-attempt work lost in seconds of the stepped demand. ' + '; '.join(say(n) for n in by if n != 'pair')
+            'against first-attempt work lost in seconds of the stepped demand. ' + '. '.join(say(n) for n in by if n != 'pair')
             + '. The pair signal coincides with ingress. The frontier runs through ' + _series([n.replace('cpu', 'CPU').replace('first', 'first attempts') for n, _, _ in frontier]) + '.')
-    cap = ('Parts 3 and 4 on one map, for a sustained tenfold step with a 10-second timeout: each signal and lever by the pods it holds per pod of demand and the work it loses. '
-           'Only the two configurations behind an admission bound reach the frontier; every colder target, retry budget and unbounded signal holds more pods, loses more work, or both. '
-           'Model: 90-second dead time, fluid queue, abandoned work served, first hour after the step.')
+    cap = ('Every signal and lever on one map, for a sustained tenfold step with a 10-second timeout: each by the pods it holds over the hour per pod of stepped demand and the work it loses. '
+           'The signals come from <a href="/blog/capacity-in-arrears-part3-demand-is-not-debt/">Demand Is Not Debt</a> and the levers from this post. '
+           "Measured on that axis, with Definition 11's rule of fewer pods and less loss, only the two configurations behind an admission bound reach the frontier. Every colder target, retry budget and unbounded signal holds more pods, loses more work, or both. Model: 90-second dead time, fluid queue, abandoned work served, first hour after the step.")
     FIGS.append(Figure('map', s, aria, cap))
 
 
@@ -819,9 +816,7 @@ def fig_hill():
             'Peak backlog with no bound: ' + ', '.join('%.2f at %d%%' % (y, round(100 * x)) for x, y, _, _ in bl) + '. '
             'At the 10%% share the bands are %.2f to %.2f and %.2f to %.2f and do not overlap. ' % (at10(k)[2], at10(k)[3], at10(bl)[2], at10(bl)[3])
             + 'Refused or lost work behind a 5-second bound follows the backlog at every share, %.2f at 10%%.' % at10(lost)[1])
-    cap = ('How sure the tail indices are. Bands are 90% bootstrap intervals; the dotted line marks the 10% share the text quotes. The backlog\'s estimate stays below the overload\'s at every share, '
-           'and the gap is not sampling noise; it narrows as the tail considered gets deeper, as the logarithm in the backlog\'s growth predicts. '
-           'Model: CPU signal, sustained Pareto steps, one hour each.')
+    cap = ("How sure the tail indices are. Bands are 90% bootstrap intervals, and the dotted line marks the 10% share the text quotes. The backlog's estimate stays below the overload's at every share, and the bands never overlap, so the gap is not sampling noise. It narrows as the tail considered gets deeper, as the logarithm in the backlog's growth predicts. Model: CPU signal, sustained Pareto steps, one hour each.")
     FIGS.append(Figure('hill', s, aria, cap))
 
 BUILDERS = (fig_stale, fig_staircase_stats, fig_staircase, fig_frontier, fig_hottest, fig_efficiency, fig_phi, fig_agreement, fig_cost, fig_hunt, fig_reach, fig_backlog_rule, fig_boundary_window, fig_trap, fig_scaler, fig_anatomy, fig_ceiling, fig_time_vs_size, fig_tail, fig_map, fig_hill)

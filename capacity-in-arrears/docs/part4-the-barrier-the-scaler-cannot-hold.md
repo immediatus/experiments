@@ -23,17 +23,17 @@ records time to capacity, peak backlog and refused or lost work for each.
 
 ## The law
 
-**Bound. Proposition 9.** Within one dead time the autoscaler has zero authority over the
+**Bound. Zero authority in the dead time.** Within one dead time the autoscaler has zero authority over the
 queue: $dL/dt = \lambda_{adm}(t) - C(t)$, and $C(t)$ is fixed by orders placed before the
 horizon. Only admission, retry policy and capacity held in advance act.
 
-**Bound. Proposition 10.** An admission bound shorter than the client timeout leaves no retry
+**Bound. Proposition 9.** An admission bound shorter than the client timeout leaves no retry
 debt, so the trap of Part 3 cannot hold.
 
-**Bound. Proposition 11.** A replica ceiling $M \le A\lambda/c$ keeps a failing service failed;
-above it the debt drains at $c(M - A\lambda/c)$, so recovery falls as one over the margin.
+**Bound. The ceiling trap.** A replica ceiling $M \le A\lambda/c$ keeps a failing service failed.
+Above it the debt drains at $c(M - A\lambda/c)$, so recovery falls as one over the margin.
 
-**Bound. Corollary 6.** A safe ceiling satisfies $A\lambda/c < M \le 0.8\,N_{max}$; when the
+**Bound. The feasible ceiling band.** A safe ceiling satisfies $A\lambda/c < M \le 0.8\,N_{max}$. When the
 amplified need exceeds the scalability limit, no ceiling is safe.
 
 **Bound. Definition 11.** The lever achievable region maps each setting of the three levers
@@ -44,7 +44,7 @@ loss.
 **Bound. Definition 13.** The tail achievable region maps each admission bound to the 99th
 percentiles of peak backlog and of refused or lost work over heavy-tailed overloads.
 
-**Bound. Proposition 12.** A peak backlog that grows like $K \log K$ has the same tail index as
+**Bound. Proposition 10.** A peak backlog that grows like $K \log K$ has the same tail index as
 the overload K, though over any observed range it looks heavier.
 
 ## The results

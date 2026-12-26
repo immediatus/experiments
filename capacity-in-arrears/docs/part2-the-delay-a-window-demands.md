@@ -74,7 +74,7 @@ It is within 3.3% up to the default window. For long windows the form
 $e/(1 + c/\ln^2(w/w_0))$ with $c = 30.6$, $w_0 = 0.07$ fits within 0.46% from 10 to 400
 dead times (T37).
 
-**Bound. Corollary 3.** A latency target below $\tau\,\Phi(W/\tau)$ cannot rest; any latency
+**Bound. The latency floor.** A latency target below $\tau\,\Phi(W/\tau)$ cannot rest, and any latency
 of e dead times or more is safe against upward steps whatever the window.
 
 ## The results

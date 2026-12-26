@@ -17,7 +17,7 @@ def rounds(k, target=50, limit=1.0):
 
 
 def hottest_target(k, r, limit=1.0):
-    """Corollary 2: the hottest whole-percent target that can meet a k-fold overload within r
+    """The hottest-target condition: the hottest whole-percent target that can meet a k-fold overload within r
     rounds, floor(100 (l/r) k^(-1/(r+1))). A necessary condition: the tolerance band can still
     cost a round."""
     return math.floor(100 * limit * k ** (-1 / (r + 1)))

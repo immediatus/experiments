@@ -49,10 +49,10 @@ cluster kit's marginal trigger: 2,873 s against 2,867, where the long-spike form
 sustained step is a spike as long as the dead time. With a 90 s dead time and a 10 s timeout,
 any overload above about 11% triggers before the first new pod serves.
 
-**Bound. Corollary 4.** A scaler on a signal that excludes the debt holds $\rho$ at its target,
+**Bound. The scaler trap.** A scaler on a signal that excludes the debt holds $\rho$ at its target,
 so after a trigger it is trapped at any target of $1/A$ or more.
 
-**Bound. Corollary 5.** A scaler that counts every attempt sets $A\rho$ to its target and
+**Bound. The ingress escape.** A scaler that counts every attempt sets $A\rho$ to its target and
 escapes, provided it keeps the capacity until the debt has cleared.
 
 ## The results

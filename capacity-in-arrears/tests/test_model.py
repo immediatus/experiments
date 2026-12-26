@@ -73,7 +73,7 @@ class ClosedForms(unittest.TestCase):
         self.assertEqual(rounds(30), 4)                 # 30x at a 50% target
         self.assertEqual(rounds(30, target=80), 15)     # and at the API default
         self.assertEqual(rounds(1.5), 0)                # within one pod's headroom
-        self.assertEqual(hottest_target(10, 4), 63)     # Corollary 2, tenfold within four rounds
+        self.assertEqual(hottest_target(10, 4), 63)     # hottest-target condition, tenfold within four rounds
 
     def test_stale_gain_bound(self):
         self.assertAlmostEqual(stale_gain_bound(0), 2.0)
