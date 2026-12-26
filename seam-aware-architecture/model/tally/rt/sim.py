@@ -577,6 +577,14 @@ class Network:
     def wire_size(cls, payload: Any) -> int:
         return len(json.dumps(payload).encode('utf-8')) + cls.ENVELOPE
 
+    @classmethod
+    def encode(cls, payload: Any) -> tuple[Any, int]:
+        """One message's encoding: what the receiver holds (the payload through JSON, so a sender can never share
+        an object with a receiver) and its wire size, from a single json.dumps. TypeError for a payload JSON cannot
+        carry. The size equals wire_size of the copy, since encoding the decoded text gives the text back."""
+        text = json.dumps(payload)
+        return json.loads(text), len(text.encode('utf-8')) + cls.ENVELOPE
+
 
 class _Inode:
     """One file's contents. `dur` is the buffer object holding the durable bytes, `dur[:dur_len]`. An
@@ -1635,7 +1643,8 @@ class World:
     def _close_span(self, span: dict) -> None:
         if span['end'] is None:
             span['end'] = self._wall(span['node'])
-            self.recorder.spans.append(span)
+            if self.recorder.detail:
+                self.recorder.spans.append(span)
 
     def _step(self, task: Task, value: Any = None, exc: BaseException | None = None) -> None:
         if task.done():
@@ -1890,8 +1899,7 @@ class SimRuntime:
         if refused; the request and the reply then travel on that connection, behind nothing else, and
         once the caller has given up they are retransmitted only as an orphaned socket's are. Nothing
         is sent before the connection opens, so a call into a partition leaves nothing to arrive later."""
-        body = json.loads(json.dumps(payload))  # TypeError here, in the caller, for a non-JSON payload
-        size = Network.wire_size(body)
+        body, size = Network.encode(payload)  # TypeError here, in the caller, for a non-JSON payload
         world, src = self._world, self.name
 
         def arm(task: Task, token: int) -> None:
@@ -1920,9 +1928,10 @@ class SimRuntime:
                 if live():
                     finish(None, RpcUnavailable('%s %s.%s: connection reset' % (src, target, method)))
 
-            def reply(ok: bool, value: Any) -> None:
+            def reply(ok: bool, value: Any, size: int | None = None) -> None:
                 out = (value, None) if ok else (None, RpcError(value))
-                world._stream(target, src, Network.wire_size(value), lambda: finish(*out), live)
+                world._stream(target, src, Network.wire_size(value) if size is None else size,
+                              lambda: finish(*out), live)
 
             def deliver() -> None:
                 world.nodes[target]._handle(src, method, body, reply, (span['trace'], span['span']), cid)
@@ -1939,9 +1948,10 @@ class SimRuntime:
                 own = {'retries': world.net.ORPHAN_RETRIES, 'ordered': False}
                 dialing = [True]
 
-                def reply_own(ok: bool, value: Any) -> None:
+                def reply_own(ok: bool, value: Any, size: int | None = None) -> None:
                     out = (value, None) if ok else (None, RpcError(value))
-                    world._stream(target, src, Network.wire_size(value), lambda: finish(*out), live, **own)
+                    world._stream(target, src, Network.wire_size(value) if size is None else size,
+                                  lambda: finish(*out), live, **own)
 
                 def deliver_own() -> None:
                     world.nodes[target]._handle(src, method, body, reply_own, (span['trace'], span['span']), cid)
@@ -1975,8 +1985,7 @@ class SimRuntime:
         waits for the 1 s SYN timer), RpcUnavailable if the target process refuses it. The message then
         travels on its own connection, retransmitted as any stream data, behind nothing else; the
         handler's return value is discarded."""
-        body = json.loads(json.dumps(payload))
-        size = Network.wire_size(body)
+        body, size = Network.encode(payload)
         world, src = self._world, self.name
         net = world.net
 
@@ -2002,7 +2011,7 @@ class SimRuntime:
                 return ended[0] or not live()
 
             def deliver() -> None:
-                world.nodes[target]._handle(src, method, body, lambda ok, value: None,
+                world.nodes[target]._handle(src, method, body, lambda ok, value, size=None: None,
                                             (span['trace'], span['span']))
 
             def opened() -> None:
@@ -2025,8 +2034,7 @@ class SimRuntime:
     def send(self, target: str, method: str, payload: Any) -> None:
         """Send one datagram to `target`, fire and forget. ValueError at the sender if it is larger than
         a UDP datagram can be."""
-        body = json.loads(json.dumps(payload))
-        size = Network.wire_size(body)
+        body, size = Network.encode(payload)
         if size > Network.DATAGRAM_MAX:
             raise ValueError('datagram of %d bytes exceeds %d' % (size, Network.DATAGRAM_MAX))
         world, src = self._world, self.name
@@ -2058,7 +2066,7 @@ class SimRuntime:
             world._running.context.append((span['trace'], span['span']))
             try:
                 result = await handler(caller, body)
-                out = json.loads(json.dumps(result))
+                out, out_size = Network.encode(result)
             except CloseConnection:  # no reply: the close reaches the caller one latency later
                 span['attrs']['error'] = 'CloseConnection'
                 world._close_span(span)
@@ -2075,7 +2083,7 @@ class SimRuntime:
                 return
             world._close_span(span)
             world._served.pop(cid, None)
-            reply(True, out)
+            reply(True, out, out_size)
         self.spawn(serve_one(), 'rpc:' + method)
 
     def caller_gone(self) -> Any:
@@ -2096,7 +2104,8 @@ class SimRuntime:
         self._world.recorder.touch(self.name, medium, role)
 
     def metric(self, name: str, value: float, **labels: Any) -> None:
-        self._world.recorder.metrics.append((self.wall(), self.name, name, dict(sorted(labels.items())), value))
+        if self._world.recorder.detail:
+            self._world.recorder.metrics.append((self.wall(), self.name, name, dict(sorted(labels.items())), value))
 
     def rng(self, name: str) -> random.Random:
         if name not in self._rngs:

@@ -186,7 +186,7 @@ class RingCodec:
 
 # --- the ring as a reader sees it ---------------------------------------------------------------
 
-class _SplitMix64:
+class SplitMix64:
     """Stands in for Go's math/rand seeded with the same 64-bit seed (see the module docstring)."""
 
     def __init__(self, seed: int):
@@ -355,7 +355,7 @@ class Ring:
                 tokens = self.tokens_by_zone[zone]
             else:
                 tokens = self.tokens
-            rng = _SplitMix64(shuffle_shard_seed(identifier, zone))
+            rng = SplitMix64(shuffle_shard_seed(identifier, zone))
             for _ in range(per_zone):
                 start = bisect.bisect_right(tokens, rng.uint32())
                 found = False

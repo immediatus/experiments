@@ -29,5 +29,5 @@
   "specimen": {
     "system": "Two tracks: Grafana Mimir 3.2.7 itself for structural measurement (its rendered ingest-storage deployment, module graph and official diagrams), and Tally, an original multi-tenant metrics backend designed from the practice of the Cortex, Thanos and Mimir family, for dynamics; Tally versions v1 to v6 and the first item of the seam-aware change set, v6-SA"
   },
-  "criteria": 22
+  "criteria": 24
 }

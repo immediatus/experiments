@@ -9,8 +9,8 @@ import model_path  # noqa: F401
 from tally.rt.sim import World
 
 
-def two_node_run(seed, jitter=True):
-    world = World(seed=seed)
+def two_node_run(seed, jitter=True, world=None):
+    world = world if world is not None else World(seed=seed)
     if jitter:
         world.net.latency(lambda rng, src, dst: rng.uniform(0.001, 0.01))
     a, b = world.node('a'), world.node('b')
@@ -129,3 +129,18 @@ class KeyLogTest(unittest.TestCase):
         before = w.recorder.digest([], 1.0, 1)
         w.recorder.keys.append((9.0, 'x', 'y', 'z', 'w'))
         self.assertEqual(w.recorder.digest([], 1.0, 1), before)
+
+
+class DetailOffTest(unittest.TestCase):
+    """A warm-up that only needs who touched what can drop spans, metrics and keys without changing the run."""
+
+    def test_with_detail_off_the_run_is_the_same_and_keeps_only_calls_and_touches(self):
+        full = two_node_run(7)
+        world = World(seed=7)
+        world.recorder.detail = False
+        lean = two_node_run(7, world=world)
+        self.assertEqual(lean.recorder.calls, full.recorder.calls)
+        self.assertEqual(lean.recorder.touches, full.recorder.touches)
+        self.assertEqual((lean.now(), lean._events), (full.now(), full._events))
+        self.assertEqual((lean.recorder.spans, lean.recorder.metrics, lean.recorder.keys), ([], [], []))
+        self.assertTrue(full.recorder.spans and full.recorder.metrics)

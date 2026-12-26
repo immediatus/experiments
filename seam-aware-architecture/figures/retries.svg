@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 330" width="700" height="330" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Nested retries multiply only in an outage</title>
+<desc>Line chart with two log axes. The x axis is the share of attempts at the last hop that succeed, from 100 percent at the left to 0.06 percent at the right. The y axis is the attempts that reach the last hop per request. Three hops of four attempts each give a curve that stays near one hop of four while most attempts succeed and climbs toward 64 as they fail: 2.0 at half and 62.0 when one attempt in 1000 succeeds. One hop of four flattens at 4. A budget of 10 percent per hop holds the attempts at 1.331. Circles mark the means of 20,000 seeded requests per row.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="330" class="f-bg"/>
+<path d="M34.00 276.50 H684.00" class="s-grid" fill="none"/>
+<text x="29.00" y="279.85" text-anchor="end" class="f-sub">1</text>
+<path d="M34.00 238.50 H684.00" class="s-grid" fill="none"/>
+<text x="29.00" y="241.85" text-anchor="end" class="f-sub">2</text>
+<path d="M34.00 200.50 H684.00" class="s-grid" fill="none"/>
+<text x="29.00" y="203.85" text-anchor="end" class="f-sub">4</text>
+<path d="M34.00 162.50 H684.00" class="s-grid" fill="none"/>
+<text x="29.00" y="165.85" text-anchor="end" class="f-sub">8</text>
+<path d="M34.00 124.50 H684.00" class="s-grid" fill="none"/>
+<text x="29.00" y="127.85" text-anchor="end" class="f-sub">16</text>
+<path d="M34.00 86.50 H684.00" class="s-grid" fill="none"/>
+<text x="29.00" y="89.85" text-anchor="end" class="f-sub">32</text>
+<path d="M34.00 48.50 H684.00" class="s-grid" fill="none"/>
+<text x="29.00" y="51.85" text-anchor="end" class="f-sub">64</text>
+<text x="34.00" y="302.80" text-anchor="start" class="f-sub">100%</text>
+<text x="234.00" y="302.80" text-anchor="middle" class="f-sub">10%</text>
+<text x="434.00" y="302.80" text-anchor="middle" class="f-sub">1%</text>
+<text x="634.00" y="302.80" text-anchor="middle" class="f-sub">0.1%</text>
+<path d="M34.00 288.50 H684.00" class="s-sub" fill="none"/>
+<text x="34.00" y="12.80" text-anchor="start" class="f-ink">attempts at the last hop per request</text>
+<text x="684.00" y="325.80" text-anchor="end" class="f-ink">share of last-hop attempts that succeed</text>
+<path d="M34.00 48.50 H684.00" class="s-g" fill="none" stroke-width="1" stroke-dasharray="5 4"/>
+<path d="M34.00 275.80 L59.00 260.29 L84.00 246.37 L108.99 235.08 L133.99 226.34 L158.99 219.72 L183.99 214.75 L208.99 211.03 L233.98 208.26 L258.98 206.19 L283.98 204.63 L308.98 203.47 L333.98 202.60 L358.97 201.95 L383.97 201.45 L408.97 201.09 L433.97 200.83 L458.96 200.62 L483.97 200.47 L508.96 200.34 L533.97 200.26 L558.97 200.19 L583.97 200.15 L608.92 200.11 L633.95 200.08 L658.94 200.05 L684.00 200.04" class="s-g" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M34.00 275.80 L59.00 260.04 L84.00 244.33 L108.99 228.60 L133.99 212.85 L158.99 197.11 L183.99 181.38 L208.99 165.64 L233.98 149.97 L258.98 134.54 L283.98 119.79 L308.98 106.27 L333.98 94.43 L358.97 84.46 L383.97 76.33 L408.97 69.85 L433.97 64.77 L458.96 60.84 L483.97 57.82 L508.96 55.51 L533.97 53.76 L558.97 52.44 L583.97 51.44 L608.92 50.68 L633.95 50.12 L658.94 49.69 L684.00 49.37" class="s-b" fill="none" stroke-width="2"/>
+<path d="M34.00 260.50 H684.00" class="s-c" fill="none" stroke-width="2"/>
+<circle cx="43.15" cy="269.90" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="94.20" cy="237.76" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="173.78" cy="187.54" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="233.98" cy="150.32" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="294.18" cy="114.75" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="433.97" cy="64.85" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="633.95" cy="50.08" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="43.15" cy="269.90" r="4" class="s-c" fill="none" stroke-width="1.8"/>
+<circle cx="94.20" cy="260.17" r="4" class="s-c" fill="none" stroke-width="1.8"/>
+<circle cx="173.78" cy="260.17" r="4" class="s-c" fill="none" stroke-width="1.8"/>
+<circle cx="233.98" cy="260.17" r="4" class="s-c" fill="none" stroke-width="1.8"/>
+<circle cx="294.18" cy="260.17" r="4" class="s-c" fill="none" stroke-width="1.8"/>
+<circle cx="433.97" cy="260.17" r="4" class="s-c" fill="none" stroke-width="1.8"/>
+<circle cx="633.95" cy="260.17" r="4" class="s-c" fill="none" stroke-width="1.8"/>
+<text x="38.00" y="42.80" text-anchor="start" class="f-sub">the product, 64</text>
+<text x="244.00" y="164.80" text-anchor="start" class="f-b">three hops of four</text>
+<text x="682.00" y="214.80" text-anchor="end" class="f-g">one hop of four</text>
+<text x="682.00" y="254.80" text-anchor="end" class="f-c">budget of 10% per hop</text>
+</svg>

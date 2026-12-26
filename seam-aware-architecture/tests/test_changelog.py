@@ -7,7 +7,7 @@ import unittest
 
 import model_path  # noqa: F401
 from datafiles import path
-from incidence.changelog import MEDIA, OTHER, agreement, census, flags_named, limit_flags, parse, prefix_medium, tally
+from incidence.changelog import MEDIA, OTHER, agreement, census, flag_pairs, flags_named, limit_flags, parse, prefix_medium, tally
 
 SAMPLE = """# Changelog
 
@@ -143,6 +143,12 @@ class Tally(unittest.TestCase):
         self.assertEqual(t['by_medium'], {'gossip': 1, 'queue': 1, 'ring': 1})
         self.assertEqual(t['by_release'], {'2.0.0': (2, 2), '2.1.0': (2, 1)})
 
+    def test_stated_conditions_are_counted_on_media_and_on_inherited_defaults(self):
+        review = {'entries': dict(REVIEW['entries'], d=dict(REVIEW['entries']['d'], cond=True),
+                                  c=dict(REVIEW['entries']['c'], cond=True))}
+        t = tally(FACTS, review)
+        self.assertEqual((t['cond'], t['cond_media'], t['cond_inherited']), (3, 2, 1))
+
     def test_an_entry_without_a_review_is_an_error(self):
         with self.assertRaises(KeyError):
             tally({'entries': FACTS['entries'] + [{'id': 'e', 'release': '2.2.0', 'flags': [], 'prefix_media': []}]},
@@ -158,6 +164,9 @@ class Agreement(unittest.TestCase):
         # chance: prefix yes 2/3, reading yes 1, so expected agreement 2/3 and kappa 0
         self.assertAlmostEqual(a['kappa'], 0.0)
         self.assertEqual(a['kind_agree'], (2, 2))
+
+    def test_the_pairs_are_the_prefix_call_and_the_reading_per_entry_that_names_a_flag(self):
+        self.assertEqual(sorted(flag_pairs(FACTS, REVIEW)), [(False, True), (True, True), (True, True)])
 
 
 class StoredCensus(unittest.TestCase):

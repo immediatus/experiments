@@ -1,10 +1,12 @@
 """Blame under media faults (Milestone 9, T14): the anomaly a dashboard shows of each component, and three rankers.
 
-  anomalies(spans, roles, fault_at, fault_end)  per component (role), in 10-second windows from 10 minutes before the
-      fault to its end, the p99 duration and the count of failed spans among the spans its processes emit, served and
-      sent; each a z-score against the windows before the fault, the spread floored (5% of the mean duration or 1 ms,
-      one failure) so that a quiet baseline does not turn noise into anomaly; a component's anomaly is the largest
-      z-score of either after the fault, 0 when it rises in neither (ruling M9-g). Unclosed spans and memberlist's
+  anomalies(spans, roles, fault_at, fault_end, baseline)  per component (role), in 10-second windows from 10 minutes
+      before the fault to its end, the p99 duration and the count of failed spans among the spans its processes emit,
+      served and sent; each a z-score against the windows before the fault, the spread floored (5% of the mean
+      duration or 1 ms, one failure) so that a quiet baseline does not turn noise into anomaly; a component's anomaly
+      is the largest z-score of either after the fault, its loudest window as a dashboard shows it, 0 when it rises in
+      neither or had no span before (ruling M9-g; an hour's baseline and a persistence rule were tried 2026-12-26 and
+      withdrawn, see the note). Unclosed spans and memberlist's
       (which Mimir does not trace) are left out; workload drivers and media servers are not components.
   random_walk(drawing, a)   the MonitorRank family on a trace graph: a walker moves from a component to the ones it calls
       in proportion to their anomaly, back to its callers at a tenth of theirs, stays in proportion to how far its
@@ -13,17 +15,21 @@
   magnitude(a)              components by anomaly, ties by name
   register_rule(register, a) media by the mean anomaly of their parties, then by how many parties are above the
       threshold, then by name (ruling M9-i)
-  fault_run(fault, seed, at, duration)  one v6 run in the small topology with one fault of tally.scenario.faults; the
-      anomalies over the baseline and the fault, each ranker's top three when some component passes the threshold
+  fault_run(fault, seed, at, duration)  one v6 run in the small topology with one fault of tally.scenario.faults; up to
+      the baseline the recorder keeps only calls and the tap, which leaves the run unchanged; the anomalies over the
+      baseline and the fault, each ranker's top three when some component passes the threshold
       (empty lists when none does), and whether each ranker's first pick names the fault's target: a party of the
       faulty medium for the node rankers, the medium itself for the register rule. The register is the run's truth,
       its media with two or more processes among their parties.
 """
 from __future__ import annotations
 
+import gc
 import math
 import os
 import pickle
+import traceback
+from collections.abc import Callable
 
 from tally.rt.sim import World
 from tally.scenario.faults import FAULTS, inject
@@ -36,6 +42,7 @@ from incidence.truth import incidences, truth
 
 THRESHOLD = 3.0
 WINDOW, BASELINE = 10.0, 600.0
+LEAD = 1.0  # the base stops this long before the fault, so that every fault is scheduled ahead of the clock
 RESTART, BACK, ITERATIONS = 0.15, 0.1, 200
 GOSSIP_METHODS = frozenset({'ml_packet', 'ml_pushpull'})
 ACTORS = frozenset({'writer', 'reader', 'rules-loader'})
@@ -51,18 +58,21 @@ def _p99(xs: list[float]) -> float:
     return xs[max(0, math.ceil(0.99 * len(xs)) - 1)]
 
 
-def _z(before: list[float], after: list[float], floor: float) -> float:
+def _z(before: list[float], after: list[float], floor: Callable[[float], float]) -> float:
+    """The largest z-score of the after-windows against the baseline windows, the spread at least floor(mean); 0 when
+    either side has no window or none rises."""
     if not before or not after:
         return 0.0
     mean = sum(before) / len(before)
-    sd = math.sqrt(sum((x - mean) ** 2 for x in before) / len(before))
-    return max(0.0, max((x - mean) / max(sd, floor) for x in after))
+    spread = max(math.sqrt(sum((x - mean) ** 2 for x in before) / len(before)), floor(mean))
+    return max(0.0, max((x - mean) / spread for x in after))
 
 
-def anomalies(spans: list[dict], roles: dict[str, str], fault_at: float, fault_end: float) -> dict[str, float]:
-    start = fault_at - BASELINE
+def anomalies(spans: list[dict], roles: dict[str, str], fault_at: float, fault_end: float,
+              baseline: float = BASELINE) -> dict[str, float]:
+    start = fault_at - baseline
     n = math.ceil((fault_end - start) / WINDOW)
-    cut = round(BASELINE / WINDOW)
+    cut = round(baseline / WINDOW)
     durations: dict[str, list[list[float]]] = {}
     failures: dict[str, list[int]] = {}
     for r in set(roles.values()):
@@ -79,11 +89,10 @@ def anomalies(spans: list[dict], roles: dict[str, str], fault_at: float, fault_e
     out = {}
     for r in sorted(durations):
         p99 = [_p99(d) if d else None for d in durations[r]]
-        before = [x for x in p99[:cut] if x is not None]
-        after = [x for x in p99[cut:] if x is not None]
-        mean = sum(before) / len(before) if before else 0.0
-        out[r] = max(_z(before, after, max(0.05 * mean, 1e-3)),
-                     _z([float(x) for x in failures[r][:cut]], [float(x) for x in failures[r][cut:]], 1.0))
+        fails = [float(x) for x in failures[r]]
+        out[r] = max(_z([x for x in p99[:cut] if x is not None], [x for x in p99[cut:] if x is not None],
+                        lambda m: max(0.05 * m, 1e-3)),
+                     _z(fails[:cut], fails[cut:], lambda m: 1.0))
     return out
 
 
@@ -127,33 +136,38 @@ def register_rule(register: dict[str, list[str]], a: dict[str, float]) -> list[s
     return sorted((m for m in register if register[m]), key=key)
 
 
-def _base(seed: int, at: float, end_offset: float | None, step: float = 3600.0) -> tuple:
-    """The deployment run to the start of the fault's baseline, its recorder cleared every `step` seconds, with the
-    incidences seen so far."""
+def _base(seed: int, at: float, end_offset: float | None, baseline: float, step: float = 3600.0) -> tuple:
+    """The deployment run to just before the fault: up to the baseline with the recorder keeping only calls and the
+    tap (spans, metrics and keys off, which leaves the run unchanged), its calls read for incidences and cleared every
+    `step` seconds; then the baseline with everything recorded, which every fault forked from it shares."""
+    if not 0.0 < baseline <= at - LEAD:
+        raise ValueError('baseline %r must fit before the fault at %r' % (baseline, at))
     cfg = small_topology(v6.load())
     if end_offset is not None:
         cfg = coverage_config(cfg, end_offset)
     roles = {n: node['role'] for n, node in cfg['nodes'].items()}
     world = World(seed=seed)
     d = v6.deploy_sim(world, cfg)
-    rec, incs, t, stop = world.recorder, set(), 0.0, at - BASELINE
+    rec, incs, t, stop = world.recorder, set(), 0.0, at - baseline
+    rec.detail = False
     while t < stop:
         t = min(t + step, stop)
         world.run(until=t)
         incs |= incidences(rec.calls, rec.touches, roles)
-        for rows in (rec.calls, rec.spans, rec.metrics, rec.keys):
-            rows.clear()
+        rec.calls.clear()
+    rec.detail = True
+    world.run(until=at - LEAD)
     return world, d, cfg, roles, incs
 
 
-def _fault(base: tuple, fault: str, at: float, duration: float, seed: int) -> dict:
+def _fault(base: tuple, fault: str, at: float, duration: float, seed: int, baseline: float) -> dict:
     world, d, cfg, roles, incs = base
     target = inject(world, d, cfg, fault, at, duration)
     rec = world.recorder
     world.run(until=at + duration)
     t = truth(incs | incidences(rec.calls, rec.touches, roles), roles)
     register = {m: sorted(v['parties']) for m, v in t.items() if sum(p['copies'] for p in v['parties'].values()) >= 2}
-    a = anomalies(rec.spans, roles, at, at + duration)
+    a = anomalies(rec.spans, roles, at, at + duration, baseline)
     detected = max(a.values(), default=0.0) >= THRESHOLD
     out = {'fault': fault, 'seed': seed, 'target': target, 'anomalies': a, 'detected': detected, 'register': register,
            'walk': [], 'magnitude': [], 'register_rule': []}
@@ -173,36 +187,48 @@ def _duration(fault: str, duration: float | None) -> float:
     return duration if duration is not None else 300.0 if fault == 'log' else 600.0
 
 
-def fault_run(fault: str, seed: int, at: float = 1200.0, duration: float | None = None,
-              end_offset: float | None = None) -> dict:
-    """One fault on its own run: the base to the baseline's start, then the fault injected and run to its end."""
-    return _fault(_base(seed, at, end_offset), fault, at, _duration(fault, duration), seed)
+def fault_run(fault: str, seed: int, at: float = 4800.0, duration: float | None = None,
+              end_offset: float | None = None, baseline: float = BASELINE) -> dict:
+    """One fault on its own run: the base to just before the fault, then the fault injected and run to its end."""
+    return _fault(_base(seed, at, end_offset, baseline), fault, at, _duration(fault, duration), seed, baseline)
 
 
-def fault_runs(seed: int, faults: tuple[str, ...], at: float = 1200.0, duration: float | None = None,
-               end_offset: float | None = None) -> list[dict]:
+def fault_runs(seed: int, faults: tuple[str, ...], at: float = 4800.0, duration: float | None = None,
+               end_offset: float | None = None, baseline: float = BASELINE) -> list[dict]:
     """Every fault from one base (Ruling M9-l): the base runs once, then each fault runs in a child forked from it,
-    one at a time, so that a long base is paid once per seed. A child equals the straight run of its fault."""
-    base = _base(seed, at, end_offset)
+    one at a time, so that a long base is paid once per seed. A child equals the straight run of its fault. The heap
+    is frozen while children run, so that their collector does not copy every inherited page, and a child's error
+    comes back with its traceback."""
+    base = _base(seed, at, end_offset, baseline)
     out = []
-    for fault in faults:
-        r, w = os.pipe()
-        pid = os.fork()
-        if pid == 0:  # the child: run the fault, hand back its result, leave without cleanup
-            code = 0
-            try:
-                os.close(r)
-                data = pickle.dumps(_fault(base, fault, at, _duration(fault, duration), seed))
-                with os.fdopen(w, 'wb') as f:
-                    f.write(data)
-            except BaseException:
-                code = 1
-            os._exit(code)
-        os.close(w)
-        with os.fdopen(r, 'rb') as f:
-            data = f.read()
-        _, status = os.waitpid(pid, 0)
-        if status != 0 or not data:
-            raise RuntimeError('fault %r, seed %d: the child failed (status %d)' % (fault, seed, status))
-        out.append(pickle.loads(data))
+    gc.freeze()
+    try:
+        for fault in faults:
+            r, w = os.pipe()
+            pid = os.fork()
+            if pid == 0:  # the child: run the fault, hand back its result or its error, leave without cleanup
+                code = 0
+                try:
+                    os.close(r)
+                    try:
+                        data = pickle.dumps(('ok', _fault(base, fault, at, _duration(fault, duration), seed, baseline)))
+                    except Exception:  # noqa: BLE001 - the parent raises it, with this traceback
+                        data = pickle.dumps(('error', traceback.format_exc()))
+                    with os.fdopen(w, 'wb') as f:
+                        f.write(data)
+                except BaseException:
+                    code = 1
+                os._exit(code)
+            os.close(w)
+            with os.fdopen(r, 'rb') as f:
+                data = f.read()
+            _, status = os.waitpid(pid, 0)
+            if status != 0 or not data:
+                raise RuntimeError('fault %r, seed %d: the child failed (status %d)' % (fault, seed, status))
+            tag, value = pickle.loads(data)
+            if tag == 'error':
+                raise RuntimeError('fault %r, seed %d: the child raised\n%s' % (fault, seed, value))
+            out.append(value)
+    finally:
+        gc.unfreeze()
     return out

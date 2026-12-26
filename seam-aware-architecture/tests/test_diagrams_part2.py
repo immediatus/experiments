@@ -32,17 +32,15 @@ def path_of(p):
 
 
 class Migrations(unittest.TestCase):
-    def test_three_panels_with_the_four_configurations_in_the_same_places(self):
-        self.assertEqual(len(MIGRATIONS['panels']), 3)
+    def test_two_panels_with_the_four_configurations_in_the_same_places(self):
+        self.assertEqual(len(MIGRATIONS['panels']), 2)
         places = [{i: (nodes(p)[i]['x'], nodes(p)[i]['y']) for i in CORNERS} for p in MIGRATIONS['panels']]
         self.assertEqual(places[0], places[1])
-        self.assertEqual(places[0], places[2])
 
     def test_crossed_out_corners_are_the_mixed_configurations_that_fail(self):
         crossed = [{i for i in CORNERS if nodes(p)[i].get('off')} for p in MIGRATIONS['panels']]
-        self.assertEqual(crossed[0], {'no', 'on'})   # rings: two stores, two rings, both ways
+        self.assertEqual(crossed[0], {'no', 'on'})   # rings and ingest storage: both mixed configurations fail
         self.assertEqual(crossed[1], {'on'})         # shuffle sharding: readers on shards first fails
-        self.assertEqual(crossed[2], {'no', 'on'})   # ingest storage: both fail
 
     def test_every_schedule_reaches_the_goal_and_never_touches_a_crossed_configuration(self):
         for p in MIGRATIONS['panels']:
@@ -57,11 +55,14 @@ class Migrations(unittest.TestCase):
             self.assertEqual(bool(third), bool(both_fail), p['title'])
             self.assertTrue(all(nodes(p)[i]['k'] == 'med' for i in third), p['title'])
 
-    def test_the_waits_on_the_schedules_are_the_lifetimes_of_the_post(self):
-        labels = [' '.join(e['label'] for e in p['edges']) for p in MIGRATIONS['panels']]
-        self.assertIn('13 h', labels[1])
-        self.assertIn('12 h', labels[2])
-        self.assertIn('not stated', labels[2])
+    def test_each_shape_names_its_migrations_and_the_caption_keeps_their_waits(self):
+        first, second = MIGRATIONS['panels']
+        self.assertIn('rings', first['sub'])
+        self.assertIn('ingest storage', first['sub'])
+        self.assertIn('shuffle sharding', second['sub'])
+        self.assertIn('lifetime', ' '.join(e['label'] for e in second['edges']))
+        self.assertIn('13 hours', MIGRATIONS['caption'])
+        self.assertIn('12-hour', MIGRATIONS['caption'])
 
     def test_the_block_draws_crossed_nodes_and_part_one_keeps_its_engine(self):
         html = block('migrations')
@@ -75,8 +76,46 @@ class Migrations(unittest.TestCase):
         script = html.split('<script>')[1].split('</script>')[0]
         self.assertNotIn('\n\n', script)
 
-    def test_the_description_names_three_panels(self):
-        self.assertTrue(MIGRATIONS['aria'].startswith('Three panels'))
+
+class Decouple(unittest.TestCase):
+    def test_one_panel_with_the_log_between_writers_and_ingesters_and_the_cores_still_shared(self):
+        (p,) = DIAGRAMS['decouple']['panels']
+        e = {(x['a'], x['b']): x['k'] for x in p['edges']}
+        self.assertEqual(e.get(('d', 'l')), 'arrow')
+        self.assertEqual(e.get(('l', 'i')), 'arrow')
+        self.assertNotIn(('d', 'i'), e)
+        self.assertIn(('i', 'c'), e)
+        self.assertEqual(e.get(('q', 'i')), 'arrow')
+
+
+class Fixes2(unittest.TestCase):
+    """The section has two dead ends, and the figure draws both: the queue and the test of one version."""
+
+    def test_two_panels_one_per_dead_end(self):
+        self.assertEqual([p['title'] for p in DIAGRAMS['fixes2']['panels']],
+                         ['Decouple with a queue', 'Test the new version alone'])
+
+    def test_the_queue_removes_the_calls_and_adds_one_medium_that_later_parties_join(self):
+        p = DIAGRAMS['fixes2']['panels'][0]
+        n = nodes(p)
+        (q,) = [i for i, x in n.items() if x['k'] == 'med']
+        self.assertTrue(n['calls'].get('off'))
+        self.assertFalse([e for e in p['edges'] if 'calls' in (e['a'], e['b'])])
+        e = {(x['a'], x['b']): x['k'] for x in p['edges']}
+        self.assertEqual(e[('pr', q)], 'arrow')
+        self.assertEqual(e[(q, 'co')], 'arrow')
+        self.assertIn(('later', q), e)
+        self.assertEqual(n[q]['l2'], 'stock, delay, order')
+
+    def test_the_rollouts_live_set_with_what_the_test_lacks_crossed_out(self):
+        p = DIAGRAMS['fixes2']['panels'][1]
+        n = nodes(p)
+        self.assertTrue(n['o'].get('off'))
+        self.assertFalse(n['n'].get('off'))
+        e = {(x['a'], x['b']): x['k'] for x in p['edges']}
+        self.assertEqual(e[('n', 'st')], 'line')
+        self.assertEqual(e[('o', 'st')], 'dash')
+        self.assertIn('old', n['st']['l2'])
 
 
 if __name__ == '__main__':

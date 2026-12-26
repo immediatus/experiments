@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 330" width="700" height="330" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Rankers of components named a party of every medium fault they saw, and missed the fault inside a component</title>
+<desc>Grouped bar chart. The x axis lists the faults: no fault, bucket slow, cache cut off, limit cut, zone cut, brokers lost, CPU hog. The y axis counts seeds out of 5. For each fault, four bars: seeds where some component crossed the anomaly threshold, seeds where the random walk put the fault's target first, a party of the faulty medium or the hogged component, seeds where the magnitude ranking did, and seeds where the register rule had the faulty medium among its first three. no fault: 0, 0, 0, 0. bucket slow: 5, 5, 5, 1. cache cut off: 5, 5, 5, 5. limit cut: 0, 0, 0, 0. zone cut: 0, 0, 0, 0. brokers lost: 5, 5, 5, 0. CPU hog: 5, 0, 0, 0.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="330" class="f-bg"/>
+<path d="M40.00 282.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="285.85" text-anchor="end" class="f-sub">0</text>
+<path d="M40.00 247.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="251.85" text-anchor="end" class="f-sub">1</text>
+<path d="M40.00 212.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="215.85" text-anchor="end" class="f-sub">2</text>
+<path d="M40.00 178.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="181.85" text-anchor="end" class="f-sub">3</text>
+<path d="M40.00 143.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="147.85" text-anchor="end" class="f-sub">4</text>
+<path d="M40.00 108.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="111.85" text-anchor="end" class="f-sub">5</text>
+<text x="94.00" y="296.80" text-anchor="middle" class="f-sub">no fault</text>
+<text x="183.00" y="296.80" text-anchor="middle" class="f-sub">bucket slow</text>
+<text x="273.00" y="296.80" text-anchor="middle" class="f-sub">cache cut off</text>
+<text x="362.00" y="296.80" text-anchor="middle" class="f-sub">limit cut</text>
+<text x="451.00" y="296.80" text-anchor="middle" class="f-sub">zone cut</text>
+<text x="541.00" y="296.80" text-anchor="middle" class="f-sub">brokers lost</text>
+<text x="630.00" y="296.80" text-anchor="middle" class="f-sub">CPU hog</text>
+<path d="M40.00 282.50 H684.00" class="s-sub" fill="none"/>
+<text x="40.00" y="12.80" text-anchor="start" class="f-ink">seeds, of 5</text>
+<text x="684.00" y="325.80" text-anchor="end" class="f-ink">fault injected</text>
+<rect x="61.04" y="279.91" width="14.28" height="2.09" class="f-g" fill-opacity="0.5"/>
+<rect x="78.03" y="279.91" width="14.28" height="2.09" class="f-b" fill-opacity="0.5"/>
+<rect x="95.03" y="279.91" width="14.28" height="2.09" class="f-e" fill-opacity="0.5"/>
+<rect x="112.02" y="279.91" width="14.28" height="2.09" class="f-c" fill-opacity="0.5"/>
+<rect x="150.48" y="108.03" width="14.28" height="173.97" class="f-g" fill-opacity="0.85"/>
+<rect x="167.48" y="108.03" width="14.28" height="173.97" class="f-b" fill-opacity="0.85"/>
+<rect x="184.47" y="108.03" width="14.28" height="173.97" class="f-e" fill-opacity="0.85"/>
+<rect x="201.47" y="247.21" width="14.28" height="34.79" class="f-c" fill-opacity="0.85"/>
+<rect x="239.93" y="108.03" width="14.28" height="173.97" class="f-g" fill-opacity="0.85"/>
+<rect x="256.92" y="108.03" width="14.28" height="173.97" class="f-b" fill-opacity="0.85"/>
+<rect x="273.92" y="108.03" width="14.28" height="173.97" class="f-e" fill-opacity="0.85"/>
+<rect x="290.91" y="108.03" width="14.28" height="173.97" class="f-c" fill-opacity="0.85"/>
+<rect x="329.37" y="279.91" width="14.28" height="2.09" class="f-g" fill-opacity="0.5"/>
+<rect x="346.37" y="279.91" width="14.28" height="2.09" class="f-b" fill-opacity="0.5"/>
+<rect x="363.36" y="279.91" width="14.28" height="2.09" class="f-e" fill-opacity="0.5"/>
+<rect x="380.35" y="279.91" width="14.28" height="2.09" class="f-c" fill-opacity="0.5"/>
+<rect x="418.82" y="279.91" width="14.28" height="2.09" class="f-g" fill-opacity="0.5"/>
+<rect x="435.81" y="279.91" width="14.28" height="2.09" class="f-b" fill-opacity="0.5"/>
+<rect x="452.80" y="279.91" width="14.28" height="2.09" class="f-e" fill-opacity="0.5"/>
+<rect x="469.80" y="279.91" width="14.28" height="2.09" class="f-c" fill-opacity="0.5"/>
+<rect x="508.26" y="108.03" width="14.28" height="173.97" class="f-g" fill-opacity="0.85"/>
+<rect x="525.25" y="108.03" width="14.28" height="173.97" class="f-b" fill-opacity="0.85"/>
+<rect x="542.25" y="108.03" width="14.28" height="173.97" class="f-e" fill-opacity="0.85"/>
+<rect x="559.24" y="279.91" width="14.28" height="2.09" class="f-c" fill-opacity="0.5"/>
+<rect x="597.70" y="108.03" width="14.28" height="173.97" class="f-g" fill-opacity="0.85"/>
+<rect x="614.70" y="279.91" width="14.28" height="2.09" class="f-b" fill-opacity="0.5"/>
+<rect x="631.69" y="279.91" width="14.28" height="2.09" class="f-e" fill-opacity="0.5"/>
+<rect x="648.69" y="279.91" width="14.28" height="2.09" class="f-c" fill-opacity="0.5"/>
+<text x="49.00" y="43.85" text-anchor="start" class="f-g">detected</text>
+<text x="362.00" y="43.85" text-anchor="start" class="f-b" font-weight="bold">walk: first pick on target</text>
+<text x="49.00" y="62.85" text-anchor="start" class="f-e" font-weight="bold">magnitude: first pick on target</text>
+<text x="362.00" y="62.85" text-anchor="start" class="f-c" font-weight="bold">register: medium in top three</text>
+</svg>

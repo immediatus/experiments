@@ -44,7 +44,7 @@ _CONTEXT: contextvars.ContextVar[tuple[tuple[str, str], ...]] = contextvars.Cont
 _CALLER_GONE: contextvars.ContextVar[asyncio.Event | None] = contextvars.ContextVar('tally_caller_gone', default=None)
 
 
-class _Telemetry:
+class Telemetry:
     """Shared sinks of one base directory: span and metric exports and the ground-truth call log."""
 
     def __init__(self, base: str):
@@ -215,7 +215,7 @@ class RealRuntime:
     """One node in real mode. Same methods as SimRuntime."""
 
     def __init__(self, name: str, zone: str, base: str, seed: int, addresses: dict[str, tuple[str, int]],
-                 telemetry: _Telemetry, incarnation: int = 0, failed: list[asyncio.Task] | None = None,
+                 telemetry: Telemetry, incarnation: int = 0, failed: list[asyncio.Task] | None = None,
                  datagram_addresses: dict[str, tuple[str, int]] | None = None):
         self.name, self.zone, self.seed, self.incarnation = name, zone, seed, incarnation
         self.alive = True
@@ -329,6 +329,10 @@ class RealRuntime:
 
     def serve(self, method: str, handler: Callable[[str, Any], Coroutine]) -> None:
         self._handlers[method] = handler
+
+    def handler(self, method: str) -> Callable[[str, Any], Coroutine]:
+        """The handler served for `method`, so that a scenario can wrap it with `serve` to observe the calls."""
+        return self._handlers[method]
 
     def rpc(self, target: str, method: str, payload: Any, timeout: float,
             connect_timeout: float | None = None) -> Coroutine:
@@ -560,7 +564,7 @@ class RealCluster:
         self.loop.set_exception_handler(self._on_loop_error)
         self.addresses: dict[str, tuple[str, int]] = {}
         self.datagram_addresses: dict[str, tuple[str, int]] = {}
-        self._tel = _Telemetry(base)
+        self._tel = Telemetry(base)
         self.nodes: dict[str, RealRuntime] = {}
         self.errors: list[tuple[str, BaseException]] = []
         self._failed: list[asyncio.Task] = []

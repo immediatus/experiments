@@ -67,6 +67,19 @@ class Conformance:
         self.assertEqual(self.log[0][0], 'RpcError')
         self.assertIn('KeyError', self.log[0][1])
 
+    def test_a_served_handler_can_be_wrapped_through_handler(self):
+        self.serve_basic()
+        inner = self.b.handler('double')
+        seen = []
+
+        async def watched(caller, payload):
+            seen.append(payload['x'])
+            return await inner(caller, payload)
+        self.b.serve('double', watched)
+        self.call('double', {'x': 4})
+        self.env.run(0.3)
+        self.assertEqual((seen, self.log), ([4], [('ok', {'x': 8, 'from': 'a'})]))
+
     def test_unknown_method(self):
         self.serve_basic()
         self.call('nope', {})

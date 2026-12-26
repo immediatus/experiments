@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240" width="700" height="240" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>A deadline nests when the caller waits longer than every attempt of the call below it, backoff included</title>
+<desc>Timeline in two rows. Time runs from 0 to 4.6 units of one attempt's timeout. In each row three attempts of one unit, separated by a quarter unit of backoff, end at 3.5 units. Top row: the caller's timeout, a shaded band, lasts 4 units and covers all three attempts. Bottom row: the caller's timeout lasts 2.6 units, and the part of the third attempt after it is drawn in a second color as work after the caller gave up.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="240" class="f-bg"/>
+<text x="34.00" y="212.80" text-anchor="middle" class="f-sub">0</text>
+<text x="175.00" y="212.80" text-anchor="middle" class="f-sub">1</text>
+<text x="317.00" y="212.80" text-anchor="middle" class="f-sub">2</text>
+<text x="458.00" y="212.80" text-anchor="middle" class="f-sub">3</text>
+<text x="599.00" y="212.80" text-anchor="middle" class="f-sub">4</text>
+<path d="M20.00 198.50 H684.00" class="s-sub" fill="none"/>
+<text x="20.00" y="12.80" text-anchor="start" class="f-ink"></text>
+<text x="684.00" y="235.80" text-anchor="end" class="f-ink">time, in units of one attempt's timeout</text>
+<rect x="34.13" y="63.31" width="565.11" height="43.82" class="f-g" fill-opacity="0.12"/>
+<text x="599.00" y="58.80" text-anchor="end" class="f-sub">caller's timeout</text>
+<rect x="34.13" y="74.91" width="141.28" height="20.62" class="f-b" fill-opacity="0.85"/>
+<rect x="210.72" y="74.91" width="141.28" height="20.62" class="f-b" fill-opacity="0.85"/>
+<rect x="387.32" y="74.91" width="141.28" height="20.62" class="f-b" fill-opacity="0.85"/>
+<text x="34.00" y="51.85" text-anchor="start" class="f-ink" font-weight="bold">caller waits longer than the attempts and their backoff</text>
+<rect x="34.13" y="127.76" width="367.32" height="43.82" class="f-g" fill-opacity="0.12"/>
+<text x="401.00" y="123.80" text-anchor="end" class="f-sub">caller's timeout</text>
+<rect x="34.13" y="139.36" width="141.28" height="20.62" class="f-b" fill-opacity="0.85"/>
+<rect x="210.72" y="139.36" width="141.28" height="20.62" class="f-b" fill-opacity="0.85"/>
+<rect x="387.32" y="139.36" width="14.13" height="20.62" class="f-b" fill-opacity="0.85"/>
+<rect x="401.45" y="139.36" width="127.15" height="20.62" class="f-e" fill-opacity="0.85"/>
+<text x="34.00" y="115.85" text-anchor="start" class="f-ink" font-weight="bold">caller gives up during the third attempt</text>
+<text x="529.00" y="172.80" text-anchor="end" class="f-e">work after the caller gave up</text>
+</svg>

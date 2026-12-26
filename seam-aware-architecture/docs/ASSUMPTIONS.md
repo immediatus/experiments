@@ -27,7 +27,8 @@ trap condition hold for any incidence and need no data; the rows below concern t
 
 Each row: what the model assumes, where the input comes from, and what changes if it is wrong.
 Definitions 5 and 6 and Proposition 3 hold for any medium whose condition can be written over the values of its
-parties; the rows below concern the census, the migrations and the runs.
+parties, and Proposition 4 under the switching law its first row states; the rows below concern the census, the
+migrations and the runs.
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|
@@ -37,12 +38,14 @@ parties; the rows below concern the census, the migrations and the runs.
 | The three migrations are checked against Mimir's published procedures as written, without running them | Documented procedures of release 3.2.x | An operator who adds waits or steps the procedure lacks closes the window the post finds |
 | The copied lookback runs v6 in the small topology at real time constants, one seed per arm, with a querier asking every hour for one audited hour (T11) | Model choice; the settings and their defaults come from release 3.2.7 | More seeds change which hour a sample is first missed by minutes at most, since the windows come from the settings |
 | The heavy reads are extra readers asking for the last hour of one tenant whose series span every ingester, at 0, 32 and 64 readers, measured from 600 s to 900 s over five seeds (T12) | Model choice; v5's write load and CPU costs per sample are Estimates | Other costs per sample move the levels; the direction, writers slowed in v5 and strong reads in v6, follows from where the reads queue |
+| Every copy of both parties switches at an independent moment, uniform over one period T, and data in the medium lives for a fixed time (Proposition 4, T18) | Model choice; the law of independent timers, as in Part 1's view skew | A rollout that restarts copies in a fixed order or batches narrows the spread; correlated restarts shorten the window, and a lifetime that varies needs its distribution in place of l |
+| The census entries are independent draws of the builders' practice, so binomial and Poisson intervals apply (T20) | Model choice | Entries written together in one release are correlated; the intervals are then too narrow, and the variance over mean of 1.56 shows some bunching |
 
 # Assumptions of Part 3 (a latent common cause)
 
 Each row: what the model assumes, where the input comes from, and what changes if it is wrong.
-Definition 7, Proposition 4 and Definition 8 hold for any medium and any set of observed symptoms; the rows below
-concern the instruments, the faults and the rankers.
+Definition 7, Proposition 5, Definition 8, Proposition 6 and Definition 9 hold for any medium and any set of
+observed symptoms; the rows below concern the instruments, the faults, the rankers and the worked probe.
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|
@@ -53,20 +56,25 @@ concern the instruments, the faults and the rankers.
 | Every span is kept (T13, T14) | Model choice | Sampling removes edges and nodes; the coverage printed is an upper bound for a sampled system |
 | One fault per medium kind of v6 and one inside a component, at hour 14 in steady state, five seeds each, each level an Estimate (T14) | Model choice, rulings M9-h and M9-l | Other levels change how many seeds detect a fault, and a fault before the store path is reached leaves the bucket unseen |
 | A component's anomaly is the larger z-score of the 99th-percentile duration and the failed count of the spans it serves and sends, in 10-second windows, against the 10 minutes before the fault (T14) | Model choice, ruling M9-g: what a RED dashboard holds | Other anomaly measures can rank parties differently; the register's rule uses the same measure, so the comparison stands |
-| The node rankers are a random walk on the trace graph toward the components the anomalous ones call (restart 0.15) and a ranking by magnitude (T14) | The MonitorRank and MicroRank family, ruling M9-i | Rankers that use logs or causal discovery can pick other parties; F18 asks for RCAEval's open baselines |
+| The node rankers are a random walk on the trace graph toward the components the anomalous ones call (restart 0.15) and a ranking by magnitude (T14) | The MonitorRank and MicroRank family, ruling M9-i | Rankers that use logs or causal discovery can pick other parties; F18 asks for the implementations Fang and nine coauthors' re-evaluation releases |
+| A cause's reach is read from the realised incidence: a medium reaches its parties and a component itself; calls between components add no reach (T17) | Model choice; Proposition 6 leaves the effect of calls open | Calls that carry a fault's effect to the callers change some reaches and can split a class; the count of classes is then a lower bound |
+| The probed medium is an M/M/1 queue with service rate 1, its condition a cap of 10 on mean delay, and the probe a square wave of period 400 (T21) | Model choice; the steady-state bias formula holds for any probe long enough to settle | Other service laws change the noise and the levels; the bias formula and the turn before the knee need only a delay that rises without bound at saturation |
+| Each anomaly is a linear sum of independent standard normal drivers: the medium's state with share s, the party's measured load with share 0.3 and its own noise; an episode draws the medium's state afresh (T23) | Model choice; the case the Fisher z test is built for, as Kalisch and Bühlmann state it | Nonlinear effects or heavy-tailed noise need another test, and the counts are not claimed for it; episodes that repeat one state of the medium add less than one episode each |
 
 # Assumptions of Part 4 (every control is a party)
 
 Each row: what the model assumes, where the input comes from, and what changes if it is wrong.
-Definitions 9 to 11 and Propositions 5 and 6 hold for any medium with a service rate and any membership view;
-the rows below concern the query path, the split and the worked figures.
+Definitions 10 to 12 and Propositions 7 to 9 hold for any medium with a service rate, any membership view and any
+chain of retries; the rows below concern the query path, the split and the worked figures.
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|
-| The adaptive limit is Envoy's, coded to the values of its source: buffer 25%, median round trip, jitter 15%, ceiling 1000, floor 3 (T15) | Envoy's source as read on 2026-12-25, ruling M10-b of the [M10 design note](m10-design-note.md) | Other gradient limits move the levels; Proposition 5's bound needs only a floor per copy and a target above the round trip alone |
+| The adaptive limit is Envoy's, coded to the values of its source: buffer 25%, median round trip, jitter 15%, ceiling 1000, floor 3 (T15) | Envoy's source as read on 2026-12-25, ruling M10-b of the [M10 design note](m10-design-note.md) | Other gradient limits move the levels; Proposition 7's bound needs only a floor per copy and a target above the round trip alone |
 | The query path is one scheduler with 16 workers at a mean of 0.2 s a job, offered 1.5 times its capacity, the same offered load at every k (T15) | Model choice, ruling M10-e | A lighter overload leaves the limits below their floors less often; at or below capacity no policy queues for long |
-| The pooled limit needs no coordinator: each copy holds an exact share of the pool's limit (T15) | Model choice, ruling M10-c; the best case for pooling | A changing membership view, as Proposition 6 measures on the distributors, can only widen the pool's error |
+| The pooled limit needs no coordinator: each copy holds an exact share of the pool's limit (T15) | Model choice, ruling M10-c; the best case for pooling | A changing membership view, as Proposition 8 measures on the distributors, can only widen the pool's error |
 | The owner's cap counts a tenant's queued and in-flight queries and refuses the rest with 429 and no retry (T15) | Model choice, ruling M10-d | Retries of refused queries add load that the cap must hold back |
-| The split cuts one of three distributors from the gossip cluster for 20 minutes while clients and ingesters still reach it, with a tenant offering about twice its rate of 26 samples/s (T16) | Model choice, ruling M10-f; v6's distributors carry no zone | A zone cut that splits several distributors changes each side's count, and Proposition 6 gives the admitted rate for any split |
-| A member evicted by a cut stays out until a restart or a rejoin when the rejoin interval is zero (T16) | Mimir issue #16254 and the dskit default | A release that turns rejoin on by default ends the over-admission at the heal; F22 tests it |
-| The connection limit, the failover and the webhook throttle of GitHub's March 2022 outages are each a party of the shared database, with a sensing path through it and an action on it | Inference from GitHub's public report, stated in the post as the post's own reading | The reading of the incident changes; Definition 9, the propositions and T15 and T16 do not |
+| The split cuts one of three distributors from the gossip cluster for 20 minutes while clients and ingesters still reach it, with a tenant offering about twice its rate of 26 samples/s (T16) | Model choice, ruling M10-f; v6's distributors carry no zone | A zone cut that splits several distributors changes each side's count, and Proposition 8 gives the admitted rate for any split |
+| A member evicted by a cut stays out until a restart or a rejoin when the rejoin interval is zero (T16) | Mimir issue #16254 and the dskit default | A release that turns rejoin on by default ends the over-admission at the heal; F23 tests it |
+| The connection limit, the failover and the webhook throttle of GitHub's March 2022 outages are each a party of the shared database, with a sensing path through it and an action on it | Inference from GitHub's public report, stated in the post as the post's own reading | The reading of the incident changes; Definition 10, the propositions and T15 and T16 do not |
+| Each cell is an M/M/n queue staffed to one target probability of waiting, the split even, arrivals independent across cells (T19) | Model choice; the square-root rule is Halfin and Whitt's heavy-traffic limit | Correlated peaks across cells lower the price of splitting; mixed work raises it, and the lognormal runs show the waits growing in small cells |
+| Each attempt at the last hop fails independently with one probability, and every hop retries only on failure, with no backoff in the count (T22) | Model choice; the closed form of Proposition 9 needs only independence | Failures that rise with load make p depend on the attempts, which is the feedback the post describes; the budget bound holds for any failure law |

@@ -235,6 +235,67 @@ def activation_rows(text):
 TRAP_COLOURS = {2: 'g', 3: 'b', 4: 'e'}
 
 
+def tick_label(v):
+    """An axis value as a tick prints it: exact, with no trailing zeros."""
+    return '%g' % v
+
+
+def grains_rows(text):
+    """T3: (grain, boxes, media on three or more boxes, on two, inside one box, private) per grain, finest first."""
+    pat = re.compile(r'^\s*grain (\S+)\s+boxes (\d+)\s+seams: ends-lost (\d+) copies-lost (\d+) arrow-suffices \d+ '
+                     r'one-component (\d+) no-seam (\d+)')
+    rows = [(m.group(1),) + tuple(int(m.group(k)) for k in range(2, 7))
+            for m in map(pat.match, _section(text, 'T3')) if m]
+    if not rows:
+        raise ValueError('no T3 grain rows')
+    return rows
+
+
+_GRAIN_NAMES = {'microservices': 'each component', 'targets': 'each target', 'read-write': 'read-write mode',
+                'monolithic': 'one box'}
+
+
+def fig_grains(text):
+    rows = grains_rows(text)
+    total = rows[0][2] + rows[0][3] + rows[0][4] + rows[0][5]
+    by_name = {r[0]: r for r in rows}
+    s = dict(id='chart-grains', h=300, ml=[30, 40], mr=[70, 160], mt=24, mb=48, els=[])
+    s['X'] = dict(lo=0.4, hi=len(rows) + 0.6,
+                  ticks=[[k, '%s (%d)' % (_GRAIN_NAMES[r[0]], r[1])] for k, r in enumerate(rows, start=1)],
+                  nticks=[[k, str(r[1])] for k, r in enumerate(rows, start=1)],
+                  title='the drawing, with its number of boxes', ntitle='boxes in the drawing')
+    s['Y'] = dict(lo=0, hi=total, ticks=[[v, str(v)] for v in range(0, total + 1, 7)], title='seams of Mimir 3.2.7',
+                  ntitle='seams')
+    e = s['els']
+    parts = ((2, 'b', 0.4, 'on three or more boxes', '3 or more'), (3, 'e', 0.4, 'on two boxes', '2 boxes'),
+             (4, 'g', 0.2, 'inside one box', '1 box'))
+    for k, r in enumerate(rows, start=1):
+        y = 0
+        for i, c, al, _, _ in parts:
+            if r[i]:
+                e.append(dict(t='rect', x0=round(k - 0.34, 2), x1=round(k + 0.34, 2), y0=y, y1=y + r[i], c=c, al=al))
+                e.append(dict(t='txt', x=k, y=y + r[i] / 2, s=str(r[i]), n=str(r[i]), al='center', bl='middle',
+                              c='ink', b=True))
+            y += r[i]
+    last = rows[0]
+    y = 0
+    for i, c, _, name, short in parts:
+        e.append(dict(t='txt', x=len(rows) + 0.6, y=y + last[i] / 2 if last[i] else y, s=name, n=short, al='left',
+                      bl='middle', dx=6, c=c if c != 'g' else 'sub', b=c != 'g'))
+        y += last[i]
+    named = ' '.join('%s, %d %s: %d on three or more boxes, %d on two and %d inside one box.' % (
+        _GRAIN_NAMES[r[0]].capitalize(), r[1], 'box' if r[1] == 1 else 'boxes', r[2], r[3], r[4]) for r in rows)
+    aria = ('Stacked bar chart. The x axis lists four drawings of the Mimir 3.2.7 deployment, from each component in '
+            'its own box to one box for the whole system. Each bar stacks the same %d seams by how many of the '
+            'drawing\'s boxes their parties fall in. %s' % (total, named))
+    cap = ('A coarser drawing puts more seams where no line reaches. Each bar is one drawing of the Mimir 3.2.7 '
+           'deployment, from each component in its own box to one box for the whole system, and stacks the same %d '
+           'seams by how many boxes their parties fall in. A seam inside one box leaves the drawing and stays a seam: '
+           '%d with every component drawn, %d with the read, write and backend targets, and all %d in one box. No '
+           'grouping puts a seam on the private point.' % (total, rows[0][4], by_name['read-write'][4], rows[-1][4]))
+    return Figure('grains', s, aria, cap)
+
+
 def fig_trap(text):
     rows = trap_rows(text)
     s = dict(id='chart-trap', h=340, ml=[34, 40], mr=[10, 16], mt=24, mb=42, els=[])
@@ -370,6 +431,69 @@ def _minor(release):
     return '.'.join(release.split('.')[:2])
 
 
+def window_rows(text):
+    """T18: (a, b, lifetime, exposure, drawn exposure, both or None, drawn both) per line."""
+    rows = []
+    for line in _section(text, 'T18'):
+        m = re.match(r'  a=(\d+)\s+b=(\d+)\s+lifetime ([\d.]+) T: exposure ([\d.]+), drawn ([\d.]+) \([\d.]+\); '
+                     r'both (\S+), drawn ([\d.]+)', line)
+        if m:
+            g = m.groups()
+            rows.append((int(g[0]), int(g[1]), float(g[2]), float(g[3]), float(g[4]),
+                         None if g[5] == '-' else float(g[5]), float(g[6])))
+    if not rows:
+        raise ValueError('no T18 rows')
+    return rows
+
+
+def window_exact(text):
+    """T18's exact curves for a = b = 1, 2, ...: {'exposure': [...], 'both': [...]}."""
+    out = {}
+    for line in _section(text, 'T18'):
+        m = re.match(r'  exact, a = b = 1 to \d+: (exposure|both) (.*)$', line)
+        if m:
+            out[m.group(1)] = [float(v) for v in m.group(2).split()]
+    if set(out) != {'exposure', 'both'}:
+        raise ValueError('no T18 exact curves')
+    return out
+
+
+def fig_window(text):
+    rows = window_rows(text)
+    eq = [r for r in rows if r[0] == r[1] and r[2] == 0.0]
+    s = dict(id='chart-window', h=330, ml=[40, 40], mr=[12, 12], mt=28, mb=40, els=[])
+    s['X'] = dict(lo=0.0, hi=25.0, ticks=[[n, str(n)] for n in (1, 4, 8, 12, 16, 20, 24)],
+                  title='copies of each party', ntitle='copies each')
+    s['Y'] = dict(lo=0.0, hi=1.12, ticks=[[v / 4, '%.2f' % (v / 4)] for v in range(5)], title='share of the period T',
+                  ntitle='share of T')
+    e = s['els']
+    exact = window_exact(text)
+    e.append(dict(t='line', pts=[[n, v] for n, v in enumerate(exact['exposure'], start=1)], c='b', w=2))
+    e.append(dict(t='line', pts=[[n, v] for n, v in enumerate(exact['both'], start=1)], c='e', w=2))
+    for r in eq:
+        e.append(dict(t='pt', x=r[0], y=r[4], c='b', r=3.5, open=True))
+        e.append(dict(t='pt', x=r[0], y=r[6], c='e', r=3.5, open=True))
+    e.append(dict(t='txt', x=24.6, y=eq[-1][3] + 0.07, s='a failing configuration live', n='some live', al='right',
+                  c='b', b=True))
+    e.append(dict(t='txt', x=24.6, y=eq[-1][5] - 0.08, s='both mixed configurations live', n='both live', al='right',
+                  c='e', b=True))
+    e.append(dict(t='txt', x=0.4, y=1.07, s='lines exact, circles from seeded draws', n='circles: seeded draws',
+                  al='left', c='sub'))
+    aria = ('Line chart. The x axis is the number of copies of each of the two parties, from 1 to 24. The y axis is a '
+            'share of the period over which the copies switch. The upper line is the expected time some mixed '
+            'configuration is live, the lower line the expected time both are live together. Circles are the means of '
+            'seeded draws. %s' % ' '.join('%d %s: %.2f and %.2f.' % (r[0], 'copy' if r[0] == 1 else 'copies', r[3], r[5])
+                                           for r in eq))
+    lt = [r for r in rows if r[2] > 0]
+    cap = ('A simultaneous change keeps a failing configuration live for most of the period its copies switch over, '
+           'and the share grows with the copies. Each party has the same number of copies, each switching at an '
+           'independent uniform moment. The upper line is Part 1\'s view skew for both parties\' copies together, '
+           '%.2f of the period with three copies each. The lower line is the time both mixed configurations are live at '
+           'once, zero with one copy each and %.2f with three. A writer whose data outlives the change adds the data\'s '
+           'lifetime: with three writers, eight readers and a lifetime of %g periods the expected exposure is %.2f '
+           'periods.' % (next(r[3] for r in eq if r[0] == 3), next(r[5] for r in eq if r[0] == 3), lt[-1][2], lt[-1][3]))
+    return Figure('window', s, aria, cap)
+
 def fig_census(text):
     rows = census_rows(text)
     first, rest = rows[0], rows[1:]
@@ -401,11 +525,13 @@ def fig_census(text):
                   al='right', c='b', b=True))
     total = sum(x for _, x, _ in rows)
     media = sum(m for _, _, m in rows)
-    aria = ("Bar chart. The x axis lists Mimir's %d release groups from %s to 3.2.7. The y axis counts [CHANGE] "
+    aria = ("Bar chart. The x axis lists Mimir's %d release groups from %s to 3.2.7: %s, the %d minor releases after "
+            'it and one group of patch releases. The y axis counts [CHANGE] '
             'entries that mention a default. Gray bars count every such entry, %d in all. Blue bars count those that '
             "set a shared medium's inside, %d in all. %s has %d entries, %d of them on a medium. After it, blue bars "
-            'range from 0 to %d, and a dashed line marks their mean of %.2f a minor release over %d minor releases.' % (
-                n, first[0], total, media, first[0], first[1], first[2], max(m for _, _, m in rest), mean, len(minors)))
+            'range from 0 to %d, and a dashed line marks their mean over the %d minor releases, %.2f.' % (
+                n, first[0], first[0], len(minors), total, media, first[0], first[1], first[2],
+                max(m for _, _, m in rest), len(minors), mean))
     cap = ("Mimir's builders changed the inside of a shared medium in most releases, a few entries at a time. Each bar "
            'is one release group from %s to 3.2.7: in gray, the [CHANGE] entries of its changelog that mention a '
            "default, and in blue, those that set a shared medium's inside, such as a cache's size or a bucket's timing. "
@@ -435,8 +561,8 @@ def fig_commons(text):
     none = pick('none')[0]
     copy, pooled = pick('copy'), pick('pooled')
     s = dict(id='chart-commons', h=330, ml=[40, 44], mr=[12, 18], mt=24, mb=48, els=[])
-    s['X'] = dict(lo=0, hi=1.5, ticks=[[v, '%.1f' % v] for v in (0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5)],
-                  nticks=[[v, '%.1f' % v] for v in (0, 0.5, 1.0, 1.5)], title='median round trip, seconds',
+    s['X'] = dict(lo=0, hi=1.5, ticks=[[v, tick_label(v)] for v in (0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5)],
+                  nticks=[[v, tick_label(v)] for v in (0, 0.5, 1.0, 1.5)], title='median round trip, seconds',
                   ntitle='median, s')
     s['Y'] = dict(lo=50, hi=81, ticks=[[v, str(v)] for v in (50, 55, 60, 65, 70, 75, 80)],
                   title='queries answered per second', ntitle='answered/s')
@@ -665,36 +791,197 @@ def fig_blame(text):
 
 
 
+def reach_rows(text):
+    """T17: (causes, shown, shared) from the header and the shared classes as (causes, reach)."""
+    m = re.search(r'^T17 .*?, (\d+) causes in (\d+) classes; (\d+) causes share', text, re.M)
+    head = tuple(int(g) for g in m.groups()) if m else None
+    classes = []
+    for line in _section(text, 'T17'):
+        m = re.match(r'  (\S.*?)\s+reach (\S+)$', line)
+        if m:
+            classes.append((m.group(1).split(), m.group(2).split(',')))
+    if head is None or not classes:
+        raise ValueError('no T17 rows')
+    return head, classes
+
+
+SHORT = {'alertmanager': 'alertmgr', 'distributor': 'distrib', 'ruler-querier': 'ruler-q', 'store-gateway': 'store-gw',
+         'partition ring': 'partition'}
+
+
+def _cause_label(cause):
+    kind, name = cause.split(':', 1)
+    return name + ' itself' if kind == 'component' else name
+
+
+def probe_rows(text):
+    """T21: the medium (utilization, knee, local slope) and per amplitude the slope error, detection and risk."""
+    m = re.search(r'^T21 .*?utilization ([\d.]+), knee ([\d.]+) .*?local slope ([\d.]+);', text, re.M)
+    rows = []
+    for line in _section(text, 'T21'):
+        r = re.match(r'  u=([\d.]+): .*?rmse ([\d.]+); detected ([\d.]+); risk ([\d.]+)$', line)
+        if r:
+            rows.append({'u': float(r.group(1)), 'rmse': float(r.group(2)), 'detected': float(r.group(3)),
+                         'risk': float(r.group(4))})
+    if m is None or not rows:
+        raise ValueError('no T21 rows')
+    return {'rho0': float(m.group(1)), 'knee': float(m.group(2)), 'slope': float(m.group(3))}, rows
+
+
+def fig_probe(text):
+    """Definition 9 on a single-server medium (T21): per probe amplitude, the error of the slope it implies (left,
+    log) and the risk it takes (right, log); probes past the least error are dominated and drawn open."""
+    head, rows = probe_rows(text)
+    best = min(rows, key=lambda r: r['rmse'])
+    s = dict(id='chart-probe', h=330, ml=[46, 40], mr=[46, 40], mt=24, mb=42, els=[])
+    top = max(r['u'] for r in rows)
+    s['X'] = dict(lo=0, hi=round(top + 0.02, 2), ticks=[[v / 10, '%.1f' % (v / 10)] for v in range(0, int(top * 10) + 1)],
+                  nticks=[[v / 10, '%.1f' % (v / 10)] for v in range(0, int(top * 10) + 1, 2)],
+                  title='probe amplitude, share of capacity', ntitle='amplitude')
+    s['Y'] = dict(lo=2, hi=60, log=True, ticks=[[v, str(v)] for v in (2, 5, 10, 20, 50)],
+                  title='error of the implied slope', ntitle='slope error', col='b')
+    s['R'] = dict(lo=0.0002, hi=0.6, log=True, ticks=[[0.001, '0.1%'], [0.01, '1%'], [0.1, '10%']],
+                  title='halves past the delay cap', ntitle='risk', col='a')
+    e = s['els']
+    e.append(dict(t='vline', x=best['u'], c='g', dash=True))
+    e.append(dict(t='line', pts=[[r['u'], r['rmse']] for r in rows], c='b', w=2))
+    e.append(dict(t='line', pts=[[r['u'], max(r['risk'], 0.0002)] for r in rows], c='a', w=2, ax='R'))
+    for r in rows:
+        e.append(dict(t='pt', x=r['u'], y=r['rmse'], r=4, c='b', open=r['u'] > best['u']))
+        e.append(dict(t='pt', x=r['u'], y=max(r['risk'], 0.0002), r=4, c='a', ax='R', open=r['u'] > best['u']))
+    e.append(dict(t='txt', x=best['u'], y=60, s='least error: u = %.2f' % best['u'], n='least error',
+                  al='left', bl='top', dx=6, dy=4, c='sub'))
+    e.append(dict(t='txt', x=rows[0]['u'], y=rows[0]['rmse'], s='slope error', n='error', al='left', bl='bottom',
+                  dx=8, dy=-2, c='b'))
+    last = rows[-1]
+    e.append(dict(t='txt', x=rows[0]['u'], y=max(rows[0]['risk'], 0.0002), s='risk', n='risk', al='left', bl='top',
+                  dx=8, dy=6, c='a', ax='R'))
+    dominated = [r for r in rows if r['u'] > best['u']]
+    aria = ('Line chart with two log axes. The x axis is the amplitude of a square-wave probe on a single-server medium '
+            'at utilization %.1f with its knee at %.2f. The left axis is the root mean squared error of the slope the '
+            'probe implies, against a local slope of %.2f. It falls from %.1f at amplitude %.2f to %.2f at %.2f and '
+            'rises to %.1f at %.2f. The right axis is the share of probe halves whose mean delay passed the cap, rising '
+            'from %.2f percent to %.1f percent. The %d probes above %.2f are drawn open: each has more error and more '
+            'risk than the probe at %.2f.' % (
+                head['rho0'], head['knee'], head['slope'], rows[0]['rmse'], rows[0]['u'], best['rmse'], best['u'],
+                last['rmse'], last['u'], 100 * rows[0]['risk'], 100 * last['risk'], len(dominated), best['u'],
+                best['u']))
+    cap = ('Past a point, a larger probe teaches less about the medium and risks more. A square wave of amplitude u on a '
+           'single-server medium at utilization %.1f, with its knee at %.2f, implies a slope whose error falls as the '
+           'response rises out of the noise, reaches its least, %.2f, near u = %.2f, and grows again as the curvature '
+           'toward the knee bends the response. The share of halves past the delay cap rises all the way, from %.2f%% '
+           'to %.1f%%. The open points are dominated, and the frontier of Definition 9 for reading the slope ends at '
+           'u = %.2f, %.0f%% of the way to the knee.' % (
+               head['rho0'], head['knee'], best['rmse'], best['u'], 100 * rows[0]['risk'], 100 * last['risk'],
+               best['u'], 100 * best['u'] / (head['knee'] - head['rho0'])))
+    return Figure('probe', s, aria, cap)
+
+
+def fig_reach(text):
+    (causes, shown, shared), classes = reach_rows(text)
+    comps = sorted({c for _, reach in classes for c in reach})
+    row = {c: len(comps) - i for i, c in enumerate(comps)}
+    gap = 0.8
+    xs, x, centers = [], 1.0, []
+    for members, reach in classes:
+        start = x
+        for cause in members:
+            xs.append((x, cause, reach))
+            x += 1.0
+        centers.append(((start + x - 1.0) / 2.0, members, reach))
+        x += gap
+    top = len(comps)
+    s = dict(id='chart-reach', h=360, ml=[96, 84], mr=[8, 8], mt=30, mb=30, els=[])
+    s['X'] = dict(lo=0.4, hi=x - gap + 0.6, ticks=[], title='causes, grouped by class', ntitle='causes by class')
+    s['Y'] = dict(lo=-1.9, hi=top + 1.4, ticks=[[row[c], c] for c in comps], title='components whose anomaly it moves',
+                  ntitle='anomaly moved')
+    e = s['els']
+    for cx, cause, reach in xs:
+        own = cause.startswith('component:')
+        for c in reach:
+            e.append(dict(t='rect', x0=cx - 0.38, x1=cx + 0.38, y0=row[c] - 0.38, y1=row[c] + 0.38,
+                          c='e' if own else 'b', al=0.9))
+    for k, (cx, members, reach) in enumerate(centers):
+        name = 'partition ring' if len(reach) > 1 else reach[0]
+        e.append(dict(t='txt', x=cx, y=-0.35 - 0.8 * (k % 2), s=name, n=SHORT.get(name, name), al='center', c='ink'))
+    e.append(dict(t='txt', x=0.5, y=top + 0.95, s='a medium', n='medium', al='left', c='b', b=True))
+    e.append(dict(t='txt', x=0.5 + (x - gap) * 0.22, y=top + 0.95, s="a component's own fault", n='own fault',
+                  al='left', c='e', b=True))
+    aria = ('Matrix chart. Each column is one cause, grouped into %d classes. Each row is a component, and a filled '
+            'cell means the cause acts on that component\'s anomaly. Within a class every column is identical. %s' % (
+                len(classes), ' '.join('Class %d, reach %s: %s.' % (k + 1, ', '.join(reach), ', '.join(
+                    _cause_label(c) for c in members)) for k, (_, members, reach) in enumerate(centers))))
+    cap = ('Mimir 3.2.7 has %d causes a fault can sit in, its media and its components, and %d of them share a '
+           'signature with another. Each column is one cause and each filled cell a component whose anomaly its state '
+           'moves. Columns in one group are identical, so no rule on the components\' symptoms can tell them apart, '
+           'and %d classes leave at most %d of the %d causes named in every model. Seven groups join a component to '
+           'media only it touches. The eighth holds the two keys of the partition ring.' % (
+               causes, shared, shown, shown, causes))
+    return Figure('reach', s, aria, cap)
+
+def frontier_rows(text):
+    """T19: the target, and the spare servers of an even split into k = 1, 2, ... cells, exact and by the square root."""
+    m = re.search(r'^T19 .*?target probability of waiting ([\d.]+)', text, re.M)
+    curves = {}
+    for line in _section(text, 'T19'):
+        c = re.match(r'  spare, k = 1 to \d+: (exact|square root) (.*)$', line)
+        if c:
+            curves[c.group(1)] = [float(v) for v in c.group(2).split()]
+    if m is None or set(curves) != {'exact', 'square root'}:
+        raise ValueError('no T19 rows')
+    return float(m.group(1)), curves['exact'], curves['square root']
+
+
+def pareto_splits(spare):
+    """The splits on Definition 12's frontier: k such that no split into more cells needs as little spare or less."""
+    out, best = [], float('inf')
+    for k in range(len(spare), 0, -1):
+        if spare[k - 1] < best:
+            out.append(k)
+            best = spare[k - 1]
+    return sorted(out)
+
+
 def fig_frontier(text):
-    """Definition 11 under square-root staffing (Halfin and Whitt): a load of 100 servers split evenly into k cells,
-    with beta = 1, needs about 10 * sqrt(k) spare servers in all, and one cell's failure reaches 1/k of the load."""
-    load, beta = 100, 1.0
-    spare = {k: beta * (k * load) ** 0.5 for k in range(1, 26)}
-    s = dict(id='chart-frontier', h=320, ml=[34, 40], mr=[10, 16], mt=24, mb=42, els=[])
+    """Definition 12 for a load of 100 servers: each even split into k cells staffed exactly by Erlang C (T19), the
+    splits on the frontier joined, the dominated ones open, and Halfin and Whitt's square-root rule dashed."""
+    alpha, exact, root = frontier_rows(text)
+    front = pareto_splits(exact)
+    dominated = [k for k in range(1, len(exact) + 1) if k not in front]
+    s = dict(id='chart-frontier', h=330, ml=[34, 40], mr=[10, 16], mt=24, mb=42, els=[])
     s['X'] = dict(lo=0, hi=105, ticks=[[v, '%d%%' % v] for v in (0, 25, 50, 75, 100)],
                   nticks=[[v, '%d%%' % v] for v in (0, 50, 100)],
                   title="share of the load one cell's failure reaches", ntitle='share one failure reaches')
-    s['Y'] = dict(lo=0, hi=55, ticks=[[v, str(v)] for v in (0, 10, 20, 30, 40, 50)],
+    s['Y'] = dict(lo=0, hi=86, ticks=[[v, str(v)] for v in (0, 20, 40, 60, 80)],
                   title='spare servers the cells need together', ntitle='spare servers')
     e = s['els']
-    e.append(dict(t='line', pts=[[100.0 / k, spare[k]] for k in sorted(spare, reverse=True)], c='b', w=2))
-    names = {1: 'one pool', 4: 'four cells', 10: 'ten cells', 25: 'twenty-five cells'}
-    for k, name in names.items():
-        e.append(dict(t='pt', x=100.0 / k, y=spare[k], r=5, c='b'))
-        e.append(dict(t='txt', x=100.0 / k, y=spare[k], s='%s: %d spare' % (name, round(spare[k])),
-                      n='%d: %d' % (k, round(spare[k])), al='right' if k == 1 else 'left', bl='bottom',
+    e.append(dict(t='line', pts=[[100.0 / k, root[k - 1]] for k in range(len(root), 0, -1)], c='sub', w=1.5, dash=True))
+    e.append(dict(t='line', pts=[[100.0 / k, exact[k - 1]] for k in sorted(front, reverse=True)], c='b', w=2))
+    for k in front:
+        e.append(dict(t='pt', x=100.0 / k, y=exact[k - 1], r=4, c='b'))
+    for k in dominated:
+        e.append(dict(t='pt', x=100.0 / k, y=exact[k - 1], r=4, c='b', open=True))
+    for k, name in ((1, 'one pool'), (4, 'four cells'), (10, 'ten cells')):
+        e.append(dict(t='txt', x=100.0 / k, y=exact[k - 1], s='%s: %d spare' % (name, round(exact[k - 1])),
+                      n='%d: %d' % (k, round(exact[k - 1])), al='right' if k == 1 else 'left', bl='bottom',
                       dx=-6 if k == 1 else 6, dy=-6, c='ink'))
-    e.append(dict(t='txt', x=105, y=55, s='above the line: achievable, with spare to spare', n='above: achievable',
-                  al='right', bl='top', dy=4, c='sub'))
-    aria = ('Line chart. The x axis is the share of the load one cell\'s failure reaches, from 0 to 100 percent. The '
-            'y axis is the spare servers the cells need together, for a load of 100 servers at about a 22 percent '
-            'chance of waiting. The frontier falls from 50 spare at twenty-five cells, a 4 percent share, through '
-            '32 at ten cells and 20 at four cells, to 10 for one pool at 100 percent.')
-    cap = ('A smaller blast radius costs spare capacity. A load of 100 servers, staffed by the square '
-           'root rule for about a 22% chance that a request waits, needs 10 spare servers as one pool. Split evenly '
-           'into k cells, one failure reaches a k-th of the load and the cells need about 10 times the square root of '
-           'k spare in all. The line is the frontier of Definition 11, and points above it are splits that hold more '
-           'spare than they need.')
+    e.append(dict(t='txt', x=105, y=86, s='filled: on the frontier; open: dominated; dashed: square-root rule',
+                  n='open: dominated; dashed: rule', al='right', bl='top', dy=4, c='sub'))
+    aria = ('Scatter chart with lines. The x axis is the share of the load one cell\'s failure reaches, from 0 to 100 '
+            'percent, and the y axis is the spare servers the cells need together, for a load of 100 servers staffed exactly '
+            'to a %.0f percent chance of waiting. Splits into 1 to %d even cells: %s. Splits on the frontier are '
+            'filled and joined, and %s are dominated by a split into more cells that needs no more spare. A dashed line '
+            'shows the square-root rule, from 10 spare for one pool to %.0f for %d cells.' % (
+                100 * alpha, len(exact), ', '.join('%d %s %d spare' % (k, 'cell' if k == 1 else 'cells', round(v)) for k, v in enumerate(exact, start=1)),
+                ', '.join(str(k) for k in dominated), root[-1], len(root)))
+    cap = ('Exact staffing makes the cost of a smaller blast radius higher than the square-root rule says, and makes '
+           'some splits a waste. A load of 100 servers, each cell staffed by the Erlang C formula for a %.0f%% chance '
+           'that a request waits, needs %d spare servers as one pool, %d in four cells and %d in ten, where the rule '
+           'gives %d, %d and %d. Servers come whole, so %d of the %d splits need at least as much spare as some '
+           'split into more cells: eight cells need %d spare and nine need %d. The filled points are the frontier of '
+           'Definition 12.' % (100 * alpha, round(exact[0]), round(exact[3]), round(exact[9]), round(root[0]),
+                               round(root[3]), round(root[9]), len(dominated),
+                               len(exact), round(exact[7]), round(exact[8])))
     return Figure('frontier', s, aria, cap)
 
 
@@ -711,7 +998,7 @@ def fig_inspection(text):
     e.append(dict(t='txt', x=8.4, y=gamma, s='coverage %.1f: no schedule goes higher' % gamma, n='coverage %.1f' % gamma,
                   al='right', bl='bottom', dy=-4, c='sub'))
     e.append(dict(t='vline', x=2, c='g', dash=True))
-    e.append(dict(t='txt', x=2, y=0.04, s='two inspections, the slow crack growth rule', n='two, the rule', al='left',
+    e.append(dict(t='txt', x=2, y=0.04, s='two inspections', n='two', al='left',
                   bl='bottom', dx=4, c='sub'))
     for q, c in catches:
         pts = [[v, gamma * (1 - (1 - q) ** v)] for v in range(1, 9)]
@@ -726,10 +1013,154 @@ def fig_inspection(text):
             '%.2f.' % (rows[0.9], rows[0.6], rows[0.3]))
     cap = ('No number of inspections lifts a line past the dashed coverage. The check sees this seam at all with '
            'probability 0.8, and each inspection that can see it catches the opening with the probability on its line. '
-           'At the two inspections of the slow crack growth rule, a catch of 0.3 gives %.2f, and the parameters are chosen to '
+           'At two inspections a catch of 0.3 gives %.2f, and the parameters are chosen to '
            'show the shape of the formula.' % rows[0.3])
     return Figure('inspection', s, aria, cap)
 
+
+def retries_rows(text):
+    """T22: the chain (product, budget share, bound), the rows per failure probability, and the exact curves."""
+    m = re.search(r'^T22 .*?product (\d+); budget share ([\d.]+) per hop, bound ([\d.]+); (\d+) requests', text, re.M)
+    rows, curves = [], {}
+    for line in _section(text, 'T22'):
+        r = re.match(r'  p=([\d.]+): exact ([\d.]+), one hop of \d+ ([\d.]+); drawn ([\d.]+) \([\d.]+\), success ([\d.]+); '
+                     r'with budget '
+                     r'([\d.]+), success ([\d.]+)$', line)
+        if r:
+            rows.append(dict(zip(('p', 'exact', 'one', 'drawn', 'success', 'held', 'held_success'),
+                                 map(float, r.groups()), strict=True)))
+        c = re.match(r'  curve, (success share|nested|one hop): (.*)$', line)
+        if c:
+            curves[{'success share': 'share', 'nested': 'nested', 'one hop': 'one'}[c.group(1)]] = [
+                float(v) for v in c.group(2).split()]
+    if m is None or not rows or set(curves) != {'share', 'nested', 'one'}:
+        raise ValueError('no T22 rows')
+    return ({'product': int(m.group(1)), 'budget': float(m.group(2)), 'bound': float(m.group(3)),
+             'requests': int(m.group(4))}, rows, curves)
+
+
+def fig_retries(text):
+    """Nested retries (T22): attempts at the last hop per request against the share of its attempts that succeed, on
+    two log axes running from health to outage; three hops of four exactly, one hop of four, and a budget per hop."""
+    head, rows, curves = retries_rows(text)
+    lo = min(curves['share'])
+    s = dict(id='chart-retries', h=330, ml=[40, 34], mr=[12, 16], mt=24, mb=42, els=[])
+    s['X'] = dict(lo=1, hi=lo, log=True, ticks=[[1, '100%'], [0.1, '10%'], [0.01, '1%'], [0.001, '0.1%']],
+                  nticks=[[1, '100%'], [0.01, '1%'], [0.001, '0.1%']],
+                  title='share of last-hop attempts that succeed', ntitle='attempts that succeed')
+    s['Y'] = dict(lo=0.8, hi=100, log=True, ticks=[[v, str(v)] for v in (1, 2, 4, 8, 16, 32, 64)],
+                  title='attempts at the last hop per request', ntitle='attempts per request')
+    e = s['els']
+    e.append(dict(t='hline', y=head['product'], c='g', dash=True))
+    e.append(dict(t='line', pts=list(zip(curves['share'], curves['one'], strict=True)), c='g', w=1.5, dash=True))
+    e.append(dict(t='line', pts=list(zip(curves['share'], curves['nested'], strict=True)), c='b', w=2))
+    e.append(dict(t='hline', y=head['bound'], c='c', w=2))
+    shown = [r for r in rows if r['p'] < 1]
+    for r in shown:
+        e.append(dict(t='pt', x=1 - r['p'], y=r['drawn'], r=4, c='b', open=True))
+    for r in shown:
+        e.append(dict(t='pt', x=1 - r['p'], y=r['held'], r=4, c='c', open=True))
+    e.append(dict(t='txt', x=1, y=head['product'], s='the product, %d' % head['product'], n=str(head['product']),
+                  al='left', bl='bottom', dx=4, dy=-3, c='sub'))
+    mid = min(range(len(curves['share'])), key=lambda i: abs(curves['share'][i] - 0.1))
+    e.append(dict(t='txt', x=curves['share'][mid], y=curves['nested'][mid], s='three hops of four', n='3 hops of 4',
+                  al='left', bl='top', dx=10, dy=6, c='b'))
+    e.append(dict(t='txt', x=lo, y=curves['one'][-1], s='one hop of four', n='1 hop of 4', al='right', bl='top',
+                  dx=-2, dy=6, c='g'))
+    e.append(dict(t='txt', x=lo, y=head['bound'], s='budget of %d%% per hop' % round(100 * head['budget']),
+                  n='budget', al='right', bl='bottom', dx=-2, dy=-3, c='c'))
+    half = next((r for r in rows if abs(r['p'] - 0.5) < 1e-9), rows[0])
+    worst = max(shown, key=lambda r: r['p'])
+    aria = ('Line chart with two log axes. The x axis is the share of attempts at the last hop that succeed, from 100 '
+            'percent at the left to %.2f percent at the right. The y axis is the attempts that reach the last hop per '
+            'request. Three hops of four attempts each give a curve that stays near one hop of four while most '
+            'attempts succeed and climbs toward %d as they fail: %.1f at half and %.1f when one attempt in %d '
+            'succeeds. One hop of four flattens at 4. A budget of %d percent per hop holds the attempts at %.3f. '
+            'Circles mark the means of %s seeded requests per row.' % (
+                100 * lo, head['product'], half['exact'], worst['exact'], round(1 / (1 - worst['p'])),
+                round(100 * head['budget']), head['bound'], '{:,}'.format(head['requests'])))
+    cap = ('Nested retries multiply only in an outage. Three hops that each make up to four attempts send the last '
+           'hop %.1f attempts per request when half its attempts fail, close to the %.2f of one hop, and climb '
+           'toward the product of %d only as success disappears, %.1f when one attempt in %d succeeds. A budget of '
+           'a tenth at every hop holds the last hop at %.3f attempts at every level of failure, and when half the '
+           'attempts fail it serves %.0f%% of requests where the unbudgeted chain serves all of them.' % (
+               half['exact'], half['one'], head['product'], worst['exact'], round(1 / (1 - worst['p'])), head['bound'],
+               100 * half['held_success']))
+    return Figure('retries', s, aria, cap)
+
+
+def episodes_rows(text):
+    """T23: the setting, each share's episodes needed and its rows, and the closed-form curves."""
+    m = re.search(r'^T23 .*?load share ([\d.]+), two-sided Fisher z tests at ([\d.]+), power ([\d.]+); (\d+) seeded',
+                  text, re.M)
+    shares, curves = [], {}
+    for line in _section(text, 'T23'):
+        h = re.match(r'  s=([\d.]+): .*episodes needed (\d+)$', line)
+        if h:
+            shares.append({'share': float(h.group(1)), 'need': int(h.group(2)), 'rows': []})
+        r = re.match(r'    n=(\d+): closed ([\d.]+); drawn marginal ([\d.]+) \([\d.]+\), kept ([\d.]+) \([\d.]+\)$', line)
+        if r and shares:
+            shares[-1]['rows'].append({'n': int(r.group(1)), 'closed': float(r.group(2)),
+                                       'marginal': float(r.group(3)), 'kept': float(r.group(4))})
+        c = re.match(r'  curve, (episodes|s=([\d.]+)): (.*)$', line)
+        if c:
+            key = 'n' if c.group(1) == 'episodes' else float(c.group(2))
+            curves[key] = [int(v) if key == 'n' else float(v) for v in c.group(3).split()]
+    if m is None or not shares or 'n' not in curves or any(sh['share'] not in curves for sh in shares):
+        raise ValueError('no T23 rows')
+    return ({'load': float(m.group(1)), 'alpha': float(m.group(2)), 'power': float(m.group(3)),
+             'runs': int(m.group(4))}, shares, curves)
+
+
+def spoken_list(items):
+    """Items joined as a sentence reads them: 'a', 'a and b', 'a, b and c'."""
+    return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
+
+
+def fig_episodes(text):
+    """Episodes FCI needs (T23): the closed-form power of the marginal test against the episodes, one curve per
+    medium share, with the shares of seeded samples in which every test rejected and FCI kept the pair."""
+    head, shares, curves = episodes_rows(text)
+    colors = ('a', 'e', 'c', 'b')
+    s = dict(id='chart-episodes', h=330, ml=[40, 34], mr=[12, 16], mt=24, mb=42, els=[])
+    s['X'] = dict(lo=5, hi=3200, log=True, ticks=[[v, str(v)] for v in (10, 30, 100, 300, 1000, 3000)],
+                  nticks=[[v, str(v)] for v in (10, 100, 1000)], title='episodes, each with the medium in a new state',
+                  ntitle='episodes')
+    s['Y'] = dict(lo=0, hi=1.0, ticks=[[v / 5, '%d%%' % (20 * v)] for v in range(6)],
+                  title='share of samples in which the pair stays joined', ntitle='pair stays joined')
+    e = s['els']
+    e.append(dict(t='hline', y=head['power'], c='g', dash=True))
+    for k, sh in enumerate(shares):
+        c = colors[k % len(colors)]
+        e.append(dict(t='line', pts=list(zip(curves['n'], curves[sh['share']], strict=True)), c=c, w=2))
+    for k, sh in enumerate(shares):
+        for r in sh['rows']:
+            e.append(dict(t='pt', x=r['n'], y=r['kept'], r=4, c=colors[k % len(colors)], open=True))
+    for k, sh in enumerate(shares):
+        e.append(dict(t='txt', x=sh['need'], y=head['power'], s='s = %g, %d' % (sh['share'], sh['need']),
+                      n='%g' % sh['share'], al='right', bl='bottom', dx=-9, dy=-4, c=colors[k % len(colors)]))
+    e.append(dict(t='txt', x=5, y=head['power'], s='power %g' % head['power'], n='%g' % head['power'], al='left',
+                  bl='bottom', dx=4, dy=-3, c='sub'))
+    first, last = shares[0], shares[-1]
+    kept_at = {sh['share']: next(r['kept'] for r in sh['rows'] if r['n'] == sh['need']) for sh in shares
+               if any(r['n'] == sh['need'] for r in sh['rows'])}
+    aria = ('Line chart with a log x axis. The x axis is the number of episodes, from 5 to 3,200. The y axis is the '
+            'share of samples in which an independence test finds the dependence between two parties of a medium, '
+            'from 0 to 100 percent. One curve per share of the parties\' anomaly that the medium drives, from %g to '
+            '%g, gives the power of the test given nothing, and a dashed line marks a power of %g. The curves cross '
+            'it at %s episodes. Circles mark the shares of %s seeded samples in which every test of the skeleton '
+            'search rejected, so that FCI kept the pair, and they sit under the curves where the episodes are few and on '
+            'them where they are many.' % (
+                first['share'], last['share'], head['power'],
+                spoken_list([str(sh['need']) for sh in reversed(shares)]), '{:,}'.format(head['runs'])))
+    cap = ('A medium that drives a small share of its parties\' anomalies needs hundreds of incidents before causal '
+           'discovery can see it. Each curve is the closed-form power of the test given nothing, which sees the '
+           'weakest correlation, for one share of the anomaly the medium drives. At a power of %g, a share of %g '
+           'needs %d episodes and a share of %g needs %d. Circles are the shares of %s seeded samples in which '
+           'every test rejected and FCI kept the parties joined, %.0f%% to %.0f%% at the count.' % (
+               head['power'], first['share'], first['need'], last['share'], last['need'],
+               '{:,}'.format(head['runs']), 100 * min(kept_at.values()), 100 * max(kept_at.values())))
+    return Figure('episodes', s, aria, cap)
 
 def fig_nesting(text):
     """The nesting condition T(j-1) > a(j) T(j) + B(j): three attempts of one unit with a quarter unit of backoff
@@ -921,8 +1352,9 @@ def figures(results_path: str) -> list[Figure]:
     """Every figure, in post order, from the results file at results_path."""
     with open(results_path, encoding='utf-8') as f:
         text = f.read()
-    return [fig_arity_mimir(text), fig_arity_tally(text), fig_trap(text), fig_skew(text), fig_activation(text),
-            fig_lookback(text), fig_census(text), fig_decoupling(text),
-            fig_coverage(text), fig_blame(text),
-            fig_commons(text), fig_divided(text), fig_inspection(text), fig_frontier(text), fig_nesting(text)]
+    return [fig_arity_mimir(text), fig_arity_tally(text), fig_grains(text), fig_trap(text), fig_skew(text), fig_activation(text),
+            fig_window(text), fig_lookback(text), fig_census(text), fig_decoupling(text),
+            fig_coverage(text), fig_episodes(text), fig_blame(text), fig_reach(text), fig_probe(text),
+            fig_commons(text), fig_divided(text), fig_inspection(text), fig_frontier(text), fig_nesting(text),
+            fig_retries(text)]
 

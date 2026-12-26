@@ -9,6 +9,7 @@ files in data/ (data/manifest.json). T2 sets each Tally version's measured incid
 tools/harness.py.
 """
 import json
+import math
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -18,11 +19,13 @@ sys.path[:0] = [HERE, os.path.join(HERE, 'model'), os.path.join(HERE, '..', 'too
 
 import harness
 from datafiles import path
-from incidence.changelog import agreement, tally
+from incidence.cells import erlang_c, halfin_whitt_wait, headroom, heavy_tail, servers_for, simulated_wait
+from incidence.changelog import agreement, flag_pairs, tally
 from incidence.commons import BUFFER, FLOOR, SERVICE, WORKERS, commons_run
 from incidence.compare import by_medium, compare
 from incidence.decoupling import heavy_queries
 from incidence.divided import divided_run
+from incidence.episodes import episodes_needed, fisher_power, model_correlations, simulate_edge
 from incidence.inside import (
     coverage,
     order_outcomes,
@@ -36,12 +39,17 @@ from incidence.inside import (
     switch_moments,
     trap_seam_size,
 )
+from incidence.intervals import clopper_pearson, dispersion, kappa_interval, poisson_interval
+from incidence.isolability import best_share, mean_rule_check, reach_classes
 from incidence.lookback import ARMS, copied_13h
 from incidence.mermaid import read_flowchart
 from incidence.mimir import realise, roles_text
+from incidence.probe import probe_runs, signal, slope, slope_bias
 from incidence.rca import fault_runs
+from incidence.retries import budget_bound, expected_attempts, simulate_chain
 from incidence.score import media_of, mimir_drawing, run_v6, score
 from incidence.tally import DIAGRAM_NAMES, incidence_of, run_version
+from incidence.window import both_mean, exposure_mean, simulated_window
 from incidence.zoom import ambiguity_bits, cliques, coarsen, levels, masked, min_clique_cover, projection, read_back, region, writers
 
 
@@ -422,11 +430,30 @@ def _busiest(register, parties):
     return {p for p, n in count.items() if n == top}
 
 
+
+def t14_register_lines(runs: list[dict], seeds: tuple) -> None:
+    """T14's register lines: the mean rule against its corollary over the detected runs, and each seed's quiet run's
+    register grouped by reach."""
+    checks = [mean_rule_check(r['register'], r['anomalies']) for r in runs if r['detected']]
+    predicted = [c for c in checks if c['predicted_holds'] is not None]
+    print('  register rule against its corollary: in %d of %d detected runs the most anomalous component is the only '
+          'party of a registered medium; the first pick was a medium of one party as anomalous in %d of them' % (
+              len(predicted), len(checks), sum(c['predicted_holds'] for c in predicted)))
+    for seed in seeds:
+        quiet = next(r for r in runs if r['fault'] == 'none' and r['seed'] == seed)
+        reg = {m: set(ps) for m, ps in quiet['register'].items()}
+        classes = reach_classes(reg, set(quiet['anomalies']) | set().union(*reg.values()))
+        shown, causes = best_share(classes)
+        print('  register of the quiet run, seed %d: %d causes in %d classes of one reach; shared: %s' % (
+            seed, causes, shown, '; '.join(' '.join(c) for c in classes if len(c) > 1) or '-'))
+
+
 def t14():
     """Where blame lands under faults inside media (Part 3, rulings M9-g to M9-j of the M9 design note): v6 in the small topology, one
     fault at hour 14 in steady state (10 minutes, the log's 5; M9-l), five seeds a fault and a quiet control, each
-    seed's faults forked from one base run; the anomaly of each component from its spans, the random walk on the
-    trace graph of Mimir's own instrumentation, the magnitude ranking and the register's rule."""
+    seed's faults forked from one base run whose last 10 minutes, recorded, are every fault's baseline; the anomaly of
+    each component from its spans (p99 duration and failures against those 10 minutes; M9-g), the random
+    walk on the trace graph of Mimir's own instrumentation, the magnitude ranking and the register's rule."""
     with ProcessPoolExecutor(max_workers=len(T14_SEEDS)) as pool:
         runs = [r for rs in pool.map(_t14_seed, T14_SEEDS) for r in rs]
     print('T14 blame under media faults: v6 small topology, fault at hour 14, seeds %s; detected when a component '
@@ -449,6 +476,7 @@ def t14():
             sum(r['magnitude_is_party'] for r in rs), sum(r['register_names_it'] for r in rs)))
     print('  node rankers\' first picks on detected media faults: %d, of which %d on a party of the faulty medium '
           'that touches the most media' % (picks, busy))
+    t14_register_lines(runs, T14_SEEDS)
 
 T15_POLICIES = ('none', 'copy', 'pooled', 'owner')
 T15_COPIES = (1, 2, 4, 8)
@@ -470,13 +498,13 @@ def _span(values, fmt):
 
 
 def t15():
-    """Definition 9 and Proposition 5 (Part 4, the M10 design note): the query path's queue, a pool of 16
+    """Definition 10 and Proposition 7 (Part 4, the M10 design note): the query path's queue, a pool of 16
     querier workers at a mean of 0.2 s a job, offered 1.5 times its capacity, spread over k frontend copies; Mimir's
     default (none), Envoy's adaptive limit per copy, a pooled limit, and the scheduler's cap at the workers (owner).
     Per policy and k: answered per second, median and mean round trip, the share of queries not answered (mean
     [min, max] over five seeds); the owner's cap swept from the workers up, which traces the frontier of
-    Definition 9; for each client-limit point, the smallest cap that answers at least as much with a median no
-    longer; then the fluid bound of Proposition 5 on the mean round trip under client limits."""
+    Definition 10; for each client-limit point, the smallest cap that answers at least as much with a median no
+    longer; then the fluid bound of Proposition 7 on the mean round trip under client limits."""
     cells = [(p, k, sd, None) for p in T15_POLICIES for k in T15_COPIES for sd in T15_SEEDS]
     cells += [('owner', 1, sd, cap) for cap in T15_CAPS if cap != WORKERS for sd in T15_SEEDS]
     with ProcessPoolExecutor(max_workers=16) as pool:
@@ -518,7 +546,7 @@ def _t16_cell(args):
 
 
 def t16():
-    """Proposition 6 (Part 4): one of v6's three distributors cut off from the gossip cluster for 20 minutes from
+    """Proposition 8 (Part 4): one of v6's three distributors cut off from the gossip cluster for 20 minutes from
     minute 15, a tenant offering about twice its rate of 26 samples/s; Mimir's count and v6-SA's bounded count
     (floor one half of three, hold 120 s), each without and with a 60 s rejoin. Per arm, each window's admitted rate
     over the level before the cut (mean [min, max] over five seeds), the cut's prediction from each side's count,
@@ -536,6 +564,194 @@ def t16():
         print('  %-7s rejoin %2.0f s: held %s cut %s (predicted %s of the rate) after %s; apart after the heal %d of %d' % (
             membership, rejoin, _span(ratio['held'], '%.2f'), _span(ratio['cut'], '%.2f'), _span(pred, '%.2f'),
             _span(ratio['after'], '%.2f'), apart, len(rs)))
+
+
+def t17():
+    """Isolability (Part 3): Mimir 3.2.7's causes, every medium of the rendered deployment by its parties and every
+    component's own fault by itself, grouped by reach; a rule that knows only the anomalies and the parties names at
+    most one cause of each class correctly in every model of Definition 7."""
+    r = realise(path)
+    media = {m: set(v['parties']) for m, v in r['media'].items()}
+    classes = reach_classes(media, set(r['components']))
+    shown, causes = best_share(classes)
+    shared = [c for c in classes if len(c) > 1]
+    print('T17 Mimir 3.2.7 causes by reach: %d media and %d components, %d causes in %d classes; %d causes share a '
+          'class with another; at most %d of %d named in every model (%.2f)' % (
+              len(media), len(r['components']), causes, shown, sum(map(len, shared)), shown, causes, shown / causes))
+    for c in shared:
+        first = c[0]
+        reach = sorted(media[first]) if first in media else [first.split(':', 1)[1]]
+        print('  %-62s reach %s' % (' '.join(c), ','.join(reach)))
+
+
+T18_EQUAL = (1, 2, 3, 4, 6, 8, 12, 16, 24)
+T18_UNEQUAL = ((1, 3), (3, 8), (3, 24))
+T18_LIFETIMES = (0.5, 1.0, 4.0)  # in periods, for a = 3 writers and b = 8 readers
+T18_TRIALS = 20000
+
+
+def t18():
+    """The window of a change (Part 2): a simultaneous change of two parties whose copies switch at independent
+    uniform moments of a period T; the expected time some mixed configuration is live and the time both are, as a
+    share of T, exact against seeded draws."""
+    print('T18 window of a simultaneous change: copies switch at independent uniform moments of T; exposure and both '
+          'live as a share of T, exact and from %d seeded draws (mean, standard error)' % T18_TRIALS)
+    print('  exact, a = b = 1 to 24: exposure %s' % ' '.join('%.4f' % exposure_mean(n, n, 1.0, 0.0) for n in range(1, 25)))
+    print('  exact, a = b = 1 to 24: both %s' % ' '.join('%.4f' % both_mean(n, n, 1.0) for n in range(1, 25)))
+    cases = [(n, n, 0.0) for n in T18_EQUAL] + [(a, b, 0.0) for a, b in T18_UNEQUAL] + [(3, 8, ell) for ell in T18_LIFETIMES]
+    for k, (a, b, ell) in enumerate(cases):
+        sim = simulated_window(a, b, 1.0, ell, T18_TRIALS, seed=k + 1)
+        both = '%.4f' % both_mean(a, b, 1.0) if ell == 0 else '-'
+        print('  a=%-2d b=%-2d lifetime %.1f T: exposure %.4f, drawn %.4f (%.4f); both %s, drawn %.4f (%.4f)' % (
+            a, b, ell, exposure_mean(a, b, 1.0, ell), sim['exposure'], sim['exposure_se'], both, sim['both'],
+            sim['both_se']))
+
+
+T19_LOAD, T19_BETA = 100.0, 1.0
+T19_CELLS = (1, 2, 4, 5, 10, 20, 25)
+T19_CUSTOMERS = 200000
+T19_SEEDS = tuple(range(1, 21))  # the lognormal comparison: its mean wait is heavy-tailed, one seed is not enough
+
+
+def t19():
+    """Definition 12's frontier, exactly (Part 4): a load of 100 servers split evenly into k cells, each an M/M/n queue
+    staffed by Erlang C to the probability of waiting that the square-root rule meets at beta = 1; the exact spare
+    servers against beta * sqrt(k A), and one cell of each split simulated with exponential and lognormal service,
+    once with seed k and over T19_SEEDS for the lognormal mean wait, whose estimate is heavy-tailed."""
+    alpha = halfin_whitt_wait(T19_BETA)
+    print('T19 splitting frontier, exact: load %.0f servers, target probability of waiting %.4f (square-root rule at '
+          'beta %.0f); one cell per split simulated, %d arrivals, standard errors from batch means' % (
+              T19_LOAD, alpha, T19_BETA, T19_CUSTOMERS))
+    print('  spare, k = 1 to 25: exact %s' % ' '.join('%.1f' % headroom(T19_LOAD, k, alpha) for k in range(1, 26)))
+    print('  spare, k = 1 to 25: square root %s' % ' '.join('%.1f' % (T19_BETA * (k * T19_LOAD) ** 0.5)
+                                                          for k in range(1, 26)))
+    for k in T19_CELLS:
+        cell = T19_LOAD / k
+        n = servers_for(cell, alpha)
+        exp = simulated_wait(n, cell, 'exp', T19_CUSTOMERS, seed=k)
+        heavy = simulated_wait(n, cell, 'lognormal', T19_CUSTOMERS, seed=k)
+        print('  k=%-2d share %5.1f%%: %d servers per cell at load %.1f, spare exact %.1f, square root %.1f; Erlang C '
+              '%.4f; drawn exponential %.4f (%.4f) mean wait %.3f, lognormal %.4f (%.4f) mean wait %.3f' % (
+                  k, 100.0 / k, n, cell, headroom(T19_LOAD, k, alpha), T19_BETA * (k * T19_LOAD) ** 0.5,
+                  erlang_c(n, cell), exp['wait'], exp['se'], exp['mean_wait'], heavy['wait'], heavy['se'],
+                  heavy['mean_wait']))
+        h = heavy_tail(n, cell, T19_CUSTOMERS, T19_SEEDS)
+        print('       lognormal over %d seeds: mean wait %.2f times exponential, single seeds %.2f to %.2f; share that '
+              'waited %+.4f' % (h['seeds'], h['ratio'], h['low'], h['high'], h['rise']))
+
+
+T20_DRAWS, T20_SEED = 10000, 1
+
+
+def t20():
+    """How sure the census is (Part 2): exact 95% intervals for its shares and for the rate of medium changes per
+    minor release after 2.0.0, the dispersion of that rate, and a seeded bootstrap interval for the prefix rule's kappa."""
+    with open(path('mimir_changelog.json'), encoding='utf-8') as f:
+        facts = json.load(f)
+    with open(path('mimir_defaults_review.json'), encoding='utf-8') as f:
+        review = json.load(f)
+    t = tally(facts, review)
+
+    def share(label, k, n):
+        lo, hi = clopper_pearson(k, n)
+        print('  %s: %d of %d, %.3f, interval %.3f to %.3f' % (label, k, n, k / n, lo, hi))
+
+    print('T20 census uncertainty: exact 95%% intervals; kappa by %d bootstrap draws, seed %d' % (T20_DRAWS, T20_SEED))
+    share("entries that set a shared medium's inside", t['media'], t['entries'])
+    share('of those, with the drawing unchanged', t['inside_b_fixed'], t['media'])
+    share('entries that state a cross-component condition', t['cond'], t['entries'])
+    share('inherited defaults that state one', t['cond_inherited'], t['inside_b_fixed'])
+    share('entries that state a rollout order', t['order'], t['entries'])
+    minors = {}
+    for release, (_, media) in t['by_release'].items():
+        major, minor = release.split('.')[:2]
+        if release != '2.0.0':
+            minors[(int(major), int(minor))] = minors.get((int(major), int(minor)), 0) + media
+    counts = [minors[k] for k in sorted(minors)]
+    lo, hi = poisson_interval(sum(counts))
+    print('  medium changes per minor release after 2.0.0: %d over %d, %.2f, interval %.2f to %.2f; variance over mean '
+          '%.2f; releases with none %d' % (sum(counts), len(counts), sum(counts) / len(counts), lo / len(counts),
+                                          hi / len(counts), dispersion(counts), counts.count(0)))
+    a = agreement(facts, review)
+    lo, hi = kappa_interval(flag_pairs(facts, review), T20_DRAWS, T20_SEED)
+    print('  prefix rule against the reading: kappa %.2f, interval %.2f to %.2f over %d entries' % (
+        a['kappa'], lo, hi, a['n']))
+
+
+T21_RHO0, T21_LIMIT = 0.6, 10.0
+T21_PERIOD, T21_CYCLES, T21_RUNS = 400.0, 10, 1000
+T21_AMPLITUDES = (0.01, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.22, 0.26, 0.30, 0.34)
+
+
+def t21():
+    """Definition 9 on a single-server medium (Part 3): square-wave probes of each amplitude on an M/M/1 medium at
+    utilization 0.6 whose condition caps mean delay at 10 service times (a knee at 0.9); per amplitude, 1,000 seeded
+    probes of 10 periods: the implied slope against the local slope, its root mean squared error, the share of probes
+    detected, and the risk, the share of on halves whose mean delay passed the cap."""
+    print('T21 probe region: M/M/1 medium at utilization %.1f, knee %.2f (mean delay cap %.0f), local slope %.2f; square '
+          'wave of period %.0f, %d periods a probe, %d probes per amplitude' % (
+              T21_RHO0, 1 - 1 / T21_LIMIT, T21_LIMIT, slope(T21_RHO0), T21_PERIOD, T21_CYCLES, T21_RUNS))
+    for u in T21_AMPLITUDES:
+        r = probe_runs(T21_RHO0, u, T21_PERIOD, T21_CYCLES, T21_LIMIT, T21_RUNS, seed=round(u * 100))
+        print('  u=%.2f: rise %.3f (steady state %.3f); implied slope %.2f (steady-state bias %.2f); rmse %.2f; '
+              'detected %.3f; risk %.4f' % (u, r['mean_rise'], signal(T21_RHO0, u), r['mean_slope'],
+                                           slope_bias(T21_RHO0, u), r['rmse'], r['detected'], r['risk']))
+
+
+T22_CHAIN, T22_BUDGET, T22_REQUESTS = (4, 4, 4), 0.1, 20000
+T22_FAILURE = (0.1, 0.5, 0.8, 0.9, 0.95, 0.99, 0.999, 1.0)
+T22_CURVE = tuple(round(10 ** (-x / 8), 6) for x in range(0, 27))
+
+
+def t22():
+    """Nested retries (Part 4): three hops of four attempts each, as in the example of Google's SRE book; the exact
+    attempts at the last hop per request against 20,000 seeded requests at each failure probability, with and without a
+    retry budget of a tenth at every hop, and the exact curves over the success share for the chart."""
+    print('T22 nested retries: hops of %s attempts, product %d; budget share %.1f per hop, bound %.3f; %d requests per '
+          'row' % ('/'.join(map(str, T22_CHAIN)), math.prod(T22_CHAIN), T22_BUDGET, budget_bound(T22_BUDGET,
+                                                                                            len(T22_CHAIN)),
+                   T22_REQUESTS))
+    for k, p in enumerate(T22_FAILURE):
+        free = simulate_chain(p, list(T22_CHAIN), T22_REQUESTS, seed=k + 1)
+        held = simulate_chain(p, list(T22_CHAIN), T22_REQUESTS, seed=k + 1, budget=T22_BUDGET)
+        print('  p=%.3f: exact %.3f, one hop of %d %.3f; drawn %.3f (%.3f), success %.3f; with budget %.3f, success '
+              '%.3f' % (p, expected_attempts(p, list(T22_CHAIN)), T22_CHAIN[0], expected_attempts(p, [T22_CHAIN[0]]),
+                        free['mean'], free['se'], free['success'], held['mean'], held['success']))
+    print('  curve, success share: %s' % ' '.join('%g' % v for v in T22_CURVE))
+    print('  curve, nested: %s' % ' '.join('%.3f' % expected_attempts(1 - v, list(T22_CHAIN)) for v in T22_CURVE))
+    print('  curve, one hop: %s' % ' '.join('%.3f' % expected_attempts(1 - v, [T22_CHAIN[0]]) for v in T22_CURVE))
+
+
+T23_SHARES, T23_LOAD, T23_ALPHA, T23_POWER = (0.1, 0.2, 0.3, 0.5), 0.3, 0.05, 0.8
+T23_FACTORS, T23_RUNS = (0.25, 0.5, 1.0, 1.5, 2.0), 2000
+T23_CURVE = tuple(round(10 ** (0.75 + x / 8)) for x in range(0, 23))
+
+
+def t23():
+    """Episodes an independence test needs (Part 3): two parties of one medium in Definition 7's linear form, the
+    medium a share s of each party's anomaly variance and the measured load 0.3; the episodes at which the marginal
+    Fisher z test reaches power 0.8 at level 0.05, its closed-form power at a quarter to twice that count against
+    2,000 seeded samples per row, and the share of samples in which every test of the skeleton search rejects, so
+    that FCI keeps the parties joined; then the closed-form curves for the chart."""
+    print('T23 episodes FCI needs to keep two parties of a medium joined: linear model, load share %.1f, two-sided '
+          'Fisher z tests at %.2f, power %.1f; %d seeded samples per row' % (T23_LOAD, T23_ALPHA, T23_POWER, T23_RUNS))
+    for k, share in enumerate(T23_SHARES):
+        corr = model_correlations(share, T23_LOAD)
+        need = episodes_needed(share, alpha=T23_ALPHA, power=T23_POWER)
+        print('  s=%.1f: correlation given nothing %.3f, one load %.3f, both %.3f; episodes needed %d' % (
+            share, corr[()], corr[('li',)], corr[('li', 'lj')], need))
+        for m, factor in enumerate(T23_FACTORS):
+            n = max(round(factor * need), 6)
+            marginal, kept = simulate_edge(share, T23_LOAD, n, T23_RUNS, T23_ALPHA, seed=10 * k + m + 1)
+            power = fisher_power(share, n, alpha=T23_ALPHA)
+            print('    n=%d: closed %.3f; drawn marginal %.3f (%.3f), kept %.3f (%.3f)' % (
+                n, power, marginal, math.sqrt(marginal * (1 - marginal) / T23_RUNS), kept,
+                math.sqrt(kept * (1 - kept) / T23_RUNS)))
+    print('  curve, episodes: %s' % ' '.join(str(n) for n in T23_CURVE))
+    for share in T23_SHARES:
+        print('  curve, s=%.1f: %s' % (share, ' '.join('%.3f' % fisher_power(share, n, alpha=T23_ALPHA)
+                                                   for n in T23_CURVE)))
+
 
 SECTIONS = harness.collect(globals())
 

@@ -130,7 +130,7 @@ if __name__ == '__main__':
 
 
 class PartitionTest(unittest.TestCase):
-    """Proposition 6's scenario on v6 (ruling M10-f of the M10 design note): one distributor cut off from the gossip cluster
+    """Proposition 8's scenario on v6 (ruling M10-f of the M10 design note): one distributor cut off from the gossip cluster
     for 20 minutes, a tenant offering about twice its rate, spread over the three distributors. A push carries up to
     350 samples, so a window admits whole pushes and the admitted rate sits below the nominal one; the assertions
     compare each window with the deployment's own level before the cut."""

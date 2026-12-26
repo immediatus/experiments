@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" width="700" height="340" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Decoupling moved the cost of heavy reads from the writers to the strong reads</title>
+<desc>Line chart with a logarithmic y axis in seconds, from 4 milliseconds to 10 seconds, against extra readers 0, 32, 64. Medians over five seeds, each with a vertical line from the lowest seed to the highest. Version 5's writers' 99th-percentile push latency: 0.17, 0.58, 0.59 seconds. Version 6's: 0.008 seconds at every load. Version 6's 99th-percentile strong-read wait at the ingesters: 2.6, 3.0, 4.6 seconds.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="340" class="f-bg"/>
+<path d="M44.00 266.50 H684.00" class="s-grid" fill="none"/>
+<text x="39.00" y="269.85" text-anchor="end" class="f-sub">10 ms</text>
+<path d="M44.00 185.50 H684.00" class="s-grid" fill="none"/>
+<text x="39.00" y="189.85" text-anchor="end" class="f-sub">0.1 s</text>
+<path d="M44.00 105.50 H684.00" class="s-grid" fill="none"/>
+<text x="39.00" y="109.85" text-anchor="end" class="f-sub">1 s</text>
+<path d="M44.00 24.50 H684.00" class="s-grid" fill="none"/>
+<text x="39.00" y="27.85" text-anchor="end" class="f-sub">10 s</text>
+<text x="95.00" y="312.80" text-anchor="middle" class="f-sub">0</text>
+<text x="364.00" y="312.80" text-anchor="middle" class="f-sub">32</text>
+<text x="633.00" y="312.80" text-anchor="middle" class="f-sub">64</text>
+<path d="M44.00 298.50 H684.00" class="s-sub" fill="none"/>
+<text x="44.00" y="12.80" text-anchor="start" class="f-ink">seconds, logarithmic</text>
+<text x="684.00" y="335.80" text-anchor="end" class="f-ink">extra readers asking every second</text>
+<path d="M94.53 181.52 L94.53 152.74" class="s-a" fill="none" stroke-width="1"/>
+<path d="M364.00 135.64 L364.00 106.65" class="s-a" fill="none" stroke-width="1"/>
+<path d="M633.47 135.84 L633.47 106.51" class="s-a" fill="none" stroke-width="1"/>
+<path d="M94.53 165.82 L364.00 124.01 L633.47 123.26" class="s-a" fill="none" stroke-width="2"/>
+<circle cx="94.53" cy="165.82" r="3" class="f-a"/>
+<circle cx="364.00" cy="124.01" r="3" class="f-a"/>
+<circle cx="633.47" cy="123.26" r="3" class="f-a"/>
+<text x="633.00" y="152.80" text-anchor="end" class="f-a" font-weight="bold">version 5: writers' push, 99th percentile</text>
+<path d="M94.53 273.29 L94.53 273.29" class="s-b" fill="none" stroke-width="1"/>
+<path d="M364.00 273.29 L364.00 273.29" class="s-b" fill="none" stroke-width="1"/>
+<path d="M633.47 273.29 L633.47 273.29" class="s-b" fill="none" stroke-width="1"/>
+<path d="M94.53 273.29 L364.00 273.29 L633.47 273.29" class="s-b" fill="none" stroke-width="2"/>
+<circle cx="94.53" cy="273.29" r="3" class="f-b"/>
+<circle cx="364.00" cy="273.29" r="3" class="f-b"/>
+<circle cx="633.47" cy="273.29" r="3" class="f-b"/>
+<text x="633.00" y="262.80" text-anchor="end" class="f-b" font-weight="bold">version 6: writers' push, 99th percentile</text>
+<path d="M94.53 79.62 L94.53 69.54" class="s-e" fill="none" stroke-width="1"/>
+<path d="M364.00 69.81 L364.00 61.32" class="s-e" fill="none" stroke-width="1"/>
+<path d="M633.47 52.94 L633.47 41.36" class="s-e" fill="none" stroke-width="1"/>
+<path d="M94.53 71.04 L364.00 66.18 L633.47 51.39" class="s-e" fill="none" stroke-width="2"/>
+<circle cx="94.53" cy="71.04" r="3" class="f-e"/>
+<circle cx="364.00" cy="66.18" r="3" class="f-e"/>
+<circle cx="633.47" cy="51.39" r="3" class="f-e"/>
+<text x="91.00" y="58.80" text-anchor="start" class="f-e" font-weight="bold">version 6: strong-read wait, 99th percentile</text>
+</svg>

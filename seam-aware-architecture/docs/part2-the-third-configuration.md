@@ -24,7 +24,10 @@ facts in [`data/`](../data/README.md), and classifies each `[CHANGE]` entry that
 a flag-prefix rule as a second reading ([`model/incidence/changelog.py`](../model/incidence/changelog.py), T10).
 The runs measure the conditions the migrations and the log carry: the copied lookback, with one arm per group of
 the seven settings it spans ([`model/incidence/lookback.py`](../model/incidence/lookback.py), T11), and the cost
-of heavy reads in v5 and v6 ([`model/incidence/decoupling.py`](../model/incidence/decoupling.py), T12).
+of heavy reads in v5 and v6 ([`model/incidence/decoupling.py`](../model/incidence/decoupling.py), T12). The
+window of a simultaneous change is computed exactly and checked against seeded draws
+([`model/incidence/window.py`](../model/incidence/window.py), T18), and the census's shares carry exact intervals
+([`model/incidence/intervals.py`](../model/incidence/intervals.py), T20).
 
 ## The laws
 
@@ -37,6 +40,11 @@ of heavy reads in v5 and v6 ([`model/incidence/decoupling.py`](../model/incidenc
   outside both is necessary: a dual write, a mirror, a joint configuration or a reader that accepts both. Where a
   party writes data the other reads, the second switch waits at least the data's lifetime. When one mixed
   configuration holds, the post adds, an order suffices and that order is forced.
+- **Bound. Proposition 4.** With every copy switching at an independent uniform moment of one period T, a
+  simultaneous change keeps a failing configuration live for the span of all n = n_a + n_b moments, mean
+  T(n-1)/(n+1), and keeps both mixed configurations live together for
+  T[1 - 2/(n_a+1) - 2/(n_b+1) + 2/(n+1) + 2 n_a! n_b!/(n+1)!]; with data of lifetime l >= T the exposure is
+  l + T[n_a/(n_a+1) - 1/(n+1)] (T18).
 
 ## The genesis
 
@@ -79,6 +87,9 @@ of heavy reads in v5 and v6 ([`model/incidence/decoupling.py`](../model/incidenc
   2 of all 165 state a rollout order (T10).
 - **Measured. The second reading.** The flag-prefix rule and the hand reading agree on whether an entry sets a
   shared medium in 79% of the 104 entries that name a flag, a Cohen's kappa of 0.57 (T10).
+- **Measured. How sure.** Exact 95% intervals: 0.38 to 0.53 for the share that sets a medium's inside, 0.72 to
+  0.90 for the share of those with the incidence unchanged, up to 0.087 for inherited defaults that state a
+  condition; 1.99 to 3.47 medium changes a minor release; kappa 0.40 to 0.72 by bootstrap (T20).
 
 ## Decoupling
 
@@ -107,6 +118,8 @@ mixed configurations fail, its order if one holds, and its wait with the setting
   `reproduce.py`).
 - Decoupling: the seeds and reader counts (`T12_SEEDS`, `T12_READERS`), and the cores and costs per sample in
   `model/incidence/decoupling.py`.
+- The window: the copy counts, lifetimes and draws (`T18_EQUAL`, `T18_UNEQUAL`, `T18_LIFETIMES`, `T18_TRIALS`).
+- The census intervals: the bootstrap draws and seed (`T20_DRAWS`, `T20_SEED`).
 
 Run `python3 reproduce.py --check` after any change; a changed input changes `expected/results.txt`, which is
 the point.

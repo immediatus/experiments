@@ -33,13 +33,13 @@ p.nodes.forEach(function(n){var b=B[n.id],med=n.k==='med';rr(b.cx-b.w/2,b.cy-b.h
 if(n.l2){T(n.label,b.cx,b.cy-8,'center',P.ink,b.f1);T(n.l2,b.cx,b.cy+9,'center',P.sub,b.f2);}else{T(n.label,b.cx,b.cy,'center',P.ink,b.f1);}});
 labels.forEach(function(l){var lines=l[0].split('|'),f=F(11,false);ctx.font=f;var w=0;lines.forEach(function(s){w=Math.max(w,ctx.measureText(s).width);});var h=14*lines.length;ctx.fillStyle=P.bg;ctx.fillRect(l[1]-w/2-3,l[2]-h/2-1,w+6,h+2);lines.forEach(function(s,k){T(s,l[1],l[2]-h/2+7+14*k,'center',P.sub,f);});});
 T(p.result,px+pw/2,py+ph-10,'center',P.ink,fit(p.result,pw-8,12,true));}
-function legend(y,W,pad,P,dry){var x=pad,rows=1;G.legend.forEach(function(it){var f=F(11,false);ctx.font=f;var tw=ctx.measureText(it[1]).width;if(x>pad&&x+28+tw>W-pad){x=pad;y+=20;rows++;}if(!dry){var med=it[0]==='med';rr(x,y-7,22,14,med?7:3);ctx.fillStyle=med?P.medFill:P.compFill;ctx.fill();ctx.lineWidth=med?2:1.4;ctx.strokeStyle=med?P.med:P.comp;ctx.stroke();T(it[1],x+28,y,'left',P.sub,f);}x+=28+tw+18;});return rows;}
+function legend(y,W,pad,P,dry){var x=pad,rows=1;G.legend.forEach(function(it){var f=F(11,false);ctx.font=f;var tw=ctx.measureText(it[1]).width;if(x>pad&&x+28+tw>W-pad){x=pad;y+=20;rows++;}if(!dry){var ek={line:1,dash:1,arrow:1,both:1}[it[0]]?it[0]:null;if(ek){ctx.strokeStyle=P.edge;ctx.lineWidth=1.6;ctx.setLineDash(ek==='dash'?[5,4]:[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+22,y);ctx.stroke();ctx.setLineDash([]);if(ek==='arrow'||ek==='both'){head(x+22,y,0,P.edge);}if(ek==='both'){head(x,y,Math.PI,P.edge);}}else{var med=it[0]==='med';rr(x,y-7,22,14,med?7:3);ctx.fillStyle=med?P.medFill:P.compFill;ctx.fill();ctx.lineWidth=med?2:1.4;ctx.strokeStyle=med?P.med:P.comp;ctx.stroke();}T(it[1],x+28,y,'left',P.sub,f);}x+=28+tw+18;});return rows;}
 function draw(){var W=cv.clientWidth;if(W<10)return;var P=pal(),pad=8,gap=18,n=G.panels.length,cols=W>=G.bp?Math.min(n,G.cols):1,rows=Math.ceil(n/cols);
 var pw=cols>1?(W-2*pad-(cols-1)*gap)/cols:Math.min(W-2*pad,G.nmax),ph=G.ph;
 var lh=20*legend(0,W,pad,P,true);var H=rows*ph+(rows-1)*gap+lh+14;cv.style.height=H+'px';if(cv.clientHeight&&cv.clientHeight!==H){cv.style.height=(2*H-cv.clientHeight)+'px';}
 var dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.fillStyle=P.bg;ctx.fillRect(0,0,W,H);
 for(var i=0;i<n;i++){var c=i%cols,r=Math.floor(i/cols),px=cols>1?pad+c*(pw+gap):(W-pw)/2,py=r*(ph+gap);
-if(i>0){ctx.fillStyle=P.rule;if(c>0)ctx.fillRect(Math.round(px-gap/2),8,1,ph-8);else ctx.fillRect(pad,Math.round(py-gap/2),W-2*pad,1);}panel(i,px,py,pw,ph,P);}
+if(i>0){ctx.fillStyle=P.rule;if(c>0)ctx.fillRect(Math.round(px-gap/2),py+8,1,ph-8);else ctx.fillRect(pad,Math.round(py-gap/2),W-2*pad,1);}panel(i,px,py,pw,ph,P);}
 legend(rows*ph+(rows-1)*gap+12,W,pad,P,false);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',draw);}else{draw();}
 window.addEventListener('load',draw);window.addEventListener('resize',draw);
@@ -55,7 +55,7 @@ def _edge(a, b, k='line', label='', **kw):
 
 
 # Services A, B and C keep one place in every panel; only the media change.
-_A, _B, _C = (0.15, 0.12), (0.85, 0.12), (0.5, 0.9)
+_A, _B, _C = (0.15, 0.34), (0.85, 0.34), (0.5, 1.0)
 
 
 def _services():
@@ -64,20 +64,20 @@ def _services():
 
 
 TRIANGLE = {
-    'nw': 0.36, 'bp': 600, 'cols': 3, 'nmax': 380, 'ph': 230,
+    'nw': 0.36, 'bp': 600, 'cols': 3, 'nmax': 380, 'ph': 290,
     'legend': [['comp', 'a service'], ['med', 'a queue, drawn as a node']],
     'panels': [
-        {'title': 'Three queues, one per pair', 'sub': 'a burst fills only the queues it writes',
-         'nodes': _services() + [_node('ab', 'med', 'AB', 0.5, 0.12), _node('bc', 'med', 'BC', 0.675, 0.51),
-                                 _node('ac', 'med', 'AC', 0.325, 0.51)],
+        {'title': 'Three queues, one per pair', 'sub': 'a burst fills only its two queues',
+         'nodes': _services() + [_node('ab', 'med', 'Queue AB', 0.5, 0.0), _node('bc', 'med', 'Queue BC', 0.72, 0.67),
+                                 _node('ac', 'med', 'Queue AC', 0.28, 0.67)],
          'edges': [_edge('a', 'ab'), _edge('ab', 'b'), _edge('b', 'bc'), _edge('bc', 'c'), _edge('a', 'ac'),
                    _edge('ac', 'c')],
          'result': '3 media, each shared by 2'},
-        {'title': 'One queue shared by all three', 'sub': 'a burst fills the queue all three depend on',
-         'nodes': _services() + [_node('abc', 'med', 'ABC', 0.5, 0.42)],
+        {'title': 'One queue shared by all three', 'sub': 'a burst fills the one shared queue',
+         'nodes': _services() + [_node('abc', 'med', 'Queue ABC', 0.5, 0.6)],
          'edges': [_edge('a', 'abc'), _edge('b', 'abc'), _edge('c', 'abc')],
          'result': '1 medium, shared by 3'},
-        {'title': 'The drawing of arrows for both', 'sub': 'a line wherever two services share a queue',
+        {'title': 'The drawing of arrows for both', 'sub': 'a line per pair sharing a queue',
          'nodes': _services(),
          'edges': [_edge('a', 'b'), _edge('b', 'c'), _edge('a', 'c')],
          'result': 'the same 3 lines either way'},
@@ -107,8 +107,8 @@ RECORD = {
                    _node('z1', 'comp', 'Enactor', 0.17, 0.3, l2='zone 1'),
                    _node('z2', 'comp', 'Enactor', 0.5, 0.3, l2='zone 2'),
                    _node('z3', 'comp', 'Enactor', 0.83, 0.3, l2='zone 3'),
-                   _node('rec', 'med', "The endpoint's record", 0.5, 0.76, l2='inside: plan generations in order',
-                         w=0.66),
+                   _node('rec', 'med', "DynamoDB's DNS record", 0.5, 0.76, l2='inside: plan generations in order',
+                         w=0.72),
                    _node('r', 'comp', 'Route53', 0.5, 1.0)],
          'edges': [_edge('p', 'z1', 'arrow'), _edge('p', 'z2', 'arrow'), _edge('p', 'z3', 'arrow'),
                    _edge('z1', 'rec', 'arrow', 'check, then write', t=0.3),
@@ -119,9 +119,10 @@ RECORD = {
     ],
     'aria': ('Two panels. As architecture is usually drawn: DNS Planner above DNS Enactor above Route53, with an '
              'arrow from each to the next. With the record drawn as a node: the DNS Planner with an arrow to each of '
-             'three copies of the Enactor, in zones 1, 2 and 3. Each copy checks, then writes, one node, the '
-             "endpoint's record, whose inside is the plan generations in order. Route53 serves the record."),
-    'caption': ('The arrow into Route53 is all the usual drawing shows of the record, and it is true. The figure shows '
+             'three copies of the Enactor, in zones 1, 2 and 3. Each copy checks, then writes, one node, the DNS '
+             "record of DynamoDB's regional endpoint, whose inside is the plan generations in order. Route53 serves the record."),
+    'caption': ('The arrow into Route53 is all the usual drawing shows of the DNS record for DynamoDB\'s regional endpoint, '
+                'and it is true. The figure shows '
                 'the same system twice, once as boxes and calls and once with the endpoint\'s record drawn as a node. '
                 'The record has two components, the Enactor that writes it and Route53 that serves it, so a drawing '
                 'of arrows keeps its ends. It drops the rest: three copies of the Enactor, one per Availability Zone, '
@@ -131,29 +132,28 @@ RECORD = {
 }
 
 BUCKET = {
-    'nw': 0.3, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 340,
-    'legend': [['comp', 'a component, with its copies'], ['med', 'a medium']],
+    'nw': 0.33, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 420,
+    'legend': [['comp', 'a component, with its copies'], ['med', 'a medium'], ['both', 'reads it, writes it and deletes from it']],
     'panels': [
-        {'title': 'As drawn for request flow', 'sub': 'the parties the official drawings join to the bucket',
+        {'title': 'As drawn for request flow', 'sub': 'the parties official drawings join to the bucket',
          'nodes': [_node('i', 'comp', 'Ingesters', 0.22, 0.0, party='ingester'),
                    _node('k', 'comp', 'Compactor', 0.78, 0.0, party='compactor'),
                    _node('o', 'med', 'Blocks bucket', 0.5, 0.5, w=0.5),
-                   _node('s', 'comp', 'Store-gateways', 0.17, 1.0, party='store-gateway')],
+                   _node('s', 'comp', 'Store-gateways', 0.22, 1.0, w=0.36, party='store-gateway')],
          'edges': [_edge('i', 'o'), _edge('k', 'o'), _edge('o', 's')],
          'result': '3 parties, joined without roles or copies'},
-        {'title': 'The register entry', 'sub': 'Mimir 3.2.7, read from its source and rendered deployment',
-         'nodes': [_node('i', 'comp', 'Ingester', 0.22, 0.0, l2='3 copies', party='ingester'),
-                   _node('k', 'comp', 'Compactor', 0.78, 0.0, l2='1 copy', party='compactor'),
-                   _node('o', 'med', 'Blocks bucket', 0.5, 0.5, l2='5 components, 19 processes', w=0.5),
-                   _node('s', 'comp', 'Store-gateway', 0.17, 1.0, l2='3 copies', party='store-gateway'),
+        {'title': 'The register entry', 'sub': 'Mimir 3.2.7, from its source and deployment',
+         'nodes': [_node('i', 'comp', 'Ingester', 0.16, 0.0, l2='3 copies', party='ingester'),
+                   _node('k', 'comp', 'Compactor', 0.84, 0.0, l2='1 copy', party='compactor'),
+                   _node('o', 'med', 'Blocks bucket', 0.5, 0.42, l2='5 components, 19 processes', w=0.58),
+                   _node('s', 'comp', 'Store-gateway', 0.16, 1.0, l2='3 copies', party='store-gateway'),
                    _node('q', 'comp', 'Querier', 0.5, 1.0, l2='6 copies', party='querier'),
-                   _node('rq', 'comp', "Ruler's querier", 0.83, 1.0, l2='6 copies', party='ruler-querier')],
-         'edges': [_edge('i', 'o', 'arrow', 'append|blocks', roles=['write'], t=0.42),
-                   _edge('k', 'o', 'both', 'compact, rewrite index,|mark, delete, retention',
-                         roles=['read', 'write', 'control'], t=0.42),
-                   _edge('o', 's', 'arrow', 'read|blocks', roles=['read'], t=0.58),
-                   _edge('o', 'q', 'arrow', 'read|the index', roles=['read'], t=0.58),
-                   _edge('o', 'rq', 'arrow', 'read|the index', roles=['read'], t=0.58)],
+                   _node('rq', 'comp', "Ruler's querier", 0.84, 1.0, l2='6 copies', w=0.37, party='ruler-querier')],
+         'edges': [_edge('i', 'o', 'arrow', 'append|blocks', roles=['write'], t=0.5),
+                   _edge('k', 'o', 'both', 'compact, rewrite|index, delete', roles=['read', 'write', 'control'], t=0.5),
+                   _edge('o', 's', 'arrow', 'read|blocks', roles=['read'], t=0.62),
+                   _edge('o', 'q', 'arrow', 'read|the index', roles=['read'], t=0.36),
+                   _edge('o', 'rq', 'arrow', 'read|the index', roles=['read'], t=0.62)],
          'result': '5 parties, 3 roles, 19 processes'},
     ],
     'aria': ('Two panels. As drawn for request flow: the blocks bucket joined to the ingesters, the compactor and the '
@@ -172,7 +172,7 @@ BUCKET = {
 
 # Four of Mimir 3.2.7's components and two of their media (T1): the overrides join all four, so the bucket draws no
 # arrow of its own (Proposition 1, third item; T3 counts it masked).
-_D, _I, _Q, _S = (0.13, 0.08), (0.87, 0.08), (0.13, 0.92), (0.87, 0.92)
+_D, _I, _Q, _S = (0.87, 0.0), (0.13, 0.67), (0.5, 0.5), (0.87, 0.67)  # the querier inside the others' triangle, so six lines never cross
 
 
 def _four():
@@ -182,37 +182,37 @@ def _four():
             _node('s', 'comp', 'Store-gateway', *_S, party='store-gateway')]
 
 
-_OV = _node('ov', 'med', 'Runtime overrides', 0.5, 0.3, w=0.42, medium='overrides:/etc/mimir/overrides.yaml')
+_OV = _node('ov', 'med', 'Runtime overrides', 0.3, 0.0, w=0.42, medium='overrides:/etc/mimir/overrides.yaml')
 MASKING = {
-    'nw': 0.34, 'bp': 760, 'cols': 3, 'nmax': 380, 'ph': 300,
+    'nw': 0.34, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 340,
     'legend': [['comp', 'a component'], ['med', 'a shared medium, drawn as a node']],
     'panels': [
-        {'title': 'Two media', 'sub': 'the overrides, and the blocks bucket',
-         'nodes': _four() + [_OV, _node('bk', 'med', 'Blocks bucket', 0.5, 0.7, w=0.36, medium='bucket:blocks-bucket')],
+        {'title': 'Two media, one inside the other', 'sub': 'the bucket\'s parties all touch the overrides',
+         'nodes': _four() + [_OV, _node('bk', 'med', 'Blocks bucket', 0.5, 1.0, w=0.52, l2='masked by the overrides',
+                                       medium='bucket:blocks-bucket')],
          'edges': [_edge(c, 'ov') for c in 'diqs'] + [_edge(c, 'bk') for c in 'iqs'],
          'result': 'two media, six pairs joined'},
-        {'title': 'One medium', 'sub': 'the bucket removed',
-         'nodes': _four() + [_OV],
-         'edges': [_edge(c, 'ov') for c in 'diqs'],
-         'result': 'one medium, the same six pairs'},
-        {'title': 'The drawing of arrows', 'sub': 'for either system',
+        {'title': 'The drawing of arrows', 'sub': 'a line per pair sharing a medium',
          'nodes': _four(),
          'edges': [_edge(a, b) for a, b in ('di', 'dq', 'ds', 'iq', 'is', 'qs')],
-         'result': 'six arrows, and the bucket left no mark'},
+         'result': 'the same six lines with or without the bucket'},
     ],
-    'aria': ('Three panels with the distributor, the ingester, the querier and the store-gateway in the same places. '
-             'First: the runtime overrides joined to all four, and the blocks bucket joined to the ingester, the querier '
-             'and the store-gateway. Second: the runtime overrides alone, joined to all four. Third: the drawing of '
-             'arrows, a line between every two of the four, the same six lines for both systems.'),
+    'aria': ('Two panels with the distributor, the ingester, the querier and the store-gateway in the same places. '
+             'First: the runtime overrides joined to all four, and the blocks bucket, masked by the overrides, joined to '
+             'the ingester, the querier and the store-gateway. Second: the drawing of arrows, a line between every two '
+             'of the four, the same six lines with the bucket or without it.'),
     'caption': ('A medium can vanish and leave the drawing as it was. The figure takes four of Mimir 3.2.7\'s '
-                'components and two of the media they share, as measured. The overrides join all four, so every pair '
-                'the bucket joins is already joined, and the drawing of arrows is the same six lines with the bucket '
-                'or without it. In the whole deployment eight of the eleven media of two or more components are '
-                'masked this way, the blocks bucket and the Kafka topic among them.'),
+                'components and two of the media they share, as measured. Every party of the bucket is also a party of '
+                'the overrides, so every pair the bucket joins is already joined, and the drawing of arrows is the same '
+                'six lines with the bucket or without it. In the whole deployment eight of the eleven media of two or '
+                'more components are masked this way, the blocks bucket and the Kafka topic among them.'),
 }
 
 # One more querier (Mimir 3.2.7, T1): every medium the querier touches gains one process.
-_RING = [(0.17, 0.0), (0.83, 0.0), (0.17, 0.33), (0.83, 0.33), (0.17, 0.67), (0.83, 0.67), (0.17, 1.0), (0.83, 1.0), (0.5, 1.0)]  # two columns around the querier
+# Where each medium sits, in _QMEDIA's order: the longest name alone on top, the two next longest on the outer
+# rows where they can be wider, and the rest on the inner rows, so no ray from the querier passes behind a medium.
+_RING = [(0.5, 0.0, 0.5), (0.15, 0.5, 0.34), (0.85, 0.5, 0.34), (0.15, 0.75, 0.34), (0.15, 1.0, 0.4),
+         (0.85, 0.75, 0.34), (0.15, 0.25, 0.42), (0.85, 0.25, 0.4), (0.85, 1.0, 0.4)]
 _QMEDIA = [('overrides:/etc/mimir/overrides.yaml', 'Runtime overrides', 31),
            ('gossip:gossip-ring', 'Gossip cluster', 27),
            ('ring:ingester-partitions', 'Partition ring', 20),
@@ -223,15 +223,15 @@ _QMEDIA = [('overrides:/etc/mimir/overrides.yaml', 'Runtime overrides', 31),
            ('queue:query-scheduler', "Scheduler's queue", 10),
            ('ring:collectors/querier', "Querier's ring", 6)]
 COPIES = {
-    'nw': 0.3, 'bp': 10000, 'cols': 1, 'nmax': 640, 'ph': 430,
+    'nw': 0.34, 'bp': 10000, 'cols': 1, 'nmax': 640, 'ph': 540,
     'legend': [['comp', 'the querier'], ['med', 'a medium it touches']],
     'panels': [
-        {'title': 'One more querier', 'sub': 'Mimir 3.2.7, the media the querier touches',
-         'nodes': [_node('q', 'comp', 'Querier', 0.5, 0.42, l2='6 to 7 copies', party='querier')] +
-                  [_node('m%d' % k, 'med', label, x, y, l2='%d to %d processes' % (n, n + 1), medium=m)
-                   for k, ((m, label, n), (x, y)) in enumerate(zip(_QMEDIA, _RING))],
+        {'title': 'One more querier', 'sub': 'processes on each medium, before and after',
+         'nodes': [_node('q', 'comp', 'Querier', 0.5, 0.625, l2='6 to 7 copies', w=0.31, party='querier')] +
+                  [_node('m%d' % k, 'med', label, x, y, l2='%d to %d' % (n, n + 1), medium=m, w=w)
+                   for k, ((m, label, n), (x, y, w)) in enumerate(zip(_QMEDIA, _RING))],
          'edges': [_edge('q', 'm%d' % k) for k in range(len(_QMEDIA))],
-         'result': 'nine media gain a process, and no drawing gains a line'},
+         'result': 'nine media gain a process, no line is added'},
     ],
     'aria': ('One panel. The querier, 6 copies becoming 7, at the center, joined to the nine media it touches, each '
              'labeled with its processes before and after: runtime overrides 31 to 32, gossip cluster 27 to 28, '
@@ -248,18 +248,18 @@ COPIES = {
 _GMEDIA = [('cache:memcached-metadata', 'Metadata cache', 17), ('ring:multi-zone/store-gateway', 'Store-gateway ring', 15),
            ('queue:query-scheduler', "Scheduler's queue", 10), ('queue:ruler-query-scheduler', "Rule path's queue", 10)]
 GRAIN = {
-    'nw': 0.34, 'bp': 700, 'cols': 2, 'nmax': 380, 'ph': 360,
-    'legend': [['comp', 'a box of the middle drawing'], ['med', 'a medium it shares']],
+    'nw': 0.34, 'bp': 700, 'cols': 2, 'nmax': 380, 'ph': 540,
+    'legend': [['comp', 'a group of the read-write mode'], ['med', 'a medium the groups share']],
     'panels': [
         {'title': 'Read, write, backend', 'sub': 'the media that now sit at two boxes',
-         'nodes': [_node('r', 'comp', 'Read', 0.1, 0.5), _node('b', 'comp', 'Backend', 0.9, 0.5)] +
-                  [_node('g%d' % k, 'med', label, 0.5, y, l2='%d processes' % n, medium=m, w=0.44)
+         'nodes': [_node('r', 'comp', 'Read', 0.1, 0.5, l2='group'), _node('b', 'comp', 'Backend', 0.9, 0.5, l2='group')] +
+                  [_node('g%d' % k, 'med', label, 0.5, y, l2='%d processes' % n, medium=m, w=0.42)
                    for k, ((m, label, n), y) in enumerate(zip(_GMEDIA, (0.0, 0.33, 0.67, 1.0)))],
          'edges': [_edge(x, 'g%d' % k) for k in range(4) for x in 'rb'],
          'result': 'four media, each between the same two boxes'},
         {'title': 'As the middle drawing can show them', 'sub': 'one arrow between the two boxes',
-         'nodes': [_node('r', 'comp', 'Read', 0.1, 0.5), _node('b', 'comp', 'Backend', 0.9, 0.5)],
-         'edges': [_edge('r', 'b', 'line', '10 media, 35 processes')],
+         'nodes': [_node('r', 'comp', 'Read', 0.1, 0.5, l2='group'), _node('b', 'comp', 'Backend', 0.9, 0.5, l2='group')],
+         'edges': [_edge('r', 'b', 'line', '10 media,|35 processes')],
          'result': 'one line for these four and six more'},
     ],
     'aria': ('Two panels. First: the read box and the backend box of Mimir\'s read-write grouping, with four media '
@@ -276,19 +276,19 @@ GRAIN = {
 
 # Tally v4's ruler (T2): the media it touched in 28 simulated hours, and the bucket it is wired to and never read.
 WIRED = {
-    'nw': 0.3, 'bp': 10000, 'cols': 1, 'nmax': 640, 'ph': 380,
-    'legend': [['comp', 'the ruler'], ['med', 'a medium']],
+    'nw': 0.37, 'bp': 10000, 'cols': 1, 'nmax': 640, 'ph': 420,
+    'legend': [['comp', 'the ruler'], ['med', 'a medium'], ['line', 'touched in the run'], ['dash', 'wired and never touched']],
     'panels': [
-        {'title': "Tally v4's ruler", 'sub': 'solid: touched in the run, dashed: wired and never touched',
+        {'title': "Tally v4's ruler", 'sub': 'its media over 28 simulated hours',
          'nodes': [_node('r', 'comp', 'Ruler', 0.5, 0.5, l2='2 copies'),
-                   _node('ir', 'med', 'Ingester ring', 0.2, 0.0, l2='read', medium='kv:collectors/ring'),
-                   _node('mc', 'med', 'Metadata cache', 0.8, 0.0, l2='read, write', medium='cache:metadata-cache'),
-                   _node('sg', 'med', 'Store-gateway ring', 0.17, 0.5, l2='read', medium='kv:store-gateway', w=0.32),
-                   _node('rr', 'med', "Ruler's ring", 0.84, 0.5, l2='read, write', medium='kv:ruler'),
-                   _node('rb', 'med', 'Rules bucket', 0.2, 1.0, l2='read', medium='bucket:s3-rules'),
-                   _node('bb', 'med', 'Blocks bucket', 0.8, 1.0, l2='wired, never read', medium='bucket:s3')],
+                   _node('ir', 'med', 'Ingester ring', 0.15, 0.25, l2='read', medium='kv:collectors/ring'),
+                   _node('mc', 'med', 'Metadata cache', 0.85, 0.25, l2='read, write', medium='cache:metadata-cache'),
+                   _node('sg', 'med', 'Store-gateway ring', 0.5, 0.0, l2='read', medium='kv:store-gateway', w=0.5),
+                   _node('rr', 'med', "Ruler's ring", 0.15, 0.75, l2='read, write', medium='kv:ruler'),
+                   _node('rb', 'med', 'Rules bucket', 0.85, 0.75, l2='read', medium='bucket:s3-rules'),
+                   _node('bb', 'med', 'Blocks bucket', 0.5, 1.0, l2='wired, unread', medium='bucket:s3')],
          'edges': [_edge('r', m) for m in ('ir', 'mc', 'sg', 'rr', 'rb')] + [_edge('r', 'bb', 'dash')],
-         'result': 'five media touched, the blocks bucket wired and idle'},
+         'result': 'five media touched, the bucket wired and idle'},
     ],
     'aria': ("One panel. Tally v4's ruler, 2 copies, at the center. Solid lines to the media it touched over 28 "
              "simulated hours: the ingester ring (read), the metadata cache (read and write), the store-gateway ring "
@@ -303,26 +303,27 @@ WIRED = {
 
 # Definition 3: copies that see one stock after a delay and write it, a drain set by the stock, and an overflow.
 MEDIUM = {
-    'nw': 0.3, 'bp': 10000, 'cols': 1, 'nmax': 640, 'ph': 360,
-    'legend': [['comp', 'a copy, or the drain'], ['med', 'the stock, or its overflow']],
+    'nw': 0.38, 'bp': 10000, 'cols': 1, 'nmax': 640, 'ph': 380,
+    'legend': [['comp', 'a copy, the drain or the overflow'], ['med', 'the stock'],
+               ['both', 'writes the stock, sees it after a delay']],
     'panels': [
         {'title': 'One medium, from inside', 'sub': 'each copy writes the stock and sees it late',
-         'nodes': [_node('c1', 'comp', 'Copy 1', 0.17, 0.0, l2='its own view, delay, policy'),
-                   _node('c2', 'comp', 'Copy 2', 0.17, 0.5, l2='its own view, delay, policy'),
-                   _node('c3', 'comp', 'Copy n', 0.17, 1.0, l2='its own view, delay, policy'),
-                   _node('x', 'med', 'The stock', 0.56, 0.5, l2='up to its capacity', w=0.3),
-                   _node('mu', 'comp', 'Drain', 0.88, 0.5, l2='a rate set by the stock', w=0.22),
-                   _node('o', 'med', 'Overflow', 0.56, 1.0, l2='dropped, retried or held', w=0.3)],
+         'nodes': [_node('c1', 'comp', 'Copy 1', 0.21, 0.0, l2='view, delay, policy', w=0.42),
+                   _node('c2', 'comp', 'Copy 2', 0.21, 0.5, l2='view, delay, policy', w=0.42),
+                   _node('c3', 'comp', 'Copy n', 0.21, 1.0, l2='view, delay, policy', w=0.42),
+                   _node('x', 'med', 'The stock', 0.75, 0.5, l2='up to its capacity', w=0.5),
+                   _node('mu', 'comp', 'Drain', 0.75, 0.0, l2='a rate set by the stock', w=0.5),
+                   _node('o', 'comp', 'Overflow', 0.75, 1.0, l2='dropped, retried or held', w=0.52)],
          'edges': [_edge('c1', 'x', 'both'),
                    _edge('c2', 'x', 'both'),
                    _edge('c3', 'x', 'both'),
                    _edge('x', 'mu', 'arrow'), _edge('x', 'o', 'arrow', 'at capacity')],
-         'result': 'n views of one stock, each late by a different delay'},
+         'result': 'n views of one stock, late by different delays'},
     ],
     'aria': ('One panel. Three copies on the left, labeled copy 1, copy 2 and copy n, each with its own view, delay '
-             'and policy, and each joined to the stock in the middle by a two-headed line: it writes the stock and sees '
-             'it late. The stock, up to its capacity, drains to the right at a rate the stock sets, and at capacity '
-             'spills into an overflow below, which is dropped, retried or held.'),
+             'and policy, and each joined to the stock on the right by a two-headed line: it writes the stock and sees '
+             'it late. Above the stock is the drain, at a rate the stock sets, and below it the overflow, which takes '
+             'what arrives at capacity and is dropped, retried or held.'),
     'caption': ('Each copy sees the medium as it was at a different moment. Definition 3 drawn: each copy writes one stock, '
                 'sees it through its own view after its own delay, and acts through its own policy. The '
                 'stock drains at a rate it sets itself, and what arrives at capacity overflows. Each element is the home of one kind of seam, and the number of copies is the arity.'),
@@ -337,39 +338,35 @@ def _two():
 
 
 ORDER = {
-    'nw': 0.34, 'bp': 700, 'cols': 2, 'nmax': 380, 'ph': 300,
-    'legend': [['comp', 'a copy, or the sequencer'], ['med', 'the shared record']],
+    'nw': 0.36, 'bp': 760, 'cols': 3, 'nmax': 380, 'ph': 300,
+    'legend': [['comp', 'a copy, its view or a sequencer'], ['med', 'the shared record'], ['dash', 'a delayed view of the record'],
+               ['both', 'a write the record tests, and its outcome']],
     'panels': [
-        {'title': 'Check, then write', 'sub': 'each decides on a view, writes later',
-         'nodes': _two() + [_node('r', 'med', 'Record', 0.5, 0.95)],
-         'edges': [_edge('r', 'c1', 'dash', 'view'), _edge('c2', 'r', 'arrow', 'write', t=0.55),
-                   _edge('c1', 'c2', 'line', 'no order between them')],
+        {'title': 'Check, then write', 'sub': 'one checks a delayed view, one writes',
+         'nodes': _two() + [_node('r', 'med', 'Record', 0.5, 0.95), _node('v', 'comp', 'View', 0.12, 0.6, l2='delayed')],
+         'edges': [_edge('r', 'v', 'dash'), _edge('v', 'c1', 'arrow', 'check'),
+                   _edge('c1', 'r', 'arrow', 'write,|later', t=0.55), _edge('c2', 'r', 'arrow', 'write', t=0.55)],
          'result': 'the order is whatever timing gives'},
-        {'title': 'One sequencer', 'sub': 'a single holder orders every write',
-         'nodes': _two() + [_node('s', 'comp', 'Sequencer', 0.5, 0.5, l2='leader, lock, token'),
+        {'title': 'One sequencer', 'sub': 'a holder outside the record orders every write',
+         'nodes': _two() + [_node('s', 'comp', 'Sequencer', 0.5, 0.5, l2='leader, lock, token', w=0.5),
                             _node('r', 'med', 'Record', 0.5, 0.95)],
          'edges': [_edge('c1', 's', 'arrow'), _edge('c2', 's', 'arrow'), _edge('s', 'r', 'arrow', 'in order')],
          'result': 'one order, at the cost of one holder'},
-        {'title': 'Writes that commute', 'sub': 'a merge whose result ignores arrival',
-         'nodes': _two() + [_node('r', 'med', 'Record', 0.5, 0.95, l2='keeps the newer generation', w=0.56)],
-         'edges': [_edge('c1', 'r', 'arrow', 'merge'), _edge('c2', 'r', 'arrow', 'merge')],
-         'result': 'any order, the same record'},
-        {'title': 'Check inside the write', 'sub': 'the condition reads the record itself',
-         'nodes': _two() + [_node('r', 'med', 'Record', 0.5, 0.95, l2='tested and written in one step', w=0.56)],
-         'edges': [_edge('c1', 'r', 'arrow', 'compare-and-swap'), _edge('c2', 'r', 'arrow', 'compare-and-swap')],
+        {'title': 'The record decides', 'sub': 'a rule inside the record settles the order',
+         'nodes': _two() + [_node('r', 'med', 'Record', 0.5, 0.95, l2='merge or compare-and-swap', w=0.8)],
+         'edges': [_edge('c1', 'r', 'both', 'tested|write'), _edge('c2', 'r', 'both')],
          'result': 'no view between the check and the write'},
     ],
-    'aria': ('Four panels, with two copies of one component in the same places above a shared record. First, check '
-             'then write: one copy reads the record through a dashed, delayed view, the other writes it, and nothing '
-             'orders the two. Second, one sequencer: both copies send their writes to a sequencer, a leader, lock or '
-             'token, which writes the record in order. Third, writes that commute: both copies merge into the record, '
-             'which keeps the newer generation. Fourth, check inside the write: both copies write by '
-             'compare-and-swap, tested and written in one step.'),
+    'aria': ('Three panels, with two copies of one component in the same places above a shared record. First, check '
+             'then write: one copy checks the record through a delayed view, drawn dashed, while the other writes it, '
+             'and the first copy\'s write lands later, with nothing to order the two. Second, one sequencer: both copies send their writes to a sequencer outside the record, '
+             'a leader, lock or token, which writes the record in order. Third, the record decides: each copy\'s write '
+             'is tested by the record\'s rule, a merge or a compare-and-swap, which settles the order and returns the outcome.'),
     'caption': ('An order seam closes when nothing stands between the check and the write. The first panel is the '
                 'check-then-write of the DynamoDB record: a decision taken on a delayed view and a write that lands '
-                'later. The other three remove the seam in the three ways the text names. A sequencer gives every '
-                'write one order, as the single token of a single-track railway does. A merge that keeps the newer '
-                'generation makes the order irrelevant. A compare-and-swap tests the record itself, which is how '
+                'later. The seam closes outside the record or inside it. A sequencer gives every write one order, as '
+                'the single token of a single-track railway does. Inside the record, a merge that keeps the newer '
+                'generation makes the order irrelevant, and a compare-and-swap tests the record itself, which is how '
                 'Mimir\'s high-availability tracker changes its key.'),
 }
 
@@ -385,26 +382,26 @@ BULKHEAD = {
          'edges': [_edge('a', 'q', 'arrow', 'burst'), _edge('b', 'q', 'arrow'), _edge('c', 'q', 'arrow'),
                    _edge('q', 'w', 'arrow')],
          'result': "A's burst fills the stock B and C wait in"},
-        {'title': 'A share per tenant', 'sub': 'Mimir: at most 100 outstanding per tenant',
+        {'title': 'A share per tenant', 'sub': "each tenant's share has its own bound",
          'nodes': [_node('a', 'comp', 'Tenant A', 0.12, 0.0, l2='bursting'), _node('b', 'comp', 'Tenant B', 0.5, 0.0),
                    _node('c', 'comp', 'Tenant C', 0.88, 0.0),
-                   _node('sa', 'med', 'Share A', 0.12, 0.5, l2='full, refusing'), _node('sb', 'med', 'Share B', 0.5, 0.5),
+                   _node('sa', 'med', 'Share A', 0.12, 0.5, l2='full'), _node('sb', 'med', 'Share B', 0.5, 0.5),
                    _node('sc', 'med', 'Share C', 0.88, 0.5), _node('w', 'comp', 'Queriers', 0.5, 1.0)],
          'edges': [_edge('a', 'sa', 'arrow', 'burst'), _edge('b', 'sb', 'arrow'), _edge('c', 'sc', 'arrow'),
                    _edge('sa', 'w', 'arrow'), _edge('sb', 'w', 'arrow'), _edge('sc', 'w', 'arrow')],
-         'result': "A's burst fills A's share, and the queriers stay shared"},
+         'result': "A's share fills, and the queriers stay shared"},
         {'title': 'Shuffle shards', 'sub': 'each tenant on two of four queriers, Q1 to Q4',
          'nodes': [_node('a', 'comp', 'Tenant A', 0.12, 0.0, l2='bursting'), _node('b', 'comp', 'Tenant B', 0.5, 0.0),
                    _node('c', 'comp', 'Tenant C', 0.88, 0.0)] +
                   [_node('q%d' % k, 'comp', 'Q%d' % k, x, 1.0, w=0.16) for k, x in ((1, 0.1), (2, 0.37), (3, 0.63), (4, 0.9))],
          'edges': [_edge('a', 'q1', 'arrow'), _edge('a', 'q2', 'arrow'), _edge('b', 'q2', 'arrow'),
                    _edge('b', 'q3', 'arrow'), _edge('c', 'q3', 'arrow'), _edge('c', 'q4', 'arrow')],
-         'result': "A's burst reaches half the queriers, and B keeps one"},
+         'result': 'A reaches half the queriers, and B keeps one'},
     ],
     'aria': ('Three panels. First, one shared stock: tenants A, B and C send requests into one queue, served by the '
              'queriers. Tenant A is bursting and fills the queue all three wait in. Second, a share per tenant: each '
              "tenant has its own share of the queue, at most 100 outstanding requests in Mimir. A's share is full and "
-             'refusing, B and C are served, and the queriers behind the shares are still shared. Third, shuffle '
+             'refuses A, B and C are served, and the queriers behind the shares are still shared. Third, shuffle '
              'shards: four queriers, and each tenant sends to two of them: A to queriers 1 and 2, B to 2 and 3, C to 3 '
              'and 4, so any two tenants share at most one querier.'),
     'caption': ('A bulkhead turns one shared stock into shares. With one queue, a burst from one tenant fills the '
@@ -448,239 +445,196 @@ def _cfg(i, a, b, **kw):
 
 
 MIGRATIONS = {
-    'nw': 0.42, 'bp': 900, 'cols': 3, 'nmax': 400, 'ph': 340,
+    'nw': 0.42, 'bp': 700, 'cols': 2, 'nmax': 400, 'ph': 340,
     'legend': [['comp', 'a configuration the condition holds on'], ['off', 'a mixed configuration that breaks it'],
                ['med', 'a third value, outside old and new']],
     'panels': [
-        {'title': 'Rings: consensus store to gossip', 'sub': 'copies of every ring client, switching one by one',
-         'nodes': [_cfg('oo', 'some: Consul', 'rest: Consul'), _cfg('no', 'some: gossip', 'rest: Consul', off=True),
-                   _cfg('on', 'some: Consul', 'rest: gossip', off=True), _cfg('nn', 'some: gossip', 'rest: gossip'),
-                   _node('m1', 'med', 'multi store', 0.5, 0.36, l2='Consul primary, mirrored'),
-                   _node('m2', 'med', 'multi store', 0.5, 0.68, l2='gossip primary, mirrored')],
-         'edges': [_edge('oo', 'm1', 'arrow', 'mirror on'), _edge('m1', 'm2', 'arrow', 'switch primary'),
-                   _edge('m2', 'nn', 'arrow', 'mirror off')],
-         'result': 'two stores split the ring, so a mirror'},
-        {'title': 'Shuffle sharding, enabled', 'sub': 'writers place samples, readers ask ingesters',
-         'nodes': [_cfg('oo', 'writers: all', 'readers: all'), _cfg('no', 'writers: shards', 'readers: all'),
-                   _cfg('on', 'writers: all', 'readers: shards', off=True), _cfg('nn', 'writers: shards', 'readers: shards')],
-         'edges': [_edge('oo', 'no', 'arrow', 'writers'), _edge('no', 'nn', 'arrow', 'readers after|13 h, stated')],
-         'result': 'one mixed configuration holds, so an order and a wait'},
-        {'title': 'Ingest storage, in place', 'sub': 'writers send samples, queriers ask ingesters',
-         'nodes': [_cfg('oo', 'writes: classic', 'reads: classic'), _cfg('no', 'writes: log', 'reads: classic', off=True),
-                   _cfg('on', 'writes: classic', 'reads: partitions', off=True), _cfg('nn', 'writes: log', 'reads: partitions'),
-                   _node('m1', 'med', 'writes: both', 0.5, 0.36, l2='reads: classic'),
-                   _node('m2', 'med', 'writes: both', 0.5, 0.68, l2='reads: partitions')],
-         'edges': [_edge('oo', 'm1', 'arrow', 'dual write'), _edge('m1', 'm2', 'arrow', 'reads after 12 h, not stated'),
-                   _edge('m2', 'nn', 'arrow', 'classic off')],
-         'result': 'both mixed configurations fail, so a dual write'},
+        {'title': 'Both mixed configurations break', 'sub': 'rings to gossip, ingest storage in place',
+         'nodes': [_cfg('oo', 'A: old', 'B: old'), _cfg('no', 'A: new', 'B: old', off=True),
+                   _cfg('on', 'A: old', 'B: new', off=True), _cfg('nn', 'A: new', 'B: new'),
+                   _node('m1', 'med', 'Third value', 0.5, 0.36, l2='the old value leads'),
+                   _node('m2', 'med', 'Third value', 0.5, 0.68, l2='the new value leads')],
+         'edges': [_edge('oo', 'm1', 'arrow', 'switch on'), _edge('m1', 'm2', 'arrow', 'switch the lead'),
+                   _edge('m2', 'nn', 'arrow', 'switch off')],
+         'result': 'a third value, outside old and new'},
+        {'title': 'One mixed configuration holds', 'sub': 'shuffle sharding: writers, then readers',
+         'nodes': [_cfg('oo', 'writers: old', 'readers: old'), _cfg('no', 'writers: new', 'readers: old'),
+                   _cfg('on', 'writers: old', 'readers: new', off=True), _cfg('nn', 'writers: new', 'readers: new')],
+         'edges': [_edge('oo', 'no', 'arrow', 'writers|first'),
+                   _edge('no', 'nn', 'arrow', 'readers after|the data\'s|lifetime')],
+         'result': 'an order, and a wait'},
     ],
-    'aria': ('Three panels, each a square of four configurations of two parties, old values at the top left and new '
-             'values at the bottom right, with the procedure drawn as arrows. Rings moving from Consul to gossip: the '
-             'two mixed configurations, some copies on each store, are crossed out, and the path runs through two '
-             'multi store configurations, first with Consul as primary and writes mirrored, then with gossip as '
-             'primary, and ends with the mirror off. Shuffle sharding enabled: only readers on shards with writers on '
-             'every ingester is crossed out, and the path switches the writers first and the readers 13 hours later, '
-             'a wait the documentation states. Ingest storage in place: both mixed configurations are crossed out, and the path '
-             'runs through writes to both paths with reads on classic ingesters, then moves reads to the partitions '
-             '12 hours later, a wait the procedure does not state, and ends with the classic path off.'),
-    'caption': ('Mimir\'s three documented migrations have one shape. Each panel is a change of two parties, drawn as '
-                'the four configurations of their old and new values, with a mixed configuration crossed out where it '
-                'breaks the condition the medium needs. Where both mixed configurations are crossed out, the procedure '
-                'passes through a value outside old and new, the mirror of the ring stores or the dual write of '
-                'ingest storage. Where one holds, it is an order, writers first. The waits on the arrows are the '
-                'lifetimes of the data the condition reads, and the in-place migration states its switches without '
-                'the 12-hour wait.'),
+    'aria': ('Two panels, each a square of four configurations of two parties, old values at the top left and new '
+             'values at the bottom right, with the procedure drawn as arrows. First, both mixed configurations break, '
+             'as when the rings move from Consul to gossip and when ingest storage is enabled in place: both mixed '
+             'corners are crossed out, and the path runs through a third value outside old and new, first with the '
+             'old value leading and then with the new, and ends with the third value switched off. Second, one mixed '
+             'configuration holds, as when shuffle sharding is enabled: only new readers with old writers is crossed '
+             'out, and the path switches the writers first and the readers after the lifetime of the data they read.'),
+    'caption': ('Mimir\'s three documented migrations take one of two shapes. Each panel is a change of two parties, '
+                'drawn as the four configurations of their old and new values, with a mixed configuration crossed out '
+                'where it breaks the condition the medium needs. Where both mixed configurations break, the procedure '
+                'passes through a third value outside old and new: the mirror of the ring stores when the rings move '
+                'from Consul to gossip, and the dual write when ingest storage is enabled in place. Where one holds, as '
+                'when shuffle sharding is enabled, the procedure is an order, writers first, and a wait as long as the '
+                'data the readers need, 13 hours in the documentation. The in-place migration to ingest storage states '
+                'its switches and leaves out the 12-hour wait its data needs.'),
 }
 
-# Parts 3 and 4: one diagram per pattern, and Proposition 4's graph, drawn by the derived engine.
-_LC, _LD, _AC, _AD = (0.12, 0.0), (0.88, 0.0), (0.12, 0.55), (0.88, 0.55)
+# Parts 3 and 4: one diagram per pattern, and Proposition 5's graph, drawn by the derived engine.
+_LOADS = {'lc': ('Load on c', 0.15, 0.0), 'le': ('Load on e', 0.85, 0.0), 'ld': ('Load on d', 0.12, 1.0)}
+_ANOMALIES = {'ac': ('Anomaly of c', 0.15, 0.36), 'ae': ('Anomaly of e', 0.85, 0.36), 'ad': ('Anomaly of d', 0.5, 1.0)}
+
+
+def _measured():
+    return [_node(i, 'comp', label, x, y) for i, (label, x, y) in {**_LOADS, **_ANOMALIES}.items()]
+
+
+def _load_edges():
+    return [_edge('l' + a[1], a, 'arrow') for a in _ANOMALIES]
+
 
 LATENT = {
-    'nw': 0.42, 'bp': 700, 'cols': 3, 'nmax': 400, 'ph': 320,
-    'legend': [['comp', 'a measured variable'], ['med', "the medium's state"], ['off', 'a variable the data lacks']],
+    'nw': 0.3, 'bp': 700, 'cols': 2, 'nmax': 400, 'ph': 400,
+    'legend': [['comp', 'a measured variable'], ['med', "the medium's state"], ['off', 'a variable the data lacks'], ['arrow', 'a cause'], ['both', "FCI's mark: a cause outside the data"]],
     'panels': [
-        {'title': 'The system', 'sub': 'Definition 7: one state, two parties',
-         'nodes': [_node('lc', 'comp', 'Load on c', *_LC), _node('ld', 'comp', 'Load on d', *_LD),
-                   _node('ac', 'comp', 'Anomaly of c', *_AC), _node('ad', 'comp', 'Anomaly of d', *_AD),
-                   _node('x', 'med', 'Medium state', 0.5, 1.0, l2='nobody measures it')],
-         'edges': [_edge('lc', 'ac', 'arrow'), _edge('ld', 'ad', 'arrow'), _edge('x', 'ac', 'arrow'),
-                   _edge('x', 'ad', 'arrow')],
-         'result': 'no call joins c and d'},
-        {'title': 'What FCI returns', 'sub': 'Proposition 4: arrowheads at both ends',
-         'nodes': [_node('lc', 'comp', 'Load on c', *_LC), _node('ld', 'comp', 'Load on d', *_LD),
-                   _node('ac', 'comp', 'Anomaly of c', *_AC), _node('ad', 'comp', 'Anomaly of d', *_AD),
-                   _node('x', 'comp', 'Medium state', 0.5, 1.0, l2='absent from the data', off=True)],
-         'edges': [_edge('lc', 'ac', 'arrow'), _edge('ld', 'ad', 'arrow'), _edge('ac', 'ad', 'both')],
-         'result': 'a cause neither party is'},
-        {'title': 'Three parties', 'sub': 'every pair marked the same way',
-         'nodes': [_node('a', 'comp', 'Anomaly of c', 0.15, 0.1), _node('b', 'comp', 'Anomaly of d', 0.85, 0.1),
-                   _node('c', 'comp', 'Anomaly of e', 0.5, 0.95)],
-         'edges': [_edge('a', 'b', 'both'), _edge('b', 'c', 'both'), _edge('c', 'a', 'both')],
-         'result': 'a group, never a name'},
+        {'title': 'The system', 'sub': 'Definition 7: one state, three parties',
+         'nodes': _measured() + [_node('x', 'med', 'Medium state', 0.5, 0.48, l2='unmeasured', w=0.4)],
+         'edges': _load_edges() + [_edge('x', a, 'arrow') for a in _ANOMALIES],
+         'result': 'no call joins two parties'},
+        {'title': 'What FCI returns', 'sub': 'Proposition 5: both ends of every pair marked',
+         'nodes': _measured() + [_node('x', 'comp', 'Medium state', 0.5, 0.48, l2='not in the data', w=0.4, off=True)],
+         'edges': _load_edges() + [_edge('ac', 'ae', 'both'), _edge('ae', 'ad', 'both'), _edge('ad', 'ac', 'both')],
+         'result': 'a group of parties, never a name'},
     ],
-    'aria': ('Three panels. First, the system of Definition 7: a measured load on component c points to the anomaly of '
-             'c, a measured load on d points to the anomaly of d, and the medium state, which nobody measures, points '
-             'to both anomalies. No arrow joins the two anomalies. Second, what FCI returns: the same loads point to '
-             'the same anomalies, the medium state is crossed out as absent from the data, and the two anomalies are '
-             'joined by one edge with an arrowhead at each end. Third, three parties: the '
-             'anomalies of c, d and e, each pair joined by an edge with arrowheads at both ends.'),
+    'aria': ('Two panels with every variable in the same place. First, the system of Definition 7: a measured load on '
+             'each of three components, c, d and e, points to that component\'s anomaly, and the medium state in the '
+             'middle, which nobody measures, points to all three anomalies. No arrow joins two anomalies. Second, what '
+             'FCI returns: the same loads point to the same anomalies, the medium state is crossed out as absent from '
+             'the data, and every two anomalies are joined by one edge with an arrowhead at each end.'),
     'caption': ('A medium nobody measures is a latent common cause of its parties\' anomalies. In the first panel the '
-                'medium\'s state acts on two parties that never call each other, and a measured load acts on each '
-                'party alone. FCI sees the loads and the anomalies and never the state. By Proposition 4 it keeps the '
-                'two anomalies adjacent and puts an arrowhead at each end, its mark for a cause outside the data. '
-                'With more parties, every pair carries the same mark, so the medium comes back as a group of '
-                'components and never as a name.'),
+                'medium\'s state acts on three parties that never call each other, and a measured load acts on each '
+                'party alone. FCI sees the loads and the anomalies and never the state. By Proposition 5 it keeps every '
+                'two anomalies adjacent and puts an arrowhead at each end, its mark for a cause outside the data, so '
+                'the medium comes back as a group of components and never as a name.'),
 }
 
 LOOPS = {
-    'nw': 0.4, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 320,
-    'legend': [['comp', 'a converter, owned by one component'], ['med', 'the shared stock it feeds']],
+    'nw': 0.38, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 340,
+    'legend': [['comp', 'a converter, owned by one component'], ['med', 'the shared stock']],
     'panels': [
-        {'title': 'A retry storm', 'sub': 'three converters, three owners, one loop',
-         'nodes': [_node('t', 'comp', 'Timeout', 0.5, 0.0, l2='latency becomes error'),
-                   _node('r', 'comp', 'Retry policy', 0.86, 0.85, l2='error becomes load'),
-                   _node('q', 'med', 'Queue', 0.14, 0.85, l2='load becomes latency')],
-         'edges': [_edge('q', 't', 'arrow', 'latency'), _edge('t', 'r', 'arrow', 'error'), _edge('r', 'q', 'arrow', 'load')],
-         'result': 'its gain is the product of three gains'},
-        {'title': 'Cloudflare, November 18, 2025', 'sub': 'errors became work on shared machines',
-         'nodes': [_node('p', 'comp', 'Proxies', 0.5, 0.0, l2='uncaught errors'),
-                   _node('e', 'comp', 'Error reporting', 0.86, 0.85, l2='adds debugging information'),
-                   _node('c', 'med', 'CPU', 0.14, 0.85, l2='on the machines serving')],
-         'edges': [_edge('p', 'e', 'arrow', 'errors'), _edge('e', 'c', 'arrow', 'work'), _edge('c', 'p', 'arrow', 'latency')],
-         'result': 'the observers became parties of the medium'},
+        {'title': 'Two loops through one stock', 'sub': 'each converter is correct where it sits',
+         'nodes': [_node('t', 'comp', 'Timeout', 0.5, 0.0, l2='latency to error'),
+                   _node('r', 'comp', 'Retry policy', 0.12, 0.5, l2='error to requests'),
+                   _node('e', 'comp', 'Error reporting', 0.88, 0.5, l2='error to CPU work'),
+                   _node('s', 'med', 'Shared stock', 0.5, 1.0, l2='load to latency')],
+         'edges': [_edge('s', 't', 'arrow', 'latency'), _edge('t', 'r', 'arrow', 'error'),
+                   _edge('r', 's', 'arrow', 'requests'), _edge('t', 'e', 'arrow', 'error'),
+                   _edge('e', 's', 'arrow', 'CPU work')],
+         'result': 'the gain around a loop multiplies its gains'},
     ],
-    'aria': ('Two panels, each a loop of three converters. First, a retry storm: a queue turns load into latency, a '
-             'timeout turns latency into error, and a retry policy turns error into load, which flows back into the '
-             'queue. Second, Cloudflare on November 18, 2025: the proxies send uncaught errors to error reporting, '
-             'which adds debugging information and puts work on the CPU of the machines serving traffic, and that '
-             'load feeds latency back into the proxies.'),
-    'caption': ('A loop that crosses domains belongs to no component. In a retry storm each converter is correct where '
-                'it sits, and each has an owner, while the gain around the loop is the product of three gains no one '
-                'of them sees. Cloudflare\'s report records the same shape through its telemetry: the systems that '
-                'enrich uncaught errors consumed large amounts of CPU, and the report traces the slower responses of '
-                'the period to it. The '
-                'Converter Loop Audit follows each converter\'s output until it comes back as an input and records '
-                'the loop in the register.'),
+    'aria': ('One panel, four converters in a diamond. A shared stock at the bottom turns load into latency, and a '
+             'timeout at the top turns latency into error. On the left a retry policy turns error into requests, and '
+             'on the right error reporting turns error into CPU work. Both feed the shared stock, which closes two '
+             'loops through it.'),
+    'caption': ('A loop that crosses domains belongs to no component. Each converter is correct where it sits, and each '
+                'has an owner, while the gain around a loop is the product of gains no one of them sees. A retry storm '
+                'closes the loop through the retry policy. Cloudflare\'s report records the other loop through its '
+                'telemetry: the systems that enrich uncaught errors consumed large amounts of CPU, and the report '
+                'traces the slower responses of the period to it. The Converter Loop Audit follows each converter\'s '
+                'output until it comes back as an input and records the loop in the register.'),
 }
 
-def _feature(owner):
-    nodes = [_node('ch', 'comp', 'ClickHouse cluster', 0.62, 0.0, l2='metadata'),
-             _node('job', 'comp', 'Generation job', 0.62, 0.36, l2='every five minutes'),
-             _node('f', 'med', 'Feature file', 0.62, 0.7, l2='about 60, then over 200 features', w=0.62),
-             _node('px', 'comp', 'Every proxy', 0.62, 1.0, l2='preallocates 200')]
-    edges = [_edge('ch', 'job', 'arrow'), _edge('job', 'f', 'arrow', 'writes'), _edge('f', 'px', 'arrow', 'loads')]
-    if owner:
-        nodes.append(_node('o', 'comp', 'Owner', 0.1, 1.0, l2='alert below 200'))
-        edges.append(_edge('f', 'o', 'dash', 'gauge'))
-    return nodes, edges
-
-
 GAUGE = {
-    'nw': 0.5, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 340,
-    'legend': [['comp', 'a component, or the owner'], ['med', 'the feature file']],
+    'nw': 0.5, 'bp': 10000, 'cols': 1, 'nmax': 520, 'ph': 400,
+    'legend': [['comp', 'a component, or the owner'], ['med', 'the feature file'], ['dash', 'reads the gauge']],
     'panels': [
-        {'title': 'Health checks', 'sub': 'each component reports on itself',
-         'nodes': _feature(False)[0], 'edges': _feature(False)[1],
-         'result': 'every check passes until the proxies load the file'},
-        {'title': 'A gauge on the medium', 'sub': 'read where the file is written',
-         'nodes': _feature(True)[0], 'edges': _feature(True)[1],
-         'result': 'one reading covers every proxy'},
+        {'title': 'A gauge on the medium', 'sub': 'every component reports itself healthy',
+         'nodes': [_node('ch', 'comp', 'ClickHouse cluster', 0.66, 0.0, l2='health check passes'),
+                   _node('job', 'comp', 'Generation job', 0.66, 0.36, l2='healthy, five-minute cycle', w=0.6),
+                   _node('f', 'med', 'Feature file', 0.66, 0.7, l2='about 60, then over 200 features', w=0.7),
+                   _node('px', 'comp', 'Every proxy', 0.66, 1.0, l2='preallocates 200'),
+                   _node('o', 'comp', 'Owner', 0.19, 1.0, l2='alerts before 200', w=0.38)],
+         'edges': [_edge('ch', 'job', 'arrow'), _edge('job', 'f', 'arrow', 'writes'), _edge('f', 'px', 'arrow', 'loads'),
+                   _edge('f', 'o', 'dash', 'gauge')],
+         'result': 'one reading on the file covers every proxy'},
     ],
-    'aria': ('Two panels with the same chain. A ClickHouse cluster supplies metadata to a generation job that runs '
-             'every five minutes, the job writes the feature file, which went from about 60 to over 200 features, and '
-             'every proxy loads the file into space preallocated for 200. First, health checks: each component '
-             'reports on itself. Second, a gauge on the medium: an owner reads the file\'s feature count through a '
-             'dashed gauge line and alerts below 200.'),
+    'aria': ('One panel. A ClickHouse cluster feeds a generation job, the job writes the feature file, which went from '
+             'about 60 to over 200 features, and every proxy loads the file into space preallocated for 200. The '
+             'cluster and the job each report themselves healthy, and the job rewrites the file every five minutes. An owner reads '
+             'the file\'s feature count '
+             'through a dashed gauge line and alerts before the count reaches 200.'),
     'caption': ('Health checks see components, and the gauge sees the medium. Every component of Cloudflare\'s chain '
                 'could report itself healthy while the feature file grew past what the proxies preallocate. A gauge '
                 'on the file, its feature count against the 200 the proxies allow, reads the medium where it is '
                 'written, before any proxy loads it, and one reading there covers the whole fleet.'),
 }
 
-def _queue(bound):
-    return [_node('fe', 'comp', 'Query-frontends', 0.5, 0.0),
-            _node('q', 'med', 'Query queue', 0.5, 0.5, l2='at %d per tenant: refuse with 429' % bound, w=0.7),
-            _node('w', 'comp', 'Queriers', 0.5, 1.0, l2='16 workers')]
-
-
 OVERFLOW = {
-    'nw': 0.5, 'bp': 600, 'cols': 2, 'nmax': 380, 'ph': 300,
-    'legend': [['comp', 'a component'], ['med', 'the queue, with its action at capacity']],
+    'nw': 0.42, 'bp': 10000, 'cols': 1, 'nmax': 520, 'ph': 300,
+    'legend': [['comp', 'a party, or the action when full'], ['med', 'the stock'], ['dash', 'taken when the stock is full']],
     'panels': [
-        {'title': "Mimir's default bound", 'sub': "the scheduler's 100 outstanding per tenant",
-         'nodes': _queue(100), 'edges': [_edge('fe', 'q', 'arrow', 'enqueue'), _edge('q', 'w', 'arrow', 'dequeue')],
-         'result': 'median 1.418 s, 78.4 answered per second'},
-        {'title': 'A bound the owner chose', 'sub': "the same refusal at the workers' count",
-         'nodes': _queue(16), 'edges': [_edge('fe', 'q', 'arrow', 'enqueue'), _edge('q', 'w', 'arrow', 'dequeue')],
-         'result': 'median 0.144 s, 72.2 answered per second'},
+        {'title': 'A stock with a chosen bound', 'sub': 'the bound and the action at it are decisions',
+         'nodes': [_node('in', 'comp', 'Senders', 0.27, 0.0),
+                   _node('q', 'med', 'Stock', 0.26, 0.5, l2='a bound the owner picks', w=0.5),
+                   _node('w', 'comp', 'Workers', 0.27, 1.0, l2='c of them'),
+                   _node('a', 'comp', 'When full', 0.78, 0.5, l2='refuse, hold or shed', w=0.44)],
+         'edges': [_edge('in', 'q', 'arrow', 'enqueue'), _edge('q', 'w', 'arrow', 'dequeue'), _edge('q', 'a', 'dash')],
+         'result': 'the bound decides what overload looks like'},
     ],
-    'aria': ('Two panels with the same chain: query-frontends enqueue into the query queue, and 16 querier workers '
-             'dequeue. First, Mimir\'s default bound: at 100 outstanding requests per tenant the queue refuses with '
-             'status 429, and the run answered 78.4 queries per second at a median delay of 1.418 seconds. Second, a '
-             'bound the owner chose: the same refusal at 16, the workers\' count, answered 72.2 per second at a '
-             'median of 0.144 seconds.'),
-    'caption': ('The bound decides what overload looks like. Both queues refuse a tenant\'s query with status 429 at '
-                'their bound, and both numbers are decisions. At Mimir\'s default of 100 the queue holds work the '
-                'workers cannot start, and the median delay was 1.418 seconds, against 0.144 seconds at the workers\' '
-                'count of 16, which answered about six fewer queries per second. Means of five seeds on Tally\'s query '
-                'path.'),
+    'aria': ('One panel. Senders enqueue into a stock whose bound the owner picks, and c workers dequeue from it. A '
+             'dashed line from the stock leads to the action taken when it is full: refuse, hold or shed. On Tally\'s '
+             'query path the queue refused with status 429 at its bound. At Mimir\'s default of 100 per tenant the '
+             'median delay was 1.418 seconds with 78.4 queries answered per second, and at the workers\' count of 16 '
+             'it was 0.144 seconds with 72.2 answered per second.'),
+    'caption': ('The bound decides what overload looks like. A stock\'s bound and its action when full are both '
+                'decisions. On Tally\'s query path the queue refuses a tenant\'s query with status 429 at its bound. '
+                'At Mimir\'s default of 100 per tenant it held work the 16 workers could not start, and the median '
+                'delay was 1.418 seconds, against 0.144 seconds with the bound at the workers\' count, which answered '
+                'about six fewer queries per second. Means of five seeds.'),
 }
 
-def _clients(label2):
-    return [_node('c%d' % k, 'comp', 'Client copy %d' % k, x, 0.0, l2=label2) for k, x in ((1, 0.12), (2, 0.5), (3, 0.88))]
-
-
 LEDGER = {
-    'nw': 0.3, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 320,
-    'legend': [['comp', 'a party, or the budget'], ['med', 'the shared medium']],
+    'nw': 0.34, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 330,
+    'legend': [['comp', 'a copy, or the budget'], ['med', 'the shared medium'], ['arrow', 'sends retries'],
+               ['line', 'draws on the budget']],
     'panels': [
-        {'title': 'A budget per party', 'sub': 'gRPC: one token count per client channel',
-         'nodes': _clients('a budget each') + [_node('s', 'med', 'Shared backend', 0.5, 0.95, l2='total: the sum of budgets', w=0.6)],
-         'edges': [_edge('c1', 's', 'arrow', 'retries'), _edge('c2', 's', 'arrow'), _edge('c3', 's', 'arrow')],
-         'result': 'nobody adds the budgets up'},
         {'title': 'One budget for the medium', 'sub': 'every copy draws on one count',
-         'nodes': _clients('draws on it') + [_node('b', 'comp', 'Retry budget', 0.5, 0.5, l2='set by the owner', w=0.5),
-                                            _node('s', 'med', 'Shared backend', 0.5, 0.95, w=0.6)],
-         'edges': [_edge('c1', 'b', 'arrow'), _edge('c2', 'b', 'arrow'), _edge('c3', 'b', 'arrow'),
-                   _edge('b', 's', 'arrow', 'retries within it')],
+         'nodes': [_node('c%d' % k, 'comp', 'Copy %d' % k, 0.5, y) for k, y in ((1, 0.0), (2, 0.5), (3, 1.0))]
+                  + [_node('b', 'comp', 'Retry budget', 0.17, 0.5, l2='one pooled count', w=0.36),
+                     _node('s', 'med', 'Shared backend', 0.82, 0.5, l2='takes the retries', w=0.38)],
+         'edges': [_edge('c1', 'b', 'line', 'draws'), _edge('c2', 'b'), _edge('c3', 'b'),
+                   _edge('c1', 's', 'arrow'), _edge('c2', 's', 'arrow'), _edge('c3', 's', 'arrow', 'retries')],
          'result': 'the owner sees the total and can change it'},
     ],
-    'aria': ('Two panels. First, a budget per party: three client copies, each with a separate token count as gRPC keeps '
-             'per client channel, send retries to a shared backend, whose total is the sum of the budgets. Second, '
-             'one budget for the medium: the three copies draw on one retry budget set by the owner, and only '
-             'retries within it reach the shared backend.'),
+    'aria': ('One panel. Three copies of a client in a column, none with a budget of its own. Each sends its retries '
+             'straight to the shared backend on the right, and each draws on one pooled retry budget on the left, a '
+             'single count the owner sets, so the retries the backend takes stay within it.'),
     'caption': ('A retry budget per party bounds each party, and the medium receives their sum. gRPC keeps its token '
                 'count per client channel, so a backend behind many copies of many clients takes as many budgets as '
                 'there are channels, and no one adds them up. The Gain Ledger moves the budget to the medium: one '
                 'count that every party draws on, recorded in the register with an owner who can see the total.'),
 }
 
-def _frontends(label2):
-    return [_node('f%d' % k, 'comp', 'Frontend copy %d' % k, x, 0.0, l2=label2) for k, x in ((1, 0.12), (2, 0.5), (3, 0.88))]
-
-
 ARBITER = {
-    'nw': 0.3, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 320,
-    'legend': [['comp', 'a component'], ['med', 'the query queue']],
+    'nw': 0.3, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 330,
+    'legend': [['comp', 'a copy of one controller, or the cap'], ['med', 'the shared signal'],
+               ['both', 'reads the signal and acts on it']],
     'panels': [
-        {'title': 'Copies on one signal', 'sub': "each limit reads the delay the other copies set",
-         'nodes': _frontends('adaptive limit') + [_node('q', 'med', 'Query queue', 0.5, 0.62, l2='one delay, read by all', w=0.55),
-                                                 _node('w', 'comp', 'Queriers', 0.5, 1.0)],
-         'edges': [_edge('f1', 'q', 'both'), _edge('f2', 'q', 'both', 'reads delay, admits', t=0.22), _edge('f3', 'q', 'both'),
-                   _edge('q', 'w', 'arrow')],
-         'result': 'eight copies: median 0.682 s'},
-        {'title': 'One control decides', 'sub': "the queue's owner caps the total",
-         'nodes': _frontends('no adaptive limit') + [_node('q', 'med', 'Query queue', 0.5, 0.62, l2='capped at 16 by its owner', w=0.55),
-                                                    _node('w', 'comp', 'Queriers', 0.5, 1.0)],
-         'edges': [_edge('f1', 'q', 'arrow'), _edge('f2', 'q', 'arrow', 'enqueue', t=0.22), _edge('f3', 'q', 'arrow'),
-                   _edge('q', 'w', 'arrow')],
-         'result': 'median 0.144 s at every number of copies'},
+        {'title': 'One signal, one decider', 'sub': 'the register names who acts on the delay',
+         'nodes': [_node('f%d' % k, 'comp', 'Copy %d' % k, x, 0.0) for k, x in ((1, 0.12), (2, 0.4), (3, 0.68))]
+                  + [_node('q', 'med', 'Shared queue', 0.3, 0.6, l2='one signal: its delay', w=0.48),
+                     _node('w', 'comp', 'Workers', 0.3, 1.0),
+                     _node('o', 'comp', "Owner's cap", 0.8, 0.6, l2="at workers' count", w=0.4)],
+         'edges': [_edge('f1', 'q', 'arrow'), _edge('f2', 'q', 'arrow', 'enqueue,|no local cap', t=0.35),
+                   _edge('f3', 'q', 'arrow'), _edge('q', 'w', 'arrow'), _edge('o', 'q', 'both')],
+         'result': 'the copies send, and one control reads and acts'},
     ],
-    'aria': ('Two panels. First, copies on one signal: three frontend copies, each with an adaptive limit, read the '
-             'query queue\'s delay and admit into it, shown as edges with arrowheads at both ends, and the queue feeds '
-             'the queriers. With eight copies the median delay was 0.682 seconds. Second, one control decides: the '
-             'copies have no adaptive limit and only enqueue, and the queue\'s owner caps it at 16, which gave a '
-             'median of 0.144 seconds at every number of copies.'),
+    'aria': ('One panel. Three copies of one controller send into a shared queue whose one signal is its delay. They '
+             'keep no local cap of their own and only enqueue. The queue owner\'s cap, joined to the queue both '
+             'ways, is the one control that reads the delay and acts on it, at the workers\' count, and the queue '
+             'feeds the workers. In Tally\'s runs eight frontend copies, each with its own adaptive limit, gave a '
+             'median delay of 0.682 seconds, and the owner\'s cap gave 0.144 seconds at every number of copies.'),
     'caption': ('Copies of one controller read one signal and act on it, so each reads what the others set. On the '
                 'query queue each frontend copy\'s adaptive limit timed a delay the other copies kept up, and with '
                 'eight copies the median delay was 0.682 seconds. Naming one control as the one that decides, here '
@@ -688,70 +642,56 @@ ARBITER = {
                 'the Signal Arbiter records that choice in the register.'),
 }
 
-def _dist(label3, l23, cut):
-    nodes = [_node('d1', 'comp', 'Distributor 1', 0.12, 0.0, l2='sees 2 of 3'),
-             _node('d2', 'comp', 'Distributor 2', 0.5, 0.0, l2='sees 2 of 3'),
-             _node('d3', 'comp', 'Distributor 3', 0.88, 0.0, l2=l23),
-             _node('g', 'med', 'Gossip cluster', 0.5, 0.95, l2='split: dist3 cut off', w=0.5)]
-    return nodes, [_edge('d1', 'g', 'both'), _edge('d2', 'g', 'both'), _edge('d3', 'g', 'dash', cut)]
-
-
 ASSERTION = {
-    'nw': 0.3, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 300,
-    'legend': [['comp', 'a distributor and its view'], ['med', 'the medium the views come from']],
+    'nw': 0.3, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 320,
+    'legend': [['comp', 'a copy and its view, or the condition'], ['med', 'the medium the views come from'], ['both', 'reads its view and admits by it'], ['dash', 'a view cut off from the medium']],
     'panels': [
-        {'title': 'Views kept in code', 'sub': 'each divides the limit by the peers it sees',
-         'nodes': _dist(None, 'sees only itself', 'cut off')[0], 'edges': _dist(None, 'sees only itself', 'cut off')[1],
-         'result': '1.52 times the rate before the cut'},
-        {'title': 'A declared condition', 'sub': 'a count below half the configured 3 is raised to 2',
-         'nodes': _dist(None, 'sees 1, counts 2', 'cut off')[0], 'edges': _dist(None, 'sees 1, counts 2', 'cut off')[1],
-         'result': '1.34, under its bound of 1.5'},
+        {'title': 'A declared condition on a view', 'sub': 'each copy divides a limit by the peers it sees',
+         'nodes': [_node('d1', 'comp', 'Copy 1', 0.12, 0.0, l2='sees 2 of 3'),
+                   _node('d2', 'comp', 'Copy 2', 0.46, 0.0, l2='sees 2 of 3'),
+                   _node('d3', 'comp', 'Copy 3', 0.86, 0.0, l2='sees only itself', w=0.37),
+                   _node('g', 'med', 'Membership', 0.28, 1.0, l2='split: copy 3 cut off', w=0.47),
+                   _node('c', 'comp', 'Declared condition', 0.88, 1.0, l2='counts at least half', w=0.44)],
+         'edges': [_edge('d1', 'g', 'both'), _edge('d2', 'g', 'both'), _edge('d3', 'g', 'dash', 'cut off', t=0.7),
+                   _edge('c', 'd3', 'arrow', 'counts 2, not 1')],
+         'result': 'the assumption becomes a checked condition'},
     ],
-    'aria': ('Two panels. Three distributors share a rate limit through the gossip cluster, and distributor 3 is cut '
-             'off from it, drawn as a dashed line. First, views kept in code: distributors 1 and 2 each see 2 of 3 '
-             'peers and distributor 3 sees only itself, so it divides the limit by one, and the three admitted 1.52 '
-             'times the rate before the cut. Second, a declared condition: a count below half of the 3 configured '
-             'replicas is raised to 2, so distributor 3 sees 1 and counts 2, and the three admitted 1.34 times the '
-             'rate, under a bound of 1.5.'),
+    'aria': ('One panel. Three copies of one component divide a shared limit by the peers each sees through a '
+             'membership medium. Copies 1 and 2 each see 2 of 3. Copy 3 is cut off, drawn as a dashed line, and sees '
+             'only itself. A declared condition makes each copy count at least half the configured copies, so copy 3 counts 2, not 1. '
+             'In the runs the three admitted 1.52 times the rate before the cut without the condition and 1.34 times '
+             'with it, under its bound of 1.5.'),
     'caption': ('A view that lives in code cannot be questioned, and a declared one can. Each distributor divides the '
                 'tenant\'s limit by the peers it sees, and the one cut off from gossip sees only itself and admits the '
                 'whole limit. Declaring that a count below half the configured replicas is wrong, the bounded count of '
-                'Proposition 6, turns that assumption into a checked condition. Ratios are to the rate admitted before '
-                'the cut, means of five seeds.'),
+                'Proposition 8, turns that assumption into a checked condition. Without it the three distributors '
+                'admitted 1.52 times the rate before the cut, and with it 1.34, under its bound of 1.5. Means of five '
+                'seeds.'),
 }
 
-def _products(throttled):
-    names = [('g', 'Git', 0.1), ('a', 'API', 0.37), ('w', 'Webhooks', 0.63), ('x', 'Actions', 0.9)]
-    out = []
-    for i, label, x in names:
-        off = (throttled is None) or (i == throttled)
-        out.append(_node(i, 'comp', label, x, 0.0, off=off, **({'l2': 'held back'} if i == throttled else {})))
-    return out
-
-
 WEAKPOINT = {
-    'nw': 0.24, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 300,
-    'legend': [['comp', 'a product writing'], ['off', 'a product refused or held back'], ['med', 'the proxy\'s connections']],
+    'nw': 0.24, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 360,
+    'legend': [['comp', 'a party writing, or the throttle'], ['med', 'the shared limit']],
     'panels': [
-        {'title': 'Where it gave way', 'sub': "the proxy's limit, March 16, 2022",
-         'nodes': _products(None) + [_node('p', 'med', 'Proxy connections', 0.5, 0.52, l2='at the maximum', w=0.5),
-                                     _node('db', 'comp', 'mysql1', 0.5, 1.0)],
-         'edges': [_edge(i, 'p', 'arrow') for i in 'gawx'] + [_edge('p', 'db', 'arrow')],
-         'result': 'every product refused at once'},
-        {'title': 'Where it was chosen', 'sub': 'webhooks throttled at peak, March 23, 2022',
-         'nodes': _products('w') + [_node('p', 'med', 'Proxy connections', 0.5, 0.52, w=0.5),
-                                    _node('db', 'comp', 'mysql1', 0.5, 1.0)],
-         'edges': [_edge(i, 'p', 'arrow') for i in 'gax'] + [_edge('p', 'db', 'arrow')],
-         'result': 'one product waits, the others keep writing'},
+        {'title': 'Where it gives way, chosen', 'sub': 'a throttle in front of one party',
+         'nodes': [_node('a', 'comp', 'Party A', 0.1, 0.0), _node('b', 'comp', 'Party B', 0.37, 0.0),
+                   _node('c', 'comp', 'Party C', 0.63, 0.0),
+                   _node('d', 'comp', 'Party D', 0.9, 0.0, l2='waits'),
+                   _node('t', 'comp', 'Throttle', 0.82, 0.42, l2='the chosen place', w=0.38),
+                   _node('p', 'med', 'Shared limit', 0.42, 0.62, l2='at its maximum, refuses all', w=0.6),
+                   _node('s', 'comp', 'Database', 0.42, 1.0)],
+         'edges': [_edge(i, 'p', 'arrow') for i in 'abc'] + [_edge('d', 't', 'arrow'), _edge('t', 'p', 'arrow'),
+                                                               _edge('p', 's', 'arrow')],
+         'result': 'one party waits, the others keep writing'},
     ],
-    'aria': ('Two panels. Four products, Git, API, Webhooks and Actions, write through the database proxy\'s '
-             'connections to mysql1. First, where it gave way, March 16, 2022: the proxy is at its maximum and all '
-             'four products are crossed out as refused. Second, where it was chosen, March 23, 2022: webhooks are '
-             'crossed out as held back, and the other three keep writing through the proxy.'),
-    'caption': ('A seam gives way where it is weakest unless someone chooses the place. GitHub\'s database proxy '
-                'reached its maximum number of connections and refused writes for every product behind it. On March '
-                '23 the team throttled webhooks at peak, a weak point chosen during the incident: one product\'s '
-                'deliveries waited, and the others kept writing. Four of the products the report lists are drawn.'),
+    'aria': ('One panel. Four parties write through a shared limit to a database. A throttle at peak stands in front '
+             'of party D, which waits, and parties A, B and C keep writing through the limit. Without the throttle '
+             'the limit, at its maximum, refuses every party.'),
+    'caption': ('A seam gives way where it is weakest unless someone chooses the place. At its maximum a shared limit '
+                'refuses every party behind it, as GitHub\'s database proxy refused writes for every product when it '
+                'reached its maximum number of connections. A throttle in front of one party chooses the place: on '
+                'March 23, 2022 the team throttled webhooks at peak, a weak point chosen during the incident, and one '
+                'product\'s deliveries waited while the others kept writing.'),
 }
 
 
@@ -762,11 +702,11 @@ def _move(title, sub, nodes, edges, result):
 
 GENESIS = {
     'nw': 0.4, 'bp': 600, 'cols': 2, 'nmax': 380, 'ph': 210,
-    'legend': [['comp', 'a component, or a copy'], ['med', 'a medium'], ['off', 'what the move replaced']],
+    'legend': [['comp', 'a component, or a copy'], ['med', 'a medium'], ['off', 'what the move replaced'], ['dash', 'a value read or set, with no request']],
     'panels': [
         _move('Pooling', 'two stores become one', [
-            _node('a', 'comp', 'Service A', 0.12, 0.0), _node('b', 'comp', 'Service B', 0.88, 0.0),
-            _node('sa', 'med', 'Store of A', 0.12, 0.5, off=True), _node('sb', 'med', 'Store of B', 0.88, 0.5, off=True),
+            _node('a', 'comp', 'Service A', 0.25, 0.0), _node('b', 'comp', 'Service B', 0.75, 0.0),
+            _node('sa', 'med', 'Store of A', 0.08, 0.52, off=True), _node('sb', 'med', 'Store of B', 0.92, 0.52, off=True),
             _node('db', 'med', 'Shared database', 0.5, 1.0, w=0.5)],
             [_edge('a', 'db'), _edge('b', 'db')], 'more ends'),
         _move('Accretion', 'a party joins, one change at a time', [
@@ -775,13 +715,13 @@ GENESIS = {
             [_edge('p', 't', 'arrow'), _edge('t', 'c1', 'arrow'), _edge('t', 'c2', 'arrow')],
             'more ends, gradually'),
         _move('Indirection', 'a log replaces the push', [
-            _node('d', 'comp', 'Distributor', 0.12, 0.0), _node('i', 'comp', 'Ingester', 0.88, 0.0),
+            _node('d', 'comp', 'Writer', 0.12, 0.0), _node('i', 'comp', 'Reader', 0.88, 0.0),
             _node('push', 'comp', 'Push', 0.5, 0.0, off=True), _node('l', 'med', 'Log', 0.5, 1.0)],
             [_edge('d', 'l', 'arrow', 'writes'), _edge('l', 'i', 'arrow', 'consumes')],
             'an inside, and later more ends'),
         _move('Control', 'a loop reads a shared signal and acts', [
-            _node('d', 'comp', 'Each distributor', 0.5, 0.0, w=0.5), _node('r', 'med', 'Ring', 0.12, 1.0),
-            _node('t', 'med', 'Tenant traffic', 0.88, 1.0, w=0.44)],
+            _node('d', 'comp', 'Each copy', 0.5, 0.0, w=0.5), _node('r', 'med', 'Membership', 0.12, 1.0, w=0.44),
+            _node('t', 'med', 'Shared limit', 0.88, 1.0, w=0.44)],
             [_edge('r', 'd', 'dash', 'counts members'), _edge('d', 't', 'arrow', 'admits its share')],
             'an inside with gain'),
         _move('Substrate', 'a shared environment taken as given', [
@@ -797,17 +737,17 @@ GENESIS = {
             _node('st', 'med', 'One store', 0.5, 1.0, l2='written by both')],
             [_edge('o', 'st'), _edge('n', 'st')], 'two views of one medium'),
         _move('Inherited default', 'the same parties, a new inside', [
-            _node('a', 'comp', 'Service A', 0.12, 0.0), _node('b', 'comp', 'Service B', 0.5, 0.0, w=0.3),
-            _node('up', 'comp', 'Upstream release', 0.84, 0.42, w=0.4),
+            _node('a', 'comp', 'Service A', 0.12, 0.0), _node('b', 'comp', 'Service B', 0.45, 0.0, w=0.3),
+            _node('up', 'comp', 'Upstream release', 0.81, 0.0, w=0.39),
             _node('c', 'med', 'Cache', 0.31, 1.0, l2='default size changed', w=0.56)],
-            [_edge('a', 'c'), _edge('b', 'c'), _edge('up', 'c', 'dash', 'sets the default', t=0.3)],
+            [_edge('a', 'c'), _edge('b', 'c'), _edge('up', 'c', 'dash', 'default')],
             'a changed inside, no new end'),
     ],
     'aria': ('Eight panels, one per genesis move, each drawing the incidence after the move. Pooling: services A and B '
              'share one database, and their two stores are crossed out. Accretion: a producer and a consumer on a '
-             'topic, joined by a new consumer. Indirection: a distributor writes a log that an ingester consumes, and '
-             'the push between them is crossed out. Control: each distributor counts the members of a ring and admits '
-             'its share of tenant traffic. Substrate: nodes of two regions both read one update schedule, an '
+             'topic, joined by a new consumer. Indirection: a writer writes a log that a reader consumes, and the push '
+             'between them is crossed out. Control: each copy counts the members of a membership medium and admits '
+             'its share of a shared limit. Substrate: nodes of two regions both read one update schedule, an '
              'operating system default. Replication: three copies of one writer on one record. Coexistence: an old '
              'and a new version write one store. Inherited default: services A and B share a cache whose default size '
              'an upstream release changed, drawn as a dashed line from the release.'),
@@ -821,15 +761,14 @@ GENESIS = {
 # Part 2: the read path's condition, its seven settings, and the two the deployment configuration copies.
 LOOKBACK_PLACES = {
     'nw': 0.42, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 330,
-    'legend': [['comp', 'a component, or a setting'], ['med', 'the hour a query asks for'],
-               ['off', 'a term no setting is copied to']],
+    'legend': [['comp', 'a component, or a setting'], ['med', 'where the samples are held']],
     'panels': [
         {'title': 'One condition, three places', 'sub': 'every term must cover the cut-off',
-         'nodes': [_node('q', 'comp', 'Queriers', 0.15, 0.0, l2='cut-off, lookback, copy'),
-                   _node('i', 'comp', 'Ingesters', 0.85, 0.0, l2='retention, idle, deletion'),
-                   _node('t', 'comp', 'Deployment tooling', 0.85, 1.0, l2='downscale delay', w=0.46),
-                   _node('h', 'med', 'Recent samples', 0.3, 0.62, w=0.46),
-                   _node('s', 'med', 'Store', 0.15, 1.0, l2='older than the cut-off')],
+         'nodes': [_node('q', 'comp', 'Queriers', 0.14, 0.0, l2='cut-off, two windows', w=0.46),
+                   _node('i', 'comp', 'Ingesters', 0.84, 0.0, l2='three windows'),
+                   _node('t', 'comp', 'Deployment tooling', 0.84, 1.0, l2='one window', w=0.42),
+                   _node('h', 'med', 'Recent samples', 0.58, 0.5, w=0.42),
+                   _node('s', 'med', 'Store', 0.14, 1.0, l2='past the cut-off', w=0.42)],
          'edges': [_edge('q', 'h', 'arrow', 'asks'), _edge('i', 'h', 'line', 'holds'), _edge('t', 'h', 'line', 'keeps'),
                    _edge('q', 's', 'arrow')],
          'result': 'no component checks one value against another'},
@@ -837,19 +776,19 @@ LOOKBACK_PLACES = {
          'nodes': [_node('l', 'comp', 'Lookback', 0.5, 0.0, l2='set by the operator'),
                    _node('dp', 'comp', 'Partition deletion', 0.15, 0.42, w=0.44),
                    _node('ds', 'comp', 'Downscale delay', 0.85, 0.42, w=0.44),
-                   _node('ri', 'comp', 'Ingesters\' retention', 0.15, 1.0, off=True, w=0.44),
-                   _node('ti', 'comp', 'Idle timeout', 0.5, 0.78, off=True, w=0.36),
-                   _node('rq', 'comp', 'Queriers\' copy', 0.85, 1.0, off=True, w=0.44)],
+                   _node('ri', 'comp', 'Ingesters\' retention', 0.2, 1.0, l2='stays 13 hours', w=0.55),
+                   _node('ti', 'comp', 'Idle timeout', 0.5, 0.74, l2='stays 13 hours', w=0.36),
+                   _node('rq', 'comp', 'Queriers\' copy', 0.85, 1.0, l2='stays 13 hours', w=0.44)],
          'edges': [_edge('l', 'dp', 'arrow', 'copied'), _edge('l', 'ds', 'arrow', 'copied')],
          'result': 'three terms stay at 13 hours'},
     ],
     'aria': ('Two panels. First, one condition in three places: the queriers, holding the store cut-off, the lookback '
-             'and their copy of the retention, ask for the recent samples, which the ingesters hold under their '
+             'and their copy of the retention, ask for the recent samples, which the ingesters hold under three windows, their '
              'retention, idle timeout and partition deletion delay, and which the deployment tooling keeps through '
-             'its downscale delay. The queriers ask the store for anything older than the cut-off. Second, what the '
+             'one, its downscale delay. The queriers ask the store for anything older than the cut-off. Second, what the '
              'deployment configuration copies: the lookback is copied to the partition deletion delay and the '
              'downscale delay. The ingesters\' retention, the idle timeout and the queriers\' copy of the retention '
-             'are crossed out, copied from nothing.'),
+             'copy nothing and stay at 13 hours.'),
     'caption': ('One condition spans seven settings, and the configuration ties two of them to the lookback. The store '
                 'cut-off must not exceed any of the six windows in which a source still holds the recent samples and '
                 'the queriers still reach it. Mimir\'s deployment configuration copies the lookback into the partition '
@@ -858,227 +797,184 @@ LOOKBACK_PLACES = {
 
 
 # Part 2: where a heavy read's cost lands, before and after the log.
-def _decouple(log):
-    nodes = [_node('d', 'comp', 'Distributors', 0.12, 0.0, l2='writers wait' if not log else 'acknowledged by the log',
-                   w=0.46),
-             _node('q', 'comp', 'Queriers', 0.88, 0.0, l2='heavy reads' if not log else 'strong reads', w=0.4),
-             _node('i', 'comp', 'Ingesters', 0.5, 0.62),
-             _node('c', 'med', 'Ingesters\' cores', 0.5, 1.0, w=0.5)]
-    edges = [_edge('q', 'i', 'arrow', 'read' if not log else 'wait for the offset'), _edge('i', 'c')]
-    if log:
-        nodes.append(_node('l', 'med', 'Log', 0.12, 0.62, w=0.3))
-        edges += [_edge('d', 'l', 'arrow', 'writes'), _edge('l', 'i', 'arrow', 'consume')]
-    else:
-        edges.append(_edge('d', 'i', 'arrow', 'push'))
-    return nodes, edges
-
-
 DECOUPLE = {
-    'nw': 0.38, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 300,
+    'nw': 0.38, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 320,
     'legend': [['comp', 'a component'], ['med', 'a medium']],
     'panels': [
-        {'title': 'Version 5: one path', 'sub': 'writes and reads share the cores',
-         'nodes': _decouple(False)[0], 'edges': _decouple(False)[1],
-         'result': 'heavy reads slow every write'},
-        {'title': 'Version 6: a log between', 'sub': 'the push is gone from the drawing',
-         'nodes': _decouple(True)[0], 'edges': _decouple(True)[1],
-         'result': 'writes stay flat, strong reads wait'},
+        {'title': 'A log between writers and ingesters', 'sub': 'the push left the drawing, and the cores did not',
+         'nodes': [_node('d', 'comp', 'Distributors', 0.2, 0.0, l2='the log acknowledges', w=0.44),
+                   _node('q', 'comp', 'Queriers', 0.82, 0.0, l2='strong reads wait', w=0.39),
+                   _node('l', 'med', 'Log', 0.12, 0.62, w=0.24),
+                   _node('i', 'comp', 'Ingesters', 0.66, 0.62, l2='consume, serve reads', w=0.44),
+                   _node('c', 'med', 'Ingesters\' cores', 0.64, 1.0, w=0.46)],
+         'edges': [_edge('d', 'l', 'arrow', 'writes'), _edge('l', 'i', 'arrow', 'consume'),
+                   _edge('q', 'i', 'arrow', 'wait for the offset'), _edge('i', 'c')],
+         'result': 'heavy reads now slow strong reads, not writes'},
     ],
-    'aria': ('Two panels. Version 5: distributors push to the ingesters and wait, queriers send heavy reads to the '
-             'same ingesters, and both reach the ingesters\' cores. Version 6: distributors write to a log that '
-             'acknowledges them, the ingesters consume the log, and queriers send strong reads that wait at the '
-             'ingesters for the offset the log reported, on the same cores.'),
-    'caption': ('Decoupling moves the shared medium, and the cost follows it. In version 5 a push waits on the '
-                'ingesters, whose cores also serve heavy reads, so the reads slow every write. In version 6 the log '
-                'acknowledges the push, and the reads that must see the latest writes wait for the ingesters to '
-                'consume them on the same cores. The interface left the drawing, and the cores stayed shared.'),
+    'aria': ('One panel. Distributors write to a log that acknowledges them, the ingesters consume the log, and '
+             'queriers send strong reads that wait at the ingesters for the offset the log reported. Consuming and '
+             'serving reads both run on the ingesters\' cores. Not drawn: in version 5, before the log, the distributors pushed '
+             'to the ingesters and waited on the same cores.'),
+    'caption': ('Decoupling moves the shared medium, and the cost follows it. In version 5 a push waited on the '
+                'ingesters, whose cores also serve heavy reads, so the reads slowed every write. In version 6, drawn '
+                'here, the log acknowledges the push, and the reads that must see the latest writes wait for the '
+                'ingesters to consume them on the same cores. The interface left the drawing, and the cores stayed '
+                'shared.'),
 }
 
 
 # Part 2: the two fixes, and what each leaves.
 FIXES2 = {
-    'nw': 0.4, 'bp': 760, 'cols': 3, 'nmax': 380, 'ph': 240,
-    'legend': [['comp', 'a component, or its copies'], ['med', 'a medium'], ['off', 'absent from the test']],
+    'nw': 0.4, 'bp': 700, 'cols': 2, 'nmax': 480, 'ph': 280,
+    'legend': [['comp', 'a party, or its copies'], ['med', 'a medium'], ['off', 'removed, or absent from the test'],
+               ['dash', 'a party the test leaves out']],
     'panels': [
-        {'title': 'Decouple with a queue', 'sub': 'the calls are gone',
-         'nodes': [_node('p', 'comp', 'Producer', 0.15, 0.0), _node('c', 'comp', 'Consumer', 0.85, 0.0),
-                   _node('qq', 'med', 'Queue', 0.5, 0.5, l2='stock, delay, order'),
-                   _node('p2', 'comp', 'Later producer', 0.15, 1.0, w=0.44),
-                   _node('c2', 'comp', 'Later consumer', 0.85, 1.0, w=0.44)],
-         'edges': [_edge('p', 'qq', 'arrow'), _edge('qq', 'c', 'arrow'), _edge('p2', 'qq', 'arrow'),
-                   _edge('qq', 'c2', 'arrow')],
-         'result': 'its parties grow by accretion'},
-        {'title': 'Test the new version alone', 'sub': 'what the test holds',
+        {'title': 'Decouple with a queue', 'sub': 'the calls go, a medium of k + j parties comes',
+         'nodes': [_node('pr', 'comp', 'Producers', 0.15, 0.0, l2='k of them'),
+                   _node('calls', 'comp', 'Direct calls', 0.5, 0.0, l2='one per pair', off=True),
+                   _node('co', 'comp', 'Consumers', 0.85, 0.0, l2='j of them'),
+                   _node('q', 'med', 'Queue', 0.5, 0.62, l2='stock, delay, order', w=0.5),
+                   _node('later', 'comp', 'Later party', 0.85, 1.0, l2='by accretion')],
+         'edges': [_edge('pr', 'q', 'arrow'), _edge('q', 'co', 'arrow'), _edge('later', 'q', 'line', 'joins')],
+         'result': 'fewer interfaces, one medium that keeps growing'},
+        {'title': 'Test the new version alone', 'sub': "the rollout's live set, and what the test lacks",
          'nodes': [_node('o', 'comp', 'Old copies', 0.15, 0.0, off=True), _node('n', 'comp', 'New copies', 0.85, 0.0),
-                   _node('st', 'med', 'Empty store', 0.5, 1.0)],
-         'edges': [_edge('n', 'st')],
-         'result': 'no mixed configuration runs'},
-        {'title': 'What the rollout runs', 'sub': 'the live set of the change',
-         'nodes': [_node('o', 'comp', 'Old copies', 0.15, 0.0), _node('n', 'comp', 'New copies', 0.85, 0.0),
-                   _node('st', 'med', 'Store', 0.5, 1.0, l2='data from the old version')],
-         'edges': [_edge('o', 'st'), _edge('n', 'st')],
-         'result': 'both versions meet in one store'},
+                   _node('st', 'med', 'One store', 0.5, 1.0, l2='old data, absent from the test', w=0.65)],
+         'edges': [_edge('o', 'st', 'dash'), _edge('n', 'st')],
+         'result': 'the mixed configuration never runs in the test'},
     ],
-    'aria': ('Three panels. First, decouple with a queue: a producer and a consumer joined through a queue with a '
-             'stock, a delay and an order, which a later producer and a later consumer join too. Second, test the new '
-             'version alone: new copies on an empty store, with the old copies crossed out as absent from the test. '
-             'Third, what the rollout runs: old and new copies on one store holding data from the old version.'),
-    'caption': ('Each fix is sound for what it targets and leaves a medium unchecked. A queue removes the calls and '
-                'becomes a medium that later parties join with no further design decision. A test of the new version '
-                'alone holds neither the old copies nor the data they left, and the rollout runs both, in one store.'),
+    'aria': ('Two panels. First, decouple with a queue: k producers and j consumers, with the direct calls between '
+             'them, one per pair, crossed out. The producers write a queue that has a stock, a delay and an order, the '
+             'consumers read it, and a later party joins the same queue by accretion. Second, test the new version '
+             'alone: the rollout runs old and new copies on one store that holds the old version\'s data. The old '
+             'copies are crossed out and joined to the store by a dashed line, absent from a test of the new version '
+             'alone, and the store\'s old data is marked absent from the test too.'),
+    'caption': ('Both fixes are sound for what they target and are judged at one party. A queue removes the calls '
+                'from the drawing and adds one medium whose parties are every producer and consumer, with more '
+                'joining later. A test of the new version alone leaves the medium unchecked: the rollout runs the old '
+                'and new copies on one store that holds the old version\'s data, and the test holds neither the old '
+                'copies nor that data, so the mixed configuration the rollout runs never runs in the test.'),
 }
 
 # Part 3. Components keep the left column and media the right one in every panel; only what is drawn changes.
-_SG_C = (('d', 'Distributor', 0.0), ('i', 'Ingester', 0.5), ('q', 'Querier', 1.0))
-
-
-def _sg_components():
-    return [_node(i, 'comp', label, 0.15, y) for i, label, y in _SG_C]
+_SG_ROW = (('d', 'Distributor', 0.12), ('i', 'Ingester', 0.5), ('q', 'Querier', 0.88))
 
 
 SERVICEGRAPH = {
-    'nw': 0.42, 'bp': 760, 'cols': 3, 'nmax': 380, 'ph': 280,
-    'legend': [['comp', 'a component'], ['med', 'a medium'], ['off', 'a medium the graph does not draw']],
+    'nw': 0.42, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 280,
+    'legend': [['comp', 'a component'], ['med', 'a medium'], ['off', 'a medium no instrument draws'], ['dash', 'a touch no instrument records']],
     'panels': [
-        {'title': 'The register', 'sub': 'three media, seven parties',
-         'nodes': _sg_components() + [_node('t', 'med', 'Kafka topic', 0.85, 0.0), _node('b', 'med', 'Blocks bucket', 0.85, 0.5),
-                                      _node('o', 'med', 'Overrides file', 0.85, 1.0)],
-         'edges': [_edge('d', 't'), _edge('i', 't'), _edge('i', 'b'), _edge('q', 'b'), _edge('d', 'o'), _edge('i', 'o'),
-                   _edge('q', 'o')],
-         'result': 'seven parties joined to media'},
-        {'title': "Mimir's spans", 'sub': 'a service graph',
-         'nodes': _sg_components() + [_node('t', 'med', 'Kafka topic', 0.85, 0.0, off=True),
-                                      _node('b', 'med', 'Blocks bucket', 0.85, 0.5, off=True),
-                                      _node('o', 'med', 'Overrides file', 0.85, 1.0, off=True)],
-         'edges': [_edge('d', 'i', 'arrow'), _edge('q', 'i', 'arrow')],
+        {'title': "Mimir's spans", 'sub': 'a service graph: the calls only',
+         'nodes': [_node('d', 'comp', 'Distributor', 0.14, 0.0), _node('q', 'comp', 'Querier', 0.86, 0.0),
+                   _node('i', 'comp', 'Ingester', 0.5, 1.0)],
+         'edges': [_edge('d', 'i', 'arrow', 'the topic,|as a call'), _edge('q', 'i', 'arrow', 'queries')],
          'result': 'no medium is a node'},
-        {'title': 'eBPF instrumentation', 'sub': 'what the network shows',
-         'nodes': _sg_components() + [_node('t', 'med', 'Kafka topic', 0.85, 0.0, l2='its brokers'),
-                                      _node('b', 'med', 'Blocks bucket', 0.85, 0.5, l2='its endpoint'),
-                                      _node('o', 'med', 'Overrides file', 0.85, 1.0, off=True)],
-         'edges': [_edge('d', 't'), _edge('i', 't'), _edge('i', 'b'), _edge('q', 'b'), _edge('q', 'i', 'arrow')],
-         'result': 'four of seven parties joined'},
+        {'title': 'The register, by instrument', 'sub': 'solid: eBPF draws it, dashed: nothing does',
+         'nodes': [_node(i, 'comp', label, x, 0.5) for i, label, x in _SG_ROW]
+                  + [_node('t', 'med', 'Kafka topic', 0.31, 1.0, l2='its brokers'),
+                     _node('b', 'med', 'Blocks bucket', 0.69, 1.0, l2='its endpoint'),
+                     _node('o', 'med', 'Overrides file', 0.5, 0.0, l2='reread from a volume', w=0.5, off=True)],
+         'edges': [_edge('d', 't'), _edge('i', 't'), _edge('i', 'b'), _edge('q', 'b'), _edge('d', 'o', 'dash'),
+                   _edge('i', 'o', 'dash'), _edge('q', 'o', 'dash')],
+         'result': 'four of seven parties seen, the file by none'},
     ],
-    'aria': ('Three panels with the same three components, distributor, ingester and querier, in a column, and three '
-             'media beside them. First, the register: the Kafka topic joined to the distributor and the ingester, the '
-             'blocks bucket to the ingester and the querier, and the overrides file to all three. Second, a service '
-             'graph from Mimir\'s spans: an arrow from the distributor to the ingester where the topic was, an arrow '
-             'from the querier to the ingester for its calls, and all three media crossed out. Third, eBPF '
-             'instrumentation: the topic, drawn as its brokers, joined to the distributor and the ingester, the '
-             'bucket, drawn as its endpoint, joined to the ingester and the querier, the call arrow from the querier '
-             'to the ingester, and the overrides file crossed out.'),
+    'aria': ('Two panels. First, a service graph from Mimir\'s spans: the distributor and the querier above the ingester, '
+             'with an arrow from the distributor to the ingester labeled the topic, as a call, because the spans draw '
+             'the topic between them as a call, and an arrow from the querier to the ingester for its queries. No medium is drawn. Second, the register for the same three components and '
+             'three media, by instrument: the Kafka topic, drawn as its brokers, joined to the distributor and the '
+             'ingester, and the blocks bucket, drawn as its endpoint, joined to the ingester and the querier, by solid '
+             'lines that eBPF instrumentation draws. The overrides file, reread by every process from a volume, is '
+             'crossed out and joined to all three by dashed lines that no instrument draws.'),
     'caption': ('A service graph keeps the components and their calls and drops the media between them. In the '
                 'register these three media join seven parties. Mimir\'s spans draw the topic as an arrow from writer '
                 'to reader and the bucket and the overrides not at all. eBPF instrumentation brings back the media '
                 'behind network calls, the topic\'s brokers and the bucket\'s endpoint, and the overrides file, which '
-                'every process rereads from a volume, stays absent.'),
+                'every process rereads from a volume, stays absent from every instrument.'),
 }
 
-_FX_C = (('r', 'Ruler', 0.0), ('q', 'Querier', 0.5), ('s', 'Store-gateway', 1.0))
-
-
-def _fx_cache(l2):
-    return _node('m', 'med', 'Metadata cache', 0.85, 0.5, l2=l2, off=True)
-
-
 FIXES3 = {
-    'nw': 0.42, 'bp': 760, 'cols': 3, 'nmax': 380, 'ph': 280,
-    'legend': [['comp', 'a component'], ['med', 'a medium'], ['off', 'a medium the fix does not reach']],
+    'nw': 0.4, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 300,
+    'legend': [['comp', 'a component'], ['med', 'a medium'], ['off', 'a medium no fix reaches'], ['dash', 'a touch no fix looks at']],
     'panels': [
-        {'title': 'Trace more', 'sub': 'every call has a span',
-         'nodes': [_node('q', 'comp', 'Querier', 0.15, 0.0), _node('i', 'comp', 'Ingester', 0.15, 1.0),
-                   _node('o', 'med', 'Overrides file', 0.85, 0.5, l2='no call reaches it', off=True)],
-         'edges': [_edge('q', 'i', 'arrow'), _edge('q', 'o', 'dash'), _edge('i', 'o', 'dash')],
-         'result': 'the calls, and only the calls'},
-        {'title': 'Kill components', 'sub': 'one experiment per component',
-         'nodes': [_node('r', 'comp', 'Ruler', 0.15, 0.0, l2='partitioned'),
-                   _node('q', 'comp', 'Querier', 0.15, 0.5, l2='node drained'),
-                   _node('s', 'comp', 'Store-gateway', 0.15, 1.0, l2='pod terminated'),
-                   _fx_cache('no experiment slows it')],
-         'edges': [_edge(i, 'm', 'dash') for i, _, _ in _FX_C],
-         'result': 'every component, never the medium'},
-        {'title': 'Rank the services', 'sub': 'the candidates are components',
-         'nodes': [_node('r', 'comp', 'Ruler', 0.15, 0.0, l2='ranked first'), _node('q', 'comp', 'Querier', 0.15, 0.5),
-                   _node('s', 'comp', 'Store-gateway', 0.15, 1.0), _fx_cache('not a candidate')],
-         'edges': [_edge(i, 'm', 'dash') for i, _, _ in _FX_C],
-         'result': 'the best pick is a party'},
+        {'title': 'Three fixes, one unit', 'sub': 'each fix counts components',
+         'nodes': [_node('a', 'comp', 'Component 1', 0.18, 0.0, l2='its calls traced'),
+                   _node('b', 'comp', 'Component 2', 0.18, 0.5, l2='killed in a test'),
+                   _node('c', 'comp', 'Component 3', 0.18, 1.0, l2='ranked first'),
+                   _node('m', 'med', 'Shared medium', 0.78, 0.5, l2='unseen by all three', w=0.44, off=True)],
+         'edges': [_edge('a', 'b', 'arrow', 'a call'), _edge('a', 'm', 'dash'), _edge('b', 'm', 'dash'),
+                   _edge('c', 'm', 'dash')],
+         'result': 'each fix sees components, never the medium'},
     ],
-    'aria': ('Three panels. First, trace more: an arrow from the querier to the ingester for a traced call, and the '
-             'overrides file, which no call reaches, crossed out with dashed lines to both. Second, kill components: '
-             'the ruler partitioned, the querier\'s node drained and the store-gateway\'s pod terminated, each joined '
-             'by a dashed line to the metadata cache, crossed out because no experiment slows it. Third, rank the '
-             'services: the same three components, the ruler ranked first, and the metadata cache crossed out as no '
-             'candidate.'),
-    'caption': ('Each fix reaches the components and leaves the medium between them unseen. More tracing draws every '
-                'call, and no call reaches a file every copy rereads. Chaos experiments fail one component at a time, '
-                'and none of them slows the cache its parties share. A ranking of components picks one of the '
-                'cache\'s parties, the ruler in every seed of Tally\'s cache fault, and the cache is never a '
-                'candidate.'),
+    'aria': ('One panel. Three components in a column, the first calling the second. Each carries one fix: the '
+             'first has its calls traced, the second is killed in a chaos test, and the third is ranked first. Each is '
+             'joined by a dashed line to a shared medium, crossed out because none of the three fixes sees it.'),
+    'caption': ('Each fix reaches the components and leaves the medium between them unseen. Tracing gives every call a '
+                'span, chaos experiments fail one component at a time, and a ranking orders components, so all three '
+                'iterate over components and a shared medium is never one of them. No call reaches a file every copy '
+                'rereads, none of the experiments slows the cache its parties share, and a ranking of components picks '
+                'one of the cache\'s parties, the ruler in every seed of Tally\'s cache fault.'),
 }
 
 # Part 4: a control is a party of its medium. GitHub's cluster with its writers, then with the three controls.
-def _cp_writers():
-    return [_node(i, 'comp', label, x, 0.0) for i, label, x in
-            (('g', 'Git', 0.1), ('a', 'API', 0.37), ('w', 'Webhooks', 0.63), ('x', 'Actions', 0.9))]
-
-
 CONTROLPARTY = {
-    'nw': 0.24, 'bp': 600, 'cols': 2, 'nmax': 400, 'ph': 300,
-    'legend': [['comp', 'a party'], ['med', 'a medium']],
+    'nw': 0.36, 'bp': 10000, 'cols': 1, 'nmax': 560, 'ph': 450,
+    'legend': [['comp', 'a party'], ['med', 'a medium'], ['arrow', 'writes the medium'],
+               ['both', 'senses the medium and acts on it']],
     'panels': [
-        {'title': 'The writers', 'sub': 'who writes mysql1',
-         'nodes': _cp_writers() + [_node('m', 'med', 'mysql1', 0.5, 0.75, w=0.5)],
-         'edges': [_edge(i, 'm', 'arrow') for i in 'gawx'],
-         'result': 'four parties that write'},
-        {'title': 'With its controls', 'sub': 'who reads it and acts on it',
-         'nodes': _cp_writers() + [_node('m', 'med', 'mysql1', 0.5, 0.5, w=0.5),
-                                   _node('l', 'comp', 'Connection limit', 0.12, 1.0, l2='reads connections'),
-                                   _node('f', 'comp', 'Failover', 0.5, 1.0, l2='reads health'),
-                                   _node('t', 'comp', 'Webhook throttle', 0.88, 1.0, l2='reads load')],
-         'edges': [_edge(i, 'm', 'arrow') for i in 'gawx'] + [_edge(i, 'm', 'both') for i in 'lft'],
+        {'title': 'mysql1 and its parties', 'sub': 'four GitHub.com services, three controls',
+         'nodes': [_node(i, 'comp', label, x, y) for i, label, x, y in
+                   (('g', 'Git operations', 0.14, 0.0), ('a', 'Pull requests', 0.14, 0.33),
+                    ('x', 'Issues', 0.14, 0.67), ('w', 'Webhooks', 0.14, 1.0))]
+                  + [_node('m', 'med', 'mysql1', 0.5, 0.5, l2='MySQL cluster', w=0.32),
+                     _node('l', 'comp', 'Connection limit', 0.84, 0.0, l2='reads connections', w=0.38),
+                     _node('f', 'comp', 'Failover', 0.84, 0.5, l2='reads health', w=0.38),
+                     _node('t', 'comp', 'Webhook throttle', 0.84, 1.0, l2='reads load', w=0.38)],
+         'edges': [_edge(i, 'm', 'arrow') for i in 'gaxw'] + [_edge(i, 'm', 'both') for i in 'lft'],
          'result': 'seven parties, three of them controls'},
     ],
-    'aria': ('Two panels. First, the writers: four products, Git, API, Webhooks and Actions, each with an arrow to '
-             'the medium mysql1. Second, with its controls: the same four writers, and below the medium three '
-             'controls joined to it by edges with arrowheads at both ends, the connection limit, which reads '
-             'connections, the failover, which reads health, and the webhook throttle, which reads load.'),
-    'caption': ('A control reads a medium and acts on it, so it is a party like the services that write. GitHub\'s '
-                'cluster mysql1 had among its writers the four products drawn here, and three controls that each read '
-                'its state and changed what every writer saw. The connection limit refused new connections, the '
-                'failover moved every connection at once, and the webhook throttle held back one product. An edge with '
-                'two heads is a control\'s sensing and its action.'),
+    'aria': ('One panel. On the left, four GitHub.com services, git operations, pull requests, issues and webhooks, '
+             'each with an arrow to the medium mysql1, a MySQL cluster, in the middle. On the right, three controls '
+             'joined to it by edges with arrowheads at both ends: the connection limit, which reads connections, the '
+             'failover, which reads health, and the webhook throttle, which reads load.'),
+    'caption': ('A control reads a medium and acts on it, so it is a party like the services that write. mysql1 began '
+                'as the main MySQL cluster of GitHub.com and held much of the site\'s data. In March 2022 several of '
+                'the site\'s services still shared it. When it stopped taking '
+                'writes, every service drawn on the left failed with it, git operations included. Three controls each read its state and changed what every '
+                'writer saw. The connection limit refused new connections, the failover moved every connection at '
+                'once, and the webhook throttle held back one service.'),
 }
 
 
 # Part 4: three fixes that add a party, each drawn as the incidence after the fix.
 FIXES4 = {
     'nw': 0.42, 'bp': 760, 'cols': 3, 'nmax': 380, 'ph': 280,
-    'legend': [['comp', 'a party'], ['med', 'a medium']],
+    'legend': [['comp', 'a party'], ['med', 'a medium'], ['both', 'senses the medium and acts on it'], ['dash', 'a loop through another control']],
     'panels': [
         {'title': 'Pool the controllers', 'sub': 'one limit shared by the copies',
-         'nodes': [_node('c', 'comp', 'Frontend copies', 0.15, 0.5, l2='eight, floor 3 each'),
+         'nodes': [_node('c', 'comp', 'Controller copies', 0.15, 0.5, l2='a floor each', w=0.46),
                    _node('p', 'med', 'Pooled limit', 0.85, 0.0, l2='a new medium'),
-                   _node('q', 'med', 'Query queue', 0.85, 1.0, l2='holds 24 at least')],
+                   _node('q', 'med', 'Shared queue', 0.85, 1.0, l2='holds every floor')],
          'edges': [_edge('c', 'p', 'both'), _edge('c', 'q', 'arrow')],
          'result': 'a new medium, the floors in place'},
         {'title': 'Add another control', 'sub': 'a control on the control',
-         'nodes': [_node('l', 'comp', 'Connection limit', 0.15, 0.0),
-                   _node('f', 'comp', 'Failover', 0.15, 1.0, l2='added after an outage'),
-                   _node('m', 'med', 'mysql1', 0.85, 0.5)],
-         'edges': [_edge('l', 'm', 'both'), _edge('f', 'm', 'both')],
-         'result': 'one more party, more loops'},
+         'nodes': [_node('l', 'comp', 'Control', 0.15, 0.0, l2='in place'),
+                   _node('f', 'comp', 'New control', 0.2, 1.0, l2='added after an outage', w=0.47),
+                   _node('m', 'med', 'Medium', 0.85, 0.5)],
+         'edges': [_edge('l', 'm', 'both'), _edge('f', 'm', 'both'), _edge('l', 'f', 'dash', 'a loop|through it')],
+         'result': 'one more party, one more loop'},
         {'title': "Hand it to the medium's team", 'sub': 'the team that runs the servers',
-         'nodes': [_node('d', 'comp', 'Database team', 0.15, 0.0, l2='sees its servers'),
-                   _node('p', 'comp', 'Products', 0.15, 1.0, l2='set their own load'),
-                   _node('m', 'med', 'mysql1', 0.85, 0.5, l2='products unseen')],
+         'nodes': [_node('d', 'comp', "Medium's team", 0.15, 0.0, l2='sees its servers'),
+                   _node('p', 'comp', 'Parties', 0.15, 1.0, l2='set their own load'),
+                   _node('m', 'med', 'Medium', 0.85, 0.5, l2='the load unseen')],
          'edges': [_edge('d', 'm', 'both'), _edge('p', 'm', 'arrow')],
          'result': 'a title without the total'},
     ],
-    'aria': ('Three panels. First, pool the controllers: the frontend copies, eight with a floor of three each, joined '
-             'both ways to a pooled limit, a new medium, and with an arrow to the query queue, which holds at least '
-             '24 requests. Second, add another control: the connection limit and a failover added after an outage, '
-             'each joined both ways to mysql1. Third, hand it to the medium\'s team: the database team, which sees its '
-             'servers, joined both ways to mysql1, and the products, which set their own load, with an arrow to it.'),
+    'aria': ('Three panels. First, pool the controllers: copies of one controller, each with a floor, joined both ways '
+             'to a pooled limit, a new medium, and with an arrow to the shared queue, which still holds every floor. '
+             'Second, add another control: a control in place and a new one added after an outage, each joined both '
+             'ways to the medium, with a dashed line between them for the loop through it. Third, hand it to the '
+             'medium\'s team: the team, which sees its servers, joined both ways to the medium, and the parties, which '
+             'set their own load, with an arrow to it.'),
     'caption': ('Each fix adds a party or names one, and the total on the medium stays where it was. A pooled limit is '
                 'a new medium whose share each copy has to count, and every copy still holds its floor in the queue. A '
                 'control added after an outage is one more party of the same medium, with a loop through every control '

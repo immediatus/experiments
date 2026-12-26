@@ -299,3 +299,252 @@ T10 Mimir default changes 2.0.0 to 3.2.7 (binary and jsonnet): 165 entries; a sh
   by release (entries/media): 2.0.0 41/22 2.1.0 3/0 2.2.0 7/5 2.3.0 7/5 2.4.0 5/3 2.5.0 2/1 2.6.0 3/1 2.7.1 4/2 2.8.0 2/0 2.9.0 8/6 2.10.0 2/0 2.11.0 10/3 2.12.0 18/4 2.13.0 4/1 2.14.0 11/1 2.15.0 1/1 2.16.0 4/2 2.17.0 7/3 3.0.0 6/4 3.1.0 9/6 3.2.0 10/5 3.2.5 1/0
   stated rollout orders 2; stated cross-component conditions 6
   prefix rule against the reading: 104 entries name a flag; agreement 0.79, kappa 0.57; same medium 25 of 32
+T11 the copied lookback: v6 small topology, partition 3 INACTIVE 1 h into the run, the hour before it asked of a querier every hour from 10 h to 26 h after; seed 1, one run per arm
+  defaults             acked 23500; missing at hours 10 to 26: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0; failed -; partition left no
+  lookback_raised      acked 23500; missing at hours 10 to 26: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0; failed -; partition left no
+  store_after_raised   acked 23500; missing at hours 10 to 26: 0 0 0 5399 5399 5399 5399 23500 23500 23500 23500 23500 23500 23500 0 0 0; failed -; partition left no
+  copied               acked 23500; missing at hours 10 to 26: 0 0 0 0 5399 5399 5399 23500 23500 23500 23500 23500 23500 23500 0 0 0; failed -; partition left no
+  copied_and_retained  acked 23500; missing at hours 10 to 26: 0 0 0 0 5399 5399 5399 5399 5399 5399 5399 5399 5399 5399 0 0 0; failed -; partition left no
+  ingesters_raised     acked 23500; missing at hours 10 to 26: 0 0 0 0 5399 5399 5399 5399 5399 5399 5399 5399 5399 5399 0 0 0; failed -; partition left no
+  all_raised           acked 23500; missing at hours 10 to 26: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0; failed -; partition left no
+  all_but_idle_timeout acked 23500; missing at hours 10 to 26: 0 0 0 0 5399 5399 5399 5399 5399 5399 5399 5399 5399 5399 0 0 0; failed -; partition left no
+T12 heavy queries against v5 and v6: 32 tenants writing, extra readers 0,32,64 from 600 s, seeds 1,2,3,4,5
+  v5 readers=0  busiest ingester 0.582 [0.540, 0.585] push p99 s 0.1743 [0.1113, 0.2532] strong wait p99 s - probe p50 s 0.047 [0.047, 0.053] heavy answered 0 [0, 0] failed 0 [0, 0]
+  v5 readers=32 busiest ingester 0.997 [0.985, 1.000] push p99 s 0.5751 [0.4126, 0.9441] strong wait p99 s - probe p50 s 0.676 [0.505, 0.829] heavy answered 7733 [5471, 8179] failed 1639 [1190, 3897]
+  v5 readers=64 busiest ingester 0.999 [0.991, 1.000] push p99 s 0.5876 [0.4103, 0.9480] strong wait p99 s - probe p50 s 0.704 [0.548, 0.890] heavy answered 7827 [5472, 8281] failed 11141 [10687, 13498]
+  v6 readers=0  busiest ingester 0.530 [0.525, 0.531] push p99 s 0.0081 [0.0081, 0.0081] strong wait p99 s 2.610 [2.043, 2.724] probe p50 s 1.190 [1.079, 1.385] heavy answered 0 [0, 0] failed 0 [0, 0]
+  v6 readers=32 busiest ingester 0.717 [0.699, 0.772] push p99 s 0.0081 [0.0081, 0.0081] strong wait p99 s 2.999 [2.703, 3.445] probe p50 s 1.477 [1.335, 1.774] heavy answered 9588 [9581, 9592] failed 0 [0, 0]
+  v6 readers=64 busiest ingester 0.902 [0.864, 0.969] push p99 s 0.0081 [0.0081, 0.0081] strong wait p99 s 4.574 [4.376, 6.091] probe p50 s 2.583 [2.203, 3.139] heavy answered 19077 [18016, 19153] failed 0 [0, 961]
+  v5 push p99 at 64 readers over twice that at 0 in 5 of 5 seeds; v6 strong wait p99 rising 0 < 32 < 64 in 4 of 5
+T13 instruments against the register by Definition 4: Tally v6 small topology, 16 h, reader shifted 13 h, seed 1; Mimir 3.2.7 from T1
+  tally configuration    50 of 50 parties (100%), 16 of 16 seams with a node; edges only: -
+      not covered: -
+  tally mimir-traces      4 of 50 parties (  8%),  2 of 16 seams with a node; edges only: topic:ingest
+      not covered: overrides:/etc/mimir/runtime.json gossip:memberlist ring:collectors/ring ring:ingester-partitions bucket:s3 topic:ingest ring:store-gateway cache:metadata-cache cache:chunks-cache cache:index-cache bucket:s3-rules cache:results-cache ring:distributor ring:ruler
+  tally ebpf             18 of 50 parties ( 36%),  9 of 16 seams with a node; edges only: -
+      not covered: overrides:/etc/mimir/runtime.json gossip:memberlist ring:collectors/ring ring:ingester-partitions ring:store-gateway ring:distributor ring:ruler
+  tally placement         0 of 50 parties (  0%),  0 of 16 seams with a node; edges only: -
+      not covered: overrides:/etc/mimir/runtime.json gossip:memberlist ring:collectors/ring ring:ingester-partitions bucket:s3 topic:ingest ring:store-gateway cache:metadata-cache queue:query-scheduler queue:ruler-query-scheduler cache:chunks-cache cache:index-cache bucket:s3-rules cache:results-cache ring:distributor ring:ruler
+  tally run-time         18 of 50 parties ( 36%),  9 of 16 seams with a node; edges only: -
+      not covered: overrides:/etc/mimir/runtime.json gossip:memberlist ring:collectors/ring ring:ingester-partitions ring:store-gateway ring:distributor ring:ruler
+  tally all              50 of 50 parties (100%), 16 of 16 seams with a node; edges only: -
+      not covered: -
+    bucket:s3                            compactor[1] ingester[8] querier[4] store-gateway[3]
+    bucket:s3-rules                      ruler[2]
+    cache:chunks-cache                   store-gateway[3]
+    cache:index-cache                    store-gateway[3]
+    cache:metadata-cache                 querier[4] ruler[2] store-gateway[3]
+    cache:results-cache                  query-frontend[2]
+    gossip:memberlist                    compactor[1] distributor[2] ingester[12] querier[4] ruler[2] ruler-querier[2] store-gateway[3]
+    overrides:/etc/mimir/runtime.json    compactor[1] distributor[2] ingester[12] querier[4] query-frontend[2] ruler[2] ruler-querier[2] ruler-query-frontend[2] store-gateway[3]
+    queue:query-scheduler                querier[4] query-frontend[2]
+    queue:ruler-query-scheduler          ruler-querier[2] ruler-query-frontend[2]
+    ring:collectors/ring                 distributor[2] ingester[12] querier[4] ruler[2] ruler-querier[2]
+    ring:compactor                       compactor[1]
+    ring:distributor                     distributor[2]
+    ring:ingester-partitions             distributor[2] ingester[12] querier[4] ruler[2] ruler-querier[2]
+    ring:ruler                           ruler[2]
+    ring:store-gateway                   querier[4] ruler[2] ruler-querier[2] store-gateway[3]
+    topic:ingest                         distributor[2] ingester[12] ruler[2]
+  mimir mimir-traces      4 of 63 parties (  6%),  2 of 21 seams with a node; edges only: topic:kafka/ingest
+      not covered: overrides:/etc/mimir/overrides.yaml gossip:gossip-ring ring:ingester-partitions ring:partition-ingesters/ring bucket:blocks-bucket cache:memcached-metadata ring:multi-zone/store-gateway topic:kafka/ingest ring:collectors/querier ring:ruler-querier/querier cache:memcached-frontend bucket:alerts-bucket cache:memcached cache:memcached-index-queries kv:prom_ha/ ring:alertmanagers/alertmanager ring:distributor bucket:rules-bucket ring:rulers/ring
+  mimir ebpf             24 of 63 parties ( 38%), 10 of 21 seams with a node; edges only: -
+      not covered: overrides:/etc/mimir/overrides.yaml gossip:gossip-ring ring:ingester-partitions ring:partition-ingesters/ring ring:multi-zone/store-gateway ring:collectors/querier ring:ruler-querier/querier kv:prom_ha/ ring:alertmanagers/alertmanager ring:distributor ring:rulers/ring
+T14 blame under media faults: v6 small topology, fault at hour 14, seeds 1,2,3,4,5; detected when a component reaches z = 3
+  none      seed 1 max z    2.2 quiet    walk - magnitude - register -
+  none      seed 2 max z    2.5 quiet    walk - magnitude - register -
+  none      seed 3 max z    2.1 quiet    walk - magnitude - register -
+  none      seed 4 max z    2.1 quiet    walk - magnitude - register -
+  none      seed 5 max z    2.2 quiet    walk - magnitude - register -
+  none      target -: detected 0 of 5; first pick a party: walk 0, magnitude 0; register names it 0
+  bucket    seed 1 max z   63.5 detected walk querier,store-gateway,query-scheduler magnitude querier,store-gateway,query-scheduler register queue:query-scheduler,cache:metadata-cache,bucket:s3
+  bucket    seed 2 max z   62.1 detected walk querier,store-gateway,query-scheduler magnitude querier,store-gateway,query-scheduler register queue:query-scheduler,cache:metadata-cache,ring:store-gateway
+  bucket    seed 3 max z  398.0 detected walk store-gateway,querier,ruler-querier magnitude store-gateway,querier,query-scheduler register cache:chunks-cache,cache:index-cache,cache:metadata-cache
+  bucket    seed 4 max z  276.8 detected walk store-gateway,querier,ruler-query-scheduler magnitude store-gateway,querier,query-scheduler register cache:chunks-cache,cache:index-cache,cache:metadata-cache
+  bucket    seed 5 max z  398.0 detected walk store-gateway,querier,ruler-query-scheduler magnitude store-gateway,querier,query-scheduler register cache:chunks-cache,cache:index-cache,cache:metadata-cache
+  bucket    target bucket:s3: detected 5 of 5; first pick a party: walk 5, magnitude 5; register names it 0
+  cache     seed 1 max z  492.9 detected walk ruler,querier,store-gateway magnitude ruler,querier,store-gateway register bucket:s3-rules,ring:ruler,cache:metadata-cache
+  cache     seed 2 max z  492.9 detected walk ruler,store-gateway,querier magnitude ruler,store-gateway,querier register bucket:s3-rules,ring:ruler,cache:metadata-cache
+  cache     seed 3 max z  493.0 detected walk ruler,store-gateway,querier magnitude ruler,store-gateway,querier register bucket:s3-rules,ring:ruler,cache:metadata-cache
+  cache     seed 4 max z  492.9 detected walk ruler,store-gateway,querier magnitude ruler,store-gateway,querier register bucket:s3-rules,ring:ruler,cache:metadata-cache
+  cache     seed 5 max z  493.0 detected walk ruler,store-gateway,querier magnitude ruler,store-gateway,querier register bucket:s3-rules,ring:ruler,cache:metadata-cache
+  cache     target cache:metadata-cache: detected 5 of 5; first pick a party: walk 5, magnitude 5; register names it 0
+  overrides seed 1 max z    2.2 quiet    walk - magnitude - register -
+  overrides seed 2 max z    2.5 quiet    walk - magnitude - register -
+  overrides seed 3 max z    2.1 quiet    walk - magnitude - register -
+  overrides seed 4 max z    2.1 quiet    walk - magnitude - register -
+  overrides seed 5 max z    2.2 quiet    walk - magnitude - register -
+  overrides target overrides:/etc/mimir/runtime.json: detected 0 of 5; first pick a party: walk 0, magnitude 0; register names it 0
+  gossip    seed 1 max z    2.2 quiet    walk - magnitude - register -
+  gossip    seed 2 max z    2.5 quiet    walk - magnitude - register -
+  gossip    seed 3 max z    2.1 quiet    walk - magnitude - register -
+  gossip    seed 4 max z    2.1 quiet    walk - magnitude - register -
+  gossip    seed 5 max z    2.2 quiet    walk - magnitude - register -
+  gossip    target gossip:memberlist: detected 0 of 5; first pick a party: walk 0, magnitude 0; register names it 0
+  log       seed 1 max z 11996.0 detected walk distributor,ruler,ingester magnitude distributor,ruler,ingester register ring:distributor,bucket:s3-rules,ring:ruler
+  log       seed 2 max z 11996.0 detected walk distributor,ruler,ingester magnitude distributor,ruler,ingester register ring:distributor,bucket:s3-rules,ring:ruler
+  log       seed 3 max z 11996.0 detected walk distributor,ruler,ingester magnitude distributor,ruler,ingester register ring:distributor,bucket:s3-rules,ring:ruler
+  log       seed 4 max z 11996.0 detected walk distributor,ruler,ingester magnitude distributor,ruler,ingester register ring:distributor,bucket:s3-rules,ring:ruler
+  log       seed 5 max z 11996.0 detected walk distributor,ruler,ingester magnitude distributor,ruler,ingester register ring:distributor,bucket:s3-rules,ring:ruler
+  log       target topic:ingest: detected 5 of 5; first pick a party: walk 5, magnitude 5; register names it 0
+  cpu       seed 1 max z    4.2 detected walk ruler-query-scheduler,ruler-querier,ruler-query-frontend magnitude ruler,ruler-querier,ruler-query-frontend register bucket:s3-rules,ring:ruler,queue:ruler-query-scheduler
+  cpu       seed 2 max z    5.4 detected walk ruler-query-frontend,ruler-querier,store-gateway magnitude ruler-querier,ruler,ruler-query-frontend register bucket:s3-rules,ring:ruler,queue:ruler-query-scheduler
+  cpu       seed 3 max z    5.1 detected walk ruler-querier,ruler-query-frontend,ruler-query-scheduler magnitude ruler-querier,ruler,ruler-query-frontend register bucket:s3-rules,ring:ruler,queue:ruler-query-scheduler
+  cpu       seed 4 max z    4.9 detected walk ruler-query-frontend,ruler-querier,ruler-query-scheduler magnitude ruler-querier,ruler,ruler-query-frontend register queue:ruler-query-scheduler,bucket:s3-rules,ring:ruler
+  cpu       seed 5 max z    4.0 detected walk ruler-query-frontend,ruler-querier,ruler-query-scheduler magnitude ruler,ruler-querier,ruler-query-frontend register bucket:s3-rules,ring:ruler,queue:ruler-query-scheduler
+  cpu       target ingester: detected 5 of 5; first pick a party: walk 0, magnitude 0; register names it 0
+  node rankers' first picks on detected media faults: 30, of which 14 on a party of the faulty medium that touches the most media
+  register rule against its corollary: in 15 of 20 detected runs the most anomalous component is the only party of a registered medium; the first pick was a medium of one party as anomalous in 15 of them
+  register of the quiet run, seed 1: 27 causes in 20 classes of one reach; shared: bucket:s3-rules component:ruler ring:ruler; cache:chunks-cache cache:index-cache component:store-gateway; cache:results-cache component:query-frontend; component:distributor ring:distributor; ring:collectors/ring ring:ingester-partitions
+  register of the quiet run, seed 2: 27 causes in 20 classes of one reach; shared: bucket:s3-rules component:ruler ring:ruler; cache:chunks-cache cache:index-cache component:store-gateway; cache:results-cache component:query-frontend; component:distributor ring:distributor; ring:collectors/ring ring:ingester-partitions
+  register of the quiet run, seed 3: 27 causes in 20 classes of one reach; shared: bucket:s3-rules component:ruler ring:ruler; cache:chunks-cache cache:index-cache component:store-gateway; cache:results-cache component:query-frontend; component:distributor ring:distributor; ring:collectors/ring ring:ingester-partitions
+  register of the quiet run, seed 4: 27 causes in 20 classes of one reach; shared: bucket:s3-rules component:ruler ring:ruler; cache:chunks-cache cache:index-cache component:store-gateway; cache:results-cache component:query-frontend; component:distributor ring:distributor; ring:collectors/ring ring:ingester-partitions
+  register of the quiet run, seed 5: 27 causes in 20 classes of one reach; shared: bucket:s3-rules component:ruler ring:ruler; cache:chunks-cache cache:index-cache component:store-gateway; cache:results-cache component:query-frontend; component:distributor ring:distributor; ring:collectors/ring ring:ingester-partitions
+T15 one shared queue under four policies: 16 workers, mean service 0.2 s, offered 1.5 times capacity, seeds 1,2,3,4,5
+  none   k=1 answered/s 78.4 [78.1, 79.1] median s 1.418 [1.404, 1.425] mean s 1.456 [1.444, 1.460] not answered 0.35 [0.34, 0.35]
+  none   k=2 answered/s 78.4 [78.1, 79.1] median s 1.418 [1.404, 1.425] mean s 1.456 [1.444, 1.460] not answered 0.35 [0.34, 0.35]
+  none   k=4 answered/s 78.4 [78.1, 79.1] median s 1.418 [1.404, 1.425] mean s 1.456 [1.444, 1.460] not answered 0.35 [0.34, 0.35]
+  none   k=8 answered/s 78.4 [78.1, 79.1] median s 1.418 [1.404, 1.425] mean s 1.456 [1.444, 1.460] not answered 0.35 [0.34, 0.35]
+  copy   k=1 answered/s 53.9 [51.4, 55.5] median s 0.305 [0.276, 0.349] mean s 0.353 [0.329, 0.396] not answered 0.55 [0.54, 0.57]
+  copy   k=2 answered/s 70.1 [69.3, 71.7] median s 0.302 [0.281, 0.357] mean s 0.353 [0.333, 0.405] not answered 0.42 [0.40, 0.42]
+  copy   k=4 answered/s 76.9 [76.2, 77.7] median s 0.417 [0.366, 0.456] mean s 0.474 [0.413, 0.518] not answered 0.36 [0.35, 0.37]
+  copy   k=8 answered/s 78.5 [78.2, 79.1] median s 0.682 [0.581, 0.804] mean s 0.745 [0.655, 0.868] not answered 0.35 [0.34, 0.35]
+  pooled k=1 answered/s 53.9 [51.4, 55.5] median s 0.305 [0.276, 0.349] mean s 0.353 [0.329, 0.396] not answered 0.55 [0.54, 0.57]
+  pooled k=2 answered/s 69.3 [68.0, 70.9] median s 0.296 [0.279, 0.322] mean s 0.349 [0.333, 0.378] not answered 0.42 [0.41, 0.43]
+  pooled k=4 answered/s 76.8 [75.8, 77.5] median s 0.367 [0.317, 0.396] mean s 0.426 [0.368, 0.471] not answered 0.36 [0.35, 0.37]
+  pooled k=8 answered/s 78.5 [78.2, 79.1] median s 0.645 [0.514, 0.863] mean s 0.701 [0.583, 0.903] not answered 0.35 [0.34, 0.35]
+  owner  k=1 answered/s 72.2 [72.0, 72.8] median s 0.144 [0.143, 0.145] mean s 0.205 [0.203, 0.206] not answered 0.40 [0.39, 0.40]
+  owner  k=2 answered/s 72.2 [72.0, 72.8] median s 0.144 [0.143, 0.145] mean s 0.205 [0.203, 0.206] not answered 0.40 [0.39, 0.40]
+  owner  k=4 answered/s 72.2 [72.0, 72.8] median s 0.144 [0.143, 0.145] mean s 0.205 [0.203, 0.206] not answered 0.40 [0.39, 0.40]
+  owner  k=8 answered/s 72.2 [72.0, 72.8] median s 0.144 [0.143, 0.145] mean s 0.205 [0.203, 0.206] not answered 0.40 [0.39, 0.40]
+  owner  cap=16 answered/s 72.2 [72.0, 72.8] median s 0.144 [0.143, 0.145]
+  owner  cap=18 answered/s 76.0 [75.7, 76.6] median s 0.157 [0.155, 0.159]
+  owner  cap=20 answered/s 77.5 [77.1, 78.2] median s 0.178 [0.176, 0.180]
+  owner  cap=24 answered/s 78.3 [78.0, 78.9] median s 0.227 [0.225, 0.229]
+  owner  cap=32 answered/s 78.4 [78.1, 79.1] median s 0.331 [0.328, 0.333]
+  copy   k=1 dominated by the owner's cap 16
+  copy   k=2 dominated by the owner's cap 16
+  copy   k=4 dominated by the owner's cap 20
+  copy   k=8 dominated by the owner's cap none
+  pooled k=1 dominated by the owner's cap 16
+  pooled k=2 dominated by the owner's cap 16
+  pooled k=4 dominated by the owner's cap 20
+  pooled k=8 dominated by the owner's cap none
+  bound k=1: round trip at least 0.200 s at the floors (3 per copy); with a limit above its floor more than 0.250 s, (1 + b) times that (fluid queue)
+  bound k=2: round trip at least 0.200 s at the floors (3 per copy); with a limit above its floor more than 0.250 s, (1 + b) times that (fluid queue)
+  bound k=4: round trip at least 0.200 s at the floors (3 per copy); with a limit above its floor more than 0.250 s, (1 + b) times that (fluid queue)
+  bound k=8: round trip at least 0.300 s at the floors (3 per copy); with a limit above its floor more than 0.375 s, (1 + b) times that (fluid queue)
+T16 a limit divided over a split view: 3 distributors, one cut for 20 min, rate 26 samples/s, seeds 1,2,3,4,5
+  seen    rejoin  0 s: held 1.53 [1.20, 1.92] cut 1.52 [1.44, 1.58] (predicted 1.69 [1.64, 1.80] of the rate) after 1.53 [1.27, 1.63]; apart after the heal 5 of 5
+  bounded rejoin  0 s: held 1.07 [0.85, 1.35] cut 1.34 [1.26, 1.42] (predicted 1.50 [1.50, 1.50] of the rate) after 1.23 [0.97, 1.38]; apart after the heal 5 of 5
+  seen    rejoin 60 s: held 1.53 [1.20, 1.92] cut 1.52 [1.44, 1.58] (predicted 1.69 [1.64, 1.80] of the rate) after 1.01 [0.83, 1.13]; apart after the heal 0 of 5
+  bounded rejoin 60 s: held 1.07 [0.85, 1.35] cut 1.34 [1.26, 1.42] (predicted 1.50 [1.50, 1.50] of the rate) after 1.00 [0.83, 1.15]; apart after the heal 0 of 5
+T17 Mimir 3.2.7 causes by reach: 22 media and 12 components, 34 causes in 22 classes; 20 causes share a class with another; at most 22 of 34 named in every model (0.65)
+  bucket:alerts-bucket component:alertmanager ring:alertmanagers/alertmanager reach alertmanager
+  bucket:rules-bucket component:ruler ring:rulers/ring           reach ruler
+  cache:memcached cache:memcached-index-queries component:store-gateway reach store-gateway
+  component:compactor ring:compactor                             reach compactor
+  component:distributor kv:prom_ha/ ring:distributor             reach distributor
+  component:querier ring:collectors/querier                      reach querier
+  component:ruler-querier ring:ruler-querier/querier             reach ruler-querier
+  ring:ingester-partitions ring:partition-ingesters/ring         reach distributor,ingester,querier,ruler,ruler-querier
+T18 window of a simultaneous change: copies switch at independent uniform moments of T; exposure and both live as a share of T, exact and from 20000 seeded draws (mean, standard error)
+  exact, a = b = 1 to 24: exposure 0.3333 0.6000 0.7143 0.7778 0.8182 0.8462 0.8667 0.8824 0.8947 0.9048 0.9130 0.9200 0.9259 0.9310 0.9355 0.9394 0.9429 0.9459 0.9487 0.9512 0.9535 0.9556 0.9574 0.9592
+  exact, a = b = 1 to 24: both 0.0000 0.1333 0.3000 0.4254 0.5159 0.5826 0.6334 0.6732 0.7053 0.7316 0.7536 0.7723 0.7884 0.8023 0.8145 0.8253 0.8349 0.8435 0.8513 0.8583 0.8647 0.8705 0.8759 0.8808
+  a=1  b=1  lifetime 0.0 T: exposure 0.3333, drawn 0.3353 (0.0017); both 0.0000, drawn 0.0000 (0.0000)
+  a=2  b=2  lifetime 0.0 T: exposure 0.6000, drawn 0.5991 (0.0014); both 0.1333, drawn 0.1313 (0.0011)
+  a=3  b=3  lifetime 0.0 T: exposure 0.7143, drawn 0.7126 (0.0011); both 0.3000, drawn 0.2999 (0.0015)
+  a=4  b=4  lifetime 0.0 T: exposure 0.7778, drawn 0.7783 (0.0009); both 0.4254, drawn 0.4252 (0.0014)
+  a=6  b=6  lifetime 0.0 T: exposure 0.8462, drawn 0.8464 (0.0007); both 0.5826, drawn 0.5818 (0.0012)
+  a=8  b=8  lifetime 0.0 T: exposure 0.8824, drawn 0.8822 (0.0005); both 0.6732, drawn 0.6718 (0.0010)
+  a=12 b=12 lifetime 0.0 T: exposure 0.9200, drawn 0.9202 (0.0004); both 0.7723, drawn 0.7730 (0.0007)
+  a=16 b=16 lifetime 0.0 T: exposure 0.9394, drawn 0.9395 (0.0003); both 0.8253, drawn 0.8254 (0.0006)
+  a=24 b=24 lifetime 0.0 T: exposure 0.9592, drawn 0.9590 (0.0002); both 0.8808, drawn 0.8810 (0.0004)
+  a=1  b=3  lifetime 0.0 T: exposure 0.6000, drawn 0.5988 (0.0014); both 0.0000, drawn 0.0000 (0.0000)
+  a=3  b=8  lifetime 0.0 T: exposure 0.8333, drawn 0.8325 (0.0007); both 0.4455, drawn 0.4447 (0.0015)
+  a=3  b=24 lifetime 0.0 T: exposure 0.9286, drawn 0.9282 (0.0003); both 0.4915, drawn 0.4911 (0.0016)
+  a=3  b=8  lifetime 0.5 T: exposure 1.1742, drawn 1.1760 (0.0013); both -, drawn 0.6055 (0.0014)
+  a=3  b=8  lifetime 1.0 T: exposure 1.6667, drawn 1.6659 (0.0014); both -, drawn 0.6100 (0.0014)
+  a=3  b=8  lifetime 4.0 T: exposure 4.6667, drawn 4.6663 (0.0014); both -, drawn 0.6119 (0.0014)
+T19 splitting frontier, exact: load 100 servers, target probability of waiting 0.2234 (square-root rule at beta 1); one cell per split simulated, 200000 arrivals, standard errors from batch means
+  spare, k = 1 to 25: exact 11.0 16.0 20.0 24.0 25.0 32.0 33.0 36.0 35.0 40.0 43.0 44.0 43.0 54.0 50.0 60.0 53.0 62.0 52.0 60.0 68.0 76.0 61.0 68.0 75.0
+  spare, k = 1 to 25: square root 10.0 14.1 17.3 20.0 22.4 24.5 26.5 28.3 30.0 31.6 33.2 34.6 36.1 37.4 38.7 40.0 41.2 42.4 43.6 44.7 45.8 46.9 48.0 49.0 50.0
+  k=1  share 100.0%: 111 servers per cell at load 100.0, spare exact 11.0, square root 10.0; Erlang C 0.1998; drawn exponential 0.2104 (0.0198) mean wait 0.024, lognormal 0.2004 (0.0183) mean wait 0.022
+       lognormal over 20 seeds: mean wait 1.44 times exponential, single seeds 0.83 to 2.21; share that waited +0.0056
+  k=2  share  50.0%: 58 servers per cell at load 50.0, spare exact 16.0, square root 14.1; Erlang C 0.1944; drawn exponential 0.1882 (0.0081) mean wait 0.022, lognormal 0.1906 (0.0171) mean wait 0.035
+       lognormal over 20 seeds: mean wait 1.59 times exponential, single seeds 1.18 to 2.26; share that waited +0.0073
+  k=4  share  25.0%: 31 servers per cell at load 25.0, spare exact 24.0, square root 20.0; Erlang C 0.1798; drawn exponential 0.1763 (0.0071) mean wait 0.028, lognormal 0.1985 (0.0101) mean wait 0.050
+       lognormal over 20 seeds: mean wait 1.62 times exponential, single seeds 1.27 to 2.12; share that waited +0.0086
+  k=5  share  20.0%: 25 servers per cell at load 20.0, spare exact 25.0, square root 22.4; Erlang C 0.2091; drawn exponential 0.1969 (0.0082) mean wait 0.038, lognormal 0.2073 (0.0079) mean wait 0.057
+       lognormal over 20 seeds: mean wait 1.66 times exponential, single seeds 1.32 to 2.13; share that waited +0.0100
+  k=10 share  10.0%: 14 servers per cell at load 10.0, spare exact 40.0, square root 31.6; Erlang C 0.1741; drawn exponential 0.1689 (0.0038) mean wait 0.041, lognormal 0.1836 (0.0056) mean wait 0.078
+       lognormal over 20 seeds: mean wait 1.60 times exponential, single seeds 1.34 to 1.88; share that waited +0.0080
+  k=20 share   5.0%: 8 servers per cell at load 5.0, spare exact 60.0, square root 44.7; Erlang C 0.1673; drawn exponential 0.1661 (0.0032) mean wait 0.056, lognormal 0.1784 (0.0045) mean wait 0.107
+       lognormal over 20 seeds: mean wait 1.64 times exponential, single seeds 1.44 to 1.91; share that waited +0.0075
+  k=25 share   4.0%: 7 servers per cell at load 4.0, spare exact 75.0, square root 50.0; Erlang C 0.1351; drawn exponential 0.1353 (0.0026) mean wait 0.045, lognormal 0.1466 (0.0038) mean wait 0.079
+       lognormal over 20 seeds: mean wait 1.61 times exponential, single seeds 1.42 to 1.91; share that waited +0.0059
+T20 census uncertainty: exact 95% intervals; kappa by 10000 bootstrap draws, seed 1
+  entries that set a shared medium's inside: 75 of 165, 0.455, interval 0.377 to 0.534
+  of those, with the drawing unchanged: 62 of 75, 0.827, interval 0.722 to 0.904
+  entries that state a cross-component condition: 6 of 165, 0.036, interval 0.013 to 0.077
+  inherited defaults that state one: 1 of 62, 0.016, interval 0.000 to 0.087
+  entries that state a rollout order: 2 of 165, 0.012, interval 0.001 to 0.043
+  medium changes per minor release after 2.0.0: 53 over 20, 2.65, interval 1.99 to 3.47; variance over mean 1.56; releases with none 3
+  prefix rule against the reading: kappa 0.57, interval 0.40 to 0.72 over 104 entries
+T21 probe region: M/M/1 medium at utilization 0.6, knee 0.90 (mean delay cap 10), local slope 6.25; square wave of period 400, 10 periods a probe, 1000 probes per amplitude
+  u=0.01: rise 0.053 (steady state 0.064); implied slope 5.27 (steady-state bias 0.16); rmse 37.07; detected 0.035; risk 0.0005
+  u=0.02: rise 0.117 (steady state 0.132); implied slope 5.84 (steady-state bias 0.33); rmse 19.31; detected 0.057; risk 0.0005
+  u=0.04: rise 0.253 (steady state 0.278); implied slope 6.32 (steady-state bias 0.69); rmse 10.38; detected 0.116; risk 0.0006
+  u=0.06: rise 0.380 (steady state 0.441); implied slope 6.34 (steady-state bias 1.10); rmse 6.89; detected 0.164; risk 0.0016
+  u=0.08: rise 0.530 (steady state 0.625); implied slope 6.62 (steady-state bias 1.56); rmse 5.74; detected 0.257; risk 0.0029
+  u=0.10: rise 0.707 (steady state 0.833); implied slope 7.07 (steady-state bias 2.08); rmse 4.87; detected 0.312; risk 0.0042
+  u=0.12: rise 0.904 (steady state 1.071); implied slope 7.54 (steady-state bias 2.68); rmse 4.85; detected 0.437; risk 0.0078
+  u=0.14: rise 1.065 (steady state 1.346); implied slope 7.61 (steady-state bias 3.37); rmse 4.30; detected 0.553; risk 0.0089
+  u=0.16: rise 1.325 (steady state 1.667); implied slope 8.28 (steady-state bias 4.17); rmse 4.27; detected 0.627; risk 0.0151
+  u=0.18: rise 1.599 (steady state 2.045); implied slope 8.88 (steady-state bias 5.11); rmse 4.67; detected 0.725; risk 0.0245
+  u=0.22: rise 2.151 (steady state 3.056); implied slope 9.78 (steady-state bias 7.64); rmse 5.14; detected 0.857; risk 0.0453
+  u=0.26: rise 2.879 (steady state 4.643); implied slope 11.07 (steady-state bias 11.61); rmse 6.07; detected 0.932; risk 0.0954
+  u=0.30: rise 3.799 (steady state 7.500); implied slope 12.66 (steady-state bias 18.75); rmse 7.52; detected 0.970; risk 0.1720
+  u=0.34: rise 4.709 (steady state 14.167); implied slope 13.85 (steady-state bias 35.42); rmse 8.61; detected 0.979; risk 0.2741
+T22 nested retries: hops of 4/4/4 attempts, product 64; budget share 0.1 per hop, bound 1.331; 20000 requests per row
+  p=0.100: exact 1.111, one hop of 4 1.111; drawn 1.114 (0.003), success 1.000; with budget 1.114, success 1.000
+  p=0.500: exact 2.000, one hop of 4 1.875; drawn 2.005 (0.010), success 1.000; with budget 1.331, success 0.662
+  p=0.800: exact 5.000, one hop of 4 2.952; drawn 5.024 (0.032), success 1.000; with budget 1.331, success 0.268
+  p=0.900: exact 9.988, one hop of 4 3.439; drawn 9.924 (0.067), success 0.999; with budget 1.331, success 0.134
+  p=0.950: exact 19.250, one hop of 4 3.710; drawn 19.018 (0.118), success 0.964; with budget 1.331, success 0.067
+  p=0.990: exact 47.440, one hop of 4 3.940; drawn 47.370 (0.152), success 0.476; with budget 1.331, success 0.014
+  p=0.999: exact 62.025, one hop of 4 3.994; drawn 62.063 (0.062), success 0.061; with budget 1.331, success 0.001
+  p=1.000: exact 64.000, one hop of 4 4.000; drawn 64.000 (0.000), success 0.000; with budget 1.331, success 0.000
+  curve, success share: 1 0.749894 0.562341 0.421697 0.316228 0.237137 0.177828 0.133352 0.1 0.074989 0.056234 0.04217 0.031623 0.023714 0.017783 0.013335 0.01 0.007499 0.005623 0.004217 0.003162 0.002371 0.001778 0.001334 0.001 0.00075 0.000562
+  curve, nested: 1.000 1.334 1.778 2.371 3.162 4.217 5.623 7.498 9.988 13.244 17.345 22.209 27.578 33.093 38.399 43.231 47.440 50.979 53.876 56.194 58.023 59.446 60.544 61.383 62.025 62.511 62.880
+  curve, one hop: 1.000 1.328 1.713 2.106 2.471 2.789 3.054 3.269 3.439 3.572 3.675 3.754 3.814 3.860 3.895 3.921 3.940 3.955 3.966 3.975 3.981 3.986 3.989 3.992 3.994 3.996 3.997
+T23 episodes FCI needs to keep two parties of a medium joined: linear model, load share 0.3, two-sided Fisher z tests at 0.05, power 0.8; 2000 seeded samples per row
+  s=0.1: correlation given nothing 0.100, one load 0.120, both 0.143; episodes needed 783
+    n=196: closed 0.286; drawn marginal 0.293 (0.010), kept 0.204 (0.009)
+    n=392: closed 0.508; drawn marginal 0.533 (0.011), kept 0.472 (0.011)
+    n=783: closed 0.800; drawn marginal 0.806 (0.009), kept 0.785 (0.009)
+    n=1174: closed 0.930; drawn marginal 0.928 (0.006), kept 0.923 (0.006)
+    n=1566: closed 0.978; drawn marginal 0.980 (0.003), kept 0.978 (0.003)
+  s=0.2: correlation given nothing 0.200, one load 0.239, both 0.286; episodes needed 194
+    n=48: closed 0.275; drawn marginal 0.276 (0.010), kept 0.198 (0.009)
+    n=97: closed 0.502; drawn marginal 0.509 (0.011), kept 0.435 (0.011)
+    n=194: closed 0.800; drawn marginal 0.811 (0.009), kept 0.786 (0.009)
+    n=291: closed 0.931; drawn marginal 0.930 (0.006), kept 0.925 (0.006)
+    n=388: closed 0.978; drawn marginal 0.973 (0.004), kept 0.972 (0.004)
+  s=0.3: correlation given nothing 0.300, one load 0.359, both 0.429; episodes needed 85
+    n=21: closed 0.259; drawn marginal 0.267 (0.010), kept 0.176 (0.009)
+    n=42: closed 0.489; drawn marginal 0.505 (0.011), kept 0.434 (0.011)
+    n=85: closed 0.800; drawn marginal 0.806 (0.009), kept 0.784 (0.009)
+    n=128: closed 0.933; drawn marginal 0.943 (0.005), kept 0.936 (0.005)
+    n=170: closed 0.979; drawn marginal 0.986 (0.003), kept 0.986 (0.003)
+  s=0.5: correlation given nothing 0.500, one load 0.598, both 0.714; episodes needed 30
+    n=8: closed 0.233; drawn marginal 0.254 (0.010), kept 0.113 (0.007)
+    n=15: closed 0.477; drawn marginal 0.484 (0.011), kept 0.405 (0.011)
+    n=30: closed 0.814; drawn marginal 0.830 (0.008), kept 0.809 (0.009)
+    n=45: closed 0.945; drawn marginal 0.951 (0.005), kept 0.947 (0.005)
+    n=60: closed 0.986; drawn marginal 0.985 (0.003), kept 0.985 (0.003)
+  curve, episodes: 6 7 10 13 18 24 32 42 56 75 100 133 178 237 316 422 562 750 1000 1334 1778 2371 3162
+  curve, s=0.1: 0.053 0.055 0.058 0.062 0.067 0.075 0.084 0.096 0.113 0.136 0.167 0.208 0.264 0.336 0.427 0.537 0.660 0.783 0.887 0.955 0.988 0.998 1.000
+  curve, s=0.2: 0.064 0.069 0.084 0.098 0.123 0.153 0.194 0.245 0.314 0.405 0.515 0.637 0.765 0.873 0.948 0.986 0.998 1.000 1.000 1.000 1.000 1.000 1.000
+  curve, s=0.3: 0.084 0.095 0.130 0.165 0.224 0.294 0.385 0.489 0.615 0.747 0.862 0.942 0.984 0.997 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000
+  curve, s=0.5: 0.158 0.196 0.307 0.412 0.567 0.711 0.841 0.929 0.979 0.997 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000 1.000

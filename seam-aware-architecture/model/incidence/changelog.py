@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import re
 
+from incidence.intervals import kappa
+
 SECTIONS = ('Grafana Mimir', 'Jsonnet')
 _RELEASE = re.compile(r'^## (\S+)')
 _SECTION = re.compile(r'^### (.+?)\s*$')
@@ -99,7 +101,8 @@ OTHER = ('interface', 'component', 'tooling')
 
 def tally(facts: dict, review: dict) -> dict:
     """The census counts: entries setting a shared medium's inside, with the drawing unchanged or changed;
-    stated rollout orders and cross-component conditions; per medium; per release (entries, media)."""
+    stated rollout orders and cross-component conditions, overall, on media and on media with the drawing unchanged;
+    per medium; per release (entries, media)."""
     rows = [(e, review['entries'][e['id']]) for e in facts['entries']]
     media = [(e, r) for e, r in rows if r['medium'] in MEDIA]
     by_release: dict[str, tuple[int, int]] = {}
@@ -113,21 +116,23 @@ def tally(facts: dict, review: dict) -> dict:
             'inside_b_fixed': sum(not r['b_change'] for _, r in media),
             'b_changed': sum(bool(r['b_change']) for _, r in media),
             'order': sum(bool(r['order']) for _, r in rows), 'cond': sum(bool(r['cond']) for _, r in rows),
+            'cond_media': sum(bool(r['cond']) for _, r in media),
+            'cond_inherited': sum(bool(r['cond']) and not r['b_change'] for _, r in media),
             'by_medium': dict(sorted(by_medium.items())), 'by_release': by_release,
             'by_other': {k: sum(r['medium'] == k for _, r in rows) for k in OTHER}}
+
+
+def flag_pairs(facts: dict, review: dict) -> list[tuple[bool, bool]]:
+    """Per entry that names a flag: (does the prefix rule call it a medium, does the reading)."""
+    return [(bool(e['prefix_media']), review['entries'][e['id']]['medium'] in MEDIA)
+            for e in facts['entries'] if e['flags']]
 
 
 def agreement(facts: dict, review: dict) -> dict:
     """The prefix rule against the reading, on entries that name a flag: does the entry set a medium (observed
     agreement and Cohen's kappa), and, where both say yes, is the read medium among the prefix's."""
-    pairs = [(bool(e['prefix_media']), review['entries'][e['id']]['medium'], e['prefix_media'])
-             for e in facts['entries'] if e['flags']]
-    n = len(pairs)
-    both = [(m, pm) for p, m, pm in pairs if p and m in MEDIA]
-    observed = sum(p == (m in MEDIA) for p, m, _ in pairs) / n
-    p1 = sum(p for p, _, _ in pairs) / n
-    p2 = sum(m in MEDIA for _, m, _ in pairs) / n
-    expected = p1 * p2 + (1 - p1) * (1 - p2)
-    kappa = (observed - expected) / (1 - expected) if expected < 1 else 1.0
-    return {'n': n, 'observed': observed, 'kappa': kappa,
+    pairs = flag_pairs(facts, review)
+    both = [(review['entries'][e['id']]['medium'], e['prefix_media']) for e in facts['entries']
+            if e['flags'] and e['prefix_media'] and review['entries'][e['id']]['medium'] in MEDIA]
+    return {'n': len(pairs), 'observed': sum(a == b for a, b in pairs) / len(pairs), 'kappa': kappa(pairs),
             'kind_agree': (sum(m in pm for m, pm in both), len(both))}

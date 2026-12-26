@@ -45,7 +45,7 @@ from __future__ import annotations
 import collections
 from typing import Any
 
-from tally.media.ring import _SplitMix64, shuffle_shard_seed
+from tally.media.ring import SplitMix64, shuffle_shard_seed
 from tally.media.sync import Ticker
 from tally.rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
 
@@ -212,7 +212,7 @@ class Scheduler:
         if limit == 0 or len(names) <= limit:
             self.drawn[tenant] = None
             return
-        rng = _SplitMix64(shuffle_shard_seed(tenant, ''))
+        rng = SplitMix64(shuffle_shard_seed(tenant, ''))
         picked = []
         for last in range(len(names) - 1, len(names) - 1 - limit, -1):
             r = rng.uint32() % (last + 1)

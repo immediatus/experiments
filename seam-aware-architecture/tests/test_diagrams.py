@@ -5,6 +5,7 @@ inside an arrow cannot carry. The bucket draws one register entry of Mimir 3.2.7
 view needs. Each block is a canvas, its script and its caption, with no blank line inside the script (Zola would
 wrap one in a paragraph).
 """
+import itertools
 import json
 import os
 import re
@@ -14,9 +15,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..', 'figures')]
 
-import model_path  # noqa: E402,F401
+import model_path  # noqa: F401
 from datafiles import path  # noqa: E402
-from diagrams import DIAGRAMS, block  # noqa: E402
+from diagrams import DIAGRAMS, ENGINE, block  # noqa: E402
 from incidence.mimir import realise  # noqa: E402
 from incidence.zoom import coarsen, levels, projection  # noqa: E402
 
@@ -154,26 +155,28 @@ def edges_of(p, node_id):
 
 
 class Masking(unittest.TestCase):
-    def test_both_incidences_and_the_arrows_draw_the_same_pairs(self):
-        arrows = drawn_pairs(panel('masking', 2))
-        self.assertEqual(projection(as_media(panel('masking', 0))), arrows)
-        self.assertEqual(projection(as_media(panel('masking', 1))), arrows)
+    def test_the_incidence_with_or_without_the_bucket_projects_to_the_drawing_of_arrows(self):
+        media, arrows = as_media(panel('masking', 0)), drawn_pairs(panel('masking', 1))
+        self.assertEqual(len(media), 2)
         self.assertEqual(len(arrows), 6)
+        self.assertEqual(projection(media), arrows)
+        self.assertEqual(projection({m: v for m, v in media.items() if m != 'bk'}), arrows)
 
-    def test_the_second_panel_drops_the_bucket(self):
-        self.assertEqual(len(as_media(panel('masking', 0))), 2)
-        self.assertEqual(len(as_media(panel('masking', 1))), 1)
+    def test_the_bucket_parties_are_all_parties_of_the_overrides_and_the_bucket_says_it_is_masked(self):
+        media = as_media(panel('masking', 0))
+        self.assertLess(set(media['bk']['parties']), set(media['ov']['parties']))
+        bucket = next(n for n in panel('masking', 0)['nodes'] if n['id'] == 'bk')
+        self.assertIn('masked', bucket['l2'])
 
     def test_every_drawn_party_is_a_measured_party_of_its_medium(self):
         media = _mimir()['media']
-        for i in (0, 1):
-            p = panel('masking', i)
-            party = {n['id']: n.get('party') for n in p['nodes']}
-            med = {n['id']: n.get('medium') for n in p['nodes'] if n['k'] == 'med'}
-            for e in p['edges']:
-                m = med.get(e['b']) or med.get(e['a'])
-                c = party[e['a']] or party[e['b']]
-                self.assertIn(c, media[m]['parties'], (m, c))
+        p = panel('masking', 0)
+        party = {n['id']: n.get('party') for n in p['nodes']}
+        med = {n['id']: n.get('medium') for n in p['nodes'] if n['k'] == 'med'}
+        for e in p['edges']:
+            m = med.get(e['b']) or med.get(e['a'])
+            c = party[e['a']] or party[e['b']]
+            self.assertIn(c, media[m]['parties'], (m, c))
 
 
 class Copies(unittest.TestCase):
@@ -183,8 +186,10 @@ class Copies(unittest.TestCase):
         p = panel('copies', 0)
         meds = {n['medium']: n for n in p['nodes'] if n['k'] == 'med'}
         self.assertEqual(set(meds), set(mine))
+        # the subtitle says the numbers are processes, so each medium's second line fits a phone's width
+        self.assertIn('processes', p['sub'])
         for m, n in meds.items():
-            self.assertEqual(n['l2'], '%d to %d processes' % (mine[m]['instance'], mine[m]['instance'] + 1), m)
+            self.assertEqual(n['l2'], '%d to %d' % (mine[m]['instance'], mine[m]['instance'] + 1), m)
         q = [n for n in p['nodes'] if n['k'] == 'comp'][0]
         want = r['components']['querier']['replicas']
         self.assertEqual(q['l2'], '%d to %d copies' % (want, want + 1))
@@ -206,6 +211,7 @@ class Grain(unittest.TestCase):
         for m, n in meds.items():
             self.assertEqual({names[e['a']] if e['b'] == n['id'] else names[e['b']] for e in edges_of(p, n['id'])},
                              {'Read', 'Backend'})
+            self.assertTrue(all(x.get('l2') == 'group' for x in p['nodes'] if x['k'] == 'comp'))  # a group, not a verb
             self.assertEqual(n['l2'], '%d processes' % two[m]['instance'])
         arrow = panel('grain', 1)['edges']
         self.assertEqual(len(arrow), 1)
@@ -213,7 +219,7 @@ class Grain(unittest.TestCase):
         # parties in both read and backend, and for the distinct processes of their components
         line = [m for m, v in coarsen(seams, group).items() if {'read', 'backend'} <= set(v['parties'])]
         procs = sum(r['components'][c]['replicas'] for c in set().union(*(set(seams[m]['parties']) for m in line)))
-        self.assertEqual(arrow[0]['label'], '%d media, %d processes' % (len(line), procs))
+        self.assertEqual(arrow[0]['label'].replace('|', ' '), '%d media, %d processes' % (len(line), procs))  # | breaks the line
 
 
 class Wired(unittest.TestCase):
@@ -263,9 +269,9 @@ class Medium(unittest.TestCase):
 
 
 class Order(unittest.TestCase):
-    def test_four_designs_with_the_copies_in_the_same_place(self):
+    def test_three_designs_with_the_copies_in_the_same_place(self):
         ps = DIAGRAMS['order']['panels']
-        self.assertEqual(len(ps), 4)
+        self.assertEqual(len(ps), 3)
         places = [{n['label'] + n.get('l2', ''): (n['x'], n['y']) for n in p['nodes'] if n['label'] == 'Copy'}
                   for p in ps]
         self.assertTrue(all(pl == places[0] for pl in places))
@@ -282,6 +288,19 @@ class Order(unittest.TestCase):
         into = [e['a'] for e in p['edges'] if e['b'] == rec]
         self.assertEqual(into, ['s'])
 
+    def test_in_the_third_design_both_copies_write_and_the_record_holds_the_rule(self):
+        p = DIAGRAMS['order']['panels'][2]
+        rec = [n for n in p['nodes'] if n['k'] == 'med'][0]
+        # each write is tested by the record and its outcome returns, so the edge has two heads
+        self.assertEqual(sorted(e['a'] for e in p['edges'] if e['b'] == rec['id'] and e['k'] == 'both'), ['c1', 'c2'])
+        # the rule is inside the record, so no third box stands between the copies and the record
+        self.assertEqual(sorted(n['id'] for n in p['nodes']), sorted(['c1', 'c2', rec['id']]))
+        self.assertIn('merge', rec['l2'])
+        self.assertIn('compare-and-swap', rec['l2'])
+
+    def test_the_record_keeps_one_place_in_every_design(self):
+        places = {(n['x'], n['y']) for p in DIAGRAMS['order']['panels'] for n in p['nodes'] if n['k'] == 'med'}
+        self.assertEqual(len(places), 1)
 
 class Bulkhead(unittest.TestCase):
     def test_one_stock_then_one_share_per_tenant(self):
@@ -317,6 +336,102 @@ class Blocks(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def _elements(p):
+    """A panel's structure: its nodes by id and kind, and its edges by the unordered pair and kind. Labels, second
+    lines and crossings are left out, since a panel that differs only in them draws the same structure."""
+    nodes = {('node', n['id'], n['k']) for n in p['nodes']}
+    edges = {('edge', frozenset((e['a'], e['b'])), e['k']) for e in p['edges']}
+    return nodes | edges
+
+
+def _isomorphic(a, b):
+    """True when some renaming of a's nodes onto b's keeps every node's kind and every edge with its kind."""
+    if sorted(n['k'] for n in a['nodes']) != sorted(n['k'] for n in b['nodes']) or len(a['edges']) != len(b['edges']):
+        return False
+    ka, kb = {n['id']: n['k'] for n in a['nodes']}, {n['id']: n['k'] for n in b['nodes']}
+    target = {(frozenset((e['a'], e['b'])), e['k'], e['k'] in ('arrow',) and e['b']) for e in b['edges']}
+    for perm in itertools.permutations(kb):
+        m = dict(zip(ka, perm))
+        if any(ka[x] != kb[m[x]] for x in ka):
+            continue
+        mapped = {(frozenset((m[e['a']], m[e['b']])), e['k'], e['k'] in ('arrow',) and m[e['b']]) for e in a['edges']}
+        if mapped == target:
+            return True
+    return False
+
+
+class DistinctPanels(unittest.TestCase):
+    """No diagram shows the same drawing twice: two panels that draw the same nodes joined by the same pairs, or
+    that share most of their structure, say one thing with different numbers and belong in one panel or in text."""
+
+    def test_no_two_panels_draw_the_same_nodes_joined_by_the_same_pairs(self):
+        for name, d in DIAGRAMS.items():
+            ps = d['panels']
+            for i in range(len(ps)):
+                for j in range(i + 1, len(ps)):
+                    a, b = ps[i], ps[j]
+                    same_nodes = {n['id'] for n in a['nodes']} == {n['id'] for n in b['nodes']}
+                    same_pairs = ({frozenset((e['a'], e['b'])) for e in a['edges']}
+                                  == {frozenset((e['a'], e['b'])) for e in b['edges']})
+                    with self.subTest(diagram=name, panels=(i, j)):
+                        self.assertFalse(same_nodes and same_pairs)
+
+    def test_no_two_panels_are_one_drawing_relabeled(self):
+        for name, d in DIAGRAMS.items():
+            ps = d['panels']
+            for i in range(len(ps)):
+                for j in range(i + 1, len(ps)):
+                    with self.subTest(diagram=name, panels=(i, j)):
+                        self.assertFalse(_isomorphic(ps[i], ps[j]))
+
+    def test_no_two_panels_share_most_of_their_structure(self):
+        for name, d in DIAGRAMS.items():
+            ps = d['panels']
+            for i in range(len(ps)):
+                for j in range(i + 1, len(ps)):
+                    a, b = _elements(ps[i]), _elements(ps[j])
+                    with self.subTest(diagram=name, panels=(i, j)):
+                        self.assertLess(len(a & b) / len(a | b), 0.6)
+
+
+class Engine(unittest.TestCase):
+    def test_a_column_divider_starts_at_the_top_of_its_own_row(self):
+        self.assertIn('ctx.fillRect(Math.round(px-gap/2),py+8,1,ph-8)', ENGINE)
+        self.assertNotIn('ctx.fillRect(Math.round(px-gap/2),8,1,ph-8)', ENGINE)
+
+
+class CrossedOut(unittest.TestCase):
+    """A crossed-out node is removed or absent. Something that still writes, reads or acts is drawn solid."""
+
+    def test_no_crossed_out_node_carries_a_solid_edge(self):
+        acting = []
+        for name, d in DIAGRAMS.items():
+            for i, p in enumerate(d['panels']):
+                off = {x['id'] for x in p['nodes'] if x.get('off')}
+                acting += ['%s P%d %s-%s' % (name, i, e['a'], e['b']) for e in p['edges']
+                           if e['k'] != 'dash' and off & {e['a'], e['b']}]
+        self.assertEqual(acting, [])
+
+    def test_settings_left_unchanged_are_not_crossed_out(self):
+        p = DIAGRAMS['lookback_places']['panels'][1]
+        self.assertFalse([x for x in p['nodes'] if x.get('off')])
+
+
+class EdgeLegend(unittest.TestCase):
+    """A dashed or two-headed edge means something different in each diagram, so each diagram says what in its legend."""
+
+    def test_the_legend_draws_an_edge_kind_as_a_line_sample(self):
+        self.assertIn("var ek={line:1,dash:1,arrow:1,both:1}[it[0]]?it[0]:null;", ENGINE)
+        self.assertIn("ctx.setLineDash(ek==='dash'?[5,4]:[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+22,y);", ENGINE)
+
+    def test_every_dashed_or_two_headed_edge_kind_a_diagram_draws_is_in_its_legend(self):
+        missing = []
+        for name, d in DIAGRAMS.items():
+            used = {e['k'] for p in d['panels'] for e in p['edges']} & {'dash', 'both'}
+            missing += ['%s: %s' % (name, k) for k in sorted(used - {it[0] for it in d['legend']})]
+        self.assertEqual(missing, [])
 
 
 class Descriptions(unittest.TestCase):

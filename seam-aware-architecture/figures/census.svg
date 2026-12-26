@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Mimir's builders changed the inside of a shared medium in most releases, a few entries at a time</title>
+<desc>Bar chart. The x axis lists Mimir's 22 release groups from 2.0.0 to 3.2.7: 2.0.0, the 20 minor releases after it and one group of patch releases. The y axis counts [CHANGE] entries that mention a default. Gray bars count every such entry, 165 in all. Blue bars count those that set a shared medium's inside, 75 in all. 2.0.0 has 41 entries, 22 of them on a medium. After it, blue bars range from 0 to 6, and a dashed line marks their mean over the 20 minor releases, 2.65.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="320" class="f-bg"/>
+<path d="M40.00 272.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="275.85" text-anchor="end" class="f-sub">0</text>
+<path d="M40.00 217.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="221.85" text-anchor="end" class="f-sub">10</text>
+<path d="M40.00 162.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="165.85" text-anchor="end" class="f-sub">20</text>
+<path d="M40.00 107.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="111.85" text-anchor="end" class="f-sub">30</text>
+<path d="M40.00 52.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="55.85" text-anchor="end" class="f-sub">40</text>
+<text x="60.00" y="286.80" text-anchor="middle" class="f-sub">2.0</text>
+<text x="175.00" y="286.80" text-anchor="middle" class="f-sub">2.4</text>
+<text x="290.00" y="286.80" text-anchor="middle" class="f-sub">2.8</text>
+<text x="405.00" y="286.80" text-anchor="middle" class="f-sub">2.12</text>
+<text x="520.00" y="286.80" text-anchor="middle" class="f-sub">2.16</text>
+<text x="578.00" y="286.80" text-anchor="middle" class="f-sub">3.0</text>
+<text x="635.00" y="286.80" text-anchor="middle" class="f-sub">3.2</text>
+<path d="M40.00 272.50 H684.00" class="s-sub" fill="none"/>
+<text x="40.00" y="12.80" text-anchor="start" class="f-ink">[CHANGE] entries that mention a default</text>
+<text x="684.00" y="315.80" text-anchor="end" class="f-ink">Mimir release, 2.0.0 to 3.2.7</text>
+<rect x="49.20" y="46.04" width="21.85" height="225.96" class="f-g" fill-opacity="0.3"/>
+<rect x="49.20" y="150.76" width="21.85" height="121.24" class="f-b" fill-opacity="0.85"/>
+<rect x="77.95" y="255.47" width="21.85" height="16.53" class="f-g" fill-opacity="0.3"/>
+<rect x="106.70" y="233.42" width="21.85" height="38.58" class="f-g" fill-opacity="0.3"/>
+<rect x="106.70" y="244.44" width="21.85" height="27.56" class="f-b" fill-opacity="0.85"/>
+<rect x="135.45" y="233.42" width="21.85" height="38.58" class="f-g" fill-opacity="0.3"/>
+<rect x="135.45" y="244.44" width="21.85" height="27.56" class="f-b" fill-opacity="0.85"/>
+<rect x="164.20" y="244.44" width="21.85" height="27.56" class="f-g" fill-opacity="0.3"/>
+<rect x="164.20" y="255.47" width="21.85" height="16.53" class="f-b" fill-opacity="0.85"/>
+<rect x="192.95" y="260.98" width="21.85" height="11.02" class="f-g" fill-opacity="0.3"/>
+<rect x="192.95" y="266.49" width="21.85" height="5.51" class="f-b" fill-opacity="0.85"/>
+<rect x="221.70" y="255.47" width="21.85" height="16.53" class="f-g" fill-opacity="0.3"/>
+<rect x="221.70" y="266.49" width="21.85" height="5.51" class="f-b" fill-opacity="0.85"/>
+<rect x="250.45" y="249.96" width="21.85" height="22.04" class="f-g" fill-opacity="0.3"/>
+<rect x="250.45" y="260.98" width="21.85" height="11.02" class="f-b" fill-opacity="0.85"/>
+<rect x="279.20" y="260.98" width="21.85" height="11.02" class="f-g" fill-opacity="0.3"/>
+<rect x="307.95" y="227.91" width="21.85" height="44.09" class="f-g" fill-opacity="0.3"/>
+<rect x="307.95" y="238.93" width="21.85" height="33.07" class="f-b" fill-opacity="0.85"/>
+<rect x="336.70" y="260.98" width="21.85" height="11.02" class="f-g" fill-opacity="0.3"/>
+<rect x="365.45" y="216.89" width="21.85" height="55.11" class="f-g" fill-opacity="0.3"/>
+<rect x="365.45" y="255.47" width="21.85" height="16.53" class="f-b" fill-opacity="0.85"/>
+<rect x="394.20" y="172.80" width="21.85" height="99.20" class="f-g" fill-opacity="0.3"/>
+<rect x="394.20" y="249.96" width="21.85" height="22.04" class="f-b" fill-opacity="0.85"/>
+<rect x="422.95" y="249.96" width="21.85" height="22.04" class="f-g" fill-opacity="0.3"/>
+<rect x="422.95" y="266.49" width="21.85" height="5.51" class="f-b" fill-opacity="0.85"/>
+<rect x="451.70" y="211.38" width="21.85" height="60.62" class="f-g" fill-opacity="0.3"/>
+<rect x="451.70" y="266.49" width="21.85" height="5.51" class="f-b" fill-opacity="0.85"/>
+<rect x="480.45" y="266.49" width="21.85" height="5.51" class="f-g" fill-opacity="0.3"/>
+<rect x="480.45" y="266.49" width="21.85" height="5.51" class="f-b" fill-opacity="0.85"/>
+<rect x="509.20" y="249.96" width="21.85" height="22.04" class="f-g" fill-opacity="0.3"/>
+<rect x="509.20" y="260.98" width="21.85" height="11.02" class="f-b" fill-opacity="0.85"/>
+<rect x="537.95" y="233.42" width="21.85" height="38.58" class="f-g" fill-opacity="0.3"/>
+<rect x="537.95" y="255.47" width="21.85" height="16.53" class="f-b" fill-opacity="0.85"/>
+<rect x="566.70" y="238.93" width="21.85" height="33.07" class="f-g" fill-opacity="0.3"/>
+<rect x="566.70" y="249.96" width="21.85" height="22.04" class="f-b" fill-opacity="0.85"/>
+<rect x="595.45" y="222.40" width="21.85" height="49.60" class="f-g" fill-opacity="0.3"/>
+<rect x="595.45" y="238.93" width="21.85" height="33.07" class="f-b" fill-opacity="0.85"/>
+<rect x="624.20" y="216.89" width="21.85" height="55.11" class="f-g" fill-opacity="0.3"/>
+<rect x="624.20" y="244.44" width="21.85" height="27.56" class="f-b" fill-opacity="0.85"/>
+<rect x="652.95" y="266.49" width="21.85" height="5.51" class="f-g" fill-opacity="0.3"/>
+<path d="M40.00 257.50 H684.00" class="s-b" fill="none" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="684.00" y="132.85" text-anchor="end" class="f-b">dashed: their mean after 2.0.0, 2.65 a minor release</text>
+<text x="81.00" y="56.80" text-anchor="start" class="f-ink">2.0.0, the first release after the fork: 22 of 41 set a medium</text>
+<text x="684.00" y="77.85" text-anchor="end" class="f-sub">gray: every entry that mentions a default</text>
+<text x="684.00" y="104.85" text-anchor="end" class="f-b" font-weight="bold">blue: those that set a shared medium's inside</text>
+</svg>

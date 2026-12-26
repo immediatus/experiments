@@ -45,7 +45,7 @@ import re
 from typing import Any, Callable
 
 from tally.media.kv import CasFailed
-from tally.media.ring import _SplitMix64, shuffle_shard_seed
+from tally.media.ring import SplitMix64, shuffle_shard_seed
 from tally.media.sync import Ticker
 from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
 
@@ -170,7 +170,7 @@ class PartitionRing:
     def _shard(self, identifier: str, size: int, since: int | None) -> 'PartitionRing':
         if size <= 0 or size >= len(self.parts):
             size = len(self.parts)
-        rng = _SplitMix64(shuffle_shard_seed(identifier, ''))
+        rng = SplitMix64(shuffle_shard_seed(identifier, ''))
         n = len(self.tokens)
         result: set[int] = set()
         exclude: set[int] = set()

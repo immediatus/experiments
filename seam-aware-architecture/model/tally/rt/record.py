@@ -29,6 +29,9 @@ class Recorder:
         self.metrics: list[tuple[float, str, str, dict[str, Any], float]] = []
         self.keys: list[tuple[float, str, str, str, str]] = []
         self.touches: set[tuple[str, str, str]] = set()
+        # spans, metrics and keys are kept only with detail on; calls and touches always (a warm-up that needs only
+        # who touched what turns it off). Turning it off changes nothing about the run: span ids still advance.
+        self.detail = True
 
     def touch(self, node: str, medium: str, role: str) -> None:
         """Note that `node` touched `medium` as `role` ('read' or 'write')."""
@@ -36,7 +39,7 @@ class Recorder:
 
     def note_key(self, now: float, src: str, target: str, method: str, body: Any) -> None:
         """Log (now, src, target, method, key) when the call's JSON body is an object with a string `key`."""
-        if isinstance(body, dict) and isinstance(body.get('key'), str):
+        if self.detail and isinstance(body, dict) and isinstance(body.get('key'), str):
             self.keys.append((now, src, target, method, body['key']))
 
     def digest(self, errors: list[tuple[str, BaseException]], now: float = 0.0, events: int = 0) -> str:

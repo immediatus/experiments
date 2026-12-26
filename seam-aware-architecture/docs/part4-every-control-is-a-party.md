@@ -24,28 +24,34 @@ Envoy's adaptive limit in each copy, one limit pooled over the copies
 ([`model/tally/media/adaptive.py`](../model/tally/media/adaptive.py)), and a cap held by the queue's owner, swept
 to trace the frontier (T15). The split ([`model/incidence/divided.py`](../model/incidence/divided.py)) cuts one
 distributor off from the gossip cluster while a tenant offers twice its rate, under Mimir's count of the healthy
-distributors and the bounded count of v6-SA, each with and without a rejoin (T16).
+distributors and the bounded count of v6-SA, each with and without a rejoin (T16). The splitting frontier is
+computed exactly with Erlang C and checked with seeded queues ([`model/incidence/cells.py`](../model/incidence/cells.py),
+T19), and nested retries are computed exactly and drawn ([`model/incidence/retries.py`](../model/incidence/retries.py),
+T22).
 
 ## The laws
 
-- **Bound. Definition 9.** The achievable region of a shared queue: the pairs of answered requests and median
+- **Bound. Definition 10.** The achievable region of a shared queue: the pairs of answered requests and median
   round trip that admission policies reach on one queue, and its frontier, the pairs no policy improves on both.
-- **Bound. Proposition 5.** Copies of an adaptive limit keep the round trip at or above the delay of all their
+- **Bound. Proposition 7.** Copies of an adaptive limit keep the round trip at or above the delay of all their
   floors together, and above that by the buffer once any limit rises over its floor, while an owner's cap at the
   servers keeps it at one service time.
-- **Bound. Definition 10.** A divided limit: each copy enforces the limit over a count of members it computes from
+- **Bound. Definition 11.** A divided limit: each copy enforces the limit over a count of members it computes from
   its own view; a count rule is local when that view and the configured count are all it uses.
-- **Bound. Proposition 6.** No count a copy computes from its own view admits exactly the limit after a
+- **Bound. Proposition 8.** No count a copy computes from its own view admits exactly the limit after a
   scale-down and at most the limit during a split, so every rule chooses where its error falls: a copy cut off
   from its peers sees what a scale-down shows.
-- **Fit. Definition 11.** The splitting frontier: a split into cells trades the share of the load one cell's
+- **Fit. Definition 12.** The splitting frontier: a split into cells trades the share of the load one cell's
   failure reaches against the spare capacity the cells need together.
+- **Bound. Proposition 9.** Hops that each make up to a_j attempts and retry on failure send the last hop
+  (1 - p^A)/(1 - p) attempts per request, A the product of the a_j: one hop allowed A attempts. A budget share beta
+  at every hop bounds it by (1 + beta)^k.
 
 ## The shared queue
 
 - **Estimate. One controller and many.** One copy with Envoy's controller answers 53.9 queries per second at a
   median of 0.305 seconds, against 78.4 at 1.418 for Mimir's default. Eight copies answer 78.5 at 0.682 seconds,
-  and eight pooled copies reach 0.645 (T15, F19, F20).
+  and eight pooled copies reach 0.645 (T15, F20, F21).
 - **Estimate. The owner's cap.** A cap of 16 answers 72.2 per second at a median of 0.144 seconds at every number
   of copies; caps of 20, 24 and 32 trace the frontier to 78.4 per second at 0.331 seconds, and every client point
   sits away from it (T15).
@@ -55,16 +61,37 @@ distributors and the bounded count of v6-SA, each with and without a rejoin (T16
 ## The split
 
 - **Estimate. During the cut.** Mimir's count admitted 1.52 times the tenant's level before the cut, against 1.69
-  predicted from the counts on each side (T16, F21).
+  predicted from the counts on each side (T16, F22).
 - **Estimate. After the heal.** The cut distributor stayed apart and the over-admission continued in all five
   seeds, 1.53 times the level for Mimir's count and 1.23 for the bounded one; with a 60-second rejoin the views
-  merged and the rate returned to 1.01 and 1.00 (T16, F22).
+  merged and the rate returned to 1.01 and 1.00 (T16, F23).
 - **Measured. The report.** Mimir issue #16254 records the same eviction without a rejoin on release 3.1.2, and
   the fix that set a 60-second rejoin.
 
+## Cells and retries
+
+- **Estimate. Exact staffing.** A load of 100 servers needs 11, 24, 40 and 75 spare in one, four, ten and
+  twenty-five cells, where the square-root rule gives 10, 20, 32 and 50; 9 of 25 even splits are dominated (T19).
+- **Estimate. Heavier-tailed service.** With lognormal service of coefficient of variation 2, over 20 seeds a
+  cell, the mean wait rose by a factor between 1.44 and 1.66 in every split, the single pool included; one seed
+  alone ranged from 0.83 to 2.26 (T19).
+- **Estimate. Nested retries.** Three hops of four send the last hop 2.0 attempts per request when half its
+  attempts fail and 47.4 when one in a hundred succeeds; a budget of a tenth holds 1.331 and serves a share of 0.662 at one half
+  (T22).
+- **Fit. Repeated inspections.** One inspection detects an opening seam with probability $\gamma q$: the coverage
+  $\gamma$ is the chance the check can see the seam at all, and every repetition of the same check shares it, and the
+  catch $q$ is the chance it detects the opening given coverage. $\nu$ inspections within the gauge's time to the
+  break detect it with probability $\gamma(1-(1-q)^\nu)$, which rises toward the coverage and never past it. At a
+  coverage of 0.8 and two inspections, catches of 0.9, 0.6 and 0.3 give 0.79, 0.67 and 0.41
+  ([inspection](../figures/inspection.svg)).
+- **Fit. Deadline nesting.** A caller's timeout must cover every attempt of the call below it, backoff included.
+  Three attempts of one timeout each, with a quarter timeout of backoff between them, need 3.5 timeouts. A caller
+  that waits 4 covers them, and one that waits 2.6 gives up during the third attempt, whose remaining work serves an
+  answer nobody reads ([nesting](../figures/nesting.svg)).
+
 ## The results
 
-Every claim, with its section, is in [CLAIMS.md](CLAIMS.md). The falsification criteria F19 to F22 are in
+Every claim, with its section, is in [CLAIMS.md](CLAIMS.md). The falsification criteria F20 to F24 are in
 [FALSIFICATION.md](FALSIFICATION.md), the assumptions in [ASSUMPTIONS.md](ASSUMPTIONS.md), and the post's
 references with the passages it quotes in [SOURCES.md](SOURCES.md).
 
@@ -81,6 +108,9 @@ since copies of a client's control set the delay by their number.
   `model/incidence/commons.py`.
 - The split: the arms and seeds (`T16_ARMS`, `T16_SEEDS`), and the tenant's rate, burst and the distributor cut
   off in `model/incidence/divided.py`.
+- The cells: the load, the multiplier and the splits (`T19_LOAD`, `T19_BETA`, `T19_CELLS`, `T19_CUSTOMERS`).
+- The retries: the chain, budget, requests and failure levels (`T22_CHAIN`, `T22_BUDGET`, `T22_REQUESTS`,
+  `T22_FAILURE`).
 
 Run `python3 reproduce.py --check` after any change; a changed input changes `expected/results.txt`, which is
 the point.

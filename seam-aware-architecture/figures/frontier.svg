@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 330" width="700" height="330" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Exact staffing makes the cost of a smaller blast radius higher than the square-root rule says, and makes some splits a waste</title>
+<desc>Scatter chart with lines. The x axis is the share of the load one cell's failure reaches, from 0 to 100 percent, and the y axis is the spare servers the cells need together, for a load of 100 servers staffed exactly to a 22 percent chance of waiting. Splits into 1 to 25 even cells: 1 cell 11 spare, 2 cells 16 spare, 3 cells 20 spare, 4 cells 24 spare, 5 cells 25 spare, 6 cells 32 spare, 7 cells 33 spare, 8 cells 36 spare, 9 cells 35 spare, 10 cells 40 spare, 11 cells 43 spare, 12 cells 44 spare, 13 cells 43 spare, 14 cells 54 spare, 15 cells 50 spare, 16 cells 60 spare, 17 cells 53 spare, 18 cells 62 spare, 19 cells 52 spare, 20 cells 60 spare, 21 cells 68 spare, 22 cells 76 spare, 23 cells 61 spare, 24 cells 68 spare, 25 cells 75 spare. Splits on the frontier are filled and joined, and 8, 11, 12, 14, 16, 17, 18, 21, 22 are dominated by a split into more cells that needs no more spare. A dashed line shows the square-root rule, from 10 spare for one pool to 50 for 25 cells.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="330" class="f-bg"/>
+<path d="M40.00 288.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="291.85" text-anchor="end" class="f-sub">0</text>
+<path d="M40.00 227.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="231.85" text-anchor="end" class="f-sub">20</text>
+<path d="M40.00 165.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="169.85" text-anchor="end" class="f-sub">40</text>
+<path d="M40.00 104.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="107.85" text-anchor="end" class="f-sub">60</text>
+<path d="M40.00 42.50 H684.00" class="s-grid" fill="none"/>
+<text x="35.00" y="45.85" text-anchor="end" class="f-sub">80</text>
+<text x="40.00" y="302.80" text-anchor="start" class="f-sub">0%</text>
+<text x="193.00" y="302.80" text-anchor="middle" class="f-sub">25%</text>
+<text x="347.00" y="302.80" text-anchor="middle" class="f-sub">50%</text>
+<text x="500.00" y="302.80" text-anchor="middle" class="f-sub">75%</text>
+<text x="653.00" y="302.80" text-anchor="middle" class="f-sub">100%</text>
+<path d="M40.00 288.50 H684.00" class="s-sub" fill="none"/>
+<text x="40.00" y="12.80" text-anchor="start" class="f-ink">spare servers the cells need together</text>
+<text x="684.00" y="325.80" text-anchor="end" class="f-ink">share of the load one cell's failure reaches</text>
+<path d="M64.53 134.51 L65.56 137.58 L66.67 140.65 L67.88 144.03 L69.21 147.40 L70.67 150.78 L72.28 154.16 L74.07 157.84 L76.08 161.53 L78.33 165.21 L80.89 169.20 L83.81 173.19 L87.18 177.18 L91.11 181.79 L95.76 186.08 L101.33 191.00 L108.15 195.91 L116.67 201.13 L127.62 206.65 L142.22 212.79 L162.67 219.24 L193.33 226.60 L244.44 234.89 L346.67 244.72 L653.33 257.30" class="s-sub" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M64.53 57.77 L65.56 79.26 L66.67 100.74 L70.67 103.81 L72.28 128.37 L80.89 134.51 L87.18 156.00 L101.33 165.21 L108.15 180.56 L127.62 186.70 L142.22 189.77 L162.67 211.26 L193.33 214.33 L244.44 226.60 L346.67 238.88 L653.33 254.23" class="s-b" fill="none" stroke-width="2"/>
+<circle cx="653.33" cy="254.23" r="4" class="f-b"/>
+<circle cx="346.67" cy="238.88" r="4" class="f-b"/>
+<circle cx="244.44" cy="226.60" r="4" class="f-b"/>
+<circle cx="193.33" cy="214.33" r="4" class="f-b"/>
+<circle cx="162.67" cy="211.26" r="4" class="f-b"/>
+<circle cx="142.22" cy="189.77" r="4" class="f-b"/>
+<circle cx="127.62" cy="186.70" r="4" class="f-b"/>
+<circle cx="108.15" cy="180.56" r="4" class="f-b"/>
+<circle cx="101.33" cy="165.21" r="4" class="f-b"/>
+<circle cx="87.18" cy="156.00" r="4" class="f-b"/>
+<circle cx="80.89" cy="134.51" r="4" class="f-b"/>
+<circle cx="72.28" cy="128.37" r="4" class="f-b"/>
+<circle cx="70.67" cy="103.81" r="4" class="f-b"/>
+<circle cx="66.67" cy="100.74" r="4" class="f-b"/>
+<circle cx="65.56" cy="79.26" r="4" class="f-b"/>
+<circle cx="64.53" cy="57.77" r="4" class="f-b"/>
+<circle cx="116.67" cy="177.49" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="95.76" cy="156.00" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="91.11" cy="152.93" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="83.81" cy="122.23" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="78.33" cy="103.81" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="76.08" cy="125.30" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="74.07" cy="97.67" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="69.21" cy="79.26" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<circle cx="67.88" cy="54.70" r="4" class="s-b" fill="none" stroke-width="1.8"/>
+<text x="647.00" y="245.80" text-anchor="end" class="f-ink">one pool: 11 spare</text>
+<text x="199.00" y="205.80" text-anchor="start" class="f-ink">four cells: 24 spare</text>
+<text x="107.00" y="156.80" text-anchor="start" class="f-ink">ten cells: 40 spare</text>
+<text x="684.00" y="36.80" text-anchor="end" class="f-sub">filled: on the frontier; open: dominated; dashed: square-root rule</text>
+</svg>

@@ -4,8 +4,9 @@ Each part of the series ends with observations that would refute it, each with t
 and what would count as a refutation. They are predictions: the posts were written without running them, and
 nothing here claims they have been confirmed. Mimir and Tally, the two specimens the predictions were drawn
 from, cannot test them. F1, F2 and F5 ask for another system, F8 for other projects' procedures, and F11
-for later releases of Mimir. F3, F4, F6, F7, F9, F10, F12 to F16, F18, F21 and F22 ask for a run or a later
-release of Mimir, and F17, F19 and F20 for a staged medium or a service behind proxies. The full wording is in each post; anyone can test them and report the outcome, refutations
+for later releases of Mimir. F3, F4, F6, F7, F9, F10, F12 to F16, F18, F19, F22 and F23 ask for a run or a
+later release of Mimir, and F17, F20, F21 and F24 for a staged medium, a service behind proxies or a chain of
+services. The full wording is in each post; anyone can test them and report the outcome, refutations
 included, as [Reporting a run](#reporting-a-run) describes.
 
 ## Status
@@ -28,12 +29,14 @@ included, as [Reporting a run](#reporting-a-run) describes.
 | F14 | [The Third Configuration](https://e-mindset.space/blog/seam-aware-architecture-part2-the-third-configuration/#falsification-criteria) | A smaller shard set in one step returns incomplete queries for 13 hours | source read (Part 2) | predicted, not yet run |
 | F15 | [A Latent Common Cause](https://e-mindset.space/blog/seam-aware-architecture-part3-a-latent-common-cause/#falsification-criteria) | The service graph of Mimir's spans draws only the queues as media | T13 | predicted, not yet run |
 | F16 | [A Latent Common Cause](https://e-mindset.space/blog/seam-aware-architecture-part3-a-latent-common-cause/#falsification-criteria) | eBPF instrumentation adds the media behind network calls and not the gossip cluster or the overrides | T13 | predicted, not yet run |
-| F17 | [A Latent Common Cause](https://e-mindset.space/blog/seam-aware-architecture-part3-a-latent-common-cause/#falsification-criteria) | FCI returns a medium as a group of its parties | Proposition 4 | predicted, not yet run |
+| F17 | [A Latent Common Cause](https://e-mindset.space/blog/seam-aware-architecture-part3-a-latent-common-cause/#falsification-criteria) | FCI returns a medium as a group of its parties | Proposition 5 | predicted, not yet run |
 | F18 | [A Latent Common Cause](https://e-mindset.space/blog/seam-aware-architecture-part3-a-latent-common-cause/#falsification-criteria) | Node rankers blame the parties that touch the most media | T1, T14 | predicted, not yet run |
-| F19 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | The delay grows with copies of an adaptive limit | T15 | predicted, not yet run |
-| F20 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | Pooling the limit leaves the delay in place | T15 | predicted, not yet run |
-| F21 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | A split divides the limit by what each side sees | T16 | predicted, not yet run |
-| F22 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | The split outlasts the heal without a rejoin | T16 | predicted, not yet run |
+| F19 | [A Latent Common Cause](https://e-mindset.space/blog/seam-aware-architecture-part3-a-latent-common-cause/#falsification-criteria) | A cause and its twin of one reach are named right at most half the time | Proposition 6, T17 | predicted, not yet run |
+| F20 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | The delay grows with copies of an adaptive limit | T15 | predicted, not yet run |
+| F21 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | Pooling the limit leaves the delay in place | T15 | predicted, not yet run |
+| F22 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | A split divides the limit by what each side sees | T16 | predicted, not yet run |
+| F23 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | The split outlasts the heal without a rejoin | T16 | predicted, not yet run |
+| F24 | [Every Control Is a Party](https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/#falsification-criteria) | Nested retries multiply the last hop's attempts, and a budget per hop bounds them | Proposition 9, T22 | predicted, not yet run |
 
 ## What each criterion needs
 
@@ -75,15 +78,23 @@ included, as [Reporting a run](#reporting-a-run) describes.
   connector or Tempo's metrics-generator at default settings, and for F16 OpenTelemetry eBPF Instrumentation 1.x
   on every node. T13 computes both graphs from the measured incidence of T1.
 - **F17.** Repeated faults in one shared medium whose parties do not call each other, each party's offered load
-  measured, and FCI run on the anomalies and loads with enough episodes for its independence tests.
-- **F18.** Faults injected into Mimir 3.2.7's shared media in staging, ranked by RCAEval's open baselines over
-  the service graph. T14 runs the same rankers on Tally v6, and T1 gives the media each component touches.
-- **F19, F20.** A service whose k proxies run Envoy's adaptive concurrency filter at default settings in front
-  of one pool of servers, offered more than the pool serves, with k from 1 to 8, and for F20 the limit pooled.
+  measured, and FCI run on the anomalies and loads with enough episodes for its independence tests: in the linear
+  model of T23, 783 at a medium share of 0.1 and 30 at 0.5.
+- **F18.** Faults injected into Mimir 3.2.7's shared media in staging, ranked over the service graph by the implementations of the 11 methods that Fang and
+  coauthors' re-evaluation releases. T14 runs the same rankers on Tally v6, and T1 gives the media each component touches.
+- **F19.** Faults injected into Mimir 3.2.7's store-gateways and into the cache of index queries only they use,
+  at levels that match the store-gateways' anomalies in mean and spread, ranked by any method on the components'
+  request rates, errors and durations and the register. T17 gives the class the two causes share.
+- **F20, F21.** A service whose k proxies run Envoy's adaptive concurrency filter at default settings in front
+  of one pool of servers, offered more than the pool serves, with k from 1 to 8, and for F21 the limit pooled.
   T15 gives the medians on Tally's query path.
-- **F21, F22.** Mimir 3.2.7 with the global ingestion rate strategy, one distributor cut off from the gossip
-  cluster while clients and ingesters still reach it, a tenant offering twice its rate, and for F22 the rejoin
+- **F22, F23.** Mimir 3.2.7 with the global ingestion rate strategy, one distributor cut off from the gossip
+  cluster while clients and ingesters still reach it, a tenant offering twice its rate, and for F23 the rejoin
   interval at its default of zero. T16 gives the admitted rates on Tally v6.
+- **F24.** A chain of three services, each client making up to four attempts on failure with a timeout per
+  attempt and no deadline that cuts retries short, the last service failing each attempt independently at a
+  probability set by fault injection, and a second arm with a retry budget of a tenth at every hop. T22 gives the
+  attempts per request at eight probabilities.
 
 ## Reporting a run
 
@@ -94,7 +105,10 @@ A report states its setup in full. It attaches:
 - for F1, F2 and F5, the incidence as a table of components, media and roles, the source of each entry (source,
   configuration or a run), and the diagrams compared, with their dates;
 - for F8 and F11, the procedures or changelog entries read, with their links and the classification of each;
-- for F17, F19 and F20, the medium or service staged, its parties or proxies, and every setting changed;
+- for F17, F20, F21 and F24, the medium, service or chain staged, its parties, proxies or hops, and every setting
+  changed;
+- for F19, the faults injected with their levels, the anomalies of every component in each episode and each
+  method's picks;
 - for F4, F6 and F7, the trace the criterion names over the whole run: the store-gateways' request logs (F4), the
   per-process configuration hashes with timestamps and each node's file arrival times (F6), the ingesters' strong
   read requests with their offsets, the frontends' view of the partition ring, and the alert's history (F7);

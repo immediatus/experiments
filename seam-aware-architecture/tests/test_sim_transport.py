@@ -15,12 +15,13 @@ the receiver's ingress, pipelined, so concurrent senders queue at a common recei
 
 Run: python3 -m unittest discover -s tests
 """
+import json
 import math
 import unittest
 
 import model_path  # noqa: F401
 from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
+from tally.rt.sim import Network, World
 
 
 def fixed(seconds):
@@ -591,3 +592,20 @@ class Connections(unittest.TestCase):
         w.run()
         self.assertEqual(out[0], {'x': 1})
         self.assertAlmostEqual(out[1], 0.004, places=6)  # SYN, SYN-ACK, request, reply
+
+
+class WireEncoding(unittest.TestCase):
+    """One encoding per message gives both what the receiver holds and the bytes it costs on the wire."""
+
+    PAYLOADS = ({'tenant': 't', 'series': [{'labels': [['a', 'b']], 'n': 8, 't': 1}]}, [1, 2.5, None, True],
+                {'k': (1, 2), 'nested': {'x': [{'y': 'é'}]}}, {1: 'int key'}, 'text', 3, float('inf'), [])
+
+    def test_encode_returns_the_json_copy_and_the_wire_size_of_one_message(self):
+        for p in self.PAYLOADS:
+            body, size = Network.encode(p)
+            self.assertEqual(json.dumps(body), json.dumps(json.loads(json.dumps(p))), p)
+            self.assertEqual(size, Network.wire_size(p), p)
+
+    def test_encode_rejects_a_payload_json_cannot_carry(self):
+        with self.assertRaises(TypeError):
+            Network.encode({'s': {1, 2}})

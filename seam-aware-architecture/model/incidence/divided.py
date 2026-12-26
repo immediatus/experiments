@@ -1,4 +1,4 @@
-"""Proposition 6's scenario: a limit divided over a membership view, when the view splits (the M10 design note).
+"""Proposition 8's scenario: a limit divided over a membership view, when the view splits (the M10 design note).
 
 v6 in the small topology with its three distributors (`keep`), one tenant whose ingestion rate is cut to about half
 of what its writer offers, with a burst above the writer's largest push (350 samples; a push past the

@@ -14,12 +14,11 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..', 'figures'), os.path.join(HERE, '..'), os.path.join(HERE, '..', '..', 'tools')]
 
-import model_path  # noqa: E402,F401
+import model_path  # noqa: F401
 from datafiles import path  # noqa: E402
 from diagrams import DIAGRAMS  # noqa: E402
-from incidence import commons, instruments  # noqa: E402
+from incidence import instruments  # noqa: E402
 from incidence.mimir import realise  # noqa: E402
-from reproduce import T15_COPIES  # noqa: E402
 from results import read  # noqa: E402
 
 MEDIA = {'Kafka topic': 'topic:kafka/ingest', 'Blocks bucket': 'bucket:blocks-bucket',
@@ -56,96 +55,206 @@ class ServiceGraph(unittest.TestCase):
     def setUp(self):
         self.media = realise(path)['media']
 
-    def test_the_register_panel_is_the_measured_incidence_of_its_components_and_media(self):
+    def test_the_span_panel_draws_the_calls_and_no_medium(self):
         p = panel('servicegraph', 0)
+        n = by_id(p)
+        self.assertFalse([x for x in p['nodes'] if x['k'] == 'med'])
+        arrows = {(n[e['a']]['label'], n[e['b']]['label']) for e in p['edges'] if e['k'] == 'arrow'}
+        self.assertIn(('Distributor', 'Ingester'), arrows)
+        # in 3.2.7 the distributor never calls an ingester: the spans draw the topic as that arrow, so it says so
+        labels = {(n[e['a']]['label'], n[e['b']]['label']): e.get('label', '') for e in p['edges']}
+        self.assertIn('topic', labels[('Distributor', 'Ingester')])
+        self.assertTrue(labels[('Querier', 'Ingester')])
+
+    def test_the_register_panel_is_the_measured_incidence_of_its_components_and_media(self):
+        p = panel('servicegraph', 1)
         comps = {n['label'] for n in p['nodes'] if n['k'] == 'comp'}
         measured = {(c, label) for label, m in MEDIA.items() for c in comps if c.lower() in self.media[m]['parties']}
         self.assertEqual(joined(p), measured)
-        self.assertEqual(len(measured), first_number(p['result']))
 
-    def test_the_span_panel_draws_no_medium_and_the_topic_as_a_call_from_producer_to_consumer(self):
-        p = panel('servicegraph', 1)
-        n = by_id(p)
-        self.assertEqual(joined(p), set())
-        self.assertTrue(all(x.get('off') for x in p['nodes'] if x['k'] == 'med'))
-        arrows = {(n[e['a']]['label'], n[e['b']]['label']) for e in p['edges'] if e['k'] == 'arrow'}
-        self.assertIn(('Distributor', 'Ingester'), arrows)
-
-    def test_the_ebpf_panel_joins_the_media_behind_network_calls_and_leaves_the_file(self):
+    def test_solid_lines_are_the_media_behind_network_calls_and_dashed_ones_reach_the_file(self):
         self.assertTrue(instruments._server('bucket') and instruments._server('log-broker'))
         self.assertTrue(instruments.RUNTIME_CONFIG.startswith('/'))
-        register, ebpf = joined(panel('servicegraph', 0)), joined(panel('servicegraph', 2))
-        self.assertEqual(ebpf, {(c, m) for c, m in register if m != 'Overrides file'})
-        off = {x['label'] for x in panel('servicegraph', 2)['nodes'] if x.get('off')}
-        self.assertEqual(off, {'Overrides file'})
-        self.assertEqual(panel('servicegraph', 2)['result'], '%s of %s parties joined' % (
-            [k for k, v in NUMBERS.items() if v == len(ebpf)][0], [k for k, v in NUMBERS.items() if v == len(register)][0]))
+        p = panel('servicegraph', 1)
+        n = by_id(p)
+        solid = {(n[e['a']]['label'], n[e['b']]['label']) for e in p['edges'] if e['k'] == 'line'}
+        dashed = {(n[e['a']]['label'], n[e['b']]['label']) for e in p['edges'] if e['k'] == 'dash'}
+        self.assertEqual({m for _, m in solid}, {'Kafka topic', 'Blocks bucket'})
+        self.assertEqual({m for _, m in dashed}, {'Overrides file'})
+        self.assertEqual({x['label'] for x in p['nodes'] if x.get('off')}, {'Overrides file'})
+        self.assertEqual(p['result'], '%s of %s parties seen, the file by none' % (
+            [k for k, v in NUMBERS.items() if v == len(solid)][0],
+            [k for k, v in NUMBERS.items() if v == len(solid | dashed)][0]))
+
+
+class Latent(unittest.TestCase):
+    def test_the_state_drives_every_anomaly_and_no_anomaly_drives_another(self):
+        p = panel('latent', 0)
+        n = by_id(p)
+        anomalies = {i for i, x in n.items() if x['label'].startswith('Anomaly')}
+        self.assertEqual(len(anomalies), 3)
+        self.assertEqual({e['b'] for e in p['edges'] if e['a'] == 'x'}, anomalies)
+        self.assertFalse([e for e in p['edges'] if e['a'] in anomalies and e['b'] in anomalies])
+
+    def test_fci_joins_every_pair_of_anomalies_both_ways_and_lacks_the_state(self):
+        p = panel('latent', 1)
+        n = by_id(p)
+        anomalies = sorted(i for i, x in n.items() if x['label'].startswith('Anomaly'))
+        both = {frozenset((e['a'], e['b'])) for e in p['edges'] if e['k'] == 'both'}
+        self.assertEqual(both, {frozenset((a, b)) for k, a in enumerate(anomalies) for b in anomalies[k + 1:]})
+        self.assertTrue(n['x'].get('off'))
+        self.assertFalse([e for e in p['edges'] if 'x' in (e['a'], e['b'])])
+
+
+class Loops(unittest.TestCase):
+    def test_two_loops_close_through_the_one_stock(self):
+        (p,) = DIAGRAMS['loops']['panels']
+        stock = [x['id'] for x in p['nodes'] if x['k'] == 'med']
+        self.assertEqual(len(stock), 1)
+        nxt = {}
+        for e in p['edges']:
+            nxt.setdefault(e['a'], []).append(e['b'])
+        loops = []
+
+        def walk(at, seen):
+            for b in nxt.get(at, []):
+                if b == stock[0]:
+                    loops.append(seen)
+                elif b not in seen:
+                    walk(b, seen + [b])
+        walk(stock[0], [])
+        self.assertEqual(len(loops), 2)
 
 
 class Fixes3(unittest.TestCase):
-    def test_each_fix_leaves_one_medium_crossed_out_and_reaches_it_only_by_dashed_lines(self):
-        for i in range(3):
-            p = panel('fixes3', i)
-            n = by_id(p)
-            meds = [x for x in p['nodes'] if x['k'] == 'med']
-            self.assertEqual(len(meds), 1)
-            self.assertTrue(meds[0].get('off'))
-            to_medium = [e for e in p['edges'] if meds[0]['id'] in (e['a'], e['b'])]
-            self.assertTrue(to_medium)
-            self.assertTrue(all(e['k'] == 'dash' for e in to_medium))
-            self.assertTrue(all(n[e['a']]['k'] == 'comp' or n[e['b']]['k'] == 'comp' for e in to_medium))
+    def test_one_panel_every_component_reached_and_the_medium_by_dashed_lines_only(self):
+        (p,) = DIAGRAMS['fixes3']['panels']
+        n = by_id(p)
+        meds = [x for x in p['nodes'] if x['k'] == 'med']
+        self.assertEqual(len(meds), 1)
+        self.assertTrue(meds[0].get('off'))
+        comps = {x['id'] for x in p['nodes'] if x['k'] == 'comp'}
+        to_medium = [e for e in p['edges'] if meds[0]['id'] in (e['a'], e['b'])]
+        self.assertTrue(all(e['k'] == 'dash' for e in to_medium))
+        self.assertEqual({e['a'] for e in to_medium}, comps)
+        self.assertTrue([e for e in p['edges'] if e['k'] == 'arrow' and n[e['a']]['k'] == n[e['b']]['k'] == 'comp'])
 
-    def test_the_cache_panels_join_every_component_to_the_cache(self):
-        for i in (1, 2):
-            p = panel('fixes3', i)
-            comps = {x['id'] for x in p['nodes'] if x['k'] == 'comp'}
-            self.assertEqual({e['a'] for e in p['edges'] if e['b'] == 'm'}, comps)
+
+class Gauge(unittest.TestCase):
+    def test_one_panel_with_the_gauge_on_the_file_and_health_on_the_components(self):
+        (p,) = DIAGRAMS['gauge']['panels']
+        n = by_id(p)
+        self.assertEqual([(e['a'], e['k']) for e in p['edges'] if 'o' in (e['a'], e['b'])], [('f', 'dash')])
+        self.assertTrue(all('health' in n[i]['l2'] for i in ('ch', 'job')))
 
 
 class ControlParty(unittest.TestCase):
-    def test_the_second_panel_adds_three_controls_each_joined_both_ways(self):
-        writers, controls = panel('controlparty', 0), panel('controlparty', 1)
-        w = by_id(writers)
-        c = by_id(controls)
-        added = set(c) - set(w)
-        self.assertEqual(len(added), 3)
-        self.assertTrue(all(c[i]['k'] == 'comp' for i in added))
-        for i in added:
-            self.assertEqual([e['k'] for e in controls['edges'] if i in (e['a'], e['b'])], ['both'])
+    def test_one_panel_with_three_controls_each_joined_both_ways(self):
+        (p,) = DIAGRAMS['controlparty']['panels']
+        both = [e['a'] for e in p['edges'] if e['k'] == 'both']
+        self.assertEqual(len(both), 3)
+        self.assertEqual({e['a'] for e in p['edges'] if e['k'] == 'arrow'}, {'g', 'a', 'w', 'x'})
+        self.assertTrue(all(e['b'] == 'm' for e in p['edges']))
 
-    def test_writers_only_write_in_both_panels(self):
-        for i in (0, 1):
-            p = panel('controlparty', i)
-            writers = {'g', 'a', 'w', 'x'}
-            self.assertEqual({e['a'] for e in p['edges'] if e['k'] == 'arrow'}, writers)
-            self.assertTrue(all(e['b'] == 'm' for e in p['edges']))
+    def test_the_writers_are_services_the_account_names_and_the_medium_says_it_is_a_database(self):
+        # GitHub's March 2022 account: "All write operations were unable to function during this outage, including git
+        # operations, webhooks, pull requests, API requests, issues, GitHub Packages, GitHub Codespaces, GitHub
+        # Actions, and GitHub Pages services." A bare "Git" box would read as the version-control tool.
+        named = {'Git operations', 'Webhooks', 'Pull requests', 'API requests', 'Issues', 'Packages', 'Codespaces',
+                 'Actions', 'Pages'}
+        (p,) = DIAGRAMS['controlparty']['panels']
+        nodes = {x['id']: x for x in p['nodes']}
+        writers = {nodes[e['a']]['label'] for e in p['edges'] if e['k'] == 'arrow'}
+        self.assertLessEqual(writers, named)
+        self.assertIn('Git operations', writers)
+        self.assertIn('Webhooks', writers)  # the throttle holds back webhook traffic, so its writer is drawn
+        self.assertEqual(nodes['m']['l2'], 'MySQL cluster')
+        self.assertIn('main MySQL cluster of GitHub.com', DIAGRAMS['controlparty']['caption'])
 
-    def test_the_results_count_the_parties_drawn(self):
-        for i in (0, 1):
-            p = panel('controlparty', i)
-            parties = sum(1 for x in p['nodes'] if x['k'] == 'comp')
-            self.assertEqual(first_number(p['result']), parties)
-        controls = sum(1 for e in panel('controlparty', 1)['edges'] if e['k'] == 'both')
-        self.assertIn('%s of them controls' % [k for k, v in NUMBERS.items() if v == controls][0],
-                      panel('controlparty', 1)['result'])
+    def test_the_result_counts_the_parties_drawn(self):
+        (p,) = DIAGRAMS['controlparty']['panels']
+        parties = sum(1 for x in p['nodes'] if x['k'] == 'comp')
+        self.assertEqual(first_number(p['result']), parties)
+        self.assertIn('three of them controls', p['result'])
 
 
 class Fixes4(unittest.TestCase):
-    def test_the_pooled_copies_hold_their_floors_in_the_queue(self):
-        p = by_id(panel('fixes4', 0))
-        k = max(T15_COPIES)
-        self.assertEqual(p['c']['l2'], '%s, floor %d each' % ({8: 'eight'}[k], commons.FLOOR))
-        self.assertEqual(p['q']['l2'], 'holds %d at least' % (k * commons.FLOOR))
-        self.assertGreater(k * commons.FLOOR, commons.WORKERS)
+    def test_the_pooled_copies_count_a_new_medium_and_still_enqueue(self):
+        p = panel('fixes4', 0)
+        e = {(x['a'], x['b']): x['k'] for x in p['edges']}
+        self.assertEqual(e[('c', 'p')], 'both')
+        self.assertEqual(e[('c', 'q')], 'arrow')
+        self.assertIn('floor', by_id(p)['q']['l2'])
 
-    def test_controls_read_and_act_and_products_only_write(self):
+    def test_controls_read_and_act_and_parties_only_write(self):
         for i in (1, 2):
             p = panel('fixes4', i)
             n = by_id(p)
             for e in p['edges']:
-                a = n[e['a']]
-                want = 'arrow' if a['label'] == 'Products' else 'both'
-                self.assertEqual(e['k'], want, a['label'])
+                if e['k'] == 'dash':
+                    continue
+                want = 'arrow' if n[e['a']]['label'] == 'Parties' else 'both'
+                self.assertEqual(e['k'], want, n[e['a']]['label'])
+
+    def test_no_panel_names_the_specimen(self):
+        for p in DIAGRAMS['fixes4']['panels']:
+            self.assertFalse([x for x in p['nodes'] if x['label'] in ('mysql1', 'Query queue', 'Frontend copies')])
+
+
+class OverflowArbiterAssertionWeakpoint(unittest.TestCase):
+    def test_overflow_draws_one_stock_with_its_action_at_the_bound(self):
+        (p,) = DIAGRAMS['overflow']['panels']
+        meds = [x for x in p['nodes'] if x['k'] == 'med']
+        self.assertEqual(len(meds), 1)
+        self.assertTrue([e for e in p['edges'] if e['a'] == meds[0]['id'] and e['k'] == 'dash'])
+
+    def test_arbiter_is_one_panel_with_one_decider_on_the_signal_and_the_copies_only_enqueue(self):
+        (p,) = DIAGRAMS['arbiter']['panels']
+        n = by_id(p)
+        signal = [x['id'] for x in p['nodes'] if x['k'] == 'med']
+        self.assertEqual(len(signal), 1)
+        deciders = [e['a'] for e in p['edges'] if e['b'] == signal[0] and e['k'] == 'both']
+        self.assertEqual(len(deciders), 1)
+        copies = [i for i, x in n.items() if x['label'].startswith('Copy')]
+        self.assertEqual(len(copies), 3)
+        # the copies still run and send, so they are drawn solid: only their local limit is gone
+        self.assertFalse([x for x in p['nodes'] if x.get('off')])
+        self.assertTrue(all(e['k'] == 'arrow' for e in p['edges'] if e['a'] in copies))
+        self.assertIn('no local cap', ' '.join(e.get('label', '') for e in p['edges'] if e['a'] in copies))
+
+    def test_ledger_copies_send_retries_to_the_backend_and_draw_on_one_pooled_budget(self):
+        # the budget is a count the copies draw on, not a hop the retries pass through
+        (p,) = DIAGRAMS['ledger']['panels']
+        n = by_id(p)
+        copies = sorted(i for i, x in n.items() if x['label'].startswith('Copy'))
+        (budget,) = [i for i, x in n.items() if x['label'] == 'Retry budget']
+        (backend,) = [i for i, x in n.items() if x['label'] == 'Shared backend']
+        self.assertEqual(sorted(e['a'] for e in p['edges'] if e['b'] == backend and e['k'] == 'arrow'), copies)
+        self.assertEqual(sorted(e['a'] for e in p['edges'] if e['b'] == budget), copies)
+        self.assertFalse([e for e in p['edges'] if budget in (e['a'], e['b']) and backend in (e['a'], e['b'])])
+        self.assertIn('pooled', n[budget]['l2'])
+
+    def test_assertion_is_one_panel_with_a_declared_condition_on_the_cut_off_copy(self):
+        (p,) = DIAGRAMS['assertion']['panels']
+        n = by_id(p)
+        cut = [e for e in p['edges'] if e['k'] == 'dash']
+        self.assertEqual(len(cut), 1)
+        checks = [e for e in p['edges'] if e['k'] == 'arrow']
+        self.assertEqual(len(checks), 1)
+        self.assertEqual(checks[0]['b'], cut[0]['a'])
+        self.assertIn('condition', n[checks[0]['a']]['label'])
+
+    def test_weakpoint_chooses_the_place_with_a_throttle_in_front_of_one_party(self):
+        (p,) = DIAGRAMS['weakpoint']['panels']
+        n = by_id(p)
+        limit = [x['id'] for x in p['nodes'] if x['k'] == 'med'][0]
+        parties = [i for i, x in n.items() if x['label'].startswith('Party')]
+        direct = {e['a'] for e in p['edges'] if e['b'] == limit and e['a'] in parties}
+        (held,) = set(parties) - direct
+        self.assertFalse(n[held].get('off'))  # throttled, still writing: not removed
+        (throttle,) = [e['b'] for e in p['edges'] if e['a'] == held]
+        self.assertEqual([e['b'] for e in p['edges'] if e['a'] == throttle], [limit])
+        self.assertFalse([i for i in direct if n[i].get('off')])
 
 
 class DiagramNumbers(unittest.TestCase):
@@ -163,6 +272,17 @@ class DiagramNumbers(unittest.TestCase):
             for d in decimals:
                 with self.subTest(diagram=name, value=d):
                     self.assertRegex(printed, r'(?<![\d.])%s(?![\d])' % re.escape(d))
+
+
+class NoTemplateLeft(unittest.TestCase):
+    """No text a diagram draws or describes keeps a format placeholder: a label left as 'Copy %s' draws those
+    characters on the canvas."""
+
+    def test_no_string_in_any_diagram_carries_a_format_placeholder(self):
+        for name, spec in DIAGRAMS.items():
+            for text in _strings(spec):
+                with self.subTest(diagram=name, text=text):
+                    self.assertNotRegex(text, r'%[sdfr]|\{\}')
 
 
 def _strings(obj):

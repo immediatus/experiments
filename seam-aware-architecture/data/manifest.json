@@ -52,7 +52,7 @@
    "check": "python3 data/fetch_mimir.py --pins checks every citation and the SHA-256 of every cited file, and that each limit's getter is named only in the files recorded",
    "retrieved": "2026-12-11",
    "sha256": "6042de587627aab5957ef95be1f0f729bfc766c443da0b1653780fd880e773bb",
-   "source": "Grafana Mimir 3.2.7, https://github.com/grafana/mimir, tag mimir-3.2.7, commit 8ee7c07863ad0692dea3cc149d2a0d2279e5a330: 68 role rows citing 62 lines in 28 files of pkg/ and vendor/, and one per-tenant limit with its reader, citing 2 lines in 2 more files, and one ring consequence citing 15 lines in 12 files of pkg/, operations/mimir/ and operations/mimir-mixin/ (the last two Apache-2.0)",
+   "source": "Grafana Mimir 3.2.7, https://github.com/grafana/mimir, tag mimir-3.2.7, commit 8ee7c07863ad0692dea3cc149d2a0d2279e5a330: 68 role rows citing 59 lines in 28 files of pkg/ and vendor/, and one per-tenant limit with its reader, citing 2 lines in 2 more files, and one ring consequence citing 15 lines in 12 files of pkg/, operations/mimir/ and operations/mimir-mixin/ (the last two Apache-2.0)",
    "terms": "facts only: module names, roles, flag names, and per citation a path, a line, a short token and the file's SHA-256"
   },
   "mimir_workloads.json": {

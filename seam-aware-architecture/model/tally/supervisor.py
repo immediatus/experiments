@@ -20,7 +20,7 @@ import subprocess
 import sys
 import time
 
-from .rt.real import RealRuntime, _Telemetry
+from .rt.real import RealRuntime, Telemetry
 from .versions import v1, v2, v3, v4, v5
 
 VERSIONS = {1: v1, 2: v2, 3: v3, 4: v4, 5: v5}
@@ -101,7 +101,7 @@ def run_node(name: str, config_path: str, base: str) -> int:
     node = cfg['nodes'][name]
 
     async def main() -> None:
-        rt = RealRuntime(name, node.get('zone', 'z0'), base, cfg.get('seed', 1), book, _Telemetry(base))
+        rt = RealRuntime(name, node.get('zone', 'z0'), base, cfg.get('seed', 1), book, Telemetry(base))
         await rt.start(book[name][1])
         component = _version(cfg).start(rt, name, cfg)
         _write(os.path.join(base, '_pids', name), str(os.getpid()))
