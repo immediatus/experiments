@@ -49,7 +49,7 @@ class ExactRestart(unittest.TestCase):
 
 class StartRounds(unittest.TestCase):
     """The rounds in which a full restart brings components back: in each round every down component whose needs
-    are all up starts; what never starts is a cycle or waits on one (Proposition 23)."""
+    are all up starts; what never starts is a cycle or waits on one (Proposition 22)."""
 
     def test_rounds_follow_the_needs(self):
         needs = {'a': set(), 'b': {'a'}, 'c': {'a', 'b'}, 'd': {'e'}, 'e': {'d'}, 'f': {'d'}}

@@ -351,8 +351,8 @@ def t114():
 
 
 def t126():
-    print('T126 the admission webhooks published charts install at their defaults (Part 4, Propositions 23 and '
-          '25). Input: data/chart_census.json, each chart rendered in a namespace of its own name. Rows "census": '
+    print('T126 the admission webhooks published charts install at their defaults (Part 4, Propositions 22 and '
+          '24). Input: data/chart_census.json, each chart rendered in a namespace of its own name. Rows "census": '
           'charts rendered | charts with webhooks in their templates | webhooks | fail closed | charts whose '
           'controllers may create webhook configurations at run time, which a rendering cannot see. Rows "policy": '
           'type | failure policy | webhooks | of them on Pod creation. Rows "self": failure policy | webhooks on Pod '
@@ -399,7 +399,7 @@ def t126():
 
 
 def t129():
-    print('T129 clusters assembled from published defaults (Proposition 23, and the counting of Proposition 24). '
+    print('T129 clusters assembled from published defaults (Proposition 22, and the counting of Proposition 23). '
           'Input: data/chart_census.json, the 841 rendered charts, each installed in a namespace of its own name; a '
           'chart needs another when the other\'s fail-closed webhook on Pod creation matches a pod that serves its '
           'webhooks or an unlabeled pod of its namespace, and the one self-loop of T126 is set aside. Rows "rank": '
@@ -408,7 +408,7 @@ def t129():
           'draws, seed 3 | mean share of the cluster stranded when a cycle forms. Rows "weighted": charts drawn with '
           'probability in proportion to their stars plus one, 2,000 draws, seed 4 | probability of a start-time cycle. Rows "top": the n most starred '
           'rendered charts installed together | charts stranded. Rows "degrees": the n most starred charts installed together, or all 841 | '
-          'components that need or are needed | edges | Proposition 26\'s mean product of in- and out-degree over the mean degree')
+          'components that need or are needed | edges | Proposition 25\'s mean product of in- and out-degree over the mean degree')
     with open(datafile('chart_census.json'), encoding='utf-8') as f:
         every = json.load(f)['charts']
     charts = [c for c in every if c['rendered']]
@@ -445,7 +445,7 @@ def t129():
 
 
 def t132():
-    print('T132 the start-time cycle on a real API server and ReplicaSet controller (Proposition 23, F37). Input: '
+    print('T132 the start-time cycle on a real API server and ReplicaSet controller (Proposition 22, F37). Input: '
           'cluster/recorded/cycle.json, made by cluster/demo_cycle.py: the released kube-apiserver, '
           'kube-controller-manager and kube-scheduler with nodes emulated by kwok, two fail-closed injectors whose webhook '
           'servers run only while a pod of theirs runs, and an application. Each case installs its members, then deletes '

@@ -81,7 +81,7 @@ def signal_size(g: Matrix) -> Optional[int]:
 
 def has_cycle(needs: Needs, keep: set) -> bool:
     """Whether the start-time graph restricted to the components in keep has a directed cycle: by Proposition
-    23, the set is stranded by a failure of every replica exactly when it does."""
+    22, the set is stranded by a failure of every replica exactly when it does."""
     state = {}
 
     def visit(u):
@@ -116,7 +116,7 @@ def assumption_size(needs: Needs) -> Optional[int]:
 
 def order_size(order: list, facts: Facts, passes: int = 2) -> Optional[int]:
     """The smallest set of webhooks whose admission, in the order it inherits, needs more passes than allowed.
-    A failing set must write some fact f whose rank (Proposition 37) reaches `passes`, and to write f at all it
+    A failing set must write some fact f whose rank (Proposition 36) reaches `passes`, and to write f at all it
     must keep the writer of every fact f needs, followed back; that closure already gives f its full rank,
     because the rank depends only on those facts and the order. So the size of the seam is the least, over
     the facts of rank at least `passes`, number of writers in the fact's closure. Linear in the facts and their
@@ -143,7 +143,7 @@ def order_size(order: list, facts: Facts, passes: int = 2) -> Optional[int]:
 
 
 def state_size(costs: list[float], capacity: float, mean_watch: float, retention: float) -> Optional[int]:
-    """The fewest informers whose full trigger can saturate the server: Proposition 22 needs the summed list
+    """The fewest informers whose full trigger can saturate the server: Proposition 21 needs the summed list
     work over the capacity to pass mean_watch + retention, so the smallest such set takes the heaviest lists
     first. costs holds one list cost per informer, in seat-seconds."""
     need = capacity * (mean_watch + retention)

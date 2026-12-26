@@ -76,24 +76,6 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   sources of every part in the order of each post's references. SOURCES.md quotes the query-frontend passage
   Part 1 uses, checked on the Mimir 3.2.x page, and gives authors' initials as Crossref lists them.
 
-### correct-in-isolation
-
-To be released as `correct-in-isolation-v1.1`, with the notes in its `RELEASE_NOTES.md`.
-
-- Full review of the posts and the experiment (2026-12-23). Proposition 9 of Part 2 applied Proposition 8 to c
-  rounds of geometric growth, so under the rule that a numbered result must add content and a real proof it became
-  the named statement "Headroom by the round", and Propositions 10 to 41 became 9 to 40 in the six posts,
-  CLAIMS.md, the part pages, the result headers and the figure captions, with every anchor id kept. The Part 4
-  claim row and part page cite the valid-sequence existence result of *The Constraint Sequence and the Handover
-  Boundary*, which that series no longer numbers. Figure captions lost their semicolons and match the posts byte
-  for byte. CLAIMS.md and the TLA+ notes quote TLC's totals (93 distinct states for the storm model, 541 for the
-  unbounded network), F73 matches the post's wording, NOTATION.md adds $\omega$ and $F$ to the letters that change
-  meaning between parts, and SOURCES.md moves the Borg "top 1%" quote from Akbari [14] to Tirmazi [13]. The Part 6
-  page quotes the post's closed-form share of unflagged charts, 99.4% at 320, where it gave the sampled 99.3%.
-  Links to the posts carry the posts' titles, where the claim and criteria tables named them by part number
-  (2026-12-25). No value in the frozen results moved, and every figure plots the same data: 19 figures change only
-  their words.
-
 ### adoption-mechanics
 
 To be released as `adoption-mechanics-v1.2`, with the notes in its `RELEASE_NOTES.md`.
@@ -128,6 +110,28 @@ To be released as `adoption-mechanics-v1.2`, with the notes in its `RELEASE_NOTE
   request 67252, and lists the four authors of RFC 8289. Links to the posts carry the posts' titles, where the
   claim and criteria tables named them by part number (2026-12-25). No frozen number moved, and every figure plots
   the same data: 10 figures change only their words.
+
+## correct-in-isolation-v1.1 (2026-12-26)
+
+An erratum release of the *Correct in Isolation* experiment, a new version of its Zenodo record under the concept DOI
+[10.5281/zenodo.24808324](https://doi.org/10.5281/zenodo.24808324), with the notes in its `RELEASE_NOTES.md`. It
+renumbers propositions and corrects documents, and no frozen value moved.
+
+### correct-in-isolation
+
+- Full review of the posts and the experiment (2026-12-23). Proposition 9 of Part 2 applied Proposition 8 to c
+  rounds of geometric growth, so under the rule that a numbered result must add content and a real proof it became
+  the named statement "Headroom by the round", and Propositions 10 to 41 became 9 to 40 in the six posts,
+  CLAIMS.md, the part pages, the result headers and the figure captions, with every anchor id kept. The Part 4
+  claim row and part page cite the valid-sequence existence result of *The Constraint Sequence and the Handover
+  Boundary*, which that series no longer numbers. Figure captions lost their semicolons and match the posts byte
+  for byte. CLAIMS.md and the TLA+ notes quote TLC's totals (93 distinct states for the storm model, 541 for the
+  unbounded network), F73 matches the post's wording, NOTATION.md adds $\omega$ and $F$ to the letters that change
+  meaning between parts, and SOURCES.md moves the Borg "top 1%" quote from Akbari [14] to Tirmazi [13]. The Part 6
+  page quotes the post's closed-form share of unflagged charts, 99.4% at 320, where it gave the sampled 99.3%.
+  Links to the posts carry the posts' titles, where the claim and criteria tables named them by part number
+  (2026-12-25). No value in the frozen results moved, and every figure plots the same data: 19 figures change only
+  their words.
 
 ## correct-in-isolation-v1.0 (2026-11-30)
 

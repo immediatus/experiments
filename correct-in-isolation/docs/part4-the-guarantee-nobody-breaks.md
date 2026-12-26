@@ -25,13 +25,13 @@ setting". It honours disruption budgets as the Eviction API does.
 
 ## The laws
 
-- **Bound. Proposition 23.** Recovery stops exactly at components on or downstream of a cycle of availability edges
-  among components that lost every replica (T13); the topological core is an earlier post's Proposition 66.
-- **Bound. Proposition 24.** Random failures cover a cycle on $Z$ of $Q$ nodes with probability
+- **Bound. Proposition 22.** Recovery stops exactly at components on or downstream of a cycle of availability edges
+  among components that lost every replica (T13); the topological core is the valid-sequence existence result of The Constraint Sequence and the Handover Boundary.
+- **Bound. Proposition 23.** Random failures cover a cycle on $Z$ of $Q$ nodes with probability
   $\binom{Q-Z}{K-Z}/\binom{Q}{K}$ (T14).
 - **Bound. Every guarantee holds, vacuously.** Every component's conditional guarantee holds on the trace in which nothing in the cycle
   starts (checked by the tests on every failure set).
-- **Bound. Proposition 25.** A webhook that rejects its own pods never replaces a lost replica while it runs; one
+- **Bound. Proposition 24.** A webhook that rejects its own pods never replaces a lost replica while it runs; one
   rolling drain removes it under Fail, takes it to none and back whole, unchecked, under Ignore, and stalls after
   $n_w - a_w$ evictions with a budget (T47). What the drain takes from the application depends on the drain order (T49).
 - **Bound. Corollary 4.** Such a webhook, failing closed, lasts on average the harmonic number of its replicas times a
@@ -47,7 +47,7 @@ setting". It honours disruption budgets as the Eviction API does.
 
 - **Bound. Vacuous guarantees and Abadi and Lamport.** Each guarantee holds; circular reasoning from them is sound for
   safety, and recovery is liveness.
-- **Bound. Proposition 26.** In a large random start-time graph a giant stranded core appears where the mean
+- **Bound. Proposition 25.** In a large random start-time graph a giant stranded core appears where the mean
   product of in- and out-degree passes the mean degree; hubs move that point toward zero (T100). On the census
   graph the ratio is 0 for the 100 or 300 most starred charts and 3.0 for all 841 (T129).
 - **Bound. A relaxation set.** Relaxing the edges into a feedback vertex set frees the core; a greedy controller

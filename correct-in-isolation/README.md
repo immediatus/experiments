@@ -1,16 +1,16 @@
 # Correct in Isolation
 
 **The code and data behind the blog series
-[Correct in Isolation: Why Correct Parts Fail Together, and How to Find the Seams](https://e-mindset.space/blog/correct-in-isolation-part1-two-setpoints-for-one-number/)
+[Correct in Isolation: Why Correct Parts Fail Together, and How to Find the Seams](https://e-mindset.space/series/correct-in-isolation/)
 on [e-mindset.space](https://e-mindset.space).**
 
 *When every part meets its contract, the contract stops describing the system.*
 
 The most dangerous sentence in a design review is "every component is correct", because it is
 usually true. The whole fails in what the parts share and nobody owns. The series
-takes mechanisms of one control plane that each honour their documented contract, finds what they share,
+takes mechanisms of one control plane that each honor their documented contract, finds what they share,
 derives the condition under which the whole fails while each part passes, and shows why a review of pairs
-finds the cause but not the blast radius. This folder holds everything the series' numbers come from: the simulations, the
+finds the cause and misses the blast radius. This folder holds everything the series' numbers come from: the simulations, the
 closed forms they are checked against, their frozen output, and the figures drawn from it.
 
 | Part | Post | What it finds | Here |

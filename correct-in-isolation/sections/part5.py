@@ -159,7 +159,7 @@ def t76():
           'pass, and runs a second pass whenever a webhook changed the object. Row "injector": webhooks | '
           'built-in | passes | the injected container\'s pull policy. Rows "chain": webhooks in a chain of '
           "value links that ends in a built-in | share of the webhooks' orders that converge within 2 passes "
-          '(built-in first, Proposition 37) | 1/n! | share for a chain of the same length made of webhooks '
+          '(built-in first, Proposition 36) | 1/n! | share for a chain of the same length made of webhooks '
           'only, (2^m - m)/m!. Row "match": label webhook, injector selected by the label, AlwaysPullImages | '
           'orders converging within 2 passes, of 2')
     for passes in (1, 2):
@@ -199,7 +199,7 @@ def t82():
           'Never (Istio, Linkerd, Vault and Gatekeeper ship it), every other member IfNeeded, two passes, '
           'every order equally likely: members | position of the last Never member, the first counted as 0 | '
           'share of orders that converge, closed form [1 + sum over k from eta+1 to n-1 of (C(n,k) - 1)] / n! '
-          '| enumerated over every order (to 5 members) | 1 / (eta + 1)!, the share of Proposition 30 with '
+          '| enumerated over every order (to 5 members) | 1 / (eta + 1)!, the share of Proposition 29 with '
           'passes enough')
     for n in range(2, 7):
         for eta in range(n):
@@ -294,7 +294,7 @@ def t102():
 
 
 def t127():
-    print('T127 the mutating webhooks published charts install on Pod creation (Part 5, Propositions 30 and 32). '
+    print('T127 the mutating webhooks published charts install on Pod creation (Part 5, Propositions 29 and 31). '
           'Input: data/chart_census.json. Rows "census": charts rendered | mutating webhooks on Pod creation | in '
           'how many charts | reinvocation IfNeeded | Never, the default. Rows "unconditional": mutating webhooks on '
           'Pod creation that match a pod in a namespace with no labels but its name | charts. Rows "names": webhook '
@@ -325,7 +325,7 @@ def t127():
 
 
 def t130():
-    print('T130 chains of mutating webhooks in clusters assembled from published defaults (Propositions 28 to 32). '
+    print('T130 chains of mutating webhooks in clusters assembled from published defaults (Propositions 27 to 31). '
           'Input: data/chart_census.json, the 841 rendered charts. A chart joins the chain of a pod in an unlabeled '
           'namespace when it installs a mutating webhook on Pod creation that matches such a pod. Rows "chain": '
           'charts that join it | of them, charts whose every such webhook runs once. Rows "k": charts drawn at '
@@ -381,7 +381,7 @@ def t130():
 
 
 def t133():
-    print('T133 the order of mutating webhooks on a real API server (Propositions 28, 30 and 32; F49 and F52). Input: '
+    print('T133 the order of mutating webhooks on a real API server (Propositions 27, 29 and 31; F49 and F52). Input: '
           'cluster/recorded/order.json, made by cluster/demo_order.py: the released kube-apiserver, an injector that adds '
           'a sidecar, a reader that stamps every container it is shown, and an enabler that labels the pod. Rows: case | '
           'configurations in name order | reinvocation policies | containers | containers stamped | calls per webhook')

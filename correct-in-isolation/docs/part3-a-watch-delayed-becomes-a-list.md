@@ -26,11 +26,11 @@ default request timeout and then a 429, and the client-go Reflector's backoff as
 ## The laws
 
 - **Bound. Each safeguard alone.** Each safeguard alone lists only what the trigger forced (T12, T41).
-- **Bound. Proposition 19.** In the idealized queue a second wave starts iff the backlog outlasts the shortest
+- **Bound. Proposition 18.** In the idealized queue a second wave starts iff the backlog outlasts the shortest
   watch plus the history, and a storm needs it to pass the mean watch plus twice the history (T10, T11).
-- **Bound. Proposition 20.** With the wait limit a re-watch reaches a 410 only after a run of consecutive
+- **Bound. Proposition 19.** With the wait limit a re-watch reaches a 410 only after a run of consecutive
   rejections, at least four (T45).
-- **Bound. Proposition 21.** Under any order of service a saturated storm needs the backlog to pass the mean
+- **Bound. Proposition 20.** Under any order of service a saturated storm needs the backlog to pass the mean
   watch plus the history (T41, [storm](../figures/storm.svg)).
 
 ![Where the second wave starts](../figures/second-wave.svg)
@@ -41,7 +41,7 @@ default request timeout and then a 429, and the client-go Reflector's backoff as
 
 - **Bound. Every contract holds, by construction.** Both safeguards keep their safety contracts in a storm, and neither bounds the time
   from a 410 to the next list (T97).
-- **Bound. Proposition 22.** A saturated storm needs the summed list work to pass the mean watch plus the
+- **Bound. Proposition 21.** A saturated storm needs the summed list work to pass the mean watch plus the
   history, however it is split; with Pareto list costs the simulated onset sits at one backlog, and a heavy tail
   turns the onset into a probability over cluster sizes (T98).
 - **Fit. The mean-field fold.** One equation gives the storm's onset: 108.1 with fresh backoffs, 4% below the simulated

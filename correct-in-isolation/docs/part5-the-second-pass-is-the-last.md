@@ -28,34 +28,34 @@ annotation records it. `final_round_clean` reads that trail; `readmission_clean`
 
 ## The laws
 
-- **Bound. Proposition 27.** For idempotent webhooks, commuting implies convergence within the contract, which implies
+- **Bound. Proposition 26.** For idempotent webhooks, commuting implies convergence within the contract, which implies
   a common fixed point; neither converse holds, and idempotence implies none of them (T15).
-- **Bound. Proposition 28.** An order of a chain of value links needs one pass plus its inversions, the links whose
+- **Bound. Proposition 27.** An order of a chain of value links needs one pass plus its inversions, the links whose
   dependent stands before its enabler, which are the order's descents; depth $d$ needs
   $d + 1$ in the worst order, so two passes cover depth one (T16; every order to depth 4 in the tests).
-- **Bound. Proposition 29.** With every order equally likely, the share that converges within $P$ passes is
+- **Bound. Proposition 28.** With every order equally likely, the share that converges within $P$ passes is
   $\sum_{j<P} A(n_c, j)/n_c!$, under the contract $(2^{n_c} - n_c)/n_c!$ (T16, closed form against enumeration).
-- **Bound. Proposition 30.** A match link is never repaired; members up to the last match link must stand in chain
+- **Bound. Proposition 29.** A match link is never repaired; members up to the last match link must be in chain
   order, and the share that converges at any number of passes is $1/(\eta + 1)!$ (T50, T51).
 - **Bound. A policy changes nothing.** A mutating admission policy has the same reinvocation contract, with may in place of will
   (the API reference).
-- **Bound. Proposition 31.** For webhooks that write one field, two passes admit the value of the last writer in the
+- **Bound. Proposition 30.** For webhooks that write one field, two passes admit the value of the last writer in the
   order that opts in, or of the last writer in the order when none does (T83).
-- **Bound. Proposition 32.** A value-chain member that runs once fails as a match link fails; under two passes the
+- **Bound. Proposition 31.** A value-chain member that runs once fails as a match link fails; under two passes the
   share that converges is $\big(1 + \sum_{k=\eta+1}^{n_c-1} (\binom{n_c}{k} - 1)\big)/n_c!$ (T82).
-- **Bound. Proposition 33.** A clean last pass certifies every webhook that was called, and none its match rules
+- **Bound. Proposition 32.** A clean last pass certifies every webhook that was called, and none its match rules
   skipped (T52).
 - **Estimate. Corollary 5.** With fields read as the paths patches name, a field two webhooks patch marks a conflict
   or override, a second-pass patch on a webhook's own fields a link out of order, and neither mark on an object that
   is not a common fixed point a match link or a member that runs once (T84).
-- **Bound. Proposition 34.** Some webhook patches a second admission of the admitted object exactly when it is not a
+- **Bound. Proposition 33.** Some webhook patches a second admission of the admitted object exactly when it is not a
   common fixed point; the returned object shows it only when no webhook removes what another wrote (T52).
 
 ## The gap and the intervention
 
 - **Estimate. A frontier in passes.** The share of orders that converge within P passes rises to all of them at
   P equal to the chain's length; at the contract's two it falls faster than exponentially (T102).
-- **Bound. Proposition 35.** Iterating dry-run admission reaches a common fixed point within as many admissions
+- **Bound. Proposition 34.** Iterating dry-run admission reaches a common fixed point within as many admissions
   as there are things the webhooks add. Run as it must, stopping on a dry run that returns the object unchanged and
   then creating it, it costs 4.24 admissions and 43.4 webhook calls at seven webhooks against 14.0 for one;
   conflicting writers have no fixed point and fool that stopping rule (`orchestrate` in

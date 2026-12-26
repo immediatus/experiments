@@ -241,7 +241,7 @@ def _weibull(shape, mean_gap):
 def node_tail_cost(unneeded, shape, mean_gap, rate, k, tau_pod, tau_node, spare, stabilization=WINDOW_CAP, steps=20000):
     """Expected cost of a memory kept as pods for the capped window and then as nodes for `unneeded`
     seconds, Weibull gaps: spare * E[min(G, D)] + rate * E[T2], D = S + U, with E[T2] from
-    Proposition 10: R tau_pod once the gap passes S, plus a node wait for each round j placed after
+    Proposition 9: R tau_pod once the gap passes S, plus a node wait for each round j placed after
     deletion, G >= max(S, D - j tau_pod)."""
     survival, _ = _weibull(shape, mean_gap)
     d = stabilization + unneeded
@@ -262,7 +262,7 @@ def node_tail_slope(unneeded, shape, mean_gap, rate, k, tau_pod, tau_node, spare
 
 
 def ramp_shortfall(k, n0, tau_pod, tau_node, c=0, target=0.5, limit=1.0, separated=False, slots=None):
-    """Pod-seconds of demand short of capacity while a k-fold surge is met, on Proposition 9's ladder:
+    """Pod-seconds of demand short of capacity while a k-fold surge is met, on the ladder of the headroom by the round:
     the need N* = k n0 u / l taken as continuous, round j served by the n0 g^(j-1) pods ready before it
     and lasting tau_pod, plus tau_node when the round is past the c covered ones. Separated, only the
     first round waits for nodes. Scan and sync latencies and the partial-round penalty are left out. With

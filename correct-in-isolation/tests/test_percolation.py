@@ -121,7 +121,7 @@ if __name__ == '__main__':
 
 
 class DegreeRatio(unittest.TestCase):
-    """Proposition 26's quantity, the mean product of in- and out-degree over the mean degree, read off a graph of
+    """Proposition 25's quantity, the mean product of in- and out-degree over the mean degree, read off a graph of
     needs: one for a two-cycle, one for the surveyed defaults' fifteen components, and zero for a graph with no node
     that both needs and is needed."""
 

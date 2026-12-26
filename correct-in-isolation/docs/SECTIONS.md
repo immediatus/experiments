@@ -131,12 +131,12 @@ belongs to is given below, and Parts 5 and 6 have their sections frozen ahead of
 | T121 | Part 2: a shared time scale. The two headroom thresholds: the slots that keep the first rounds free of pending pods, and the fewer that remove the same node waits |
 | T122 | Part 1: a shared signal. Measured usage ratios of Azure's 2019 virtual machines against the rest band: the share of machines at which each target rests, climbs or drifts down |
 | T123 | Part 1: a shared signal. The CPU targets the thousand most starred Helm charts set by default, and how often each rests on the measured machines |
-| T124 | Part 2: a shared time scale. Measured surge sizes of Azure Functions 2019: the Pareto tail exponent, its interval by resampling applications, its range over 18 cuts, and the prices of Proposition 17 at the measured exponents |
+| T124 | Part 2: a shared time scale. Measured surge sizes of Azure Functions 2019: the Pareto tail exponent, its interval by resampling applications, its range over 18 cuts, and the costs of Proposition 16 at the measured exponents |
 | T125 | Part 3: a shared state. The workloads the thousand most starred Helm charts grant cluster-wide list rights on pods, secrets and configmaps, and how many are DaemonSets |
 | T126 | Part 4: a shared assumption. The admission webhooks the thousand most starred Helm charts install by default: failure policies, webhooks that match their own pods, and start-time edges and cycles between charts |
 | T127 | Part 5: a shared order. The mutating webhooks on Pod creation the thousand most starred Helm charts install by default, and their reinvocation policies |
 | T128 | Part 3: a shared state. Measured cluster-wide list times of pods in the Kubernetes 5,000-node load test against the list times at which a DaemonSet watching every pod reaches the backlog a storm needs |
-| T129 | Part 4: a shared assumption. Clusters assembled from the census: the probability of a start-time cycle, counted and sampled, the charts a cycle strands, and Proposition 26's degree ratio |
+| T129 | Part 4: a shared assumption. Clusters assembled from the census: the probability of a start-time cycle, counted and sampled, the charts a cycle strands, and Proposition 25's degree ratio |
 | T130 | Part 5: a shared order. Clusters assembled from the census: the probability that a pod with no labels meets two or more mutating webhooks, one of them running once |
 | T131 | Part 6: the whole. Clusters assembled from the census: the share of stranded charts that no check of one or two charts flags |
 | T132 | Part 4: a shared assumption. The start-time cycle on the released API server, controller manager and scheduler with emulated nodes: who recovers after every pod is lost |

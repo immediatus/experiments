@@ -1,6 +1,6 @@
 /*
  * A re-watch is answered 410 only after a run of consecutive rejections at least as long as its
- * starting backoff state requires: 11 from a fresh backoff, 8 from a raised one (Proposition 20
+ * starting backoff state requires: 11 from a fresh backoff, 8 from a raised one (Proposition 19
  * with the history statistic).
  *
  * The fresh bound is 11, not the 13 the largest jitter throughout gives: a shorter delay early

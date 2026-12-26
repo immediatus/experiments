@@ -4,8 +4,8 @@ their defaults, and the start-time edges those webhooks create.
 Each chart is rendered in a namespace of its own name, whose only label is the one the API server sets,
 kubernetes.io/metadata.name. A webhook that intercepts Pod creation and fails closed puts an edge from every pod it
 matches to the pods that serve it: those pods cannot be created while it is down. When it matches the pods that serve
-it, the edge is a self-loop, the rejection edge of Proposition 25. When two charts' webhooks each match the pods
-serving the other, installing both makes a cycle of Proposition 23.
+it, the edge is a self-loop, the rejection edge of Proposition 24. When two charts' webhooks each match the pods
+serving the other, installing both makes a cycle of Proposition 22.
 
 Shared parameters:
 - charts: the census's chart records, as data/chart_census.json stores them
@@ -108,7 +108,7 @@ def key(chart: dict) -> str:
 
 
 def stranded(graph: dict, members: set) -> set:
-    """The members that do not come back after a full restart of a cluster made of them (Proposition 23): those on a
+    """The members that do not come back after a full restart of a cluster made of them (Proposition 22): those on a
     cycle of needs among the members, and every member with a path of needs into one."""
     return _stranded({m: graph.get(m, set()) & members for m in members})
 

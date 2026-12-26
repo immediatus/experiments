@@ -163,7 +163,7 @@ def matched_tolerance(u_h, margin=0.15, q=1.0):
 
 def resting_rounds(k, u_h, margin=0.15, q=1.0, limit_ratio=1.0, policy=2.0):
     """Rounds of a saturated metric for a surge to k times the demand a pair resting at target u_h with the
-    matched scale-up tolerance carries (Proposition 40). The pods run at v = 1/((1+m)q) of their request,
+    matched scale-up tolerance carries (Proposition 39). The pods run at v = 1/((1+m)q) of their request,
     the need is k v times the running pods at the limit. A round's first action grows the replicas by the
     growth factor g = limit_ratio / u_h, at most `policy` (the default scale-up policy doubles per sync).
     After it the ratio, which counts not-yet-ready pods at zero, is at most g / policy, below the matched

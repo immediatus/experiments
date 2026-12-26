@@ -1,6 +1,6 @@
 """Part 4's start-time graph at scale. Components need each other to start; after a full restart a component
 starts once everything it needs has started, so the components that never start are exactly those with a
-path into a cycle (Proposition 23 with every component down). Graphs are drawn with each edge i -> j, i
+path into a cycle (Proposition 22 with every component down). Graphs are drawn with each edge i -> j, i
 needing j, present with probability min(1, c w_i w_j / (n E[w]^2)): weights all equal give independent
 degrees of mean c, and Pareto weights give hubs whose in- and out-degrees both grow with one weight. The giant
 in-component appears where E[k_in k_out] = E[k] (Dorogovtsev, Mendes and Samukhin 2001), which for these
@@ -62,7 +62,7 @@ def stranded(needs):
 
 
 def degree_ratio(needs) -> float:
-    """Proposition 26's quantity for a graph of needs: the mean over components of in-degree times out-degree, over
+    """Proposition 25's quantity for a graph of needs: the mean over components of in-degree times out-degree, over
     the mean degree. A giant stranded core appears in a large random graph with these degrees where it passes one;
     a component that only needs, or is only needed, adds nothing to the numerator."""
     nodes = set(needs) | {b for bs in needs.values() for b in bs}

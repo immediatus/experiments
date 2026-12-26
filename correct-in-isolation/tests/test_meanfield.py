@@ -32,7 +32,7 @@ class Schedule(unittest.TestCase):
         self.assertAlmostEqual(backoff_schedule(raised=True, jitter=1.0, length=3)[0], 30.0)
 
     def test_gone_after_agrees_with_the_bound_for_a_capped_client(self):
-        # Proposition 20: at least 4 rejections whatever the state; a backoff held at its cap, never reset,
+        # Proposition 19: at least 4 rejections whatever the state; a backoff held at its cap, never reset,
         # at the largest jitter needs exactly that; with the documented two-minute reset a raised run needs more
         self.assertEqual(gone_after(backoff_schedule(raised=True, jitter=2.0, length=40, reset=1e9)), 4)
         self.assertGreaterEqual(gone_after(backoff_schedule(raised=True, jitter=2.0, length=40)), 4)

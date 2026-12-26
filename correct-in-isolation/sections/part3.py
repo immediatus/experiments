@@ -231,7 +231,7 @@ def t86():
     for name, (cl, mx) in levels.items():
         print('  %s | %d | %d' % (name, cl, mx))
     print('  seats charged a list served from the watch cache, any collection of 1 MB or more: %d; the same list from storage, 150,000 objects of 20 kB, at workload-low: %d' % (list_seats(150000, 20000, True, levels['workload-low'][1]), list_seats(150000, 20000, False, levels['workload-low'][1])))
-    print('  execution time per list, s, at which a full trigger reaches a backlog of 750 s (Proposition 21 with the specimen\'s watches and five minutes of history) | and 2,260 s (the onset the specimen\'s simulation found with the whole server): clients | level | informers')
+    print('  execution time per list, s, at which a full trigger reaches a backlog of 750 s (Proposition 20 with the specimen\'s watches and five minutes of history) | and 2,260 s (the onset the specimen\'s simulation found with the whole server): clients | level | informers')
     for who, level in (('kubelets', 'system'), ('a DaemonSet that watches all pods', 'workload-low')):
         cl, mx = levels[level]
         seats = list_seats(10 ** 6, 1, True, mx)
@@ -391,7 +391,7 @@ def t108():
 
 
 def t125():
-    print('T125 the cluster-wide list rights published charts ship (Part 3, Proposition 22). Input: '
+    print('T125 the cluster-wide list rights published charts ship (Part 3, Proposition 21). Input: '
           'data/chart_census.json. A workload counts when a ClusterRoleBinding grants its service account list and '
           'watch on pods, secrets or configmaps in every namespace, so it can hold an informer over the whole '
           'collection. Rows "census": charts rendered | charts with such a workload | workloads | of them '
@@ -446,7 +446,7 @@ def t128():
 
 
 def t134():
-    print('T134 sustained re-listing on a real API server, reached through 410s in the middle of a watch rather than the trigger path of Propositions 21 and 22. Input: cluster/recorded/storm.json and '
+    print('T134 sustained re-listing on a real API server, reached through 410s in the middle of a watch rather than the trigger path of Propositions 20 and 21. Input: cluster/recorded/storm.json and '
           'storm-control.json, made by cluster/demo_storm.py: the released kube-apiserver, the watch cache off for '
           'configmaps and etcd compacted every 15 s, so a watch has 15 to 30 seconds of history, and N service-account '
           'informers listing and watching one namespace of 6,000 objects. Rows "run": concurrency | informers | lists in '

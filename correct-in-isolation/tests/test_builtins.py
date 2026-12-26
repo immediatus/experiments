@@ -1,5 +1,5 @@
 """Checks Part 5's built-in plugins: the in-tree mutating plugins run at the start of every pass, a
-second pass runs whenever a webhook changed the object in the first, and the count of Proposition 37
+second pass runs whenever a webhook changed the object in the first, and the count of Proposition 36
 with every built-in placed first matches the simulation. An injector feeding AlwaysPullImages:
 with one pass the injected container misses the built-in's pull policy; with the second pass it gets it.
 

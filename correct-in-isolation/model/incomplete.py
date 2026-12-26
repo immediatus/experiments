@@ -31,7 +31,7 @@ def omit_prereqs(facts: Facts, share: float, rng: random.Random) -> Facts:
 
 def random_facts(webhooks: int, rng: random.Random, most: int = 8, link: float = 0.35) -> tuple[list[str], Facts]:
     """Webhooks w0.. and between their count and `most` facts, each written by a random webhook and needing
-    each earlier fact with probability `link`, the draws of Proposition 37's check. webhooks is their count."""
+    each earlier fact with probability `link`, the draws of Proposition 36's check. webhooks is their count."""
     writers = ['w%d' % i for i in range(webhooks)]
     facts = {}
     for f in range(rng.randint(webhooks, most)):

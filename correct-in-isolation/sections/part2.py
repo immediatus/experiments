@@ -388,7 +388,7 @@ def t121():
 
 
 def t124():
-    print('T124 measured surge sizes (Proposition 17, Corollary 3). Input: data/function_surges.json, Azure Functions '
+    print('T124 measured surge sizes (Proposition 16, Corollary 3). Input: data/function_surges.json, Azure Functions '
           '2019, 14 days of per-minute invocations summed per application; a surge starts where a minute reaches '
           'twice the mean of the hour before it, that mean at least 10 a minute, and its size is the peak over '
           'that mean. Rows "fit": trigger set | applications | surges | cutoff k_min | exponent | 95% interval, '

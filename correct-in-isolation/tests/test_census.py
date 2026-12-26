@@ -1,7 +1,7 @@
 """Checks the chart-census analysis: whether a webhook's rules and selectors match the pods that serve it (a
-rejection edge onto itself, Proposition 25), and the start-time edges between charts installed together, each in
+rejection edge onto itself, Proposition 24), and the start-time edges between charts installed together, each in
 a namespace of its own name, where one chart's fail-closed webhook on Pod creation matches the pods serving
-another's webhook (Proposition 23).
+another's webhook (Proposition 22).
 
 Run: python3 -m unittest discover -s tests
 """

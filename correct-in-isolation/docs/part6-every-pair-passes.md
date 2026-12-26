@@ -20,35 +20,35 @@ A system of correct parts is correct where the parts' pairwise warnings say noth
 [`model/audit.py`](../model/audit.py) holds the whole-system tests: `relative_gains` of the full gain matrix,
 `cyclic_components` of the start-time graph (Tarjan), and `config_order`, the order the API server derives from
 configuration names. [`model/formulas_whole.py`](../model/formulas_whole.py) holds the constructions of
-Proposition 36 (`symmetric_gain`, `singular_coupling`, `subset_gain`, `pair_gain_at_singular`, `spread_order`) and
+Proposition 35 (`symmetric_gain`, `singular_coupling`, `subset_gain`, `pair_gain_at_singular`, `spread_order`) and
 `informers_to_bind`; [`model/formulas_order.py`](../model/formulas_order.py) holds `fact_passes`, checked against
 `fact_webhooks` in [`model/admission.py`](../model/admission.py).
 
 Four modules carry the rest of the post. [`model/interaction.py`](../model/interaction.py) computes the size of each
-seam (Proposition 38). [`model/ratios.py`](../model/ratios.py) computes the seam ratios of Definition 21, the
+seam (Proposition 37). [`model/ratios.py`](../model/ratios.py) computes the seam ratios of Definition 21, the
 assumption's as the spectral radius of the start-time graph, bracketed by Collatz and Wielandt.
-[`model/incomplete.py`](../model/incomplete.py) drops parts of a description for Proposition 40, and
+[`model/incomplete.py`](../model/incomplete.py) drops parts of a description for Proposition 39, and
 [`model/supervisor_whole.py`](../model/supervisor_whole.py) compares a supervisor that fixes seams by ratio with one
 that reads the couplings. [`audit/seam_audit.py`](../audit/seam_audit.py) runs the five tests on a real cluster's
 objects.
 
 ## The laws
 
-- **Bound. Proposition 36.** For a shared signal, assumption and order, every $n \ge 3$ has a set of $n$ mechanisms
+- **Bound. Proposition 35.** For a shared signal, assumption and order, every $n \ge 3$ has a set of $n$ mechanisms
   whose every proper subset passes while the whole fails; $n$ symmetric loops are singular at $-1/(n-1)$, where a pair
   shows $1/(1-\alpha^2)$ and $n-1$ loops $2(n-1)/n$ (T17, T53).
-- **Bound. No subset check certifies the whole.** No $t$-wise check certifies the whole for these seams (from Proposition 36).
-- **Bound. Proposition 37.** In a given order, admission needs one plus the most inversions along any path of facts
+- **Bound. No subset check certifies the whole.** No $t$-wise check certifies the whole for these seams (from Proposition 35).
+- **Bound. Proposition 36.** In a given order, admission needs one plus the most inversions along any path of facts
   (T54 against simulation; T55 and T56 for the specimen and a pair).
-- **Bound. Proposition 38.** A seam's size, its smallest failing set: a principal minor that is not positive (the
+- **Bound. Proposition 37.** A seam's size, its smallest failing set: a principal minor that is not positive (the
   integrity condition of Campo and Morari), the girth of the start-time graph, the closure of a fact of high rank, the
   fewest heaviest informers past $\kappa(\bar T + T_h)$ (T111).
-- **Bound. Proposition 39.** Each whole-system test is polynomial and covers every subset for the assumption, order and
+- **Bound. Proposition 38.** Each whole-system test is polynomial and covers every subset for the assumption, order and
   state; for the signal it covers the whole only, and deciding that no subset fails is co-NP-complete (Coxson); T111
   also holds three loops that pass together while every pair fails.
-- **Bound. Proposition 40.** A description that omits needs, prerequisites or informers can only hide a failure; an
+- **Bound. Proposition 39.** A description that omits needs, prerequisites or informers can only hide a failure; an
   omitted coupling moves the signal's verdict either way (T115).
-- **Bound. Proposition 41.** On a shared CPU metric, with four or more replicas, every resting setting needs at least
+- **Bound. Proposition 40.** On a shared CPU metric, with four or more replicas, every resting setting needs at least
   $\lceil \ln(k u_r)/\ln 2 \rceil$ rounds for a $k$-fold surge (T109).
 - **Estimate. Definitions 20 to 22.** The test region, the seam ratio and the cross-seam region: the specimens' ratios
   and a test at a tenth of the scale (T112), the assumption by order frontier (T116), and the frontier of the signal
@@ -64,7 +64,8 @@ objects.
 - **Estimate. A supervisor for the whole.** Fixing seams one at a time in order of their ratios reopens the first seam
   and ends four times slower on a surge than a supervisor that reads the couplings (T117).
 - **Measured. Every pair passes, measured.** In clusters assembled from the census, a cluster that strands
-  strands every chart, and 95% (40 charts) to 99.3% (320) of them pass every check of one or two charts; the
+  strands every chart, and a share of $(n-2)/n$ of them, 95% at 40 charts and 99.4% at 320, passes every check of one
+  or two charts, which the sampled clusters match; the
   smallest stranding set has three members (T131, [census-pairs](../figures/census-pairs.svg)).
 
 ## The results

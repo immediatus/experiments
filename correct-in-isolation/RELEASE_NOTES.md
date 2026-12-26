@@ -5,6 +5,38 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
+## v1.1 (2026-12-26)
+
+A new version of the same record under the same concept DOI. It renumbers the series' propositions and corrects documents, and keeps every claim. No value moved: every number in
+`expected/results.txt` is the number of v1.0, every figure plots the same data, and the code changed only in comments,
+docstrings and the words of result headers.
+
+- **Propositions renumbered.** Proposition 9 of Part 2 applied Proposition 8 to c rounds of geometric growth and
+  added no content of its own, so it became the named statement "Headroom by the round". Propositions 10 to 41 of
+  v1.0 are Propositions 9 to 40 of this version, the same statements in the same order. The rename runs through
+  the six posts, `docs/CLAIMS.md`, the part pages, the figure captions, the comments of the code, the headers of
+  13 result sections (T76, T82, T115, T124 to T127 and T129 to T134) and one row header of T86. Their values are
+  unchanged. Every anchor id in the posts is kept. A reader citing v1.0's
+  Proposition n for n of 10 or more finds it here as Proposition n minus 1.
+- **References corrected.** The Part 4 claim row and part page cite the valid-sequence existence result of *The
+  Constraint Sequence and the Handover Boundary*, which that series no longer numbers, where v1.0 cited it as its
+  Proposition 66. `docs/SOURCES.md` credits the Borg "top 1%" quote to Tirmazi and coauthors [13], where v1.0 gave
+  it to Akbari and coauthors [14].
+- **Documents made to match the posts and the checkers.** `docs/CLAIMS.md` and the TLA+ notes quote TLC's own
+  totals, 93 distinct states for the storm model and 541 for the unbounded network. Criterion F73 has the post's
+  wording. The Part 6 page quotes the post's closed-form share of stranded charts that no check of one or two
+  charts flags, 99.4% at 320 charts, where it gave the sampled 99.3%. `docs/NOTATION.md` adds omega and F to the
+  letters that change meaning between parts.
+- **Figures in words only.** Nineteen figures change their titles, captions or descriptions and no mark:
+  census-chain, census-cycle, census-pairs, coupling, cross-frontier, hazard, headroom, measured-q,
+  measured-tail, memoryless, pod-memory, position-share, rest-band, scale-lists, seam-ratios, settings,
+  surge-tail, tail-regimes and unneeded. Their words now match the posts byte for byte. `figures/figspec.py` also
+  gives the cold-start caption it builds for Part 4 the reason the step at 1,400.7 s is flat, and the SVG is
+  unchanged.
+- **Documents.** The README gains the release and its DOIs, and its part summaries follow the posts. Links to the
+  posts carry the posts' titles, where the claim and criteria tables named them by part number, and the criteria
+  tables call that column Post.
+
 ## v1.0 (2026-11-30)
 
 The experiment behind the six posts of *Correct in Isolation: Why Correct Parts Fail Together, and How to Find the

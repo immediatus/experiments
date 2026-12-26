@@ -1,7 +1,7 @@
 """Checks Part 5's mixed reinvocation policies: a webhook whose configuration sets Never (the default,
 and what Istio, Linkerd, Vault and Gatekeeper ship) is called once, so in a chain of value links it
 must find its enabler's work already done when its single turn comes. With every member IfNeeded the
-chain behaves as Proposition 28 says; marking a member Never is equivalent, for convergence, to
+chain behaves as Proposition 27 says; marking a member Never is equivalent, for convergence, to
 turning its incoming link into a match link.
 
 Run: python3 -m unittest discover -s tests

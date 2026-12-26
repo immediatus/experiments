@@ -85,5 +85,5 @@
 <circle cx="644.25" cy="126.85" r="4" class="f-b"/>
 <circle cx="664.12" cy="106.06" r="3" class="s-g" fill="none" stroke-width="1.8"/>
 <circle cx="664.12" cy="122.01" r="4" class="f-b"/>
-<text x="664.00" y="38.85" text-anchor="end" class="f-b" font-weight="bold">blue: median list; gray: 99th percentile</text>
+<text x="664.00" y="38.85" text-anchor="end" class="f-b" font-weight="bold">blue: median list, gray: 99th percentile</text>
 </svg>

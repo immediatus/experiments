@@ -1,6 +1,6 @@
 /*
  * NoFirstCallOnSecondPass: a webhook its selector skipped in the first pass is never called in
- * the second (the mechanism of Proposition 30).
+ * the second (the mechanism of Proposition 29).
  *
  * FixedPoint: the admitted pod is one every webhook that matches it would leave unchanged. A pod
  * with the label and no sidecar is not: the injector matches it and would add the sidecar.

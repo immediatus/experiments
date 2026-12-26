@@ -72,7 +72,7 @@ at $1/((1+m)q)$, 0.870 at the defaults and a steady load (T2).
 
 ![The staircase law at other settings](../figures/settings.svg)
 
-*Tuning the vertical autoscaler changes how fast the drift runs, not whether it runs. Another percentile or half-life moves a setting along the band; the margin changes the slope: zero doubles the replicas at every step, 0.3 multiplies them by 1.54. Bars are the closed form, dots the simulation.*
+*Tuning the vertical autoscaler only changes how fast the drift runs. Another percentile or half-life moves a setting along the bracket. The margin changes the slope: zero doubles the replicas at every step, and 0.3 multiplies them by 1.54. Bars are the closed form, dots the simulation.*
 
 ## The results
 

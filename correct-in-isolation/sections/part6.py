@@ -523,7 +523,7 @@ def t115():
           'couplings uniform in [-0.8, 0.8], one coupling set to zero, 20000 draws, seed 3 | failing systems | '
           'share judged to pass | passing systems | share judged to fail. Row "state": list cost at which the '
           'ratio of 2000 informers passes one, capacity 100, 450 + 300 s. Rows "example": the two systems of '
-          'Proposition 40(b) | complete or with the coupling left out | determinant | relative gains | verdict')
+          'Proposition 39(b) | complete or with the coupling left out | determinant | relative gains | verdict')
     for c in (0.8, 1.0, 1.5):
         for share in (0.05, 0.2):
             fails = flips = false = 0
@@ -616,7 +616,7 @@ def t117():
 
 def t131():
     print('T131 what a check of pairs sees in clusters assembled from published defaults (Definition 19, Propositions '
-          '36 and 38). Input: data/chart_census.json, the graph of needs of T129 with its one self-loop set aside. A '
+          '35 and 37). Input: data/chart_census.json, the graph of needs of T129 with its one self-loop set aside. A '
           'chart is flagged by a pairwise check when it is stranded in the cluster made of it and one other member. '
           'Rows "k": charts drawn at random | draws, seed 7 | clusters with a stranded chart | mean stranded charts '
           'there | share of the stranded that no check of one or two charts flags | (n - 2) / n, the share when one cycle of '

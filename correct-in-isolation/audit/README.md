@@ -60,7 +60,7 @@ The state test needs `informers`, `capacity`, `mean_watch` and `history` togethe
 
 ## How far to trust it
 
-By Proposition 40 a description that leaves out a need, a prerequisite or an informer can hide an assumption,
+By Proposition 39 a description that leaves out a need, a prerequisite or an informer can hide an assumption,
 order or state failure but never invent one, so a verdict of *binds* on those seams stands. A coupling the
 description leaves out can move the signal's verdict either way, so measure the couplings before trusting a
 *holds* there. Edges no object records, such as a component's need for cluster DNS, have to be asked of their

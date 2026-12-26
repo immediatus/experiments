@@ -9,7 +9,7 @@ binds (the assumption's binds at one).
 
 What the objects cannot say is assumed and reported: a webhook with an object selector is taken to skip its own
 pods and to match every other component's; the vertical autoscaler runs at its documented defaults. By
-Proposition 40 an incomplete description can hide an assumption, order or state failure but never invent one.
+Proposition 39 an incomplete description can hide an assumption, order or state failure but never invent one.
 
 Usage: audit/seam_audit.py cluster.json [--description description.json] [--json]
 """
@@ -108,7 +108,7 @@ def assumption(cluster: Obj) -> Obj:
 
 def order(cluster: Obj, description: Obj) -> Obj:
     """Mutating webhooks in the order the API server calls them, configurations sorted by name, and the passes
-    the described facts need under two passes (Proposition 37)."""
+    the described facts need under two passes (Proposition 36)."""
     seq = []
     for cfg in sorted(_items(cluster, 'MutatingWebhookConfiguration'), key=lambda c: _field(c, 'metadata.name', 'MutatingWebhookConfiguration')):
         for h in cfg.get('webhooks') or []:

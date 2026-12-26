@@ -7,7 +7,7 @@ reader that stamps every container it finds. The API server calls mutating webho
 their names, and calls a webhook again only if its reinvocation policy is IfNeeded and a later webhook changed the
 object. Each case creates one pod and records whether the sidecar ends up stamped, and how many times each webhook
 was called. A third pair has an enabler that labels the pod and a reader whose object selector needs that label: a
-match link of Proposition 30. The results go to cluster/recorded/order.json, which section T133 reads.
+match link of Proposition 29. The results go to cluster/recorded/order.json, which section T133 reads.
 """
 from __future__ import annotations
 

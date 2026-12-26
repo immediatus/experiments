@@ -27,20 +27,20 @@ def signal_ratio(u_h: float, margin: float = 0.15, q: float = 1.0, tol_up: float
 
 def time_ratio(k: float, covered: int = 0, target: float = 0.5, limit: float = 1.0) -> float:
     """Rounds a k-fold surge needs over the rounds free slots cover plus one: above one at least one round
-    after the first waits for nodes, the cost of nesting (Propositions 8 and 9). covered is the rounds free slots
+    after the first waits for nodes, the cost of nesting (Proposition 8 and the headroom by the round). covered is the rounds free slots
     cover."""
     return rounds(k, target=target, limit=limit) / (covered + 1.0)
 
 
 def state_ratio(informers: int, cost_list: float, capacity: float, mean_watch: float, retention: float) -> float:
-    """The forced backlog N_I omega / kappa over mean_watch + retention: Proposition 21's necessary condition
+    """The forced backlog N_I omega / kappa over mean_watch + retention: Proposition 20's necessary condition
     for a saturated storm passes one. informers is N_I, cost_list omega in seat-seconds and capacity kappa in
     seat-seconds per second."""
     return informers * cost_list / capacity / (mean_watch + retention)
 
 
 def order_ratio(passes_needed: int, passes_allowed: int = 2) -> float:
-    """The passes an order needs, one plus its most inversions on a path (Proposition 37), over the passes the
+    """The passes an order needs, one plus its most inversions on a path (Proposition 36), over the passes the
     contract allows. passes_needed and passes_allowed are those two counts."""
     return passes_needed / passes_allowed
 

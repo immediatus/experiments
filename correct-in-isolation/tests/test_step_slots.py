@@ -1,4 +1,4 @@
-"""Checks the fewest free slots that remove c node waits from a nested surge (Part 2). Proposition 9 prices the
+"""Checks the fewest free slots that remove c node waits from a nested surge (Part 2). The headroom by the round counts the
 slots that keep the first c rounds free of pending pods, n0 (g^c - 1). Fewer suffice: the pod loop sizes each
 round from the ready pods, so once n0 + H pods are ready the rounds continue from them, and c node waits go
 once n0 + H reaches N* g^(c - R). The simulation steps exactly there.

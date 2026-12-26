@@ -1,11 +1,11 @@
 """Checks Part 6's seam ratios: for each seam, what the composite asks over what it can give, so that the seam
 binds when the ratio passes one. Signal: the step factor 1/((1+m) q u_h) over 1 + tol_up, which passes one
 exactly below the band of Proposition 3 (steady load). Time scale: the rounds a surge needs over the rounds
-the headroom covers plus one, which passes one exactly when nesting costs a node wait (Proposition 9).
-State: the forced backlog over the mean watch plus the history, Proposition 21's necessary condition.
-Order: the passes an order needs over the passes allowed (Proposition 37). Assumption: the spectral radius of
+the headroom covers plus one, which passes one exactly when nesting costs a node wait (the headroom by the round).
+State: the forced backlog over the mean watch plus the history, Proposition 20's necessary condition.
+Order: the passes an order needs over the passes allowed (Proposition 36). Assumption: the spectral radius of
 the start-time graph, zero without a cycle, one with cycles that share no component, above one where cycles
-interlock, and close to Proposition 26's E[k_in k_out] / E[k] in a large random graph above its threshold. A test scaled to a fraction f of the nodes, keeping every
+interlock, and close to Proposition 25's E[k_in k_out] / E[k] in a large random graph above its threshold. A test scaled to a fraction f of the nodes, keeping every
 mechanism, keeps every ratio but the state's, which falls by f for informers whose list does not grow with
 the cluster and by f^2 for informers whose list does.
 

@@ -190,7 +190,7 @@ def default_start_graph(components):
 
 def _restart_stats_of(out, k):
     """For one start-time graph on k components, given as out-neighbour bitmasks: whether it has a cycle, the
-    components a full restart strands (those on a cycle or with a path into one, Proposition 23), and the sizes
+    components a full restart strands (those on a cycle or with a path into one, Proposition 22), and the sizes
     of a smallest feedback arc set and a smallest feedback vertex set."""
     reach = list(out)
     for _ in range(k):

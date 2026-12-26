@@ -33,6 +33,16 @@ def _n(text):
     return int(text) if re.fullmatch(r'-?\d+', text) else float(text)
 
 
+def _and(items):
+    """Items joined as prose: 'a', 'a and b', 'a, b and c'."""
+    return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
+
+
+def _sentences(items):
+    """Items read as sentences: each starts with a capital and ends at a period, so no semicolon joins them."""
+    return '. '.join(s[:1].upper() + s[1:] for s in items)
+
+
 def _g(v):
     """A number as the posts write an axis value: 2 rather than 2.0, 1.1 as 1.1."""
     return '%g' % v
@@ -97,11 +107,11 @@ def fig_rest_band():
     q0, hi0 = data[0][0], data[0][3]
     e.append(dict(t='txt', x=q0, y=hi0, s='both loops can rest', n='rest band', al='left', bl='bottom', dx=4, dy=-4, c='b', b=True))
     e.append(dict(t='txt', x=q0, y=0.468, s="dashed: where the vertical autoscaler holds utilization", n='dashed: vertical loop', al='left', c='b'))
-    edges = '; '.join('q %.1f: %.3f to %.3f, widened %.3f to %.3f' % (d[0], d[2], d[3], d[5], d[6]) for d in data)
+    edges = _sentences('at q %.1f: %.3f to %.3f, widened %.3f to %.3f' % (d[0], d[2], d[3], d[5], d[6]) for d in data)
     aria = ('Rest band of horizontal targets against q, margin 0.15 and tolerance 0.1, for a steady load and widened by the vertical autoscaler\'s '
             'documented 10 percent update threshold. %s. Filled dots mark targets inside the band '
             'for a steady load, open dots targets inside only the widened band.' % edges)
-    cap = ('Where both autoscalers can rest. On a steady load the two loops stop moving only inside the darker band; the lighter '
+    cap = ('Where both autoscalers can rest. On a steady load the two loops stop moving only inside the darker band. The lighter '
            'band is the most the vertical autoscaler\'s 10% update threshold can add. Filled dots are common targets inside the '
            'band, open dots only inside the lighter one. For a steady load, q = 1, every target of 70% or less sits below both and '
            'drifts.')
@@ -129,7 +139,7 @@ def fig_measured_q():
     e.append(dict(t='txt', x=0.7, y=0.97, s='dashed: rest, q from the 95th percentile', n='dashed: 95th pct', al='center', bl='middle', c='b'))
     aria = ('Share of 214,444 measured Azure virtual machines for which a horizontal CPU target rests with the vertical autoscaler on one '
             'metric, sits below the band so replicas climb, or sits above it so the pair drifts down, at targets of 50 to 90 percent. %s.'
-            % '; '.join('%s: rest %.1f%%, climb %.1f%%, down %.1f%%, rest with the 95th percentile %.1f%%' % (_pct(t), 100 * r, 100 * b, 100 * a, 100 * q)
+            % _sentences('%s: rest %.1f%%, climb %.1f%%, down %.1f%%, rest with the 95th percentile %.1f%%' % (_pct(t), 100 * r, 100 * b, 100 * a, 100 * q)
                         for t, r, b, a, q in pts))
     cap = ('Common targets miss most measured workloads. For each CPU target, the share of measured machines whose usage ratio lets both '
            'autoscalers rest (blue), puts the target below the band so replicas climb (red), or above it so the pair drifts down (gray). '
@@ -210,10 +220,10 @@ def fig_coupling():
     for row, (text, short, col, bold) in enumerate(legend):
         e.append(dict(t='txt', x=0.45, y=round(ymax - 0.6 - 0.8 * row, 1), s=text, n=short, al='left', bl='middle', c=col, b=bold))
     aria = ("Relative gain of the CPU loop in the split pairing against the heap's share of the memory a pod uses, for a live set "
-            'that does not follow load, at the largest coupling that share allows; a gain of 1 means the loops are independent. '
+            'that does not follow load, at the largest coupling that share allows. A gain of 1 means the loops are independent. '
             'Collectors of OpenJDK 17, measured by Cai and coauthors in 2022. %s. '
             'Only the Parallel collector turns singular, at a heap of %.1f%% of memory, and is reversed below it.'
-            % ('; '.join('%s, beta %.2f: %s' % (n, table[n][0], ', '.join('%s at %s' % (_g(round(dict(curve[n])[x], 2)), _pct(x))
+            % (_sentences('%s, beta %.2f: %s' % (n, table[n][0], ', '.join('%s at %s' % (_g(round(dict(curve[n])[x], 2)), _pct(x))
                                                                             for x in (0.25, 0.5, 0.75)))
                          for n in ['Parallel'] + others), 100 * edge))
     cap = ('How much the memory autoscaler disturbs the CPU autoscaler, as the heap takes a smaller share of a pod\'s memory. '
@@ -255,10 +265,10 @@ def fig_settings():
                   n='band: default growth per step', al='left', c='sub'))
     aria = ('Hours for the replica count to double against hours between steps, target 0.5, steady demand. Band: the closed-form bracket '
             'at step factor %.3f. Bars: each setting\'s bracket, dots: simulated. %s.'
-            % (base_factor, '; '.join('%s: step %.1f h, bracket %.1f to %.1f, simulated %.1f' % (n, st, lo, hi, sm)
+            % (base_factor, _sentences('%s: step %.1f h, bracket %.1f to %.1f, simulated %.1f' % (n, st, lo, hi, sm)
                                       for n, st, f, lo, sm, hi in rows)))
-    cap = ('Tuning the vertical autoscaler changes how fast the drift runs, not whether it runs. Another percentile or half-life '
-           'moves a setting along the bracket; the margin changes the slope: zero doubles the replicas at every step, 0.3 multiplies '
+    cap = ('Tuning the vertical autoscaler only changes how fast the drift runs. Another percentile or half-life '
+           'moves a setting along the bracket. The margin changes the slope: zero doubles the replicas at every step, and 0.3 multiplies '
            'them by 1.54. Bars are the closed form, dots the simulation.')
     FIGS.append(Figure('settings', s, aria, cap))
 
@@ -305,9 +315,9 @@ def fig_tail_regimes():
     _id_last(s)
     aria = ('The 90th percentile of per-pod usage over its mean against the lognormal shape of per-pod usage. %s. A 50%% target rests '
             'while q lies between %.3f and %.3f, which the curve crosses at shapes %s.'
-            % ('; '.join('%s: %.3f' % (_g(x), y) for x, y in curve), lo, hi, ', '.join('%.2f' % x for x in edges)))
-    cap = ('A heavier usage tail can reverse the drift. Inside the green band a 50%% target rests; below it the pair drifts up, '
-           'above it down. As the tail grows the curve rises through the band, peaks at %.2f and falls back, so one setting drifts '
+            % (', '.join('%s: %.3f' % (_g(x), y) for x, y in curve), lo, hi, ', '.join('%.2f' % x for x in edges)))
+    cap = ('A heavier usage tail can reverse the drift. Inside the green band a 50%% target rests. Below it the pair drifts up, '
+           'and above it down. As the tail grows the curve rises through the band, peaks at %.2f and falls back, so one setting drifts '
            'up, rests, drifts down, rests and drifts up again. Past a shape of 1.2, shaded, the branches hold only in an idealized '
            'limit: enough pods that their average is steady, and samples that no CPU limit or node core count clips.'
            % max(y for _, y in curve))
@@ -418,7 +428,7 @@ def fig_headroom():
     aria = ('Time until capacity meets a 30x surge against free slots held in advance, as a multiple of 64 running pods. Closed-form steps at '
             '%s slots, to %s seconds. Simulated: %s. Just short of a step, %s.'
             % (', '.join('%d' % st for st, _, _ in steps), ', '.join('%d' % lv for lv in levels),
-               '; '.join('%d slots: %d s' % p for p in pts), '; '.join('%d slots take %d s' % p for p in short)))
+               ', '.join('%d slots %d s' % p for p in pts), _and(['%d slots take %d s' % p for p in short])))
     cap = ('Headroom removes node waits one step at a time. Time until capacity meets a 30x surge against free slots held in advance. Each step of the dashed staircase saves one node '
            'wait and costs more slots than the last: removing every wait takes 14 times the running pods. The simulation (dots) sits on '
            'the steps, and just short of a step it is slower than the step below (red). A sweep of every count finds '
@@ -492,9 +502,9 @@ def fig_unneeded():
     e.append(dict(t='txt', x=12, y=1200, s='unneeded 60 to 900 s: more hours, no gain', n='dominated', al='center', bl='bottom', dy=-10, c='a'))
     e.append(dict(t='txt', x=hi[2], y=675, s='1000 to 1170 s: same hours, slower', n='dominated', al='right', bl='middle', dx=-10, c='a'))
     aria = ('Node-hours held against time until capacity meets a second 30x surge 1200 seconds after the first, one point per unneeded time. %s. '
-            'Only releasing at once and holding through the gap are efficient.' % '; '.join('%d s: %.2f node-hours, %d s' % (u, h, t) for u, t, h, _ in pts))
+            'Only releasing at once and holding through the gap are efficient.' % _sentences('%d s: %.2f node-hours, %d s' % (u, h, t) for u, t, h, _ in pts))
     cap = ('Hold through the gap or release at once. Each point is one setting of the node loop\'s unneeded time, for a second surge 1200 seconds after the first. Holding nodes '
-           'past the pod loop\'s window costs node-hours; it pays only once it covers the whole ramp. Every setting in between costs more '
+           'past the pod loop\'s window costs node-hours, and it pays only once it covers the whole ramp. Every setting in between costs more '
            'than releasing at once without being faster, or as much as holding through the gap while slower. The two solid points are the frontier.')
     FIGS.append(Figure('unneeded', s, aria, cap))
 
@@ -516,10 +526,10 @@ def fig_memoryless():
         e.append(dict(t='pt', x=d[1], y=d[2], r=6.5, c=c, open=True))
         e.append(dict(t='txt', x=d[1], y=d[2], s='600 s default', n='600 s', al='left', bl='bottom', dx=8, dy=-4, c=c))
         e.append(dict(t='txt', x=last[1], y=last[2], s='mean gap %s s: hold forever' % mu, n='%s s gap' % mu, al='left' if mu == '600' else 'right', bl='top', dx=6 if mu == '600' else -2, dy=10, c=c, b=True))
-        desc.append('mean gap %s s: %s' % (mu, '; '.join('unneeded %s s %.2f node-hours %.1f s' % p for p in pts)))
+        desc.append('mean gap %s s: %s' % (mu, ', '.join('unneeded %s s %.2f node-hours %.1f s' % p for p in pts)))
     e.append(dict(t='txt', x=4.4, y=1015.8, s='release at once', n='release', al='left', bl='bottom', dx=8, dy=-8, c='a'))
     aria = ('Expected node-hours held against expected time to capacity for a second 30x surge, gaps exponential, one point per unneeded time. %s. '
-            'Dashed lines join releasing at once to holding forever; every intermediate point lies above them.' % '. '.join(desc))
+            'Dashed lines join releasing at once to holding forever, and every intermediate point lies above them.' % _sentences(desc))
     cap = ('No middle setting is ever the cheapest. Each line traces the unneeded time from 0 to forever for memoryless gaps with a mean of 600 or 1,800 seconds. Every '
            'intermediate setting, the 600-second default marked, lies above the dashed line joining the two ends, so no exchange rate '
            'between node-hours and seconds makes it the cheapest. The cheapest setting is one end or the other.')
@@ -574,10 +584,10 @@ def fig_pod_memory():
     e.append(dict(t='txt', x=0, y=1200, s='release at once', n='', al='left', bl='bottom', dx=6, dy=-6, c='b'))
     aria = ('Expected node-hours held against expected time to capacity for a second 30x surge, gaps exponential with a mean of 1800 s. '
             'Memory kept as nodes after the default 300-second pod window: %s. Memory kept as pods first, up to the 3600-second cap, then as nodes: %s.' % (
-                '; '.join('unneeded %s s %.2f node-hours %.1f s' % p for p in nodes),
-                '; '.join('stabilization %s s unneeded %s s %.2f node-hours %.1f s' % p for p in pods)))
+                ', '.join('unneeded %s s %.2f node-hours %.1f s' % p for p in nodes),
+                ', '.join('stabilization %s s unneeded %s s %.2f node-hours %.1f s' % p for p in pods)))
     cap_txt = ('The same memory is faster kept as pods. Two ways to keep the same memory after a surge, for gaps with a mean of 1,800 seconds. Red keeps it as empty nodes behind the '
-               'default five-minute pod window; blue keeps it as pods first, up to the one-hour cap on the window, and as nodes after that. At every '
+               'default five-minute pod window. Blue keeps it as pods first, up to the one-hour cap on the window, and as nodes after that. At every '
                'amount of node-hours blue is faster: the default\'s 11.41 node-hours buy 855 seconds as nodes and 728 as pods.')
     FIGS.append(Figure('pod-memory', s, aria, cap_txt))
 
@@ -610,7 +620,7 @@ def fig_hazard():
             e.append(dict(t='txt', x=hi[0], y=hi[1], s=lab, n='shape 3.0' if shape == '3.0' else shape, al='center', bl='bottom', dy=-8, c=c, b=shape == '3.0'))
         desc.append('shape %s: %s' % (shape, ', '.join('%d s %.3f' % p for p in pts)))
     aria = ('Expected cost of keeping the post-surge memory as pods, as a multiple of releasing at once, against the window, for Weibull gaps with a mean of 1800 s '
-            'and an exchange rate of 64. %s.' % '; '.join(desc))
+            'and an exchange rate of 64. %s.' % _sentences(desc))
     cap = ('Clustered surges reward a middle window. Expected cost against the pod scale-down window for gaps of five shapes with the same mean. Where surges cluster (shape below 1) the hazard '
            'falls and the cost has an interior minimum: 487 seconds at shape 0.5, 29% below releasing at once. Where the hazard is constant or rises, '
            'the cost rises first, and the cheapest window is zero or the hour the API allows.')
@@ -619,7 +629,7 @@ def fig_hazard():
 
 
 def fig_surge_tail():
-    """Part 2, from T94: The log tames the time, not the shortfall."""
+    """Part 2, from T94: The log tames the time and leaves the shortfall."""
     tail = [cells(r) for r in section('T94') if cells(r)[0] == 'tail']
     finite = [c for c in tail if c[6] != 'inf']
     s = base('chart-surge-tail', 340, ml=(44, 56), mr=(40, 48))
@@ -650,7 +660,7 @@ def fig_surge_tail():
             'mean shortfall is infinite.'
             % (', '.join('%s: %s' % (_g(_n(r[1])), r[8]) for r in finite), ', '.join(r[7] for r in finite),
                ', '.join(r[6] for r in finite), ', '.join('%s: %s s' % (_g(_n(r[1])), r[5]) for r in tail)))
-    cap = ('The log tames the time, not the shortfall. Mean pod-seconds short (left axis, log scale) and mean nested time to capacity (green, right axis) as the tail of surge sizes '
+    cap = ('The log tames the time and leaves the shortfall. Mean pod-seconds short (left axis, log scale) and mean nested time to capacity (green, right axis) as the tail of surge sizes '
            'gets heavier toward the left. The time stays finite at every exponent, %s seconds at the Borg trace\'s %s. The shortfall grows '
            'without bound as the exponent falls to 1 and has no mean below it, and nesting widens its gap over a node loop that saw the '
            'final need.' % (first[5], _g(_n(first[1]))))
@@ -658,7 +668,7 @@ def fig_surge_tail():
 
 
 def fig_measured_tail():
-    """Part 2, from T124: measured surge exponents against the line Proposition 17 draws."""
+    """Part 2, from T124: measured surge exponents against the line Proposition 16 draws."""
     grid = [cells(r) for r in section('T124') if cells(r)[0] == 'grid']
     s = base('chart-measured-tail', 320, ml=(40, 48), mr=(14, 16))
     s['X'] = dict(lo=0.8, hi=125, log=True, ticks=[[1, '1'], [10, '10'], [100, '100']],
@@ -682,12 +692,12 @@ def fig_measured_tail():
     aria = ('Fitted tail exponent of surge sizes in the Azure Functions 2019 trace against the floor of the baseline, with a one-hour baseline '
             'and its 95 percent interval, and open dots for 30 and 240 minute baselines. %s. A line marks 1, below which the mean shortfall '
             'is infinite, and another the Borg job-size exponent 0.69.'
-            % '; '.join('%s, %s min, floor %s: %s (%s)' % (c[1], c[2], c[3], c[7], c[8]) for c in grid))
+            % _sentences('%s, %s min, floor %s: %s (%s)' % ({'all': 'every trigger', 'http': 'HTTP'}.get(c[1], c[1]), c[2], c[3], c[7], c[8]) for c in grid))
     rows = {(c[1], c[3]): c for c in grid if c[2] == '60'}
     low = min(grid, key=lambda c: _n(c[7]))
     cap = ('Measured surges sit near or above the line. The local tail exponent of surge sizes in Azure\'s 2019 serverless trace, with a '
            'one-hour baseline and its 95%% interval (bands), and with 30- and 240-minute baselines (open dots). The estimates for HTTP-triggered '
-           'applications sit above 1 at every floor and well above it at a floor of ten a minute, %s; with every trigger and a floor of one a minute the '
+           'applications sit above 1 at every floor and well above it at a floor of ten a minute, %s. With every trigger and a floor of one a minute the '
            'exponent reaches %s, and '
            'its lowest, %s with a %s-minute baseline, has an interval of %s that contains 1. A power law is rejected at every cutoff and '
            'the far tail bends lighter. The Borg trace\'s job sizes, 0.69, are heavier than any measured surge.'
@@ -871,7 +881,7 @@ def fig_tail_share():
     cap = ('A heavy tail scatters clusters across the boundary. Share of clusters that storm after a full trigger, against their number of informers, with list costs drawn from a Pareto '
            'law. With a light tail the share is a step at the boundary. With a heavy one a cluster\'s few largest collections decide: '
            'at an exponent of 1.2, %.1f%% of half-size clusters storm, and nearly half of those a quarter larger do not. The share counts backlog, '
-           'as one request served at a time does; on the server\'s ten-seat lists the boundary holds at the same backlog only down to an exponent of 2.'
+           'as one request served at a time does. On the server\'s ten-seat lists the boundary holds at the same backlog only down to an exponent of 2.'
            % (100 * first[1]))
     FIGS.append(Figure('tail-share', s, aria, cap))
 
@@ -988,7 +998,7 @@ def fig_cold_start():
     retry = real[lo] - pod
     cap = ('The way back through two backoffs. With instant retries the application follows DNS by a fixed 100 seconds. With the kubelet\'s '
            'restart backoff and the workqueue\'s retry backoff it climbs in steps, past twice that time and about three times at worst, and its ratio to it falls back only where '
-           'the caps of 300 and 1000 seconds bind. The long flat step is exact, not a gap in the data: for DNS from %d to %d seconds the webhook '
+           'the caps of 300 and 1000 seconds bind. The long flat step is exact and covers no missing data: for DNS from %d to %d seconds the webhook '
            'returns between %d and %d, and the workqueue, doubling, retries at %.1f and next at %.1f, so the application is ready %d seconds '
            'after that, at %.1f, wherever DNS lands in the range.'
            % (dns[lo], dns[hi], hook[lo], hook[hi], retry / 2, retry, pod, real[lo]))
@@ -1145,8 +1155,8 @@ def fig_chain_share():
 
 def fig_position_share():
     """T82: under the contract's two passes, the share of orders that converge against the position of the last member
-    that runs once (or, by Proposition 30, of the last match link), for chains of four to six, with the share that
-    passes enough would give."""
+    that runs once (or, by Proposition 29, of the last match link), for chains of four to six, with the share that
+    enough passes would give."""
     by = {}
     ceiling = {}
     for r in section('T82'):
@@ -1160,7 +1170,7 @@ def fig_position_share():
     for n, col in ((4, 'c'), (5, 'b'), (6, 'a')):
         e.append(dict(t='line', pts=[[k, v] for k, v in by[n]], c=col, mk=3))
     # a legend in the empty upper right, where every curve is below 5%
-    e.append(dict(t='txt', x=3.1, y=0.72, s='dashed: passes enough, 1 / (position + 1)!', n='dashed: enough', al='left', bl='middle', c='g'))
+    e.append(dict(t='txt', x=3.1, y=0.72, s='dashed: enough passes, 1 / (position + 1)!', n='dashed: enough', al='left', bl='middle', c='g'))
     for row, (n, col) in enumerate(((4, 'c'), (5, 'b'), (6, 'a'))):
         e.append(dict(t='txt', x=3.1, y=(0.42, 0.25, 0.15)[row], s='%d webhooks, two passes' % n, n='%d webhooks' % n, al='left', bl='middle',
                       c=col, b=n == 6))
@@ -1170,12 +1180,12 @@ def fig_position_share():
                   title='share of orders that converge (log scale)', ntitle='converging (log)')
     _id_last(s)
     aria = ('Share of orders of a chain of value links that converge under two passes, against the position of the last member that runs '
-            'once, counting the first as 0. %s. With passes enough: %s.'
-            % ('; '.join('%d webhooks: %s' % (n, ', '.join('%d: %.4f' % kv for kv in by[n])) for n in (4, 5, 6)),
+            'once, counting the first as 0. %s. With enough passes: %s.'
+            % (_sentences('%d webhooks: %s' % (n, ', '.join('%d: %.4f' % kv for kv in by[n])) for n in (4, 5, 6)),
                ', '.join('%d: %.4f' % kv for kv in sorted(ceiling.items()))))
     cap = ('Where in the chain the default does its damage. A member that runs once fails as a match link fails, so every member up to it '
-           'must stand in chain order. The later it sits, the fewer orders converge, and under the contract\'s two passes a long chain '
-           'falls below the dashed share that passes enough would give. The two meet once at most one value link follows the member.')
+           'must be in chain order. The later it sits, the fewer orders converge, and under the contract\'s two passes a long chain '
+           'falls below the dashed share that enough passes would give. The two meet once at most one value link follows the member.')
     FIGS.append(Figure('position-share', s, aria, cap))
 
 def fig_passes_frontier():
@@ -1234,14 +1244,14 @@ def fig_pairwise_misses():
             ', '.join('%d: %.4f' % (a, b) for a, b in signal) + '. Assumption, start-time graphs at probability 0.2 with no self-matching: ' +
             ', '.join('%d: %.4f' % (a, b) for a, b in assume) + '.')
     cap = ('How often a failure is one no pair shows, in random systems. Failing webhook orders almost always pass every pairwise check, '
-           'because a chain of depth two needs three webhooks. Reversed loops never show a reversal in any pair, so for the signal every pair passes in all of them; the line shows the stricter share in which every pair also reads below a relative gain of 2. '
+           'because a chain of depth two needs three webhooks. Reversed loops never show a reversal in any pair, so for the signal every pair passes in all of them. The line shows the stricter share in which every pair also reads below a relative gain of 2. '
            'Start-time cycles are the most forgiving: most contain two components that need each other, which a pairwise check finds.')
     FIGS.append(Figure('pairwise-misses', s, aria, cap))
 
 
 def fig_seam_ratios():
     """Part 6, from T112: where each seam binds. One row per seam, read left to right along its own ratio; the
-    rows share only the line at one, not a scale. A dashed connector joins each specimen's setting to its fix."""
+    rows share only the line at one, and each keeps its own scale. A dashed connector joins each specimen's setting to its fix."""
     rows_ = [cells(r) for r in section('T112')]
 
     def pick(kind):
@@ -1292,13 +1302,13 @@ def fig_seam_ratios():
     def val(v):
         return '0' if v == 0 else repr(v)
     aria = ('Seam ratios of the specimens, one row per seam, binding right of the dashed line at one (the assumption on it too). '
-            + ' '.join('%s: %s; fix from %s to %s.' % (wide, ', '.join('%s: %s' % (lab, val(v)) for lab, _, v, *_ in pts), val(a), val(b))
+            + ' '.join('%s: %s. Fix from %s to %s.' % (wide, ', '.join('%s: %s' % (lab, val(v)) for lab, _, v, *_ in pts), val(a), val(b))
                        for _, wide, _, pts, (a, b) in rows))
     cap = ("Each seam binds on its specimen, and one setting brings it back to the line. Each row is one seam and each point a setting of the "
-           "specimen from the earlier parts, placed at the seam's ratio: what the composite asks of the shared thing over what the contracts "
-           "give it. Right of the dashed line the seam binds; the assumption binds on the line as well, since a single start-time cycle has a "
-           "radius of exactly one. A dashed connector joins each specimen's setting to its fix. Read each row on its own: the ratios share the "
-           "line, not a scale.")
+           "specimen this series has followed, placed at the seam's ratio: what the composite asks of the shared thing over what the contracts "
+           "give it. Right of the dashed line the seam binds. The assumption binds on the line as well, since a single start-time cycle has a "
+           "radius of exactly one. A dashed connector joins each specimen's setting to its fix. Read each row separately: the rows share the "
+           "line at one, and the scales differ from row to row.")
     FIGS.append(Figure('seam-ratios', s, aria, cap))
 
 
@@ -1358,19 +1368,19 @@ def fig_cross_frontier():
     zero = []
     for i, (a, b, sec) in enumerate(groups):
         if a != b:
-            zero.append('matched tolerance at targets %s to %s, %d s' % (_g(float(a)), _g(float(b)), sec))
+            zero.append('matched tolerance at targets %s to %s in %d s' % (_g(float(a)), _g(float(b)), sec))
         else:
-            zero.append('%s, %d' % (_g(float(a)), sec))
+            zero.append('%s in %d' % (_g(float(a)), sec))
     aria = ('Drift in doublings per 1,000 hours against seconds until capacity meets a 30x surge. Drifting targets %s: %s. Zero drift: %s. '
             'Target moved into the band: %s. Load metric: zero drift, %d s.'
             % (', '.join(_g(float(t)) for t, _, _ in drifting),
                ', '.join('%s and %d%s' % (d, sec, ' s' if i == 0 else '') for i, (_, d, sec) in enumerate(drifting)),
-               '; '.join(zero), '; '.join('%s, %d' % (_g(float(t)), sec) for t, _, sec in in_band), load[1]))
+               _and(zero), _and(['%s in %d s' % (_g(float(t)), sec) for t, _, sec in in_band]), load[1]))
     shared = next((t, sec) for t, _, sec in in_band if (t, sec) in set(matched))
     cap = ('Stopping the drift slows the surge. Fixes for the shared signal, placed by what they cost a 30x surge. Drifting targets (red) trade drift for speed. Every '
-           'fix that stops the drift on the utilization metric sits at zero drift: the matched tolerance (blue) is never faster than '
-           '%s seconds, and a target moved into the band (red, open, labeled by target) is slower still; at %s the two coincide, at %s seconds. '
-           'The dashed line is the best that metric allows; only a load metric (green) has neither drift nor delay.'
+           'fix that stops the drift on the utilization metric sits at zero drift: the matched tolerance (blue) never takes fewer than five rounds, '
+           '%s seconds with no free slots, and a target moved into the band (red, open, labeled by target) is slower still. At %s the two coincide, at %s seconds. '
+           'The dashed line is the best that metric allows, and only a load metric (green) has neither drift nor delay.'
            % (format(floor, ','), _g(float(shared[0])), format(shared[1], ',')))
     FIGS.append(Figure('cross-frontier', s, aria, cap))
 
@@ -1401,7 +1411,7 @@ def fig_share_onset():
     onset = {sh: cost for sh, cost, _ in pts}
     cap = ("A larger share delays the storm. The list cost at which a sudden trigger leaves a storm still running in the eighth hour, against the share of the server the "
            "kubelets' lists are given. Every point sits at the same forced backlog, %s to %s seconds, so the onset falls on the dashed line "
-           "through the whole server's %d. The default level holds 30 shares and storms from %d; merged with the heartbeats' level it "
+           "through the whole server's %d. The default level holds 30 shares and storms from %d. Merged with the heartbeats' level it "
            'holds 70 and storms from %d.' % (format(lo, ','), format(hi, ','), top, onset[30], onset[70]))
     FIGS.append(Figure('share-onset', s, aria, cap))
 
@@ -1425,7 +1435,7 @@ def fig_scale_lists():
     for i, c in enumerate(rows):
         e.append(dict(t='pt', x=i + 1, y=_n(c[5]), r=3, c='g', open=True))
         e.append(dict(t='pt', x=i + 1, y=_n(c[4]), r=4, c='b'))
-    e.append(dict(t='txt', x=n, y=80, s='blue: median list; gray: 99th percentile', n='blue: median', al='right', c='b', b=True))
+    e.append(dict(t='txt', x=n, y=80, s='blue: median list, gray: 99th percentile', n='blue: median', al='right', c='b', b=True))
     aria = ('Seconds per cluster-wide list of pods in %d runs of the Kubernetes 5,000-node load test, median and 99th percentile, against '
             '%s seconds, the list time at which a DaemonSet watching every pod reaches the backlog a storm needs, and %s seconds, the '
             'specimen\'s onset. Medians: %s.' % (n, _g(lo), _g(hi), ', '.join(c[4] for c in rows)))
@@ -1454,12 +1464,12 @@ def fig_census_cycle():
     e.append(dict(t='txt', x=20, y=0.42, s='dots: sampled in proportion to stars', n='dots: by stars', al='left', c='c'))
     aria = ('Probability that a cluster of n charts drawn from the 841 rendered charts contains a start-time cycle, counted and '
             'sampled. %s. After a full restart every cluster with a cycle strands all its charts.'
-            % '; '.join('%s charts: %.1f%% counted, %.1f%% sampled' % (c[1], 100 * _n(c[2]), 100 * _n(c[3])) for c in rows))
+            % _sentences('%s charts: %.1f%% counted, %.1f%% sampled' % (c[1], 100 * _n(c[2]), 100 * _n(c[3])) for c in rows))
     small = [c for c in rows if c[1] == '40'][0]
     half = [c for c in rows if c[1] == '320'][0]
     cap = ('Two injectors make a cycle. The share of clusters assembled from n published charts that contain a start-time cycle, '
            'counted from the four charts whose fail-closed injectors match nearly every namespace (line), sampled uniformly (circles) '
-           'and sampled in proportion to stars (dots). At %s charts it is %.1f%%, and it grows to %.0f%% at %s; after a full restart every '
+           'and sampled in proportion to stars (dots). At %s charts it is %.1f%%, and it grows to %.0f%% at %s. After a full restart every '
            'cluster with a cycle strands every chart in it. The 300 most starred charts together hold only one of the four.'
            % (small[1], 100 * _n(small[2]), 100 * _n(half[2]), half[1]))
     FIGS.append(Figure('census-cycle', s, aria, cap))
@@ -1478,7 +1488,7 @@ def fig_census_chain():
     e.append(dict(t='txt', x=10, y=0.8, s='red, dashed: and one of them runs once', n='red: one runs once', al='left', c='a'))
     aria = ('Probability that a pod in an unlabeled namespace meets two or more mutating webhooks, counted, and that one of them '
             'runs once, sampled, in clusters of a given number of charts drawn from the census. %s.'
-            % '; '.join('%s charts: %s and %s' % (c[1], _share(_n(c[2])), _share(_n(c[3]))) for c in rows))
+            % _sentences('%s charts: %s and %s' % (c[1], _share(_n(c[2])), _share(_n(c[3]))) for c in rows))
     r80 = [c for c in rows if c[1] == '80'][0]
     cap = ('Chains form early. The share of clusters assembled from n published charts in which a pod with no labels meets two or '
            'more mutating webhooks (blue), and in which one of those runs once (red). At %s charts it is %.0f%% and %.0f%%.'
@@ -1504,12 +1514,12 @@ def fig_census_pairs():
     e.append(dict(t='txt', x=pts[-1][0], y=pts[-1][1], s='stranded: the whole-system test', n='stranded', al='right', bl='bottom', dx=-6, dy=-6, c='a', b=True))
     e.append(dict(t='txt', x=90, y=0.03, s='flagged by a check of one or two', n='flagged by pairs', al='left', bl='middle', c='b', b=True))
     aria = ('Average number of charts per cluster that a full restart strands, and that some check of one or two charts flags, in clusters '
-            'of n charts drawn from the census. %s.' % '; '.join('%d charts: %.2f stranded, %.3f flagged' % (k, a, b) for k, a, b in pts))
-    cap = ('Pairs find the root cause, not the blast radius. Per cluster assembled from published charts, the average number of charts a loss of every replica strands '
+            'of n charts drawn from the census. %s.' % _sentences('%d charts: %.2f stranded, %.3f flagged' % (k, a, b) for k, a, b in pts))
+    cap = ('A check of pairs finds the root cause and misses the blast radius. Per cluster assembled from published charts, the average number of charts a loss of every replica strands '
            '(red) and the number a check of one chart or two would flag (blue). A cluster holding two of the four injectors that match nearly every namespace '
-           'strands all its charts, and a check of pairs flags only the injectors, the cause, whose fix rescues every chart; the gap, '
-           '(n - 2)/n of what strands, is the blast radius a pairwise review leaves unnamed. At %d charts a cluster '
-           'strands %.2f charts on average and pairs flag %.3f; at %d, %.1f against %.2f.'
+           'strands all its charts, and a check of pairs flags only the injectors, the cause, whose fix rescues every chart. The gap, '
+           '(n-2)/n of what strands, is the blast radius a pairwise review leaves unnamed. At %d charts a cluster '
+           'strands %.2f charts on average and pairs flag %.3f. At %d it strands %.1f against %.2f.'
            % (int(pts[1][0]), pts[1][1], pts[1][2], int(pts[-1][0]), pts[-1][1], pts[-1][2]))
     FIGS.append(Figure('census-pairs', s, aria, cap))
 

@@ -28,12 +28,12 @@ delay after a scale-up.
 - **Bound. Proposition 8.** With no free slot at the start of any round, a surge needing $R$ rounds takes
   $R(\tau_{\text{pod}} + \tau_{\text{node}})$ (T6, T7, [nested](../figures/nested.svg),
   [node-time](../figures/node-time.svg)).
-- **Bound. Proposition 9.** Free slots covering $c$ rounds remove $c$ node waits at a geometric price; between
+- **Bound. Headroom by the round.** Free slots covering $c$ rounds remove $c$ node waits at a geometric cost, and between
   steps more headroom can be slower (T8, T25, T26, [headroom](../figures/headroom.svg)).
-- **Bound. Proposition 10.** Nodes a surge leaves behind cover only the rounds of the next surge placed before
+- **Bound. Proposition 9.** Nodes a surge leaves behind cover only the rounds of the next surge placed before
   they are deleted (T28, [second-surge](../figures/second-surge.svg)).
-- **Bound. Proposition 11.** The same memory kept as pods holds the same node-time and never serves later (T33).
-- **Bound. Corollaries 1 and 2 and Propositions 12 to 16.** For a known gap only two settings are efficient
+- **Bound. Proposition 10.** The same memory kept as pods holds the same node-time and never serves later (T33).
+- **Bound. Corollaries 1 and 2 and Propositions 11 to 15.** For a known gap only two settings are efficient
   ([unneeded](../figures/unneeded.svg)); with memoryless gaps the cheapest memory is one of a few settings
   ([memoryless](../figures/memoryless.svg), [pod-memory](../figures/pod-memory.svg)); against the worst gap
   break-even holding costs under twice what knowing the gap would ([worst-gap](../figures/worst-gap.svg));
@@ -48,7 +48,7 @@ delay after a scale-up.
 
 - **Bound. Deadlines alone, liveness together.** In isolation each loop meets a deadline, and nested the pair stays live; its own
   deadline grows with the surge (T93).
-- **Bound. Proposition 17.** With surge sizes Pareto of exponent $a$ above the saturating surge, the rounds have
+- **Bound. Proposition 16.** With surge sizes Pareto of exponent $a$ above the saturating surge, the rounds have
   a geometric tail and the mean nested time is finite for every $a$, while the mean pod-seconds short is
   finite only above 1; nesting multiplies its node-wait part by $1/(1-g^{1-a})$ (T94).
 - **Measured. Measured surges.** Surges in the Azure Functions 2019 trace have a local tail exponent of 1.51 (1.38
@@ -59,7 +59,7 @@ delay after a scale-up.
   (T95).
 - **Estimate. The controller.** Estimating the exponent after every surge holds within 1.5% of the cost of
   knowing it (T96).
-- **Bound. Proposition 18.** Replica counts capped at maxReplicas, read as exact sizes, make the tail look
+- **Bound. Proposition 17.** Replica counts capped at maxReplicas, read as exact sizes, make the tail look
   lighter and can carry an exponent below 1 across it; read as censored they do not (T96). At a 50% target the pod
   autoscaler settles at $k\,n_0$ replicas after a $k$-fold surge, so a maximum of ten times the running pods is a
   cap of tenfold.

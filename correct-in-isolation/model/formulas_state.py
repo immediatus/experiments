@@ -123,7 +123,7 @@ def meanfield_onset(raised=False, clients=2000, capacity=100.0, retention=300.0,
     probability p, independently. A re-watch is answered 410 when it loses n* = gone_after(schedule)
     rejections in a row, so a share phi = p^n* of cycles ends in a LIST. A trying client spends
     E = sum_i p^(i+1) (wait_limit + b_i) before it is served, for the re-watch and again for the LIST, which
-    follows one more delay. Saturation (Proposition 21's argument) needs phi B = E[cycle] =
+    follows one more delay. Saturation (Proposition 20's argument) needs phi B = E[cycle] =
     mean_watch + E + phi (b_0 + E). admitted_wait is the queue wait of the attempt that is finally served,
     once for the re-watch and once more for the LIST; it lies between 0 and wait_limit. For a given p this fixes B; the least B over p is the fold, below which
     the equation has no saturated solution: a saddle-node. Returns (B*, list cost at the fold, p at the
