@@ -76,9 +76,25 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   sources of every part in the order of each post's references. SOURCES.md quotes the query-frontend passage
   Part 1 uses, checked on the Mimir 3.2.x page, and gives authors' initials as Crossref lists them.
 
-### adoption-mechanics
+## capacity-in-arrears-v1.0 (2026-12-26)
 
-To be released as `adoption-mechanics-v1.2`, with the notes in its `RELEASE_NOTES.md`.
+The release the four *Capacity in Arrears* posts rest on, the first archive of the series on its own Zenodo record,
+holding the series folder and the shared tools it imports. Later changes to this experiment are dated errata.
+
+### capacity-in-arrears
+
+- The experiment behind *Capacity in Arrears* (four parts, October 2026): the port of the Kubernetes v1.34.0
+  replica calculation with its upstream test cases, the simulations of the scaling loop, the backlog loop, the
+  setup-time farm and the overload study, 49 sections, 34 unit tests, 24 figures, a companion page per part,
+  the claim map, 14 falsification criteria and the cluster kit.
+
+## adoption-mechanics-v1.2 (2026-12-26)
+
+An erratum release of the *Adoption Mechanics* experiment, a new version of its Zenodo record under the concept DOI
+[10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863), with the notes in its `RELEASE_NOTES.md`. It
+restates two results and narrows two claims to the data, and no frozen number moved.
+
+### adoption-mechanics
 
 - Full review of the posts and the experiment (2026-12-23). Proposition 6 of Part 2 is now the critical-elasticity
   condition, derived by the chain rule, and Corollary 1 the Mills-ratio result, in the post, CLAIMS.md and the
@@ -91,25 +107,6 @@ To be released as `adoption-mechanics-v1.2`, with the notes in its `RELEASE_NOTE
   data with its fetcher and terms, and SOURCES.md lists each part in the order of the post's reference list, with
   the two papers no post cites (Turkmen and coauthors, Perkins and coauthors) in a table of their own
   (2026-12-25). No frozen number moved, and every figure plots the same data: 9 figures change only their words.
-
-### capacity-in-arrears
-
-- The experiment behind *Capacity in Arrears* (four parts, October 2026): the port of the Kubernetes v1.34.0
-  replica calculation with its upstream test cases, the simulations of the scaling loop, the backlog loop, the
-  setup-time farm and the overload study, 49 sections, 34 unit tests, 24 figures, a companion page per part,
-  the claim map, 14 falsification criteria and the cluster kit.
-- Full review of the posts and the experiment (2026-12-23). Under the rule that a numbered result must add content
-  and a real proof, Corollaries 2 to 6 and Propositions 9 and 11 became named statements (Proposition 9 of Part 4
-  was an accounting identity, Proposition 11 substituted $cM$ into Proposition 6, and Corollary 6 set two bounds
-  side by side), and Part 4's Propositions 10 and 12 became 9 and 10, with anchor ids kept. CLAIMS.md and the
-  figure captions and aria text follow the new names, the hottest-target chart names the hottest-target condition,
-  and captions lost their semicolons and match the posts byte for byte. The Part 1 caption that cites the
-  sufficient bound of *Self-Healing Without Connectivity* now calls it Proposition 10, after that series was
-  renumbered. SOURCES.md merges duplicate entries for one project (Part 1 references 1, 4, 5 and 6 into [1], Part
-  3 references 1 and 6 into [1] and 5 and 10 into [5], with the rest renumbered), credits the quote in [6] to pull
-  request 67252, and lists the four authors of RFC 8289. Links to the posts carry the posts' titles, where the
-  claim and criteria tables named them by part number (2026-12-25). No frozen number moved, and every figure plots
-  the same data: 10 figures change only their words.
 
 ## correct-in-isolation-v1.1 (2026-12-26)
 

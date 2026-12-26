@@ -10,5 +10,26 @@
   ],
   "specimen": {"kubernetes": "v1.34.0", "keda": "2.19", "dead_time_s": 90},
   "python": ">=3.10",
-  "dependencies": []
+  "dependencies": [],
+  "zenodo": {
+    "description": "<p>The experiment behind the four-part series Capacity in Arrears on e-mindset.space: what the Kubernetes Horizontal Pod Autoscaler (v1.34.0) and KEDA (2.19) compute once a service is overloaded, and what that costs during the minutes a new pod takes to start. A Python port of the autoscaler's replica calculation, checked against its upstream test cases, drives simulations of the scaling loop under a saturated CPU metric, the backlog loop of a queue consumer, a farm with setup time, and the retry debt of an overloaded service. The closed forms of the posts are checked against these simulations, whose output is frozen and reruns byte for byte, and a cluster kit tests the predictions on a real cluster.</p>",
+    "creators": [
+      {
+        "name": "Polyulya, Yuriy"
+      }
+    ],
+    "keywords": [
+      "reproducibility",
+      "simulation",
+      "Kubernetes",
+      "autoscaling",
+      "Horizontal Pod Autoscaler",
+      "KEDA",
+      "dead time",
+      "feedback control",
+      "retries",
+      "overload"
+    ],
+    "license": "Apache-2.0"
+  }
 }

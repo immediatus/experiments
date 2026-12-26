@@ -5,10 +5,9 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
-## Unreleased
+## v1.2 (2026-12-26)
 
-To be released as `adoption-mechanics-v1.2`, a new version of the same record under the same concept DOI. It
-corrects what v1.1 says about its numbers and keeps every claim of the series. No number moved:
+A new version of the same record under the same concept DOI. It corrects what v1.1 says about its numbers and keeps every claim of the series. No number moved:
 `expected/results.txt` is byte for byte the file of v1.1, every test and section is the same, and every figure plots
 the same data.
 
