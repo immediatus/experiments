@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 260" width="700" height="260" role="img" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11">
+<title>Stamping a change with the moment it takes effect buys agreement with a delay</title>
+<desc>Strip chart. The x axis is seconds after a change is written, 0 to 13. Top row: 31 dots, the moments copies on independent 10-second reload timers start using the change, spread from 0.0 to 9.5 seconds. Bottom row: 31 dots, the moments the same copies switch at a stamped moment 12 seconds after the write, by clocks spread over 10 milliseconds, all within 9.7 milliseconds of each other and drawn as one cluster. A dashed line marks the end of the reload period at 10 seconds.</desc>
+<style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
+<rect x="0" y="0" width="700" height="260" class="f-bg"/>
+<text x="44.00" y="232.80" text-anchor="middle" class="f-sub">0</text>
+<text x="139.00" y="232.80" text-anchor="middle" class="f-sub">2</text>
+<text x="233.00" y="232.80" text-anchor="middle" class="f-sub">4</text>
+<text x="328.00" y="232.80" text-anchor="middle" class="f-sub">6</text>
+<text x="423.00" y="232.80" text-anchor="middle" class="f-sub">8</text>
+<text x="518.00" y="232.80" text-anchor="middle" class="f-sub">10</text>
+<text x="613.00" y="232.80" text-anchor="middle" class="f-sub">12</text>
+<path d="M20.00 218.50 H684.00" class="s-sub" fill="none"/>
+<text x="20.00" y="12.80" text-anchor="start" class="f-ink"></text>
+<text x="684.00" y="255.80" text-anchor="end" class="f-ink">seconds after the change is written</text>
+<path d="M44.50 24.00 V218.00" class="s-sub" fill="none" stroke-dasharray="5 4"/>
+<path d="M518.50 24.00 V218.00" class="s-g" fill="none" stroke-dasharray="5 4"/>
+<text x="514.00" y="211.80" text-anchor="end" class="f-sub">reload period ends: 10 s</text>
+<text x="48.00" y="34.80" text-anchor="start" class="f-sub">change written</text>
+<rect x="44.71" y="76.23" width="447.35" height="29.85" class="f-b" fill-opacity="0.14"/>
+<circle cx="44.71" cy="91.15" r="4" class="f-b"/>
+<circle cx="55.76" cy="91.15" r="4" class="f-b"/>
+<circle cx="57.14" cy="91.15" r="4" class="f-b"/>
+<circle cx="57.47" cy="91.15" r="4" class="f-b"/>
+<circle cx="58.23" cy="91.15" r="4" class="f-b"/>
+<circle cx="88.25" cy="91.15" r="4" class="f-b"/>
+<circle cx="107.46" cy="91.15" r="4" class="f-b"/>
+<circle cx="146.44" cy="91.15" r="4" class="f-b"/>
+<circle cx="148.86" cy="91.15" r="4" class="f-b"/>
+<circle cx="152.23" cy="91.15" r="4" class="f-b"/>
+<circle cx="154.27" cy="91.15" r="4" class="f-b"/>
+<circle cx="164.70" cy="91.15" r="4" class="f-b"/>
+<circle cx="224.51" cy="91.15" r="4" class="f-b"/>
+<circle cx="243.91" cy="91.15" r="4" class="f-b"/>
+<circle cx="248.99" cy="91.15" r="4" class="f-b"/>
+<circle cx="251.40" cy="91.15" r="4" class="f-b"/>
+<circle cx="254.96" cy="91.15" r="4" class="f-b"/>
+<circle cx="256.91" cy="91.15" r="4" class="f-b"/>
+<circle cx="278.68" cy="91.15" r="4" class="f-b"/>
+<circle cx="278.87" cy="91.15" r="4" class="f-b"/>
+<circle cx="300.49" cy="91.15" r="4" class="f-b"/>
+<circle cx="352.76" cy="91.15" r="4" class="f-b"/>
+<circle cx="385.91" cy="91.15" r="4" class="f-b"/>
+<circle cx="405.26" cy="91.15" r="4" class="f-b"/>
+<circle cx="405.97" cy="91.15" r="4" class="f-b"/>
+<circle cx="417.78" cy="91.15" r="4" class="f-b"/>
+<circle cx="440.12" cy="91.15" r="4" class="f-b"/>
+<circle cx="445.62" cy="91.15" r="4" class="f-b"/>
+<circle cx="471.24" cy="91.15" r="4" class="f-b"/>
+<circle cx="489.12" cy="91.15" r="4" class="f-b"/>
+<circle cx="492.06" cy="91.15" r="4" class="f-b"/>
+<circle cx="612.87" cy="165.77" r="4" class="f-e"/>
+<circle cx="612.87" cy="165.77" r="4" class="f-e"/>
+<circle cx="612.91" cy="165.77" r="4" class="f-e"/>
+<circle cx="612.94" cy="165.77" r="4" class="f-e"/>
+<circle cx="612.95" cy="165.77" r="4" class="f-e"/>
+<circle cx="612.96" cy="165.77" r="4" class="f-e"/>
+<circle cx="612.97" cy="165.77" r="4" class="f-e"/>
+<circle cx="612.97" cy="165.77" r="4" class="f-e"/>
+<circle cx="612.99" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.00" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.01" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.05" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.06" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.08" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.10" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.12" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.12" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.14" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.14" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.16" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.17" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.19" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.20" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.24" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.25" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.26" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.26" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.27" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.27" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.30" cy="165.77" r="4" class="f-e"/>
+<circle cx="613.33" cy="165.77" r="4" class="f-e"/>
+<text x="46.00" y="57.85" text-anchor="start" class="f-b" font-weight="bold">own 10-second reload timers: 31 copies switch over 9.4 s</text>
+<text x="48.00" y="169.85" text-anchor="start" class="f-e" font-weight="bold">stamped to take effect at 12 s: all 31 within 9.7 ms</text>
+</svg>

@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "seed": 1,
+  "kv": "consul",
+  "bucket": "s3",
+  "ring_key": "collectors/ring",
+  "tenants": {
+    "tenant-0001": {"active_series": 20000, "churn_per_h": 0.5},
+    "tenant-0002": {"active_series": 5000, "churn_per_h": 0.5}
+  },
+  "nodes": {
+    "consul": {"role": "consensus"},
+    "s3": {"role": "bucket"},
+    "ing1": {"role": "ingester"},
+    "ing2": {"role": "ingester"},
+    "ing3": {"role": "ingester"},
+    "ing4": {"role": "ingester"},
+    "ing5": {"role": "ingester"},
+    "ing6": {"role": "ingester"},
+    "dist1": {"role": "distributor"},
+    "dist2": {"role": "distributor"},
+    "q1": {"role": "querier", "params": {"store_gateways": true, "schedulers": ["qs1", "qs2"]}},
+    "q2": {"role": "querier", "params": {"store_gateways": true, "schedulers": ["qs1", "qs2"]}},
+    "compactor1": {"role": "compactor"},
+    "sg1": {"role": "store-gateway"},
+    "sg2": {"role": "store-gateway"},
+    "sg3": {"role": "store-gateway"},
+    "results-cache1": {"role": "results-cache", "params": {"memory": 1073741824, "item_size_max": 26214400}},
+    "results-cache2": {"role": "results-cache", "params": {"memory": 1073741824, "item_size_max": 26214400}},
+    "results-cache3": {"role": "results-cache", "params": {"memory": 1073741824, "item_size_max": 26214400}},
+    "qs1": {"role": "query-scheduler"},
+    "qs2": {"role": "query-scheduler"},
+    "qf1": {"role": "query-frontend", "params": {"results_cache_timeout": 0.5, "results_cache_max_item_size": 26214400}},
+    "qf2": {"role": "query-frontend", "params": {"results_cache_timeout": 0.5, "results_cache_max_item_size": 26214400}},
+    "writer1": {"role": "writer", "tenant": "tenant-0001"},
+    "writer2": {"role": "writer", "tenant": "tenant-0002"},
+    "reader1": {"role": "reader", "tenant": "tenant-0001", "params": {"interval": 60.0, "range_s": 3600.0}},
+    "reader2": {"role": "reader", "tenant": "tenant-0002", "params": {"interval": 60.0, "range_s": 3600.0}}
+  }
+}

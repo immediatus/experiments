@@ -1,0 +1,33 @@
+{
+  "title": "Seam-Aware Architecture: Why Correct Diagrams Miss What Fails, and Where to Draw the Seams",
+  "slug": "seam-aware-architecture",
+  "blog": "https://e-mindset.space",
+  "posts": [
+    {
+      "part": 1,
+      "title": "What an Arrow Carries",
+      "url": "https://e-mindset.space/blog/seam-aware-architecture-part1-what-an-arrow-carries/"
+    },
+    {
+      "part": 2,
+      "title": "The Third Configuration",
+      "url": "https://e-mindset.space/blog/seam-aware-architecture-part2-the-third-configuration/"
+    },
+    {
+      "part": 3,
+      "title": "A Latent Common Cause",
+      "url": "https://e-mindset.space/blog/seam-aware-architecture-part3-a-latent-common-cause/"
+    },
+    {
+      "part": 4,
+      "title": "Every Control Is a Party",
+      "url": "https://e-mindset.space/blog/seam-aware-architecture-part4-every-control-is-a-party/"
+    }
+  ],
+  "python": ">=3.10",
+  "dependencies": [],
+  "specimen": {
+    "system": "Two tracks: Grafana Mimir 3.2.7 itself for structural measurement (its rendered ingest-storage deployment, module graph and official diagrams), and Tally, an original multi-tenant metrics backend designed from the practice of the Cortex, Thanos and Mimir family, for dynamics; Tally versions v1 to v6 and the first item of the seam-aware change set, v6-SA"
+  },
+  "criteria": 22
+}

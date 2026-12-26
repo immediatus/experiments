@@ -91,8 +91,11 @@ record, under the same concept DOI.
 
 ## Releasing a version
 
-**1. Write the notes.** Add the version's section to the series' `RELEASE_NOTES.md`, and an entry for it to the
-repository's [`CHANGELOG.md`](CHANGELOG.md) under `## <slug>-v<major>.<minor> (YYYY-MM-DD)`. A published release
+**1. Write the notes.** Changes made since the last release collect under `## Unreleased` in the series'
+`RELEASE_NOTES.md` and under the series' heading in the `## Unreleased` part of the repository's
+[`CHANGELOG.md`](CHANGELOG.md). To release, rename the first to the version's section,
+`## v<major>.<minor> (YYYY-MM-DD)` with the day of the tag, and move the second under a new
+`## <slug>-v<major>.<minor> (YYYY-MM-DD)` heading. A published release
 changes only by such dated entries ([CONVENTIONS.md](CONVENTIONS.md), section 7): say what changed, why, and which
 numbers moved.
 
@@ -168,11 +171,15 @@ A DOI that starts with `10.5072` comes from the sandbox and works only there.
 
 1. **The first release of a series only:** add `"record_id": <id>` to its `zenodo` block in `experiment.json`, so the
    next release becomes a version of this record.
-2. **Record the DOIs.** In `experiment.json`, set `release` to the tag, the DOI and the concept DOI. Add the series to
-   the README's Citing table, or update its row, and update [`CITATION.cff`](CITATION.cff).
+2. **Record the DOIs.** In `experiment.json`, set `release` to the tag, the DOI and the concept DOI. Then cite them
+   in every place below. [`tools/check_repo.py`](tools/check_repo.py) fails until the release section of
+   `RELEASE_NOTES.md`, the series README (tag, version DOI and concept DOI), the README's Citing table row (tag and
+   version DOI) and [`CITATION.cff`](CITATION.cff) (both DOIs) all name the release `experiment.json` records.
 3. **Update the blog.** Each post of the series carries `series_doi` in its front matter, which draws the DOI badge
    beside the repository link; set it to the concept DOI, so it follows every release. Where a post cites the release
-   whose numbers it quotes, cite the version DOI.
+   whose numbers it quotes, cite the version DOI and the tag. In the blog's checkout,
+   `python3 -m unittest discover -s tools/tests` fails while a post still cites a Zenodo DOI that is neither of the
+   two `experiment.json` records.
 
 Commit these, push the experiments repository first, then the blog with its updated `experiments` pointer.
 

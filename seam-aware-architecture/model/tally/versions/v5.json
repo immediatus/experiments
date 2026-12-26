@@ -1,0 +1,1964 @@
+{
+  "version": 5,
+  "seed": 1,
+  "rings": {
+    "store": "memberlist"
+  },
+  "kv": "consul",
+  "bucket": "s3",
+  "rules_bucket": "s3-rules",
+  "ring_key": "collectors/ring",
+  "pod_start_spread": 15.0,
+  "limits": {
+    "ingestion_rate": 10.0,
+    "ingestion_burst_size": 200.0,
+    "max_global_series_per_user": 150.0,
+    "ingestion_tenant_shard_size": 3,
+    "max_queriers_per_tenant": 10,
+    "store_gateway_tenant_shard_size": 3,
+    "ruler_tenant_shard_size": 2
+  },
+  "overrides": {
+    "tenant-0000": {
+      "ingestion_rate": 350.0,
+      "ingestion_burst_size": 3500.0,
+      "max_global_series_per_user": 3000.0,
+      "ingestion_tenant_shard_size": 45,
+      "store_gateway_tenant_shard_size": 9,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0001": {
+      "ingestion_rate": 350.0,
+      "ingestion_burst_size": 3500.0,
+      "max_global_series_per_user": 3000.0,
+      "ingestion_tenant_shard_size": 45,
+      "store_gateway_tenant_shard_size": 9,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0004": {
+      "ingestion_rate": 100.0,
+      "ingestion_burst_size": 1000.0,
+      "max_global_series_per_user": 1000.0,
+      "ingestion_tenant_shard_size": 15,
+      "store_gateway_tenant_shard_size": 6,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0005": {
+      "ingestion_rate": 100.0,
+      "ingestion_burst_size": 1000.0,
+      "max_global_series_per_user": 1000.0,
+      "ingestion_tenant_shard_size": 15,
+      "store_gateway_tenant_shard_size": 6,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0006": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0007": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0008": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0009": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0010": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0012": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0013": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0014": {
+      "ingestion_rate": 100.0,
+      "ingestion_burst_size": 1000.0,
+      "max_global_series_per_user": 1000.0,
+      "ingestion_tenant_shard_size": 15,
+      "store_gateway_tenant_shard_size": 6,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0015": {
+      "ingestion_rate": 1500.0,
+      "ingestion_burst_size": 15000.0,
+      "max_global_series_per_user": 12000.0,
+      "ingestion_tenant_shard_size": 180,
+      "store_gateway_tenant_shard_size": 18,
+      "ruler_tenant_shard_size": 6
+    },
+    "tenant-0016": {
+      "ingestion_rate": 350.0,
+      "ingestion_burst_size": 3500.0,
+      "max_global_series_per_user": 3000.0,
+      "ingestion_tenant_shard_size": 45,
+      "store_gateway_tenant_shard_size": 9,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0017": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0018": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0019": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0022": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0023": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0024": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0025": {
+      "ingestion_rate": 100.0,
+      "ingestion_burst_size": 1000.0,
+      "max_global_series_per_user": 1000.0,
+      "ingestion_tenant_shard_size": 15,
+      "store_gateway_tenant_shard_size": 6,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0026": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    },
+    "tenant-0027": {
+      "ingestion_rate": 30.0,
+      "ingestion_burst_size": 300.0,
+      "max_global_series_per_user": 300.0,
+      "ingestion_tenant_shard_size": 6,
+      "store_gateway_tenant_shard_size": 3,
+      "ruler_tenant_shard_size": 2
+    }
+  },
+  "workload": {
+    "tenants": 30,
+    "total_series": 10000,
+    "alpha": 1.2,
+    "tenant_seed": 2
+  },
+  "tenants": {
+    "tenant-0000": {
+      "active_series": 800,
+      "churn_per_h": 0.5
+    },
+    "tenant-0001": {
+      "active_series": 694,
+      "churn_per_h": 0.5
+    },
+    "tenant-0002": {
+      "active_series": 63,
+      "churn_per_h": 0.5
+    },
+    "tenant-0003": {
+      "active_series": 65,
+      "churn_per_h": 0.5
+    },
+    "tenant-0004": {
+      "active_series": 267,
+      "churn_per_h": 0.5
+    },
+    "tenant-0005": {
+      "active_series": 180,
+      "churn_per_h": 0.5
+    },
+    "tenant-0006": {
+      "active_series": 150,
+      "churn_per_h": 0.5
+    },
+    "tenant-0007": {
+      "active_series": 81,
+      "churn_per_h": 0.5
+    },
+    "tenant-0008": {
+      "active_series": 129,
+      "churn_per_h": 0.5
+    },
+    "tenant-0009": {
+      "active_series": 130,
+      "churn_per_h": 0.5
+    },
+    "tenant-0010": {
+      "active_series": 123,
+      "churn_per_h": 0.5
+    },
+    "tenant-0011": {
+      "active_series": 69,
+      "churn_per_h": 0.5
+    },
+    "tenant-0012": {
+      "active_series": 96,
+      "churn_per_h": 0.5
+    },
+    "tenant-0013": {
+      "active_series": 91,
+      "churn_per_h": 0.5
+    },
+    "tenant-0014": {
+      "active_series": 173,
+      "churn_per_h": 0.5
+    },
+    "tenant-0015": {
+      "active_series": 4748,
+      "churn_per_h": 0.5
+    },
+    "tenant-0016": {
+      "active_series": 712,
+      "churn_per_h": 0.5
+    },
+    "tenant-0017": {
+      "active_series": 115,
+      "churn_per_h": 0.5
+    },
+    "tenant-0018": {
+      "active_series": 98,
+      "churn_per_h": 0.5
+    },
+    "tenant-0019": {
+      "active_series": 78,
+      "churn_per_h": 0.5
+    },
+    "tenant-0020": {
+      "active_series": 62,
+      "churn_per_h": 0.5
+    },
+    "tenant-0021": {
+      "active_series": 61,
+      "churn_per_h": 0.5
+    },
+    "tenant-0022": {
+      "active_series": 101,
+      "churn_per_h": 0.5
+    },
+    "tenant-0023": {
+      "active_series": 82,
+      "churn_per_h": 0.5
+    },
+    "tenant-0024": {
+      "active_series": 89,
+      "churn_per_h": 0.5
+    },
+    "tenant-0025": {
+      "active_series": 378,
+      "churn_per_h": 0.5
+    },
+    "tenant-0026": {
+      "active_series": 111,
+      "churn_per_h": 0.5
+    },
+    "tenant-0027": {
+      "active_series": 118,
+      "churn_per_h": 0.5
+    },
+    "tenant-0028": {
+      "active_series": 75,
+      "churn_per_h": 0.5
+    },
+    "tenant-0029": {
+      "active_series": 61,
+      "churn_per_h": 0.5
+    }
+  },
+  "nodes": {
+    "s3": {
+      "role": "bucket"
+    },
+    "s3-rules": {
+      "role": "bucket"
+    },
+    "ing1": {
+      "role": "ingester"
+    },
+    "ing2": {
+      "role": "ingester"
+    },
+    "ing3": {
+      "role": "ingester"
+    },
+    "ing4": {
+      "role": "ingester"
+    },
+    "ing5": {
+      "role": "ingester"
+    },
+    "ing6": {
+      "role": "ingester"
+    },
+    "ing7": {
+      "role": "ingester"
+    },
+    "ing8": {
+      "role": "ingester"
+    },
+    "ing9": {
+      "role": "ingester"
+    },
+    "ing10": {
+      "role": "ingester"
+    },
+    "ing11": {
+      "role": "ingester"
+    },
+    "ing12": {
+      "role": "ingester"
+    },
+    "dist1": {
+      "role": "distributor"
+    },
+    "dist2": {
+      "role": "distributor"
+    },
+    "dist3": {
+      "role": "distributor"
+    },
+    "q1": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q2": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q3": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q4": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q5": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q6": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q7": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q8": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q9": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q10": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q11": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q12": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q13": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q14": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q15": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q16": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q17": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q18": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q19": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q20": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q21": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q22": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q23": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "q24": {
+      "role": "querier",
+      "params": {
+        "store_gateways": true,
+        "schedulers": [
+          "qs1",
+          "qs2"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ]
+      }
+    },
+    "compactor1": {
+      "role": "compactor"
+    },
+    "sg1": {
+      "role": "store-gateway",
+      "params": {
+        "index_cache": [
+          "index-cache1",
+          "index-cache2",
+          "index-cache3"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "chunks_cache": [
+          "chunks-cache1",
+          "chunks-cache2",
+          "chunks-cache3"
+        ]
+      }
+    },
+    "sg2": {
+      "role": "store-gateway",
+      "params": {
+        "index_cache": [
+          "index-cache1",
+          "index-cache2",
+          "index-cache3"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "chunks_cache": [
+          "chunks-cache1",
+          "chunks-cache2",
+          "chunks-cache3"
+        ]
+      }
+    },
+    "sg3": {
+      "role": "store-gateway",
+      "params": {
+        "index_cache": [
+          "index-cache1",
+          "index-cache2",
+          "index-cache3"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "chunks_cache": [
+          "chunks-cache1",
+          "chunks-cache2",
+          "chunks-cache3"
+        ]
+      }
+    },
+    "sg4": {
+      "role": "store-gateway",
+      "params": {
+        "index_cache": [
+          "index-cache1",
+          "index-cache2",
+          "index-cache3"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "chunks_cache": [
+          "chunks-cache1",
+          "chunks-cache2",
+          "chunks-cache3"
+        ]
+      }
+    },
+    "sg5": {
+      "role": "store-gateway",
+      "params": {
+        "index_cache": [
+          "index-cache1",
+          "index-cache2",
+          "index-cache3"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "chunks_cache": [
+          "chunks-cache1",
+          "chunks-cache2",
+          "chunks-cache3"
+        ]
+      }
+    },
+    "sg6": {
+      "role": "store-gateway",
+      "params": {
+        "index_cache": [
+          "index-cache1",
+          "index-cache2",
+          "index-cache3"
+        ],
+        "metadata_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "chunks_cache": [
+          "chunks-cache1",
+          "chunks-cache2",
+          "chunks-cache3"
+        ]
+      }
+    },
+    "chunks-cache1": {
+      "role": "chunks-cache",
+      "params": {
+        "memory": 6442450944,
+        "item_size_max": 1048576
+      }
+    },
+    "chunks-cache2": {
+      "role": "chunks-cache",
+      "params": {
+        "memory": 6442450944,
+        "item_size_max": 1048576
+      }
+    },
+    "chunks-cache3": {
+      "role": "chunks-cache",
+      "params": {
+        "memory": 6442450944,
+        "item_size_max": 1048576
+      }
+    },
+    "index-cache1": {
+      "role": "index-cache",
+      "params": {
+        "memory": 1073741824,
+        "item_size_max": 5242880
+      }
+    },
+    "index-cache2": {
+      "role": "index-cache",
+      "params": {
+        "memory": 1073741824,
+        "item_size_max": 5242880
+      }
+    },
+    "index-cache3": {
+      "role": "index-cache",
+      "params": {
+        "memory": 1073741824,
+        "item_size_max": 5242880
+      }
+    },
+    "metadata-cache1": {
+      "role": "metadata-cache",
+      "params": {
+        "memory": 536870912,
+        "item_size_max": 1048576
+      }
+    },
+    "metadata-cache2": {
+      "role": "metadata-cache",
+      "params": {
+        "memory": 536870912,
+        "item_size_max": 1048576
+      }
+    },
+    "metadata-cache3": {
+      "role": "metadata-cache",
+      "params": {
+        "memory": 536870912,
+        "item_size_max": 1048576
+      }
+    },
+    "results-cache1": {
+      "role": "results-cache",
+      "params": {
+        "memory": 1073741824,
+        "item_size_max": 26214400
+      }
+    },
+    "results-cache2": {
+      "role": "results-cache",
+      "params": {
+        "memory": 1073741824,
+        "item_size_max": 26214400
+      }
+    },
+    "results-cache3": {
+      "role": "results-cache",
+      "params": {
+        "memory": 1073741824,
+        "item_size_max": 26214400
+      }
+    },
+    "qs1": {
+      "role": "query-scheduler"
+    },
+    "qs2": {
+      "role": "query-scheduler"
+    },
+    "qf1": {
+      "role": "query-frontend",
+      "params": {
+        "results_cache_timeout": 0.5,
+        "results_cache_max_item_size": 26214400
+      }
+    },
+    "qf2": {
+      "role": "query-frontend",
+      "params": {
+        "results_cache_timeout": 0.5,
+        "results_cache_max_item_size": 26214400
+      }
+    },
+    "ruler1": {
+      "role": "ruler",
+      "params": {
+        "rule_storage_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "querier": {
+          "store_gateways": true,
+          "metadata_cache": [
+            "metadata-cache1",
+            "metadata-cache2",
+            "metadata-cache3"
+          ]
+        }
+      }
+    },
+    "ruler2": {
+      "role": "ruler",
+      "params": {
+        "rule_storage_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "querier": {
+          "store_gateways": true,
+          "metadata_cache": [
+            "metadata-cache1",
+            "metadata-cache2",
+            "metadata-cache3"
+          ]
+        }
+      }
+    },
+    "ruler3": {
+      "role": "ruler",
+      "params": {
+        "rule_storage_cache": [
+          "metadata-cache1",
+          "metadata-cache2",
+          "metadata-cache3"
+        ],
+        "querier": {
+          "store_gateways": true,
+          "metadata_cache": [
+            "metadata-cache1",
+            "metadata-cache2",
+            "metadata-cache3"
+          ]
+        }
+      }
+    },
+    "rules-loader": {
+      "role": "rules-loader"
+    },
+    "writer1": {
+      "role": "writer",
+      "tenant": "tenant-0000",
+      "params": {
+        "max_samples_per_send": 350,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer2": {
+      "role": "writer",
+      "tenant": "tenant-0001",
+      "params": {
+        "max_samples_per_send": 350,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer3": {
+      "role": "writer",
+      "tenant": "tenant-0002",
+      "params": {
+        "max_samples_per_send": 20,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer4": {
+      "role": "writer",
+      "tenant": "tenant-0003",
+      "params": {
+        "max_samples_per_send": 20,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer5": {
+      "role": "writer",
+      "tenant": "tenant-0004",
+      "params": {
+        "max_samples_per_send": 100,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer6": {
+      "role": "writer",
+      "tenant": "tenant-0005",
+      "params": {
+        "max_samples_per_send": 100,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer7": {
+      "role": "writer",
+      "tenant": "tenant-0006",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer8": {
+      "role": "writer",
+      "tenant": "tenant-0007",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer9": {
+      "role": "writer",
+      "tenant": "tenant-0008",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer10": {
+      "role": "writer",
+      "tenant": "tenant-0009",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer11": {
+      "role": "writer",
+      "tenant": "tenant-0010",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer12": {
+      "role": "writer",
+      "tenant": "tenant-0011",
+      "params": {
+        "max_samples_per_send": 20,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer13": {
+      "role": "writer",
+      "tenant": "tenant-0012",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer14": {
+      "role": "writer",
+      "tenant": "tenant-0013",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer15": {
+      "role": "writer",
+      "tenant": "tenant-0014",
+      "params": {
+        "max_samples_per_send": 100,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer16": {
+      "role": "writer",
+      "tenant": "tenant-0015",
+      "params": {
+        "max_samples_per_send": 1500,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer17": {
+      "role": "writer",
+      "tenant": "tenant-0016",
+      "params": {
+        "max_samples_per_send": 350,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer18": {
+      "role": "writer",
+      "tenant": "tenant-0017",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer19": {
+      "role": "writer",
+      "tenant": "tenant-0018",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer20": {
+      "role": "writer",
+      "tenant": "tenant-0019",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer21": {
+      "role": "writer",
+      "tenant": "tenant-0020",
+      "params": {
+        "max_samples_per_send": 20,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer22": {
+      "role": "writer",
+      "tenant": "tenant-0021",
+      "params": {
+        "max_samples_per_send": 20,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer23": {
+      "role": "writer",
+      "tenant": "tenant-0022",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer24": {
+      "role": "writer",
+      "tenant": "tenant-0023",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer25": {
+      "role": "writer",
+      "tenant": "tenant-0024",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer26": {
+      "role": "writer",
+      "tenant": "tenant-0025",
+      "params": {
+        "max_samples_per_send": 100,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer27": {
+      "role": "writer",
+      "tenant": "tenant-0026",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer28": {
+      "role": "writer",
+      "tenant": "tenant-0027",
+      "params": {
+        "max_samples_per_send": 30,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer29": {
+      "role": "writer",
+      "tenant": "tenant-0028",
+      "params": {
+        "max_samples_per_send": 20,
+        "idle_timeout": 0.0
+      }
+    },
+    "writer30": {
+      "role": "writer",
+      "tenant": "tenant-0029",
+      "params": {
+        "max_samples_per_send": 20,
+        "idle_timeout": 0.0
+      }
+    },
+    "reader1": {
+      "role": "reader",
+      "tenant": "tenant-0000",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader2": {
+      "role": "reader",
+      "tenant": "tenant-0001",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader3": {
+      "role": "reader",
+      "tenant": "tenant-0002",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader4": {
+      "role": "reader",
+      "tenant": "tenant-0003",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader5": {
+      "role": "reader",
+      "tenant": "tenant-0004",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader6": {
+      "role": "reader",
+      "tenant": "tenant-0005",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader7": {
+      "role": "reader",
+      "tenant": "tenant-0006",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader8": {
+      "role": "reader",
+      "tenant": "tenant-0007",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader9": {
+      "role": "reader",
+      "tenant": "tenant-0008",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader10": {
+      "role": "reader",
+      "tenant": "tenant-0009",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader11": {
+      "role": "reader",
+      "tenant": "tenant-0010",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader12": {
+      "role": "reader",
+      "tenant": "tenant-0011",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader13": {
+      "role": "reader",
+      "tenant": "tenant-0012",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader14": {
+      "role": "reader",
+      "tenant": "tenant-0013",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader15": {
+      "role": "reader",
+      "tenant": "tenant-0014",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader16": {
+      "role": "reader",
+      "tenant": "tenant-0015",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader17": {
+      "role": "reader",
+      "tenant": "tenant-0016",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader18": {
+      "role": "reader",
+      "tenant": "tenant-0017",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader19": {
+      "role": "reader",
+      "tenant": "tenant-0018",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader20": {
+      "role": "reader",
+      "tenant": "tenant-0019",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader21": {
+      "role": "reader",
+      "tenant": "tenant-0020",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader22": {
+      "role": "reader",
+      "tenant": "tenant-0021",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader23": {
+      "role": "reader",
+      "tenant": "tenant-0022",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader24": {
+      "role": "reader",
+      "tenant": "tenant-0023",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader25": {
+      "role": "reader",
+      "tenant": "tenant-0024",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader26": {
+      "role": "reader",
+      "tenant": "tenant-0025",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader27": {
+      "role": "reader",
+      "tenant": "tenant-0026",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader28": {
+      "role": "reader",
+      "tenant": "tenant-0027",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader29": {
+      "role": "reader",
+      "tenant": "tenant-0028",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    },
+    "reader30": {
+      "role": "reader",
+      "tenant": "tenant-0029",
+      "params": {
+        "interval": 60.0,
+        "range_s": 3600.0
+      }
+    }
+  },
+  "rules": {
+    "tenant-0000": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0001": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0002": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0003": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0004": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0005": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0006": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0007": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0008": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0009": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0010": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0011": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0012": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0013": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0014": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0015": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0016": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0017": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0018": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0019": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0020": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0021": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0022": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0023": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0024": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0025": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0026": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0027": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0028": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ],
+    "tenant-0029": [
+      {
+        "name": "tally",
+        "namespace": "tally",
+        "interval": 0,
+        "rules": [
+          {
+            "record": "tenant:tally_series:count",
+            "matchers": {
+              "__name__": "tally_series"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

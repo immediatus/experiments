@@ -1,0 +1,301 @@
+T1 Mimir 3.2.7 media against the official drawings: 22 media, 21 seams (n >= 2); drawn as node 2, as edges 1, absent 18
+  overrides:/etc/mimir/overrides.yaml |P|=10 n=31  absent missing=10 lost=more ends,inside,more copies
+      parties alertmanager:r compactor:r distributor:r ingester:r querier:r query-frontend:r ruler:r ruler-querier:r ruler-query-frontend:r store-gateway:r
+  gossip:gossip-ring                 |P|=8  n=27  absent missing=8 lost=more ends,inside,more copies
+      parties alertmanager:r+w+c(failure-detection) compactor:r+w+c(failure-detection) distributor:r+w+c(failure-detection) ingester:r+w+c(failure-detection) querier:r+w+c(failure-detection) ruler:r+w+c(failure-detection) ruler-querier:r+w+c(failure-detection) store-gateway:r+w+c(failure-detection)
+  ring:ingester-partitions           |P|=5  n=20  absent missing=5 lost=more ends,inside,more copies
+      parties distributor:r ingester:r+w(owner)+c(partition-state) querier:r ruler:r ruler-querier:r
+  ring:partition-ingesters/ring      |P|=5  n=20  absent missing=5 lost=more ends,inside,more copies
+      parties distributor:r ingester:r+w(heartbeat) querier:r ruler:r ruler-querier:r
+  bucket:blocks-bucket               |P|=5  n=19  node   missing=2 lost=more ends,more copies
+      parties compactor:r+r(seed)+w(append,delete,mark,overwrite,seed)+c(retention) ingester:r(seed)+w(append,seed) querier:r+r(seed)+w(seed) ruler-querier:r+r(seed)+w(seed) store-gateway:r+r(seed)+w(seed)
+      drawn   compactor ingester store-gateway; copies shown ingester store-gateway
+  cache:memcached-metadata           |P|=4  n=17  absent missing=4 lost=more ends,inside,more copies
+      parties querier:r+w ruler:r+w ruler-querier:r+w store-gateway:r+w
+  ring:multi-zone/store-gateway      |P|=3  n=15  absent missing=3 lost=more ends,inside,more copies
+      parties querier:r ruler-querier:r store-gateway:r+w(heartbeat)+c(auto-forget)
+  topic:kafka/ingest                 |P|=5  n=12  node   missing=3 lost=more ends,more copies
+      parties distributor:w(append) ingester:r+w(offset-commit) query-frontend:r(last-produced-offset) ruler:w(append) ruler-query-frontend:r(last-produced-offset)
+      drawn   distributor ingester; copies shown distributor ingester
+  queue:query-scheduler              |P|=3  n=10  edges  missing=1 lost=more ends,inside,more copies
+      parties querier:r+w(dequeue) query-frontend:w(enqueue) query-scheduler:c(admission,fair-dispatch)
+      drawn   querier query-frontend; copies shown querier query-frontend
+  queue:ruler-query-scheduler        |P|=3  n=10  absent missing=3 lost=more ends,inside,more copies
+      parties ruler-querier:r+w(dequeue) ruler-query-frontend:w(enqueue) ruler-query-scheduler:c(admission,fair-dispatch)
+  ring:collectors/querier            |P|=1  n=6   absent missing=1 lost=inside,more copies
+      parties querier:w(heartbeat)+c(auto-forget)
+  ring:ruler-querier/querier         |P|=1  n=6   absent missing=1 lost=inside,more copies
+      parties ruler-querier:w(heartbeat)+c(auto-forget)
+  cache:memcached-frontend           |P|=2  n=4   absent missing=2 lost=inside,more copies
+      parties query-frontend:r+w ruler-query-frontend:r+w
+  bucket:alerts-bucket               |P|=1  n=3   absent missing=1 lost=inside,more copies
+      parties alertmanager:r+w(overwrite)
+  cache:memcached                    |P|=1  n=3   absent missing=1 lost=inside,more copies
+      parties store-gateway:r+w
+  cache:memcached-index-queries      |P|=1  n=3   absent missing=1 lost=inside,more copies
+      parties store-gateway:r+w
+  kv:prom_ha/                        |P|=1  n=3   absent missing=1 lost=inside,more copies
+      parties distributor:r+w+c(failover)
+  ring:alertmanagers/alertmanager    |P|=1  n=3   absent missing=1 lost=inside,more copies
+      parties alertmanager:r+w(heartbeat)+c(auto-forget)
+  ring:distributor                   |P|=1  n=3   absent missing=1 lost=inside,more copies
+      parties distributor:r+w(heartbeat)+c(auto-forget)
+  bucket:rules-bucket                |P|=1  n=2   absent missing=1 lost=inside,more copies
+      parties ruler:r+w(overwrite)
+  ring:rulers/ring                   |P|=1  n=2   absent missing=1 lost=inside,more copies
+      parties ruler:r+w(heartbeat)+c(auto-forget)
+  ring:compactor                     |P|=1  n=1   no-seam missing=1 lost=-
+      parties compactor:r+w(heartbeat)+c(auto-forget)
+  dropped query-frontend ingester-partitions-ring ring read: -memberlist.join absent
+  dropped query-frontend ingester-ring ring read: -memberlist.join absent
+  dropped query-frontend querier-ring ring read: -memberlist.join absent
+  dropped query-scheduler runtime-config overrides read: -runtime-config.file absent
+  dropped ruler-query-frontend ingester-partitions-ring ring read: -memberlist.join absent
+  dropped ruler-query-frontend ingester-ring ring read: -memberlist.join absent
+  dropped ruler-query-frontend querier-ring ring read: -memberlist.join absent
+  dropped ruler-query-scheduler runtime-config overrides read: -runtime-config.file absent
+  per-tenant limit no running copy takes from the overrides: max_queriers_per_tenant, read only by query-scheduler, ruler-query-scheduler
+  ring read by a module none of whose copies can see it: query-frontend-topic-offsets-reader reads ingester-partitions-ring in query-frontend, ruler-query-frontend
+T2 Tally v1 to v4 measured against their frozen diagrams: 28 h runs, second reader shifted 13 h into the past; control not measured
+  v1 seed 1, 827696 calls: 2 media, 2 seams; drawn as node 1, as edges 0, absent 1
+    coverage: 2 of 5 parties joined to a node
+    kv:collectors/ring             |P|=3  n=10  absent  missing=3 lost=more ends,inside,more copies
+        parties distributor:r[53760] ingester:r+w(cas)[80746] querier:r[53761]
+    bucket:s3                      |P|=2  n=8   node    missing=0 lost=more copies
+        parties ingester:r+w(put)[624] querier:r[15646]
+        drawn   ingester querier; copies shown ingester
+  v2 seed 1, 962854 calls: 3 media, 3 seams; drawn as node 1, as edges 0, absent 2
+    coverage: 3 of 9 parties joined to a node
+    bucket:s3                      |P|=4  n=12  node    missing=1 lost=more ends,more copies
+        parties compactor:r+w(delete,put)[3478] ingester:r+w(put)[624] querier:r[218] store-gateway:r[4911]
+        drawn   compactor ingester store-gateway; copies shown ingester
+    kv:collectors/ring             |P|=3  n=10  absent  missing=3 lost=more ends,inside,more copies
+        parties distributor:r[53760] ingester:r+w(cas)[80746] querier:r[53760]
+    kv:store-gateway               |P|=2  n=5   absent  missing=2 lost=inside,more copies
+        parties querier:r[40332] store-gateway:r+w(cas)[100851]
+  v3 seed 1, 1021990 calls: 5 media, 5 seams; drawn as node 3, as edges 0, absent 2
+    coverage: 6 of 12 parties joined to a node
+    bucket:s3                      |P|=4  n=12  node    missing=1 lost=more ends,more copies
+        parties compactor:r+w(delete,put)[3478] ingester:r+w(put)[624] querier:r[218] store-gateway:r[6575]
+        drawn   compactor ingester store-gateway; copies shown ingester
+    kv:collectors/ring             |P|=3  n=10  absent  missing=3 lost=more ends,inside,more copies
+        parties distributor:r[53760] ingester:r+w(cas)[80746] querier:r[53762]
+    kv:store-gateway               |P|=2  n=5   absent  missing=2 lost=inside,more copies
+        parties querier:r[40329] store-gateway:r+w(cas)[100851]
+    queue:query-scheduler          |P|=2  n=4   node    missing=0 lost=more copies
+        parties querier:r+w(dequeue)[16] query-frontend:w(enqueue)[3383]
+        drawn   querier query-frontend; copies shown -
+    cache:results-cache            |P|=1  n=2   node    missing=0 lost=more copies
+        parties query-frontend:r+w(set)[6883]
+        drawn   query-frontend; copies shown -
+  v4 seed 1, 1304987 calls: 10 media, 10 seams; drawn as node 7, as edges 0, absent 3
+    coverage: 12 of 21 parties joined to a node
+    bucket:s3                      |P|=4  n=12  node    missing=1 lost=more ends,more copies
+        parties compactor:r+w(delete,put)[3478] ingester:r+w(put)[624] querier:r[105] store-gateway:r[747]
+        drawn   compactor ingester store-gateway; copies shown ingester
+    kv:collectors/ring             |P|=4  n=12  absent  missing=4 lost=more ends,inside,more copies
+        parties distributor:r[53760] ingester:r+w(cas)[80746] querier:r[53760] ruler:r[107521]
+    cache:metadata-cache           |P|=3  n=7   node    missing=0 lost=more copies
+        parties querier:r+w(add,set)[376] ruler:r+w(add,set)[3237] store-gateway:r+w(add,set)[2024]
+        drawn   querier ruler store-gateway; copies shown -
+    kv:store-gateway               |P|=3  n=7   absent  missing=3 lost=more ends,inside,more copies
+        parties querier:r[40332] ruler:r[40332] store-gateway:r+w(cas)[100851]
+    queue:query-scheduler          |P|=2  n=4   node    missing=0 lost=more copies
+        parties querier:r+w(dequeue)[16] query-frontend:w(enqueue)[3383]
+        drawn   querier query-frontend; copies shown -
+    cache:chunks-cache             |P|=1  n=3   node    missing=0 lost=more copies
+        parties store-gateway:r+w(set)[26743]
+        drawn   store-gateway; copies shown -
+    cache:index-cache              |P|=1  n=3   node    missing=0 lost=more copies
+        parties store-gateway:r+w(set)[13856]
+        drawn   store-gateway; copies shown -
+    bucket:s3-rules                |P|=1  n=2   node    missing=0 lost=more copies
+        parties ruler:r[743]
+        drawn   ruler; copies shown -
+    cache:results-cache            |P|=1  n=2   node    missing=0 lost=more copies
+        parties query-frontend:r+w(set)[6883]
+        drawn   query-frontend; copies shown -
+    kv:ruler                       |P|=1  n=2   absent  missing=1 lost=inside,more copies
+        parties ruler:r+w(cas)[67229]
+    actor rules-loader on bucket:s3-rules: w(put)
+T3 Mimir 3.2.7 in arrows alone and at coarser grains: 12 components, 49 of 66 pairs joined; 11 media of two or more components, 10 distinct party sets
+  party sets that draw these arrows: fewest 3 (covering cliques), most 1019 (cliques of two or more)
+  systems of groups that draw these arrows: at least 2^1016, fewer than 2^1019; without the runtime overrides, 41 arrows: at least 2^285, fewer than 2^291
+    overrides:/etc/mimir/overrides.yaml |P|=10 arrows 45 of its own 8 
+    gossip:gossip-ring                 |P|=8  arrows 28 of its own 0   masked
+    bucket:blocks-bucket               |P|=5  arrows 10 of its own 0   masked
+    ring:ingester-partitions           |P|=5  arrows 10 of its own 0   masked
+    ring:partition-ingesters/ring      |P|=5  arrows 10 of its own 0   masked
+    topic:kafka/ingest                 |P|=5  arrows 10 of its own 0   masked
+    cache:memcached-metadata           |P|=4  arrows 6  of its own 0   masked
+    queue:query-scheduler              |P|=3  arrows 3  of its own 2 
+    queue:ruler-query-scheduler        |P|=3  arrows 3  of its own 2 
+    ring:multi-zone/store-gateway      |P|=3  arrows 3  of its own 0   masked
+    cache:memcached-frontend           |P|=2  arrows 1  of its own 0   masked
+  masked media: 8; removed together the arrows are unchanged
+  read back by maximal cliques: 3 groups, 3 of them true; 7 of 10 true groups inside another, 0 maximal cliques inside no group; masked media inside one other medium: 8 of 8
+  without the runtime overrides: 6 groups read back, 4 of them true; 5 of 9 true groups inside another, 2 maximal cliques inside no group
+  grain microservices boxes 12 seams: ends-lost 10 copies-lost 1 arrow-suffices 0 one-component 10 no-seam 0
+    bucket:alerts-bucket               |P|=1  n=3   one-component
+    bucket:blocks-bucket               |P|=5  n=19  ends-lost
+    bucket:rules-bucket                |P|=1  n=2   one-component
+    cache:memcached                    |P|=1  n=3   one-component
+    cache:memcached-frontend           |P|=2  n=4   copies-lost
+    cache:memcached-index-queries      |P|=1  n=3   one-component
+    cache:memcached-metadata           |P|=4  n=17  ends-lost
+    gossip:gossip-ring                 |P|=8  n=27  ends-lost
+    kv:prom_ha/                        |P|=1  n=3   one-component
+    overrides:/etc/mimir/overrides.yaml |P|=10 n=31  ends-lost
+    queue:query-scheduler              |P|=3  n=10  ends-lost
+    queue:ruler-query-scheduler        |P|=3  n=10  ends-lost
+    ring:alertmanagers/alertmanager    |P|=1  n=3   one-component
+    ring:collectors/querier            |P|=1  n=6   one-component
+    ring:distributor                   |P|=1  n=3   one-component
+    ring:ingester-partitions           |P|=5  n=20  ends-lost
+    ring:multi-zone/store-gateway      |P|=3  n=15  ends-lost
+    ring:partition-ingesters/ring      |P|=5  n=20  ends-lost
+    ring:ruler-querier/querier         |P|=1  n=6   one-component
+    ring:rulers/ring                   |P|=1  n=2   one-component
+    topic:kafka/ingest                 |P|=5  n=12  ends-lost
+  grain targets       boxes 9  seams: ends-lost 9 copies-lost 1 arrow-suffices 0 one-component 11 no-seam 0
+    bucket:alerts-bucket               |P|=1  n=3   one-component
+    bucket:blocks-bucket               |P|=4  n=19  ends-lost
+    bucket:rules-bucket                |P|=1  n=2   one-component
+    cache:memcached                    |P|=1  n=3   one-component
+    cache:memcached-frontend           |P|=1  n=4   one-component
+    cache:memcached-index-queries      |P|=1  n=3   one-component
+    cache:memcached-metadata           |P|=3  n=17  ends-lost
+    gossip:gossip-ring                 |P|=7  n=27  ends-lost
+    kv:prom_ha/                        |P|=1  n=3   one-component
+    overrides:/etc/mimir/overrides.yaml |P|=8  n=31  ends-lost
+    queue:query-scheduler              |P|=3  n=10  ends-lost
+    queue:ruler-query-scheduler        |P|=3  n=10  ends-lost
+    ring:alertmanagers/alertmanager    |P|=1  n=3   one-component
+    ring:collectors/querier            |P|=1  n=6   one-component
+    ring:distributor                   |P|=1  n=3   one-component
+    ring:ingester-partitions           |P|=4  n=20  ends-lost
+    ring:multi-zone/store-gateway      |P|=2  n=15  copies-lost
+    ring:partition-ingesters/ring      |P|=4  n=20  ends-lost
+    ring:ruler-querier/querier         |P|=1  n=6   one-component
+    ring:rulers/ring                   |P|=1  n=2   one-component
+    topic:kafka/ingest                 |P|=4  n=12  ends-lost
+  grain read-write    boxes 3  seams: ends-lost 6 copies-lost 4 arrow-suffices 0 one-component 11 no-seam 0
+    bucket:alerts-bucket               |P|=1  n=3   one-component
+    bucket:blocks-bucket               |P|=3  n=19  ends-lost
+    bucket:rules-bucket                |P|=1  n=2   one-component
+    cache:memcached                    |P|=1  n=3   one-component
+    cache:memcached-frontend           |P|=1  n=4   one-component
+    cache:memcached-index-queries      |P|=1  n=3   one-component
+    cache:memcached-metadata           |P|=2  n=17  copies-lost
+    gossip:gossip-ring                 |P|=3  n=27  ends-lost
+    kv:prom_ha/                        |P|=1  n=3   one-component
+    overrides:/etc/mimir/overrides.yaml |P|=3  n=31  ends-lost
+    queue:query-scheduler              |P|=2  n=10  copies-lost
+    queue:ruler-query-scheduler        |P|=2  n=10  copies-lost
+    ring:alertmanagers/alertmanager    |P|=1  n=3   one-component
+    ring:collectors/querier            |P|=1  n=6   one-component
+    ring:distributor                   |P|=1  n=3   one-component
+    ring:ingester-partitions           |P|=3  n=20  ends-lost
+    ring:multi-zone/store-gateway      |P|=2  n=15  copies-lost
+    ring:partition-ingesters/ring      |P|=3  n=20  ends-lost
+    ring:ruler-querier/querier         |P|=1  n=6   one-component
+    ring:rulers/ring                   |P|=1  n=2   one-component
+    topic:kafka/ingest                 |P|=3  n=12  ends-lost
+  grain monolithic    boxes 1  seams: ends-lost 0 copies-lost 0 arrow-suffices 0 one-component 21 no-seam 0
+    bucket:alerts-bucket               |P|=1  n=3   one-component
+    bucket:blocks-bucket               |P|=1  n=19  one-component
+    bucket:rules-bucket                |P|=1  n=2   one-component
+    cache:memcached                    |P|=1  n=3   one-component
+    cache:memcached-frontend           |P|=1  n=4   one-component
+    cache:memcached-index-queries      |P|=1  n=3   one-component
+    cache:memcached-metadata           |P|=1  n=17  one-component
+    gossip:gossip-ring                 |P|=1  n=27  one-component
+    kv:prom_ha/                        |P|=1  n=3   one-component
+    overrides:/etc/mimir/overrides.yaml |P|=1  n=31  one-component
+    queue:query-scheduler              |P|=1  n=10  one-component
+    queue:ruler-query-scheduler        |P|=1  n=10  one-component
+    ring:alertmanagers/alertmanager    |P|=1  n=3   one-component
+    ring:collectors/querier            |P|=1  n=6   one-component
+    ring:distributor                   |P|=1  n=3   one-component
+    ring:ingester-partitions           |P|=1  n=20  one-component
+    ring:multi-zone/store-gateway      |P|=1  n=15  one-component
+    ring:partition-ingesters/ring      |P|=1  n=20  one-component
+    ring:ruler-querier/querier         |P|=1  n=6   one-component
+    ring:rulers/ring                   |P|=1  n=2   one-component
+    topic:kafka/ingest                 |P|=1  n=12  one-component
+  seams with two or more writing processes: 20 of 21
+    bucket:alerts-bucket               writers 1 components, 3 processes
+    bucket:blocks-bucket               writers 5 components, 19 processes
+    bucket:rules-bucket                writers 1 components, 2 processes
+    cache:memcached                    writers 1 components, 3 processes
+    cache:memcached-frontend           writers 2 components, 4 processes
+    cache:memcached-index-queries      writers 1 components, 3 processes
+    cache:memcached-metadata           writers 4 components, 17 processes
+    gossip:gossip-ring                 writers 8 components, 27 processes
+    kv:prom_ha/                        writers 1 components, 3 processes
+    overrides:/etc/mimir/overrides.yaml writers 0 components, 0 processes
+    queue:query-scheduler              writers 2 components, 8 processes
+    queue:ruler-query-scheduler        writers 2 components, 8 processes
+    ring:alertmanagers/alertmanager    writers 1 components, 3 processes
+    ring:collectors/querier            writers 1 components, 6 processes
+    ring:distributor                   writers 1 components, 3 processes
+    ring:ingester-partitions           writers 1 components, 3 processes
+    ring:multi-zone/store-gateway      writers 1 components, 3 processes
+    ring:partition-ingesters/ring      writers 1 components, 3 processes
+    ring:ruler-querier/querier         writers 1 components, 6 processes
+    ring:rulers/ring                   writers 1 components, 2 processes
+    topic:kafka/ingest                 writers 3 components, 8 processes
+T4 Mimir 3.2.7 register coverage by the official drawings: 21 seams, 5 of 63 parties joined to a node
+  overrides:/etc/mimir/overrides.yaml 0 of 10
+  gossip:gossip-ring                 0 of 8
+  bucket:blocks-bucket               3 of 5
+  ring:ingester-partitions           0 of 5
+  ring:partition-ingesters/ring      0 of 5
+  topic:kafka/ingest                 2 of 5
+  cache:memcached-metadata           0 of 4
+  queue:query-scheduler              0 of 3
+  queue:ruler-query-scheduler        0 of 3
+  ring:multi-zone/store-gateway      0 of 3
+  cache:memcached-frontend           0 of 2
+  bucket:alerts-bucket               0 of 1
+  bucket:rules-bucket                0 of 1
+  cache:memcached                    0 of 1
+  cache:memcached-index-queries      0 of 1
+  kv:prom_ha/                        0 of 1
+  ring:alertmanagers/alertmanager    0 of 1
+  ring:collectors/querier            0 of 1
+  ring:distributor                   0 of 1
+  ring:ruler-querier/querier         0 of 1
+  ring:rulers/ring                   0 of 1
+T5 trap on a shared medium: 10 copies at 0.04 of capacity each; amplified load of k copies, seam size
+  A=2 loads 0.08 0.16 0.24 0.32 0.40 0.48 0.56 0.64 0.72 0.80 seam-size none
+  A=3 loads 0.12 0.24 0.36 0.48 0.60 0.72 0.84 0.96 1.08 1.20 seam-size 9
+  A=4 loads 0.16 0.32 0.48 0.64 0.80 0.96 1.12 1.28 1.44 1.60 seam-size 7
+  simulated: one server, timeout 10 service times, 100 stale attempts after the trigger; seeds of 20 still trapped (under half served in time over the last quarter), by k
+  A=2 0 0 0 0 0 0 0 0 0 0
+  A=3 0 0 0 0 0 0 0 0 20 20
+  A=4 0 0 0 0 0 0 20 20 20 20
+T6 view skew: copies rereading every 10 s on independent timers; mean seconds of disagreement
+  closed 1:0.000 2:3.333 3:5.000 4:6.000 5:6.667 6:7.143 7:7.500 8:7.778 9:8.000 10:8.182 11:8.333 12:8.462 13:8.571 14:8.667 15:8.750 16:8.824 17:8.889 18:8.947 19:9.000 20:9.048 21:9.091 22:9.130 23:9.167 24:9.200 25:9.231 26:9.259 27:9.286 28:9.310 29:9.333 30:9.355 31:9.375 32:9.394 33:9.412 34:9.429 35:9.444 36:9.459 37:9.474 38:9.487 39:9.500 40:9.512
+  simulated 2:3.311 5:6.663 10:8.176 20:9.054 31:9.374 40:9.512
+  stamped lead 12 s, clock spread 0.010 s
+  stamped-closed 2:0.003333 5:0.006667 10:0.008182 20:0.009048 31:0.009375 40:0.009512
+  stamped-simulated 2:0.003342 5:0.006663 10:0.008179 20:0.009042 31:0.009371 40:0.009512
+  moments reload 0.021 0.254 0.283 0.290 0.306 0.939 1.344 2.166 2.217 2.288 2.331 2.551 3.812 4.221 4.328 4.379 4.454 4.495 4.954 4.958 5.414 6.516 7.215 7.623 7.638 7.887 8.358 8.474 9.014 9.391 9.453
+  moments stamped 12.0002 12.0003 12.0012 12.0017 12.0019 12.0022 12.0023 12.0024 12.0029 12.0030 12.0033 12.0041 12.0042 12.0046 12.0051 12.0055 12.0056 12.0059 12.0059 12.0064 12.0067 12.0071 12.0072 12.0080 12.0083 12.0084 12.0085 12.0086 12.0088 12.0094 12.0099
+  frozen phases 31 copies: arrangement spread 0.102 s closed; 50 edits, mean 9.375 s, sd 0.119 s, outside 8.9..9.9 s in 48 of 10000 arrangements
+T7 shuffle sharding: probability (percent) that two tenants share exactly j of their s instances out of q
+  q=50 s=4 0:70.8576 1:26.3656 2:2.6965 3:0.0799 4:0.0004
+  q=50 s=50 50:100.0000
+  simulated q=50 s=4, 200000 seeded pairs: 0:70.772 1:26.476 2:2.674 3:0.079 4:0.000
+T8 bulkhead: tenants at noisy=0.40 quiet-1=0.05 quiet-2=0.05 of capacity, A=3, 20 seeds; trapped seeds and mean share served in time
+  fifo        noisy:20/0.000 quiet-1:20/0.000 quiet-2:20/0.000
+  round-robin noisy:20/0.000 quiet-1:0/0.997 quiet-2:0/0.996
+T9 order seam: interleavings of two check-then-write copies and a clean-up; those that end empty and those that end with the old plan
+  checked on a view          orders 10, empty 2, old plan 2
+  conditional on the record  orders 10, empty 0, old plan 0
+T10 Mimir default changes 2.0.0 to 3.2.7 (binary and jsonnet): 165 entries; a shared medium's inside 75 (drawing unchanged 62, changed 13); interface 28, component 46, tooling 16
+  by medium: bucket 14, cache 10, gossip 13, kv 1, overrides 14, queue 7, ring 7, substrate 7, topic 2
+  by release (entries/media): 2.0.0 41/22 2.1.0 3/0 2.2.0 7/5 2.3.0 7/5 2.4.0 5/3 2.5.0 2/1 2.6.0 3/1 2.7.1 4/2 2.8.0 2/0 2.9.0 8/6 2.10.0 2/0 2.11.0 10/3 2.12.0 18/4 2.13.0 4/1 2.14.0 11/1 2.15.0 1/1 2.16.0 4/2 2.17.0 7/3 3.0.0 6/4 3.1.0 9/6 3.2.0 10/5 3.2.5 1/0
+  stated rollout orders 2; stated cross-component conditions 6
+  prefix rule against the reading: 104 entries name a flag; agreement 0.79, kappa 0.57; same medium 25 of 32

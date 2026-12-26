@@ -3,11 +3,146 @@
 Releases are tagged `<series-slug>-v<major>.<minor>`. A published experiment changes only by a
 dated erratum recorded here, with what changed, why, and which numbers moved.
 
+## Unreleased
+
+### Repository
+
+- Shared checks: `tools/check_all.py` runs every check of every experiment, locally and in continuous
+  integration, with each reproduction under two hash seeds; `tools/lint.py` runs ruff with the pinned rules
+  (pycodestyle, pyflakes, sorted imports, imports at module top, no import of another module's private name,
+  explicit file encodings) and a standard-library fallback; `tools/coverage.py` measures model coverage;
+  `tools/check_docs.py` checks every document against the code and the results, and checks a claim that cites a
+  design note, whose findings record runs of the acceptance scenarios, against the numbers written in that note.
+- CONVENTIONS.md sets the standard every experiment follows: one function per closed form and per simulated
+  mechanism, constants called from the function that computes them, `math.fsum` for floating-point sums (the built-in `sum`
+  only for counts and integers, marked), each random draw written once, recurring parameters named once in a
+  module's shared-parameter list, and a
+  part page per post that restates its belief, mechanism, law, results, bill and reversal condition.
+- Every experiment's SOURCES.md now lists every reference its posts cite: Correct in Isolation's tables were
+  rebuilt to match the posts' reference lists after their consolidation, and Capacity in Arrears gained a
+  reference list beside its source reading record. CONVENTIONS.md requires both, and the data manifest below.
+- Measured inputs carry a manifest (`data/manifest.json`): source, retrieval date, terms, SHA-256, and the
+  commands that rebuild them and check a refetch; fetchers pin their source's release and take `--check` and
+  `--out`, and sections can be rerun on a refetched copy.
+- Each series is archived on its own: a release tag runs the checks and the byte-for-byte reproduction of that
+  series (`check_all.py --full --only <slug>`), and only when they pass `.github/workflows/zenodo.yml`, which packs the series
+  folder with only the shared tools it imports (`tools/zenodo_release.py`, tested), reruns the series inside the
+  archive, and publishes it as a version of that series' Zenodo record; the metadata lives in each
+  `experiment.json`, and each release's notes in its series' `RELEASE_NOTES.md`, which become the Zenodo
+  version's notes (no notes, no release). `CITATION.cff` carries each series' concept DOI and the DOI of its latest
+  release, and the README lists them for each finished series: Adoption Mechanics is
+  [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863). Only the first release, adoption-mechanics-v1.0,
+  went through Zenodo's GitHub integration, as an archive of the whole repository.
+- Releases refuse to publish twice: before creating anything, `tools/zenodo_release.py` lists the account's
+  depositions and stops if the version is already there, published or as a draft, or if the series has a record but
+  no `record_id`. It was added after `correct-in-isolation-v1.0` was published twice, as records 24805569 and
+  24808325 with the same archive; the series references 24808325.
+- A development container (`.devcontainer/`) with every tool the checks use, so TLC and P run instead of being
+  skipped; TLA+, P and .NET build output kept out of version control.
+- Links are named by what they point to (2026-12-25): `tools/check_docs.py` requires a link to a post to carry the
+  post's title from `experiment.json`, and accepts a link to the series' page named by the series' title, which
+  the README rows now use. `tools/post_sync.py` checks the other direction, that the blog's posts carry every
+  figure exactly as its experiment builds it, and runs only in the blog's checkout, so no release archive packs
+  it.
+- The repository's own documents match what runs (2026-12-25): the README and CONVENTIONS.md say the full
+  reproduction runs on Python 3.14 under hash seeds 0 and 1, as the checks workflow does, where they named 3.10
+  and 3.14. CONVENTIONS.md lists `RELEASE_NOTES.md` among the files an experiment's top level may hold and
+  `diagrams/` among its folders, as `tools/check_repo.py` and the seam experiment already had them, and the tools
+  table of the README names every tool.
+- A new release is cited everywhere or the checks fail (2026-12-25): `tools/check_repo.py` requires a released
+  experiment's notes section, its README, the README's Citing row and `CITATION.cff` to name the release its
+  `experiment.json` records, and in the blog's checkout `tools/post_sync.py` fails on a Zenodo DOI in a post that
+  is neither the version nor the concept DOI recorded. The `## Unreleased` part moved to the top of this file,
+  where the newest entries are.
+
+### seam-aware-architecture
+
+- The experiment behind *Seam-Aware Architecture* (in development; Parts 1 to 4, December 2026 and January
+  2027): the typed incidence of Grafana Mimir 3.2.7's rendered ingest-storage deployment from its released
+  source, with pinned fetchers and a data manifest, and of Tally v1 to v6, an original metrics backend run in a
+  deterministic simulation, each set against its frozen diagrams; the projection, masked media and coarser grains;
+  register coverage; closed forms of the inside of a medium checked against seeded simulations; the census of
+  Mimir's default changes from 2.0.0 to 3.2.7 with a hand classification, its rubric and a second, mechanical
+  reading; the copied lookback and the cost of heavy reads under ingest storage; instruments that read only what a
+  production system exports, scored against the register, and three rankers under one fault per medium kind; an
+  adaptive limit per copy, pooled and held by the queue's owner, and a limit divided over a membership view with
+  the bounded count of v6-SA; the window of a simultaneous change, exact and against seeded draws; exact
+  intervals for the census and a bootstrap interval for its second reading; Mimir's causes grouped by reach, with
+  the most a rule on symptoms can name; a probe of a single-server medium at 14 amplitudes; the splitting frontier
+  staffed exactly by Erlang C and checked with seeded queues; and nested retries, exact and simulated, with and
+  without a budget per hop. 22 sections, 5 figures and the posts' charts and diagrams generated by
+  `figures/figspec.py` and `figures/diagrams.py`, a companion page per part, a design note per Tally version and
+  for the instruments and the controls (M9, M10), the claim map, 24 falsification criteria, assumptions and the
+  sources of every part in the order of each post's references. SOURCES.md quotes the query-frontend passage
+  Part 1 uses, checked on the Mimir 3.2.x page, and gives authors' initials as Crossref lists them.
+
+### correct-in-isolation
+
+To be released as `correct-in-isolation-v1.1`, with the notes in its `RELEASE_NOTES.md`.
+
+- Full review of the posts and the experiment (2026-12-23). Proposition 9 of Part 2 applied Proposition 8 to c
+  rounds of geometric growth, so under the rule that a numbered result must add content and a real proof it became
+  the named statement "Headroom by the round", and Propositions 10 to 41 became 9 to 40 in the six posts,
+  CLAIMS.md, the part pages, the result headers and the figure captions, with every anchor id kept. The Part 4
+  claim row and part page cite the valid-sequence existence result of *The Constraint Sequence and the Handover
+  Boundary*, which that series no longer numbers. Figure captions lost their semicolons and match the posts byte
+  for byte. CLAIMS.md and the TLA+ notes quote TLC's totals (93 distinct states for the storm model, 541 for the
+  unbounded network), F73 matches the post's wording, NOTATION.md adds $\omega$ and $F$ to the letters that change
+  meaning between parts, and SOURCES.md moves the Borg "top 1%" quote from Akbari [14] to Tirmazi [13]. The Part 6
+  page quotes the post's closed-form share of unflagged charts, 99.4% at 320, where it gave the sampled 99.3%.
+  Links to the posts carry the posts' titles, where the claim and criteria tables named them by part number
+  (2026-12-25). No value in the frozen results moved, and every figure plots the same data: 19 figures change only
+  their words.
+
+### adoption-mechanics
+
+To be released as `adoption-mechanics-v1.2`, with the notes in its `RELEASE_NOTES.md`.
+
+- Full review of the posts and the experiment (2026-12-23). Proposition 6 of Part 2 is now the critical-elasticity
+  condition, derived by the chain rule, and Corollary 1 the Mills-ratio result, in the post, CLAIMS.md and the
+  Part 2 page. The label-noise row keeps only the GPQA residual. Figure captions lost their semicolons and a
+  contrast frame and match the posts byte for byte, and a test comment that named Corollary 2 (ii) now names
+  Corollary 3 (ii). SOURCES.md adds Dixit (1991), gives Pier's six coauthors and Kim's 9.95% from the version 2
+  abstract, and restates the Hossain and Hao rows as the papers report them (Hao: 37% of pairs unstable, 29% of
+  stable pairs adopted, corrections outnumbering harmful adoptions). Links to the posts carry the posts' titles,
+  where the claim and criteria tables named them by part number, the README and data/README.md cover the Rust RFC
+  data with its fetcher and terms, and SOURCES.md lists each part in the order of the post's reference list, with
+  the two papers no post cites (Turkmen and coauthors, Perkins and coauthors) in a table of their own
+  (2026-12-25). No frozen number moved, and every figure plots the same data: 9 figures change only their words.
+
+### capacity-in-arrears
+
+- The experiment behind *Capacity in Arrears* (four parts, October 2026): the port of the Kubernetes v1.34.0
+  replica calculation with its upstream test cases, the simulations of the scaling loop, the backlog loop, the
+  setup-time farm and the overload study, 49 sections, 34 unit tests, 24 figures, a companion page per part,
+  the claim map, 14 falsification criteria and the cluster kit.
+- Full review of the posts and the experiment (2026-12-23). Under the rule that a numbered result must add content
+  and a real proof, Corollaries 2 to 6 and Propositions 9 and 11 became named statements (Proposition 9 of Part 4
+  was an accounting identity, Proposition 11 substituted $cM$ into Proposition 6, and Corollary 6 set two bounds
+  side by side), and Part 4's Propositions 10 and 12 became 9 and 10, with anchor ids kept. CLAIMS.md and the
+  figure captions and aria text follow the new names, the hottest-target chart names the hottest-target condition,
+  and captions lost their semicolons and match the posts byte for byte. The Part 1 caption that cites the
+  sufficient bound of *Self-Healing Without Connectivity* now calls it Proposition 10, after that series was
+  renumbered. SOURCES.md merges duplicate entries for one project (Part 1 references 1, 4, 5 and 6 into [1], Part
+  3 references 1 and 6 into [1] and 5 and 10 into [5], with the rest renumbered), credits the quote in [6] to pull
+  request 67252, and lists the four authors of RFC 8289. Links to the posts carry the posts' titles, where the
+  claim and criteria tables named them by part number (2026-12-25). No frozen number moved, and every figure plots
+  the same data: 10 figures change only their words.
+
 ## correct-in-isolation-v1.0 (2026-11-30)
 
 The release the six *Correct in Isolation* posts rest on, the first archive of the series on its own Zenodo record,
 holding the series folder and the shared tools it imports: [10.5281/zenodo.24808325](https://doi.org/10.5281/zenodo.24808325), concept DOI
 [10.5281/zenodo.24808324](https://doi.org/10.5281/zenodo.24808324). Later changes to this experiment are dated errata.
+
+### correct-in-isolation
+
+- The experiment behind *Correct in Isolation* (six parts, November and December 2026): the simulations and
+  closed forms of the five seams and the whole, 135 sections, 482 unit tests, 39 figures, TLA+ models of each
+  seam's formal side (5) and P models of three, a companion page per part with its bill and reversal condition,
+  the claim map, 74 falsification criteria, measured inputs from four public sources (Azure virtual-machine and Functions traces, the Kubernetes 5,000-node load test, the 1,000 most starred Helm charts) with their fetchers and manifest, a cluster kit that replays Parts 3 to 5 on the released Kubernetes API server, the assumptions, a notation page and a field guide, and
+  `audit/seam_audit.py`, which runs the five whole-system tests on a cluster's own objects, with its input format
+  and two tested example inputs. Every code folder has an index that links each file, and a test keeps it so.
 
 ## adoption-mechanics-v1.1 (2026-11-30)
 
@@ -152,55 +287,3 @@ The release the four *Adoption Mechanics* posts rest on, archived on Zenodo as
   meta-analysis; NeurIPS 2014 and 2021 consistency experiments; panel and field experiments), with the running
   case rerun at calibrated constants, with asymmetric precision and negativity-biased herding, and with part of
   the shared error local to each partitioned group.
-
-## Unreleased
-
-### Repository
-
-- Shared checks: `tools/check_all.py` runs every check of every experiment, locally and in continuous
-  integration, with each reproduction under two hash seeds; `tools/lint.py` runs ruff with the pinned rules
-  (pycodestyle, pyflakes, sorted imports, imports at module top, no import of another module's private name,
-  explicit file encodings) and a standard-library fallback; `tools/coverage.py` measures model coverage;
-  `tools/check_docs.py` checks every document against the code and the results.
-- CONVENTIONS.md sets the standard every experiment follows: one function per closed form and per simulated
-  mechanism, constants called from the function that computes them, `math.fsum` for floating-point sums (the built-in `sum`
-  only for counts and integers, marked), each random draw written once, recurring parameters named once in a
-  module's shared-parameter list, and a
-  part page per post that restates its belief, mechanism, law, results, bill and reversal condition.
-- Every experiment's SOURCES.md now lists every reference its posts cite: Correct in Isolation's tables were
-  rebuilt to match the posts' reference lists after their consolidation, and Capacity in Arrears gained a
-  reference list beside its source reading record. CONVENTIONS.md requires both, and the data manifest below.
-- Measured inputs carry a manifest (`data/manifest.json`): source, retrieval date, terms, SHA-256, and the
-  commands that rebuild them and check a refetch; fetchers pin their source's release and take `--check` and
-  `--out`, and sections can be rerun on a refetched copy.
-- Each series is archived on its own: a release tag runs the checks and the byte-for-byte reproduction of that
-  series (`check_all.py --full --only <slug>`), and only when they pass `.github/workflows/zenodo.yml`, which packs the series
-  folder with only the shared tools it imports (`tools/zenodo_release.py`, tested), reruns the series inside the
-  archive, and publishes it as a version of that series' Zenodo record; the metadata lives in each
-  `experiment.json`, and each release's notes in its series' `RELEASE_NOTES.md`, which become the Zenodo
-  version's notes (no notes, no release). `CITATION.cff` carries each series' concept DOI and the DOI of its latest
-  release, and the README lists them for each finished series: Adoption Mechanics is
-  [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863). Only the first release, adoption-mechanics-v1.0,
-  went through Zenodo's GitHub integration, as an archive of the whole repository.
-- Releases refuse to publish twice: before creating anything, `tools/zenodo_release.py` lists the account's
-  depositions and stops if the version is already there, published or as a draft, or if the series has a record but
-  no `record_id`. It was added after `correct-in-isolation-v1.0` was published twice, as records 24805569 and
-  24808325 with the same archive; the series references 24808325.
-- A development container (`.devcontainer/`) with every tool the checks use, so TLC and P run instead of being
-  skipped; TLA+, P and .NET build output kept out of version control.
-
-### correct-in-isolation
-
-- The experiment behind *Correct in Isolation* (six parts, November and December 2026): the simulations and
-  closed forms of the five seams and the whole, 135 sections, 482 unit tests, 39 figures, TLA+ models of each
-  seam's formal side (5) and P models of three, a companion page per part with its bill and reversal condition,
-  the claim map, 74 falsification criteria, measured inputs from four public sources (Azure virtual-machine and Functions traces, the Kubernetes 5,000-node load test, the 1,000 most starred Helm charts) with their fetchers and manifest, a cluster kit that replays Parts 3 to 5 on the released Kubernetes API server, the assumptions, a notation page and a field guide, and
-  `audit/seam_audit.py`, which runs the five whole-system tests on a cluster's own objects, with its input format
-  and two tested example inputs. Every code folder has an index that links each file, and a test keeps it so.
-
-### capacity-in-arrears
-
-- The experiment behind *Capacity in Arrears* (four parts, October 2026): the port of the Kubernetes v1.34.0
-  replica calculation with its upstream test cases, the simulations of the scaling loop, the backlog loop, the
-  setup-time farm and the overload study, 49 sections, 34 unit tests, 24 figures, a companion page per part,
-  the claim map, 14 falsification criteria and the cluster kit.

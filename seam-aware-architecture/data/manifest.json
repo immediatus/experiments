@@ -1,0 +1,68 @@
+{
+ "about": "Every stored input of the experiment: where it came from, when, under what terms, its SHA-256 and size, and the commands that rebuild it and check a refetch against it. tests/test_data.py keeps this file true.",
+ "files": {
+  "mimir_changelog.json": {
+   "build": "python3 data/fetch_mimir.py",
+   "bytes": 57285,
+   "check": "python3 data/fetch_mimir.py --check",
+   "retrieved": "2026-12-24",
+   "sha256": "88becd2483f5df3ee22971b8d22666342eb661dbfce86b7cde4d556063e31421",
+   "source": "Grafana Mimir 3.2.7, https://github.com/grafana/mimir, tag mimir-3.2.7, commit 8ee7c07863ad0692dea3cc149d2a0d2279e5a330: CHANGELOG.md (the census of default changes of Part 2: [CHANGE] entries of released versions 2.0.0 to 3.2.7 in the Grafana Mimir and Jsonnet sections that mention a default) and pkg/util/validation/limits.go (the per-tenant limit flags)",
+   "terms": "CHANGELOG.md and pkg/ are AGPL-3.0 (LICENSING.md); only facts are stored: per entry its release, section, pull requests, the flags it names, the medium kinds their prefixes give and the SHA-256 of its text; the limit flag names; each source file's SHA-256"
+  },
+  "mimir_defaults_review.json": {
+   "build": "classified by hand, one reader, 2026-12-24, by the rubric stored in the file",
+   "bytes": 27180,
+   "check": "read each entry in CHANGELOG.md at the pinned commit (its text SHA-256 is in mimir_changelog.json) and classify it by the rubric; tests/test_changelog.py checks that every census entry has exactly one classification",
+   "retrieved": "2026-12-24",
+   "sha256": "937162ffa297428eb512b87b0692b1aa12ce2649c512f1aca19bf9b213ae2650",
+   "source": "the experiment's own reading of the entries listed in mimir_changelog.json",
+   "terms": "the experiment's own work, under the repository licence; the notes are the reader's words"
+  },
+  "mimir_diagrams.json": {
+   "build": "transcribed by hand from the three official ingest-storage diagrams",
+   "bytes": 4064,
+   "check": "download each URL, compare its SHA-256 with the stored one, and compare the transcription with the image",
+   "retrieved": "2026-12-10",
+   "sha256": "9aa5a7cb892f3f5bd73f8ea80d7f48c0c42bece3b3035e9610b42bf1f360dc5b",
+   "source": "Grafana Mimir documentation images: https://grafana.com/media/docs/mimir/ingest-storage-overview2.png, ingest-storage-write-path.png, ingest_storage_read.png",
+   "terms": "the images are not stored; only their URL, retrieval date, SHA-256 and a transcription of what they draw"
+  },
+  "mimir_modules.json": {
+   "build": "python3 data/fetch_mimir.py",
+   "bytes": 6775,
+   "check": "python3 data/fetch_mimir.py --check",
+   "retrieved": "2026-12-10",
+   "sha256": "cfb057cb5745fff48f50b24588cf98e7a3d3aa32889e34ce4538f346ed28c3d1",
+   "source": "Grafana Mimir 3.2.7, https://github.com/grafana/mimir, tag mimir-3.2.7, commit 8ee7c07863ad0692dea3cc149d2a0d2279e5a330: pkg/mimir/modules.go, the module names and the dependency map (37 static entries; the ruler's three conditional blocks evaluated for every combination)",
+   "terms": "pkg/ is AGPL-3.0 (LICENSING.md); only facts are stored: module names, dependency edges and the file's SHA-256, no source text"
+  },
+  "mimir_readwrite.json": {
+   "build": "python3 data/fetch_readwrite.py",
+   "bytes": 446,
+   "check": "python3 data/fetch_readwrite.py --check",
+   "retrieved": "2026-12-10",
+   "sha256": "15228279477afe5076310de46699680a584a5e30af4c46bd9c7c39a0af6550f0",
+   "source": "Grafana Mimir 2.17.0, https://github.com/grafana/mimir, tag mimir-2.17.0, commit e150acbc8f6061b1995bff5105f786843c6a5277: pkg/mimir/modules.go, the read-write deployment mode's three targets (read, write, backend) and the targets each runs; the mode was removed from jsonnet and Helm in 2.17.0 and from the binary in 3.0.0 (CHANGELOG #11974, #11975, #12584)",
+   "terms": "pkg/ is AGPL-3.0 (LICENSING.md); only facts are stored: three group names, the targets each runs and the file's SHA-256"
+  },
+  "mimir_roles.json": {
+   "build": "written by hand from a reading of the source at the pin; one citation (path, line, token) per row",
+   "bytes": 44722,
+   "check": "python3 data/fetch_mimir.py --pins checks every citation and the SHA-256 of every cited file, and that each limit's getter is named only in the files recorded",
+   "retrieved": "2026-12-11",
+   "sha256": "6042de587627aab5957ef95be1f0f729bfc766c443da0b1653780fd880e773bb",
+   "source": "Grafana Mimir 3.2.7, https://github.com/grafana/mimir, tag mimir-3.2.7, commit 8ee7c07863ad0692dea3cc149d2a0d2279e5a330: 68 role rows citing 62 lines in 28 files of pkg/ and vendor/, and one per-tenant limit with its reader, citing 2 lines in 2 more files, and one ring consequence citing 15 lines in 12 files of pkg/, operations/mimir/ and operations/mimir-mixin/ (the last two Apache-2.0)",
+   "terms": "facts only: module names, roles, flag names, and per citation a path, a line, a short token and the file's SHA-256"
+  },
+  "mimir_workloads.json": {
+   "build": "python3 data/fetch_mimir.py",
+   "bytes": 38383,
+   "check": "python3 data/fetch_mimir.py --check",
+   "retrieved": "2026-12-10",
+   "sha256": "e59db68d24be1d4e0551085eef500faed6e11501c11fe1e52a81272ea3dd96e0",
+   "source": "Grafana Mimir 3.2.7, https://github.com/grafana/mimir, tag mimir-3.2.7, commit 8ee7c07863ad0692dea3cc149d2a0d2279e5a330: operations/mimir-tests/test-ingest-storage-migration-step-final-generated.yaml, Mimir's jsonnet as rendered by its own tests for the final step of the ingest-storage migration; per Deployment and StatefulSet its kind, name, replicas, target and flags",
+   "terms": "operations/ is Apache-2.0 (operations/LICENSE_APACHE2, LICENSING.md); derived facts are stored"
+  }
+ }
+}

@@ -25,11 +25,14 @@ other. Shared utilities live in [`tools/`](tools/) and are covered by their own 
   reproduce.py       the single entry point for the numbers: the sections, with the command line of
                      tools/harness.py
   NOTICE             optional: third-party sources the code derives from
+  RELEASE_NOTES.md   from the first release: the notes of each release (section 7)
   model/             the simulations and any port of third-party logic
   sections/          optional: the sections reproduce.py collects, one module per part
   tests/             every test of the experiment, its kit's included, run by reproduce.py --check
   expected/          results.txt: the frozen output the posts quote
   figures/           optional: figspec.py and the SVG figures it draws from expected/results.txt
+  diagrams/          optional: frozen diagrams of a specimen the experiment builds, one per version
+                     (Mermaid, in seam-aware-architecture), set against what its runs measure
   data/              optional: measured inputs, the scripts that fetch them, and manifest.json (below)
   docs/              one page per part, CLAIMS.md, SECTIONS.md, FALSIFICATION.md,
                      ASSUMPTIONS.md, SOURCES.md
@@ -39,7 +42,7 @@ other. Shared utilities live in [`tools/`](tools/) and are covered by their own 
                      (audit/ in correct-in-isolation); never named tools/, which is the repository's
 ```
 
-An experiment's top level holds only the four files named above; everything else lives in a
+An experiment's top level holds only the files named above; everything else lives in a
 folder.
 
 The manifest, `experiment.json`, describes the experiment to the repository's tools:
@@ -149,7 +152,7 @@ imports inside a function and `open()` without an encoding when it is not.
 
 Continuous integration runs `python3 tools/check_all.py` on every push to main and every pull
 request, on Python 3.10 to 3.14, and `--full` weekly, on release tags and on demand, on Python
-3.10 and 3.14. Before the first release, a scan for local paths, private names and credentials
+3.14 under hash seeds 0 and 1. Before the first release, a scan for local paths, private names and credentials
 comes back empty, and every file has been read once.
 
 ## 7. Releases and errata

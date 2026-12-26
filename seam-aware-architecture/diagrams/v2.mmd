@@ -1,0 +1,12 @@
+%% Tally v2: container diagram, drawn as the family's documentation draws its architecture.
+%% Boxes are components, arrows are request flow, the bucket is a cylinder.
+%% Frozen before any v2 mechanism exists (design Section 5).
+flowchart LR
+    writers["Tenant writers"] -->|push| distributor["Distributor"]
+    distributor -->|"write, replicated x3"| ingester["Ingester"]
+    ingester -->|"upload blocks"| bucket[("Object storage")]
+    compactor["Compactor"] -->|"compact blocks"| bucket
+    readers["Tenant readers"] -->|query| querier["Querier"]
+    querier -->|"recent data"| ingester
+    querier -->|"older data"| storegateway["Store-gateway"]
+    storegateway -->|"read blocks"| bucket

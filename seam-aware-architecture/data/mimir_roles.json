@@ -1,0 +1,2001 @@
+{
+ "commit": "8ee7c07863ad0692dea3cc149d2a0d2279e5a330",
+ "file_sha256": {
+  "operations/mimir-mixin/alerts/ingest-storage.libsonnet": "32b84fdad4ad149798b4fa26411e0c51f6b16643c31a91be38334aa2fea919ea",
+  "operations/mimir/config.libsonnet": "05e0729e2e0f379cf7ba88e8caff34f4ef594a260eaac065fe87564c02036936",
+  "operations/mimir/ingest-storage.libsonnet": "17b1e4edcc5a828f03893aca6a7b6aa02053dd0ab7a9199784446a1597b9168b",
+  "operations/mimir/memberlist.libsonnet": "196208aee3ca0370c2f5c95a2b61f81dbf828479d924458efa4795800af7c691",
+  "pkg/alertmanager/api.go": "dd5e187fc183f49c5f2d80ac9df5df892587de0de6088e1ff748c2452ede3bfa",
+  "pkg/alertmanager/multitenant.go": "1fc79870160f1b1554b139211f041d2f220c08b472cdd740e6a6754aa4262865",
+  "pkg/alertmanager/state_persister.go": "973b76b0a688304d96bb7439067d10afbd5ab63632d57fe865f7babd52f470d9",
+  "pkg/compactor/blocks_cleaner.go": "3f7ad4cabc8e81d484b699d9d54e95fb849c51e946aba8f93b1380cc4a646a69",
+  "pkg/compactor/bucket_compactor.go": "b94f4a610dcacb5980d55100bf151e64b4125d9bc3c826590ca46bb897034a25",
+  "pkg/compactor/compactor.go": "79b8980ba40a271b8efcf1c5e0ca9dc7397bdc70fa2d26902bf5342f40e2daa2",
+  "pkg/distributor/distributor.go": "d1b0c6d9b3fc159dcc7fb15490c71182983df52afe8cf4e6d749bfe93a30b99e",
+  "pkg/distributor/ha_tracker.go": "a36f1c68e7d4cb8d93ad949e079039c08428ea3b32e6bc0bd7256855712e3b4a",
+  "pkg/frontend/querymiddleware/read_consistency.go": "60c01ff3a291868f51cbc793249d01bd5d6d7163dc6eb1e0a1a328b8fbf81b8d",
+  "pkg/frontend/v2/frontend_scheduler_worker.go": "e93615aef6493b621d5de91bd5186d2a3763c6140d07dd9bb8780ccf172250d6",
+  "pkg/ingester/ingester.go": "f254fe099362a8325c66841e04c00244b127a4948d390a74855b3cbd1e1012f4",
+  "pkg/ingester/ingester_partition_ring.go": "d249e25077e5f7482abd4ebecb5bcaedb1d38957e25d2f3a278ae069845c4287",
+  "pkg/ingester/ingester_query.go": "b5b6101dfeddb70f79d70110ecab85998693be9712e12709d9d11d1f4aac8d90",
+  "pkg/ingester/shipper.go": "08ca8663df9a2ca35dec140f836c7f4aa80f02665e0992acf422a616d0858373",
+  "pkg/mimir/modules.go": "dc0c2f23f2831e9d742ae46ff5ec8fcd13508fbdbf0cd04a7ab8df16d98314c0",
+  "pkg/querier/api/consistency.go": "bd0e84c7bfd89c37a042a766272bf20f7861d5c36c120668ee1168448a9322b4",
+  "pkg/querier/blocks_finder_bucket_index.go": "2d53f8901b6c2b38a68935201721801144e733fbc1f2c72461601d6bb8505833",
+  "pkg/querier/blocks_store_queryable.go": "62dc21edf02d68cdb90f225e19406d7bed347d81b5a021e454f3fc2a6236e73c",
+  "pkg/querier/querier_ring.go": "ac71621ee0918c810b0fd157c94985c3b5cbefe4c465265b25b47fb25e7866ba",
+  "pkg/querier/worker/scheduler_processor.go": "8a648b6bc064cdae0c60b30fc7a113798c8304fb9950568df73a3554057049c9",
+  "pkg/ruler/api.go": "0967c83b0959459f163ee01bee69546c47980cb2654bd43623ac5351649739f7",
+  "pkg/ruler/remotequerier.go": "b57a987c29d93e5f3c8b2e3ef5ad99b514fe8e1bd9c8372e0e5c5799e5615fac",
+  "pkg/ruler/rule_query_consistency.go": "4d95c4e57e9b92f3edb7a99887474d4852434e23573446d26274288778a283e4",
+  "pkg/ruler/ruler.go": "71b34ab2ec9f7258e1a0a56c5c8feb7933d54a81b091cb9b0e32f742a9a309e1",
+  "pkg/ruler/storage.go": "52b2c7aaa0de04ce8c477b1c33cdebc9bf72a06124c209f331cf5e77f88a2abc",
+  "pkg/scheduler/scheduler.go": "ec986fca07d7ddf45db351462bd8176f0bdbb1f2d4b8fa8f6b1cafd0e3325e46",
+  "pkg/scheduler/scheduler_queue.go": "ca57226b46f678442ec5fdbe5e36e4c6928d298574e85f57cb1a08a09cccb2f9",
+  "pkg/storage/ingest/partition_offset_client.go": "0201755b86d4233733f25c104ab23611eae700e1b72aa7b2d8e6ecb41bbc9b3c",
+  "pkg/storage/ingest/reader.go": "5bdc1426fba319c65d31320b308b1e4b13150d78559f11aa532ded97f817d00f",
+  "pkg/storegateway/bucket_index_metadata.go": "415d9343d3872b755a05fe0172c0d2cc2913cb2dda69fca455d4d75974b96525",
+  "pkg/storegateway/bucket_stores.go": "0cdb66b281a57d938d4d778868d11842572ff9ba806f3e69e58cf6d55a5a1dd6",
+  "pkg/storegateway/gateway.go": "beb69bf67b44e302520df5bf444641893a09fa58aa5b8f37cf6c67f1466df51e",
+  "pkg/usagestats/seed.go": "fab15a8b1942d705e87ae2c10e332c2acdbf2d6bdc4c329586853aac228c70dd",
+  "pkg/util/validation/limits.go": "91dd9cfdbca84e2b007fc9c80726435ea6eb6ebb4e8531cc23f61ecf91965768",
+  "vendor/github.com/grafana/dskit/kv/memberlist/memberlist_client.go": "c144c0d3325363604da2581897c759f40b3448125129483e3b48afa7f4c354dd",
+  "vendor/github.com/hashicorp/memberlist/state.go": "b274ad490b5bb979a0bc872c6cae6b6dd2b9c374cd00758bc6714fc06f2f03e8"
+ },
+ "note": "Hand-written from a reading of the source at the pin; one citation per row (path, line, token), checked by the pin check. Facts only: module names, roles, flag names, citations. limit_readers: per-tenant limits with the module whose code reads them, the reading line and the limit's field, and every non-test file of pkg/ that names the getter. ring_consequences: a module that reads a ring, the ring, what follows when it reads an empty one, and the cited chain from the request to the alert.",
+ "pins": [
+  {
+   "path": "operations/mimir-mixin/alerts/ingest-storage.libsonnet",
+   "line": 238,
+   "token": "StrongConsistencyOffsetMissing"
+  },
+  {
+   "path": "operations/mimir-mixin/alerts/ingest-storage.libsonnet",
+   "line": 244,
+   "token": "* 100 > 5"
+  },
+  {
+   "path": "operations/mimir/config.libsonnet",
+   "line": 526,
+   "token": "query_scheduler_service_discovery_mode: 'dns'"
+  },
+  {
+   "path": "operations/mimir/ingest-storage.libsonnet",
+   "line": 178,
+   "token": "uses the partitions ring to discover in-use partitions"
+  },
+  {
+   "path": "operations/mimir/memberlist.libsonnet",
+   "line": 12,
+   "token": "Memberlist is enabled for the query-frontend only if query-scheduler should be discovered via the ring"
+  },
+  {
+   "line": 149,
+   "path": "pkg/alertmanager/api.go",
+   "token": "SetAlertConfig"
+  },
+  {
+   "line": 462,
+   "path": "pkg/alertmanager/multitenant.go",
+   "token": "ring.NewAutoForgetDelegate"
+  },
+  {
+   "line": 464,
+   "path": "pkg/alertmanager/multitenant.go",
+   "token": "ring.NewBasicLifecycler"
+  },
+  {
+   "line": 469,
+   "path": "pkg/alertmanager/multitenant.go",
+   "token": "ring.NewWithStoreClientAndStrategy"
+  },
+  {
+   "line": 130,
+   "path": "pkg/alertmanager/state_persister.go",
+   "token": "SetFullState"
+  },
+  {
+   "line": 234,
+   "path": "pkg/compactor/blocks_cleaner.go",
+   "token": "bucketindex.ReadIndex"
+  },
+  {
+   "line": 517,
+   "path": "pkg/compactor/blocks_cleaner.go",
+   "token": "bucketindex.WriteIndex"
+  },
+  {
+   "line": 560,
+   "path": "pkg/compactor/blocks_cleaner.go",
+   "token": "deleteBlocksMarkedForDeletion"
+  },
+  {
+   "line": 577,
+   "path": "pkg/compactor/blocks_cleaner.go",
+   "token": "block.Delete"
+  },
+  {
+   "line": 491,
+   "path": "pkg/compactor/bucket_compactor.go",
+   "token": "block.Upload"
+  },
+  {
+   "line": 759,
+   "path": "pkg/compactor/bucket_compactor.go",
+   "token": "block.MarkForDeletion"
+  },
+  {
+   "line": 683,
+   "path": "pkg/compactor/compactor.go",
+   "token": "ring.NewAutoForgetDelegate"
+  },
+  {
+   "line": 686,
+   "path": "pkg/compactor/compactor.go",
+   "token": "ring.NewBasicLifecycler"
+  },
+  {
+   "line": 691,
+   "path": "pkg/compactor/compactor.go",
+   "token": "ring.New("
+  },
+  {
+   "line": 777,
+   "path": "pkg/distributor/distributor.go",
+   "token": "newHaTracker"
+  },
+  {
+   "line": 859,
+   "path": "pkg/distributor/distributor.go",
+   "token": "ingest.NewWriter"
+  },
+  {
+   "line": 928,
+   "path": "pkg/distributor/distributor.go",
+   "token": "ring.NewAutoForgetDelegate"
+  },
+  {
+   "line": 931,
+   "path": "pkg/distributor/distributor.go",
+   "token": "ring.NewBasicLifecycler"
+  },
+  {
+   "line": 936,
+   "path": "pkg/distributor/distributor.go",
+   "token": "ring.New("
+  },
+  {
+   "line": 563,
+   "path": "pkg/distributor/ha_tracker.go",
+   "token": "checkReplica"
+  },
+  {
+   "path": "pkg/frontend/querymiddleware/read_consistency.go",
+   "line": 74,
+   "token": "ReadConsistencyOffsetsHeader, headerValue"
+  },
+  {
+   "line": 289,
+   "path": "pkg/frontend/v2/frontend_scheduler_worker.go",
+   "token": "NewSchedulerForFrontendClient"
+  },
+  {
+   "line": 562,
+   "path": "pkg/ingester/ingester.go",
+   "token": "ring.NewLifecycler"
+  },
+  {
+   "line": 618,
+   "path": "pkg/ingester/ingester.go",
+   "token": "NewSingleClusterPartitionReader"
+  },
+  {
+   "line": 641,
+   "path": "pkg/ingester/ingester.go",
+   "token": "NewPartitionInstanceLifecycler"
+  },
+  {
+   "path": "pkg/ingester/ingester_partition_ring.go",
+   "line": 32,
+   "token": "cfg.KVStore.Store = \"memberlist\""
+  },
+  {
+   "line": 37,
+   "path": "pkg/ingester/ingester_partition_ring.go",
+   "token": "delete-inactive-partition-after"
+  },
+  {
+   "path": "pkg/ingester/ingester_query.go",
+   "line": 945,
+   "token": "WaitReadConsistencyUntilLastProducedOffset(ctx)"
+  },
+  {
+   "line": 206,
+   "path": "pkg/ingester/shipper.go",
+   "token": "block.Upload"
+  },
+  {
+   "line": 392,
+   "path": "pkg/mimir/modules.go",
+   "token": "ingester.IngesterRingKey"
+  },
+  {
+   "line": 409,
+   "path": "pkg/mimir/modules.go",
+   "token": "ingest.NewPartitionRingWatchers"
+  },
+  {
+   "line": 451,
+   "path": "pkg/mimir/modules.go",
+   "token": "RuntimeConfig.LoadPath"
+  },
+  {
+   "line": 528,
+   "path": "pkg/mimir/modules.go",
+   "token": "canJoinDistributorsRing := t.Cfg.isDistributorEnabled()"
+  },
+  {
+   "line": 534,
+   "path": "pkg/mimir/modules.go",
+   "token": "writerEnabled := t.Cfg.isDistributorEnabled()"
+  },
+  {
+   "line": 628,
+   "path": "pkg/mimir/modules.go",
+   "token": "querier.NewRing"
+  },
+  {
+   "line": 877,
+   "path": "pkg/mimir/modules.go",
+   "token": "initQueryFrontendTopicOffsetsReaders"
+  },
+  {
+   "path": "pkg/mimir/modules.go",
+   "line": 890,
+   "token": "PartitionRing().PartitionIDs()"
+  },
+  {
+   "line": 1131,
+   "path": "pkg/mimir/modules.go",
+   "token": "NewResultsCache"
+  },
+  {
+   "line": 1225,
+   "path": "pkg/mimir/modules.go",
+   "token": "ruler.NewRuleStore"
+  },
+  {
+   "line": 1412,
+   "path": "pkg/mimir/modules.go",
+   "token": "alertstore.NewAlertStore"
+  },
+  {
+   "line": 1537,
+   "path": "pkg/mimir/modules.go",
+   "token": "isIngesterEnabled() && !t.Cfg.isQuerierEnabled()"
+  },
+  {
+   "path": "pkg/querier/api/consistency.go",
+   "line": 117,
+   "token": "len(offsets) > 0"
+  },
+  {
+   "path": "pkg/querier/api/consistency.go",
+   "line": 299,
+   "token": "if len(offsets) == 0 {"
+  },
+  {
+   "line": 47,
+   "path": "pkg/querier/blocks_finder_bucket_index.go",
+   "token": "bucketindex.NewLoader"
+  },
+  {
+   "line": 337,
+   "path": "pkg/querier/blocks_store_queryable.go",
+   "token": "ring.NewWithStoreClientAndStrategy"
+  },
+  {
+   "line": 384,
+   "path": "pkg/querier/blocks_store_queryable.go",
+   "token": "BucketStore.MetadataCache"
+  },
+  {
+   "line": 106,
+   "path": "pkg/querier/querier_ring.go",
+   "token": "ring.NewAutoForgetDelegate"
+  },
+  {
+   "line": 109,
+   "path": "pkg/querier/querier_ring.go",
+   "token": "ring.NewBasicLifecycler"
+  },
+  {
+   "line": 158,
+   "path": "pkg/querier/worker/scheduler_processor.go",
+   "token": "QuerierLoop"
+  },
+  {
+   "line": 731,
+   "path": "pkg/ruler/api.go",
+   "token": "SetRuleGroup"
+  },
+  {
+   "path": "pkg/ruler/remotequerier.go",
+   "line": 189,
+   "token": "consistencyInjector.InjectToCarrier"
+  },
+  {
+   "path": "pkg/ruler/rule_query_consistency.go",
+   "line": 40,
+   "token": "api.ContextWithReadConsistencyLevel(ctx, api.ReadConsistencyStrong)"
+  },
+  {
+   "line": 450,
+   "path": "pkg/ruler/ruler.go",
+   "token": "ring.NewAutoForgetDelegate"
+  },
+  {
+   "line": 454,
+   "path": "pkg/ruler/ruler.go",
+   "token": "ring.NewBasicLifecycler"
+  },
+  {
+   "line": 459,
+   "path": "pkg/ruler/ruler.go",
+   "token": "ring.NewWithStoreClientAndStrategy"
+  },
+  {
+   "line": 62,
+   "path": "pkg/ruler/storage.go",
+   "token": "ruler-storage-cache"
+  },
+  {
+   "line": 316,
+   "path": "pkg/scheduler/scheduler.go",
+   "token": "queue.ErrTooManyRequests"
+  },
+  {
+   "line": 491,
+   "path": "pkg/scheduler/scheduler.go",
+   "token": "NewConsumerWorkerDequeueRequest"
+  },
+  {
+   "path": "pkg/scheduler/scheduler_queue.go",
+   "line": 115,
+   "token": "sq.limits.MaxQueriersPerUser"
+  },
+  {
+   "path": "pkg/storage/ingest/partition_offset_client.go",
+   "line": 210,
+   "token": "if numPartitions == 0 {"
+  },
+  {
+   "path": "pkg/storage/ingest/reader.go",
+   "line": 1030,
+   "token": "r.waitReadConsistency(ctx, false"
+  },
+  {
+   "line": 1250,
+   "path": "pkg/storage/ingest/reader.go",
+   "token": "CommitOffsets"
+  },
+  {
+   "line": 51,
+   "path": "pkg/storegateway/bucket_index_metadata.go",
+   "token": "bucketindex.ReadIndex"
+  },
+  {
+   "line": 101,
+   "path": "pkg/storegateway/bucket_stores.go",
+   "token": "indexcache.NewIndexCache"
+  },
+  {
+   "line": 106,
+   "path": "pkg/storegateway/bucket_stores.go",
+   "token": "NewMetadataCacheClient"
+  },
+  {
+   "line": 111,
+   "path": "pkg/storegateway/bucket_stores.go",
+   "token": "NewChunksCacheClient"
+  },
+  {
+   "line": 200,
+   "path": "pkg/storegateway/gateway.go",
+   "token": "ring.NewAutoForgetDelegate"
+  },
+  {
+   "line": 203,
+   "path": "pkg/storegateway/gateway.go",
+   "token": "ring.NewBasicLifecycler"
+  },
+  {
+   "line": 209,
+   "path": "pkg/storegateway/gateway.go",
+   "token": "ring.NewWithStoreClientAndStrategy"
+  },
+  {
+   "line": 79,
+   "path": "pkg/usagestats/seed.go",
+   "token": "readSeedFile"
+  },
+  {
+   "line": 89,
+   "path": "pkg/usagestats/seed.go",
+   "token": "writeSeedFile"
+  },
+  {
+   "path": "pkg/util/validation/limits.go",
+   "line": 1132,
+   "token": "MaxQueriersPerTenant"
+  },
+  {
+   "line": 745,
+   "path": "vendor/github.com/grafana/dskit/kv/memberlist/memberlist_client.go",
+   "token": "func (m *KV) JoinMembers"
+  },
+  {
+   "line": 1169,
+   "path": "vendor/github.com/hashicorp/memberlist/state.go",
+   "token": "suspectNode"
+  }
+ ],
+ "rows": [
+  {
+   "cite": {
+    "line": 745,
+    "path": "vendor/github.com/grafana/dskit/kv/memberlist/memberlist_client.go",
+    "token": "func (m *KV) JoinMembers"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-memberlist.join"
+    }
+   ],
+   "kind": "gossip",
+   "lazy": true,
+   "module": "memberlist-kv",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 745,
+    "path": "vendor/github.com/grafana/dskit/kv/memberlist/memberlist_client.go",
+    "token": "func (m *KV) JoinMembers"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-memberlist.join"
+    }
+   ],
+   "kind": "gossip",
+   "lazy": true,
+   "module": "memberlist-kv",
+   "role": "write",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 1169,
+    "path": "vendor/github.com/hashicorp/memberlist/state.go",
+    "token": "suspectNode"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-memberlist.join"
+    }
+   ],
+   "kind": "gossip",
+   "lazy": true,
+   "module": "memberlist-kv",
+   "role": "control",
+   "subrole": "failure-detection"
+  },
+  {
+   "cite": {
+    "line": 392,
+    "path": "pkg/mimir/modules.go",
+    "token": "ingester.IngesterRingKey"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-ingester.ring.prefix"
+    },
+    {
+     "const": "ring"
+    }
+   ],
+   "kind": "ring",
+   "module": "ingester-ring",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 562,
+    "path": "pkg/ingester/ingester.go",
+    "token": "ring.NewLifecycler"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-ingester.ring.prefix"
+    },
+    {
+     "const": "ring"
+    }
+   ],
+   "kind": "ring",
+   "module": "ingester-service",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": "heartbeat"
+  },
+  {
+   "cite": {
+    "line": 409,
+    "path": "pkg/mimir/modules.go",
+    "token": "ingest.NewPartitionRingWatchers"
+   },
+   "enabled_by": {
+    "flag": "-ingest-storage.enabled",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-ingester.partition-ring.prefix"
+    },
+    {
+     "const": "ingester-partitions"
+    }
+   ],
+   "kind": "ring",
+   "module": "ingester-partitions-ring",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 641,
+    "path": "pkg/ingester/ingester.go",
+    "token": "NewPartitionInstanceLifecycler"
+   },
+   "enabled_by": {
+    "flag": "-ingest-storage.enabled",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-ingester.partition-ring.prefix"
+    },
+    {
+     "const": "ingester-partitions"
+    }
+   ],
+   "kind": "ring",
+   "module": "ingester-service",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": "owner"
+  },
+  {
+   "cite": {
+    "line": 37,
+    "path": "pkg/ingester/ingester_partition_ring.go",
+    "token": "delete-inactive-partition-after"
+   },
+   "enabled_by": {
+    "flag": "-ingest-storage.enabled",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-ingester.partition-ring.prefix"
+    },
+    {
+     "const": "ingester-partitions"
+    }
+   ],
+   "kind": "ring",
+   "module": "ingester-service",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "control",
+   "subrole": "partition-state"
+  },
+  {
+   "cite": {
+    "line": 203,
+    "path": "pkg/storegateway/gateway.go",
+    "token": "ring.NewBasicLifecycler"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-store-gateway.sharding-ring.prefix"
+    },
+    {
+     "const": "store-gateway"
+    }
+   ],
+   "kind": "ring",
+   "module": "store-gateway",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": "heartbeat"
+  },
+  {
+   "cite": {
+    "line": 209,
+    "path": "pkg/storegateway/gateway.go",
+    "token": "ring.NewWithStoreClientAndStrategy"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-store-gateway.sharding-ring.prefix"
+    },
+    {
+     "const": "store-gateway"
+    }
+   ],
+   "kind": "ring",
+   "module": "store-gateway",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 200,
+    "path": "pkg/storegateway/gateway.go",
+    "token": "ring.NewAutoForgetDelegate"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-store-gateway.sharding-ring.prefix"
+    },
+    {
+     "const": "store-gateway"
+    }
+   ],
+   "kind": "ring",
+   "module": "store-gateway",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "control",
+   "subrole": "auto-forget"
+  },
+  {
+   "cite": {
+    "line": 337,
+    "path": "pkg/querier/blocks_store_queryable.go",
+    "token": "ring.NewWithStoreClientAndStrategy"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-store-gateway.sharding-ring.prefix"
+    },
+    {
+     "const": "store-gateway"
+    }
+   ],
+   "kind": "ring",
+   "module": "store-queryable",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 686,
+    "path": "pkg/compactor/compactor.go",
+    "token": "ring.NewBasicLifecycler"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-compactor.ring.prefix"
+    },
+    {
+     "const": "compactor"
+    }
+   ],
+   "kind": "ring",
+   "module": "compactor",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": "heartbeat"
+  },
+  {
+   "cite": {
+    "line": 691,
+    "path": "pkg/compactor/compactor.go",
+    "token": "ring.New("
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-compactor.ring.prefix"
+    },
+    {
+     "const": "compactor"
+    }
+   ],
+   "kind": "ring",
+   "module": "compactor",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 683,
+    "path": "pkg/compactor/compactor.go",
+    "token": "ring.NewAutoForgetDelegate"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-compactor.ring.prefix"
+    },
+    {
+     "const": "compactor"
+    }
+   ],
+   "kind": "ring",
+   "module": "compactor",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "control",
+   "subrole": "auto-forget"
+  },
+  {
+   "cite": {
+    "line": 931,
+    "path": "pkg/distributor/distributor.go",
+    "token": "ring.NewBasicLifecycler"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-distributor.ring.prefix"
+    },
+    {
+     "const": "distributor"
+    }
+   ],
+   "kind": "ring",
+   "module": "distributor-service",
+   "only_cite": {
+    "line": 528,
+    "path": "pkg/mimir/modules.go",
+    "token": "canJoinDistributorsRing := t.Cfg.isDistributorEnabled()"
+   },
+   "only_targets": [
+    "distributor"
+   ],
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": "heartbeat"
+  },
+  {
+   "cite": {
+    "line": 936,
+    "path": "pkg/distributor/distributor.go",
+    "token": "ring.New("
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-distributor.ring.prefix"
+    },
+    {
+     "const": "distributor"
+    }
+   ],
+   "kind": "ring",
+   "module": "distributor-service",
+   "only_cite": {
+    "line": 528,
+    "path": "pkg/mimir/modules.go",
+    "token": "canJoinDistributorsRing := t.Cfg.isDistributorEnabled()"
+   },
+   "only_targets": [
+    "distributor"
+   ],
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 928,
+    "path": "pkg/distributor/distributor.go",
+    "token": "ring.NewAutoForgetDelegate"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-distributor.ring.prefix"
+    },
+    {
+     "const": "distributor"
+    }
+   ],
+   "kind": "ring",
+   "module": "distributor-service",
+   "only_cite": {
+    "line": 528,
+    "path": "pkg/mimir/modules.go",
+    "token": "canJoinDistributorsRing := t.Cfg.isDistributorEnabled()"
+   },
+   "only_targets": [
+    "distributor"
+   ],
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "control",
+   "subrole": "auto-forget"
+  },
+  {
+   "cite": {
+    "line": 777,
+    "path": "pkg/distributor/distributor.go",
+    "token": "newHaTracker"
+   },
+   "enabled_by": {
+    "flag": "-distributor.ha-tracker.enable",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "default": "ha-tracker/",
+     "flag": "-distributor.ha-tracker.prefix"
+    }
+   ],
+   "kind": "kv",
+   "module": "distributor-service",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 777,
+    "path": "pkg/distributor/distributor.go",
+    "token": "newHaTracker"
+   },
+   "enabled_by": {
+    "flag": "-distributor.ha-tracker.enable",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "default": "ha-tracker/",
+     "flag": "-distributor.ha-tracker.prefix"
+    }
+   ],
+   "kind": "kv",
+   "module": "distributor-service",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 563,
+    "path": "pkg/distributor/ha_tracker.go",
+    "token": "checkReplica"
+   },
+   "enabled_by": {
+    "flag": "-distributor.ha-tracker.enable",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "default": "ha-tracker/",
+     "flag": "-distributor.ha-tracker.prefix"
+    }
+   ],
+   "kind": "kv",
+   "module": "distributor-service",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "control",
+   "subrole": "failover"
+  },
+  {
+   "cite": {
+    "line": 454,
+    "path": "pkg/ruler/ruler.go",
+    "token": "ring.NewBasicLifecycler"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "rulers/",
+     "flag": "-ruler.ring.prefix"
+    },
+    {
+     "const": "ring"
+    }
+   ],
+   "kind": "ring",
+   "module": "ruler",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": "heartbeat"
+  },
+  {
+   "cite": {
+    "line": 459,
+    "path": "pkg/ruler/ruler.go",
+    "token": "ring.NewWithStoreClientAndStrategy"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "rulers/",
+     "flag": "-ruler.ring.prefix"
+    },
+    {
+     "const": "ring"
+    }
+   ],
+   "kind": "ring",
+   "module": "ruler",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 450,
+    "path": "pkg/ruler/ruler.go",
+    "token": "ring.NewAutoForgetDelegate"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "rulers/",
+     "flag": "-ruler.ring.prefix"
+    },
+    {
+     "const": "ring"
+    }
+   ],
+   "kind": "ring",
+   "module": "ruler",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "control",
+   "subrole": "auto-forget"
+  },
+  {
+   "cite": {
+    "line": 464,
+    "path": "pkg/alertmanager/multitenant.go",
+    "token": "ring.NewBasicLifecycler"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "alertmanagers/",
+     "flag": "-alertmanager.sharding-ring.prefix"
+    },
+    {
+     "const": "alertmanager"
+    }
+   ],
+   "kind": "ring",
+   "module": "alertmanager",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": "heartbeat"
+  },
+  {
+   "cite": {
+    "line": 469,
+    "path": "pkg/alertmanager/multitenant.go",
+    "token": "ring.NewWithStoreClientAndStrategy"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "alertmanagers/",
+     "flag": "-alertmanager.sharding-ring.prefix"
+    },
+    {
+     "const": "alertmanager"
+    }
+   ],
+   "kind": "ring",
+   "module": "alertmanager",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 462,
+    "path": "pkg/alertmanager/multitenant.go",
+    "token": "ring.NewAutoForgetDelegate"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "alertmanagers/",
+     "flag": "-alertmanager.sharding-ring.prefix"
+    },
+    {
+     "const": "alertmanager"
+    }
+   ],
+   "kind": "ring",
+   "module": "alertmanager",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "control",
+   "subrole": "auto-forget"
+  },
+  {
+   "cite": {
+    "line": 109,
+    "path": "pkg/querier/querier_ring.go",
+    "token": "ring.NewBasicLifecycler"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-querier.ring.prefix"
+    },
+    {
+     "const": "querier"
+    }
+   ],
+   "kind": "ring",
+   "module": "querier-lifecycler",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "write",
+   "subrole": "heartbeat"
+  },
+  {
+   "cite": {
+    "line": 106,
+    "path": "pkg/querier/querier_ring.go",
+    "token": "ring.NewAutoForgetDelegate"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-querier.ring.prefix"
+    },
+    {
+     "const": "querier"
+    }
+   ],
+   "kind": "ring",
+   "module": "querier-lifecycler",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "control",
+   "subrole": "auto-forget"
+  },
+  {
+   "cite": {
+    "line": 628,
+    "path": "pkg/mimir/modules.go",
+    "token": "querier.NewRing"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "default": "collectors/",
+     "flag": "-querier.ring.prefix"
+    },
+    {
+     "const": "querier"
+    }
+   ],
+   "kind": "ring",
+   "module": "querier-ring",
+   "requires": [
+    "-memberlist.join"
+   ],
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 206,
+    "path": "pkg/ingester/shipper.go",
+    "token": "block.Upload"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "ingester-service",
+   "role": "write",
+   "subrole": "append"
+  },
+  {
+   "cite": {
+    "line": 47,
+    "path": "pkg/querier/blocks_finder_bucket_index.go",
+    "token": "bucketindex.NewLoader"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "store-queryable",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 51,
+    "path": "pkg/storegateway/bucket_index_metadata.go",
+    "token": "bucketindex.ReadIndex"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "store-gateway",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 234,
+    "path": "pkg/compactor/blocks_cleaner.go",
+    "token": "bucketindex.ReadIndex"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "compactor",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 491,
+    "path": "pkg/compactor/bucket_compactor.go",
+    "token": "block.Upload"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "compactor",
+   "role": "write",
+   "subrole": "append"
+  },
+  {
+   "cite": {
+    "line": 517,
+    "path": "pkg/compactor/blocks_cleaner.go",
+    "token": "bucketindex.WriteIndex"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "compactor",
+   "role": "write",
+   "subrole": "overwrite"
+  },
+  {
+   "cite": {
+    "line": 759,
+    "path": "pkg/compactor/bucket_compactor.go",
+    "token": "block.MarkForDeletion"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "compactor",
+   "role": "write",
+   "subrole": "mark"
+  },
+  {
+   "cite": {
+    "line": 577,
+    "path": "pkg/compactor/blocks_cleaner.go",
+    "token": "block.Delete"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "compactor",
+   "role": "write",
+   "subrole": "delete"
+  },
+  {
+   "cite": {
+    "line": 560,
+    "path": "pkg/compactor/blocks_cleaner.go",
+    "token": "deleteBlocksMarkedForDeletion"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "compactor",
+   "role": "control",
+   "subrole": "retention"
+  },
+  {
+   "cite": {
+    "line": 79,
+    "path": "pkg/usagestats/seed.go",
+    "token": "readSeedFile"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "usage-stats",
+   "only_cite": {
+    "line": 1537,
+    "path": "pkg/mimir/modules.go",
+    "token": "isIngesterEnabled() && !t.Cfg.isQuerierEnabled()"
+   },
+   "only_targets": [
+    "ingester",
+    "querier",
+    "store-gateway",
+    "compactor"
+   ],
+   "role": "read",
+   "subrole": "seed"
+  },
+  {
+   "cite": {
+    "line": 89,
+    "path": "pkg/usagestats/seed.go",
+    "token": "writeSeedFile"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "usage-stats",
+   "only_cite": {
+    "line": 1537,
+    "path": "pkg/mimir/modules.go",
+    "token": "isIngesterEnabled() && !t.Cfg.isQuerierEnabled()"
+   },
+   "only_targets": [
+    "ingester",
+    "querier",
+    "store-gateway",
+    "compactor"
+   ],
+   "role": "write",
+   "subrole": "seed"
+  },
+  {
+   "cite": {
+    "line": 1225,
+    "path": "pkg/mimir/modules.go",
+    "token": "ruler.NewRuleStore"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-ruler-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "ruler-storage",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 731,
+    "path": "pkg/ruler/api.go",
+    "token": "SetRuleGroup"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-ruler-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "ruler",
+   "role": "write",
+   "subrole": "overwrite"
+  },
+  {
+   "cite": {
+    "line": 1412,
+    "path": "pkg/mimir/modules.go",
+    "token": "alertstore.NewAlertStore"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-alertmanager-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "alertmanager",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 149,
+    "path": "pkg/alertmanager/api.go",
+    "token": "SetAlertConfig"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-alertmanager-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "alertmanager",
+   "role": "write",
+   "subrole": "overwrite"
+  },
+  {
+   "cite": {
+    "line": 130,
+    "path": "pkg/alertmanager/state_persister.go",
+    "token": "SetFullState"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-alertmanager-storage.gcs.bucket-name"
+    }
+   ],
+   "kind": "bucket",
+   "module": "alertmanager",
+   "role": "write",
+   "subrole": "overwrite"
+  },
+  {
+   "cite": {
+    "line": 859,
+    "path": "pkg/distributor/distributor.go",
+    "token": "ingest.NewWriter"
+   },
+   "enabled_by": {
+    "flag": "-ingest-storage.enabled",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "flag": "-ingest-storage.kafka.address"
+    },
+    {
+     "const": "/"
+    },
+    {
+     "flag": "-ingest-storage.kafka.topic"
+    }
+   ],
+   "kind": "topic",
+   "module": "distributor-service",
+   "only_cite": {
+    "line": 534,
+    "path": "pkg/mimir/modules.go",
+    "token": "writerEnabled := t.Cfg.isDistributorEnabled()"
+   },
+   "only_targets": [
+    "distributor",
+    "ruler"
+   ],
+   "role": "write",
+   "subrole": "append"
+  },
+  {
+   "cite": {
+    "line": 618,
+    "path": "pkg/ingester/ingester.go",
+    "token": "NewSingleClusterPartitionReader"
+   },
+   "enabled_by": {
+    "flag": "-ingest-storage.enabled",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "flag": "-ingest-storage.kafka.address"
+    },
+    {
+     "const": "/"
+    },
+    {
+     "flag": "-ingest-storage.kafka.topic"
+    }
+   ],
+   "kind": "topic",
+   "module": "ingester-service",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 1250,
+    "path": "pkg/storage/ingest/reader.go",
+    "token": "CommitOffsets"
+   },
+   "enabled_by": {
+    "flag": "-ingest-storage.enabled",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "flag": "-ingest-storage.kafka.address"
+    },
+    {
+     "const": "/"
+    },
+    {
+     "flag": "-ingest-storage.kafka.topic"
+    }
+   ],
+   "kind": "topic",
+   "module": "ingester-service",
+   "role": "write",
+   "subrole": "offset-commit"
+  },
+  {
+   "cite": {
+    "line": 877,
+    "path": "pkg/mimir/modules.go",
+    "token": "initQueryFrontendTopicOffsetsReaders"
+   },
+   "enabled_by": {
+    "flag": "-ingest-storage.enabled",
+    "value": "true"
+   },
+   "identity": [
+    {
+     "flag": "-ingest-storage.kafka.address"
+    },
+    {
+     "const": "/"
+    },
+    {
+     "flag": "-ingest-storage.kafka.topic"
+    }
+   ],
+   "kind": "topic",
+   "module": "query-frontend-topic-offsets-reader",
+   "role": "read",
+   "subrole": "last-produced-offset"
+  },
+  {
+   "cite": {
+    "line": 106,
+    "path": "pkg/storegateway/bucket_stores.go",
+    "token": "NewMetadataCacheClient"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.bucket-store.metadata-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "store-gateway",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 106,
+    "path": "pkg/storegateway/bucket_stores.go",
+    "token": "NewMetadataCacheClient"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.bucket-store.metadata-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "store-gateway",
+   "role": "write",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 111,
+    "path": "pkg/storegateway/bucket_stores.go",
+    "token": "NewChunksCacheClient"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.bucket-store.chunks-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "store-gateway",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 111,
+    "path": "pkg/storegateway/bucket_stores.go",
+    "token": "NewChunksCacheClient"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.bucket-store.chunks-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "store-gateway",
+   "role": "write",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 101,
+    "path": "pkg/storegateway/bucket_stores.go",
+    "token": "indexcache.NewIndexCache"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.bucket-store.index-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "store-gateway",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 101,
+    "path": "pkg/storegateway/bucket_stores.go",
+    "token": "indexcache.NewIndexCache"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.bucket-store.index-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "store-gateway",
+   "role": "write",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 384,
+    "path": "pkg/querier/blocks_store_queryable.go",
+    "token": "BucketStore.MetadataCache"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.bucket-store.metadata-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "store-queryable",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 384,
+    "path": "pkg/querier/blocks_store_queryable.go",
+    "token": "BucketStore.MetadataCache"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-blocks-storage.bucket-store.metadata-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "store-queryable",
+   "role": "write",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 62,
+    "path": "pkg/ruler/storage.go",
+    "token": "ruler-storage-cache"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-ruler-storage.cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "ruler-storage",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 62,
+    "path": "pkg/ruler/storage.go",
+    "token": "ruler-storage-cache"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-ruler-storage.cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "ruler-storage",
+   "role": "write",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 1131,
+    "path": "pkg/mimir/modules.go",
+    "token": "NewResultsCache"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-query-frontend.results-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "query-frontend-cache-client",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 1131,
+    "path": "pkg/mimir/modules.go",
+    "token": "NewResultsCache"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-query-frontend.results-cache.memcached.addresses"
+    }
+   ],
+   "kind": "cache",
+   "module": "query-frontend-cache-client",
+   "role": "write",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 451,
+    "path": "pkg/mimir/modules.go",
+    "token": "RuntimeConfig.LoadPath"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-runtime-config.file"
+    }
+   ],
+   "kind": "overrides",
+   "module": "runtime-config",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 289,
+    "path": "pkg/frontend/v2/frontend_scheduler_worker.go",
+    "token": "NewSchedulerForFrontendClient"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-query-frontend.scheduler-address"
+    }
+   ],
+   "kind": "queue",
+   "module": "query-frontend",
+   "role": "write",
+   "subrole": "enqueue"
+  },
+  {
+   "cite": {
+    "line": 158,
+    "path": "pkg/querier/worker/scheduler_processor.go",
+    "token": "QuerierLoop"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-querier.scheduler-address"
+    }
+   ],
+   "kind": "queue",
+   "module": "querier",
+   "role": "read",
+   "subrole": null
+  },
+  {
+   "cite": {
+    "line": 158,
+    "path": "pkg/querier/worker/scheduler_processor.go",
+    "token": "QuerierLoop"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "flag": "-querier.scheduler-address"
+    }
+   ],
+   "kind": "queue",
+   "module": "querier",
+   "role": "write",
+   "subrole": "dequeue"
+  },
+  {
+   "cite": {
+    "line": 316,
+    "path": "pkg/scheduler/scheduler.go",
+    "token": "queue.ErrTooManyRequests"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "self": true
+    }
+   ],
+   "kind": "queue",
+   "module": "query-scheduler",
+   "role": "control",
+   "subrole": "admission"
+  },
+  {
+   "cite": {
+    "line": 491,
+    "path": "pkg/scheduler/scheduler.go",
+    "token": "NewConsumerWorkerDequeueRequest"
+   },
+   "enabled_by": null,
+   "identity": [
+    {
+     "self": true
+    }
+   ],
+   "kind": "queue",
+   "module": "query-scheduler",
+   "role": "control",
+   "subrole": "fair-dispatch"
+  }
+ ],
+ "tag": "mimir-3.2.7",
+ "limit_readers": [
+  {
+   "limit": "max_queriers_per_tenant",
+   "module": "query-scheduler",
+   "cite": [
+    {
+     "path": "pkg/scheduler/scheduler_queue.go",
+     "line": 115,
+     "token": "sq.limits.MaxQueriersPerUser"
+    },
+    {
+     "path": "pkg/util/validation/limits.go",
+     "line": 1132,
+     "token": "MaxQueriersPerTenant"
+    }
+   ],
+   "named_in": [
+    "pkg/scheduler/scheduler.go",
+    "pkg/scheduler/scheduler_queue.go",
+    "pkg/util/validation/limits.go"
+   ]
+  }
+ ],
+ "ring_consequences": [
+  {
+   "reader_module": "query-frontend-topic-offsets-reader",
+   "ring_module": "ingester-partitions-ring",
+   "effect": "the ruler marks a query strong when its rule depends on another rule of its group and forwards the level to its query-frontend; the frontend lists the partitions from its partition ring (memberlist by default), finds none, skips the offsets lookup, and encodes an empty offsets header; the querier forwards no offsets; each ingester waits for its own next fetch of the last produced offset, counted with_offset=false; the deployment jsonnet gives the frontend the partition ring for this lookup but joins it to memberlist only when query-schedulers are discovered through a ring, and the default discovery mode is dns; the mixin alerts when more than 5% of strong requests reach the ingesters without an offset",
+   "cite": [
+    {
+     "path": "pkg/ruler/rule_query_consistency.go",
+     "line": 40,
+     "token": "api.ContextWithReadConsistencyLevel(ctx, api.ReadConsistencyStrong)"
+    },
+    {
+     "path": "pkg/ruler/remotequerier.go",
+     "line": 189,
+     "token": "consistencyInjector.InjectToCarrier"
+    },
+    {
+     "path": "pkg/mimir/modules.go",
+     "line": 890,
+     "token": "PartitionRing().PartitionIDs()"
+    },
+    {
+     "path": "pkg/ingester/ingester_partition_ring.go",
+     "line": 32,
+     "token": "cfg.KVStore.Store = \"memberlist\""
+    },
+    {
+     "path": "pkg/storage/ingest/partition_offset_client.go",
+     "line": 210,
+     "token": "if numPartitions == 0 {"
+    },
+    {
+     "path": "pkg/querier/api/consistency.go",
+     "line": 299,
+     "token": "if len(offsets) == 0 {"
+    },
+    {
+     "path": "pkg/frontend/querymiddleware/read_consistency.go",
+     "line": 74,
+     "token": "ReadConsistencyOffsetsHeader, headerValue"
+    },
+    {
+     "path": "pkg/querier/api/consistency.go",
+     "line": 117,
+     "token": "len(offsets) > 0"
+    },
+    {
+     "path": "pkg/ingester/ingester_query.go",
+     "line": 945,
+     "token": "WaitReadConsistencyUntilLastProducedOffset(ctx)"
+    },
+    {
+     "path": "pkg/storage/ingest/reader.go",
+     "line": 1030,
+     "token": "r.waitReadConsistency(ctx, false"
+    },
+    {
+     "path": "operations/mimir/ingest-storage.libsonnet",
+     "line": 178,
+     "token": "uses the partitions ring to discover in-use partitions"
+    },
+    {
+     "path": "operations/mimir/memberlist.libsonnet",
+     "line": 12,
+     "token": "Memberlist is enabled for the query-frontend only if query-scheduler should be discovered via the ring"
+    },
+    {
+     "path": "operations/mimir/config.libsonnet",
+     "line": 526,
+     "token": "query_scheduler_service_discovery_mode: 'dns'"
+    },
+    {
+     "path": "operations/mimir-mixin/alerts/ingest-storage.libsonnet",
+     "line": 238,
+     "token": "StrongConsistencyOffsetMissing"
+    },
+    {
+     "path": "operations/mimir-mixin/alerts/ingest-storage.libsonnet",
+     "line": 244,
+     "token": "* 100 > 5"
+    }
+   ]
+  }
+ ]
+}

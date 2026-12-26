@@ -24,15 +24,22 @@ def _experiment(d, statement='peaks at 317 pods', extra='', section='T2'):
         f.write('<svg/>')
     with open(os.path.join(d, 'docs', 'CLAIMS.md'), 'w', encoding='utf-8') as f:
         f.write('| Claim | Layer | Statement | Section | Figure | Post | Derived from |\n|---|---|---|---|---|---|---|\n')
-        f.write('| Staircase | Estimate | %s | %s | [fig](../figures/staircase.svg) | [post](%s#prop-2) | |\n' % (statement, section, POST))
+        f.write('| Staircase | Estimate | %s | %s | [fig](../figures/staircase.svg) | [First](%s#prop-2) | |\n' % (statement, section, POST))
     with open(os.path.join(d, 'docs', 'part1.md'), 'w', encoding='utf-8') as f:
         f.write('See [claims](CLAIMS.md) and section T2.\n' + extra)
     return d
 
 
-def _errors(**kw):
+def _errors(note=None, **kw):
     with tempfile.TemporaryDirectory() as d:
-        return check_docs.check(_experiment(d, **kw))
+        _experiment(d, **kw)
+        if note is not None:
+            with open(os.path.join(d, 'docs', 'v1-design-note.md'), 'w', encoding='utf-8') as f:
+                f.write(note)
+        return check_docs.check(d)
+
+
+NOTE = '[v1 design note](v1-design-note.md)'
 
 
 class CheckDocsTest(unittest.TestCase):
@@ -67,6 +74,27 @@ class CheckDocsTest(unittest.TestCase):
     def test_links_outside_the_blog_are_not_posts(self):
         self.assertEqual(_errors(extra='[k8s](https://kubernetes.io/docs/)\n'), [])
 
+    def test_post_link_named_by_its_part_number_fails(self):
+        self.assertTrue(any('First' in e for e in _errors(extra='[Part 1](%s)\n' % POST)))
+
+    def test_post_link_named_by_an_anchor_fails(self):
+        self.assertTrue(any('First' in e for e in _errors(extra='[prop-2](%s#prop-2)\n' % POST)))
+
+    def test_post_link_named_by_its_title_passes(self):
+        self.assertEqual(_errors(extra='[First](%s) and [*First*](%s#prop-2)\n' % (POST, POST)), [])
+
+    def test_post_link_whose_text_holds_the_title_passes(self):
+        self.assertEqual(_errors(extra='[First, Proposition 2](%s#prop-2)\n' % POST), [])
+
+    def test_series_page_named_by_the_series_title_passes(self):
+        self.assertEqual(_errors(extra='[Series](https://e-mindset.space/series/series/)\n'), [])
+
+    def test_series_page_named_otherwise_fails(self):
+        self.assertTrue(any('Series' in e for e in _errors(extra='[the series](https://e-mindset.space/series/series/)\n')))
+
+    def test_another_series_page_is_not_this_series(self):
+        self.assertTrue(any('other' in e for e in _errors(extra='[Series](https://e-mindset.space/series/other/)\n')))
+
     def test_broken_relative_link_fails(self):
         self.assertTrue(any('MISSING.md' in e for e in _errors(extra='[x](../MISSING.md)\n')))
 
@@ -75,6 +103,20 @@ class CheckDocsTest(unittest.TestCase):
 
     def test_number_must_be_in_a_cited_section(self):
         self.assertTrue(any('345' in e for e in _errors(statement='capacity at 345 s', section='T5')))
+
+    def test_number_in_a_cited_design_note_passes(self):
+        self.assertEqual(_errors(statement='failed 44 reads', section=NOTE, note='- 44 reads failed in ten minutes.\n'), [])
+
+    def test_number_missing_from_a_cited_design_note_fails(self):
+        errors = _errors(statement='failed 45 reads', section=NOTE, note='- 44 reads failed in ten minutes.\n')
+        self.assertTrue(any('45' in e and 'v1-design-note.md' in e for e in errors))
+
+    def test_a_missing_design_note_fails(self):
+        self.assertTrue(any('v1-design-note.md is missing' in e for e in _errors(statement='failed 44 reads', section=NOTE)))
+
+    def test_a_design_note_does_not_vouch_for_the_results(self):
+        errors = _errors(statement='peaks at 317 pods', section=NOTE, note='- 44 reads failed.\n')
+        self.assertTrue(any('317' in e for e in errors))
 
 
 if __name__ == '__main__':
@@ -88,7 +130,7 @@ class CoverageTest(unittest.TestCase):
     def _with(self, d, claims_label='Proposition 2', part_text='', criteria=None, rows=(1, 2)):
         _experiment(d)
         with open(os.path.join(d, 'docs', 'CLAIMS.md'), 'a', encoding='utf-8') as f:
-            f.write('| %s, the staircase | Bound | peaks at 317 pods | T2 | | [post](%s) | |\n' % (claims_label, POST))
+            f.write('| %s, the staircase | Bound | peaks at 317 pods | T2 | | [First](%s) | |\n' % (claims_label, POST))
         with open(os.path.join(d, 'docs', 'part1.md'), 'a', encoding='utf-8') as f:
             f.write(part_text)
         with open(os.path.join(d, 'docs', 'FALSIFICATION.md'), 'w', encoding='utf-8') as f:

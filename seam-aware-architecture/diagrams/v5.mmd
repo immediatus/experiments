@@ -1,0 +1,27 @@
+%% Tally v5: container diagram, drawn as the family's documentation draws its architecture.
+%% Boxes are components, arrows are request flow, the bucket is a cylinder.
+%% Frozen before any v5 mechanism exists (design Section 5).
+%% v5 adds no box and no arrow: the family's architecture page draws neither the gossip cluster nor the
+%% runtime overrides, and the key-value store it replaces was never drawn either.
+flowchart LR
+    writers["Tenant writers"] -->|push| distributor["Distributor"]
+    distributor -->|"write, replicated x3"| ingester["Ingester"]
+    ingester -->|"upload blocks"| bucket[("Object storage")]
+    compactor["Compactor"] -->|"compact blocks"| bucket
+    readers["Tenant readers"] -->|query| frontend["Query-frontend"]
+    frontend -->|"cached results"| resultscache["Results cache"]
+    frontend -->|enqueue| scheduler["Query-scheduler"]
+    scheduler -->|"queries"| querier["Querier"]
+    querier -->|results| frontend
+    querier -->|"recent data"| ingester
+    querier -->|"older data"| storegateway["Store-gateway"]
+    storegateway -->|"read blocks"| bucket
+    storegateway -->|"cached chunks"| chunkscache["Chunks cache"]
+    storegateway -->|"cached index"| indexcache["Index cache"]
+    storegateway -->|"cached metadata"| metadatacache["Metadata cache"]
+    querier -->|"cached metadata"| metadatacache
+    ruler["Ruler"] -->|"cached metadata"| metadatacache
+    ruler -->|"rule results"| ingester
+    ruler -->|"recent data"| ingester
+    ruler -->|"older data"| storegateway
+    ruler -->|"rule groups"| rulesbucket[("Rules storage")]

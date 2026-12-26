@@ -1,0 +1,2393 @@
+{
+ "commit": "8ee7c07863ad0692dea3cc149d2a0d2279e5a330",
+ "entries": [
+  {
+   "flags": [
+    "-alertmanager.require-explicit-sns-credentials"
+   ],
+   "id": "3.2.5/M/1",
+   "prefix_media": [],
+   "prs": [
+    17320
+   ],
+   "release": "3.2.5",
+   "section": "Grafana Mimir",
+   "text_sha256": "029a61bbe7a41c62f6058804aa1efbf9d534783ec53707418327c44c44fdd649"
+  },
+  {
+   "flags": [],
+   "id": "3.2.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    15705
+   ],
+   "release": "3.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "e325535c0746b0da84c45c0ffe80d5fdd6b9e614509d45244e46afdd857de458"
+  },
+  {
+   "flags": [
+    "-querier.max-concurrent"
+   ],
+   "id": "3.2.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    15984
+   ],
+   "release": "3.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "02cf5d51a30e2e6c318390b302e26222aa2add77fbf67f8777f00bffaf631645"
+  },
+  {
+   "flags": [
+    "-querier.minimize-ingester-requests-hedging-delay"
+   ],
+   "id": "3.2.0/M/3",
+   "prefix_media": [],
+   "prs": [
+    15976
+   ],
+   "release": "3.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "251eb3c1effd9a0125ca56340724fa6e47d603a662e67c8c645391b1d0e3016d"
+  },
+  {
+   "flags": [],
+   "id": "3.2.0/M/4",
+   "prefix_media": [],
+   "prs": [
+    16187
+   ],
+   "release": "3.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "59fe16a9238f5a05da50c578af8a7af639a8020ec8c1d76d99d7f120f4330a39"
+  },
+  {
+   "flags": [],
+   "id": "3.2.0/M/5",
+   "prefix_media": [],
+   "prs": [
+    16195
+   ],
+   "release": "3.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "c0ae9078f1c9fae1aa61f407b63b096fe23c3a82fc871862769d99b4cc540e23"
+  },
+  {
+   "flags": [
+    "-query-frontend.parallelize-shardable-queries"
+   ],
+   "id": "3.2.0/M/6",
+   "prefix_media": [],
+   "prs": [
+    16212
+   ],
+   "release": "3.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "8696802cdca1665f4e7b2a6613c4eb5d8d4418f8de018922607a676d5cdeb351"
+  },
+  {
+   "flags": [],
+   "id": "3.2.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    14857
+   ],
+   "release": "3.2.0",
+   "section": "Jsonnet",
+   "text_sha256": "b4c74430274b15471a1d60c5e1234dc14f348cd66e2a4d6af37be8705e09ba8c"
+  },
+  {
+   "flags": [],
+   "id": "3.2.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    15705
+   ],
+   "release": "3.2.0",
+   "section": "Jsonnet",
+   "text_sha256": "6299d8de69ee294f726eb06aa6f09d2c2f22d8b89b48b401d7d8e6291e907fef"
+  },
+  {
+   "flags": [
+    "-querier.max-concurrent"
+   ],
+   "id": "3.2.0/J/3",
+   "prefix_media": [],
+   "prs": [
+    15984
+   ],
+   "release": "3.2.0",
+   "section": "Jsonnet",
+   "text_sha256": "02cf5d51a30e2e6c318390b302e26222aa2add77fbf67f8777f00bffaf631645"
+  },
+  {
+   "flags": [],
+   "id": "3.2.0/J/4",
+   "prefix_media": [],
+   "prs": [
+    16212
+   ],
+   "release": "3.2.0",
+   "section": "Jsonnet",
+   "text_sha256": "80556ebeb6ebca6e8782aaf9af617410154e74b66f1c7090a0cbbafaa9788f90"
+  },
+  {
+   "flags": [],
+   "id": "3.1.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    13375
+   ],
+   "release": "3.1.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "9d17a299a1ca50d518686840a1e34ce2ea2f91c54b96e2d740e435b2ab5b6b47"
+  },
+  {
+   "flags": [
+    "-validation.max-active-series-additional-custom-trackers",
+    "-ingester.active-series-custom-trackers"
+   ],
+   "id": "3.1.0/M/2",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    14226,
+    14256
+   ],
+   "release": "3.1.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "0a56e872fd774723db32b20a7424ddef010e8b7d1359055ca11162d90331b302"
+  },
+  {
+   "flags": [
+    "-querier.mimir-query-engine.enable-common-subexpression-elimination-for-range-vector-expressions-in-instant-queries",
+    "-querier.mimir-query-engine.enable-skipping-histogram-decoding"
+   ],
+   "id": "3.1.0/M/3",
+   "prefix_media": [],
+   "prs": [
+    14237
+   ],
+   "release": "3.1.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "0772be244de47ec7d98dd7fc6605b068355938f15ab82bcd5917a9d4b6afbf9c"
+  },
+  {
+   "flags": [],
+   "id": "3.1.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    13376
+   ],
+   "release": "3.1.0",
+   "section": "Jsonnet",
+   "text_sha256": "d0bcd739acca804eb009e67639eff400599a5f98c84fef05d5bb4be6956e1e52"
+  },
+  {
+   "flags": [],
+   "id": "3.1.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    14613
+   ],
+   "release": "3.1.0",
+   "section": "Jsonnet",
+   "text_sha256": "41a1573dd232682d2e9b14509b4d0b63f99064d90e23d5a189814db9f8f8c135"
+  },
+  {
+   "flags": [],
+   "id": "3.1.0/J/3",
+   "prefix_media": [],
+   "prs": [
+    14641
+   ],
+   "release": "3.1.0",
+   "section": "Jsonnet",
+   "text_sha256": "defc3be61e03d6c81948812381850a6503da77cd4b98439c0d8e5037a6fb2dac"
+  },
+  {
+   "flags": [],
+   "id": "3.1.0/J/4",
+   "prefix_media": [],
+   "prs": [
+    14668
+   ],
+   "release": "3.1.0",
+   "section": "Jsonnet",
+   "text_sha256": "a44bdbe864efdbf60837749f05de47e0234dcba402c5aaec7f5f8a99d5513c63"
+  },
+  {
+   "flags": [],
+   "id": "3.1.0/J/5",
+   "prefix_media": [],
+   "prs": [
+    14994
+   ],
+   "release": "3.1.0",
+   "section": "Jsonnet",
+   "text_sha256": "d0234864e2b73f986443b56ed6eda394c0cc5def54c44d664d9d26e632890071"
+  },
+  {
+   "flags": [],
+   "id": "3.1.0/J/6",
+   "prefix_media": [],
+   "prs": [
+    14667
+   ],
+   "release": "3.1.0",
+   "section": "Jsonnet",
+   "text_sha256": "bfdcfba07cc78abaaca90e1ab56dafd0c0523b55836bef835b665a5736ad2301"
+  },
+  {
+   "flags": [],
+   "id": "3.0.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    10895,
+    12175,
+    12385
+   ],
+   "release": "3.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "cac771fbd5b9ac2c905ad8d16beae6b56eec1fdea45f274eb08a4df729cd8771"
+  },
+  {
+   "flags": [],
+   "id": "3.0.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    12361
+   ],
+   "release": "3.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "486cab8e85ce16e8b7c2e46121126fe82b4cc89f3c0164de0f65928837a3eed1"
+  },
+  {
+   "flags": [
+    "-querier.streaming-chunks-per-ingester-buffer-size",
+    "-querier.streaming-chunks-per-store-gateway-buffer-size"
+   ],
+   "id": "3.0.0/M/3",
+   "prefix_media": [],
+   "prs": [
+    12790,
+    12818,
+    12897,
+    12929,
+    12973
+   ],
+   "release": "3.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "0784ee87c0c9d3c351fa1457787fe0a9490c4b94d3278ff23b174303f2ede358"
+  },
+  {
+   "flags": [
+    "-store-gateway.dynamic-replication.multiple"
+   ],
+   "id": "3.0.0/M/4",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    12433
+   ],
+   "release": "3.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "81401f28b8f95e6c242caddc2862bfeaf4354a5da0bcc6b3082d8c4c2b3c831b"
+  },
+  {
+   "flags": [],
+   "id": "3.0.0/M/5",
+   "prefix_media": [],
+   "prs": [
+    12625
+   ],
+   "release": "3.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "b78ed71b6d2a762c0f2dac542d354178582d83fdb6f713074e4ab2a218ebcbf2"
+  },
+  {
+   "flags": [],
+   "id": "3.0.0/M/6",
+   "prefix_media": [],
+   "prs": [
+    12998
+   ],
+   "release": "3.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "488e2587486ca8bd18eb51637687320717485414973c5361d72c3e7c941783db"
+  },
+  {
+   "flags": [],
+   "id": "2.17.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    11173
+   ],
+   "release": "2.17.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "69ecdcd75f5447980a925338092f334526ca46d840fe667cee6888a4436a165f"
+  },
+  {
+   "flags": [
+    "-querier.query-engine"
+   ],
+   "id": "2.17.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    11501
+   ],
+   "release": "2.17.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "9f48682939eda94710b72cd54e3d76b11fa013938d0accc7f5316377550e6966"
+  },
+  {
+   "flags": [],
+   "id": "2.17.0/M/3",
+   "prefix_media": [],
+   "prs": [
+    11874
+   ],
+   "release": "2.17.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "f22d1873c7505571454c353fef06040f504aa65ef37818a38501906ef3444b62"
+  },
+  {
+   "flags": [],
+   "id": "2.17.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    11231
+   ],
+   "release": "2.17.0",
+   "section": "Jsonnet",
+   "text_sha256": "5ef9af0468480b20924f933f9d2cb49c10a980ce11a9bac5c5d37d19b5cffadb"
+  },
+  {
+   "flags": [],
+   "id": "2.17.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    11602
+   ],
+   "release": "2.17.0",
+   "section": "Jsonnet",
+   "text_sha256": "5d76ab51d0bed786b22242aa9ba226e35adcea31c11f1812430b58351fa9d0a2"
+  },
+  {
+   "flags": [],
+   "id": "2.17.0/J/3",
+   "prefix_media": [],
+   "prs": [
+    11700
+   ],
+   "release": "2.17.0",
+   "section": "Jsonnet",
+   "text_sha256": "4f95c79a48ef5bf170b0a76e663b21c5367b4866555da3474a9eb287591b78fb"
+  },
+  {
+   "flags": [],
+   "id": "2.17.0/J/4",
+   "prefix_media": [],
+   "prs": [
+    11968
+   ],
+   "release": "2.17.0",
+   "section": "Jsonnet",
+   "text_sha256": "14a5fd8d4fb4fc39a0fc55528df9f43a0f50cb766df42fd62afd8bd3d50b7cbc"
+  },
+  {
+   "flags": [
+    "-ingester.ooo-native-histograms-ingestion-enabled"
+   ],
+   "id": "2.16.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    10483
+   ],
+   "release": "2.16.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "b9ee5d2a2ac537d057a59aba5278bb431f8fb22a6e491613d4263604bda5baa4"
+  },
+  {
+   "flags": [],
+   "id": "2.16.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    10867
+   ],
+   "release": "2.16.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "fdcf71966dcd2389501be08d8ea34ba30dbd8eba97d1846090128d6d8b199a68"
+  },
+  {
+   "flags": [],
+   "id": "2.16.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    10596
+   ],
+   "release": "2.16.0",
+   "section": "Jsonnet",
+   "text_sha256": "82519d20480a2b96c3b55e32c064f1fc797035f72bc1c85bd4ccce887e1a01a7"
+  },
+  {
+   "flags": [],
+   "id": "2.16.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    10739
+   ],
+   "release": "2.16.0",
+   "section": "Jsonnet",
+   "text_sha256": "446cdad81a757da63686b547049809f2b4ed6751225de9e2498b255e4452cc91"
+  },
+  {
+   "flags": [],
+   "id": "2.15.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    9699
+   ],
+   "release": "2.15.0",
+   "section": "Jsonnet",
+   "text_sha256": "7eb023d48b5c0fc8da150c58cbed831dd81949605de3e76f80dc2674b1a54471"
+  },
+  {
+   "flags": [],
+   "id": "2.14.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    6646
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "c9338d4461e5b4d5524633dc1ae85e199187dfcfe278bf30bfbb4c7e1dfef5bd"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.max-concurrent-queue-timeout"
+   ],
+   "id": "2.14.0/M/2",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    8496
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "e2f4c1de74e52d2a394fe179506db95fa937b9d0549639174f2633cf7ffc5fda"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.index-header.lazy-loading-concurrency-queue-timeout"
+   ],
+   "id": "2.14.0/M/3",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    8667
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "e0782b6e3473982b031780dcd31d92f131763e1d007a137eec78f6c4a589b649"
+  },
+  {
+   "flags": [
+    "-distributor.max-recv-msg-size",
+    "-distributor.max-otlp-request-size"
+   ],
+   "id": "2.14.0/M/4",
+   "prefix_media": [],
+   "prs": [
+    8574
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "722e5cb6305e51c977f5be6054f2dc5c4e4cce15730cac17b17b68feceb14c3b"
+  },
+  {
+   "flags": [],
+   "id": "2.14.0/M/5",
+   "prefix_media": [],
+   "prs": [
+    8733,
+    8735
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "94c4991fbaeaf8bb9f4dbff24629bfdc1b6cca33847df48f8a98c2050c9c0959"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.max-concurrent"
+   ],
+   "id": "2.14.0/M/6",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    8768
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "4414016c2d0c2d690e74c7553c8049f10f0e888dd16f9dcb92f7f9a699202a45"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.series-selection-strategy"
+   ],
+   "id": "2.14.0/M/7",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    8702
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "038901c4e44d58aac7e20cf6afe11c1852605606aba4531a7469815370ce7a4c"
+  },
+  {
+   "flags": [
+    "-distributor.retry-after-header.enabled"
+   ],
+   "id": "2.14.0/M/8",
+   "prefix_media": [],
+   "prs": [
+    8694
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "6ef3c3cb5729c114d461d5a283dc38e28ce122060ed2d4950203c410a65c18f6"
+  },
+  {
+   "flags": [
+    "-ingester.active-series-metrics-idle-timeout"
+   ],
+   "id": "2.14.0/M/9",
+   "prefix_media": [],
+   "prs": [
+    8975
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "5d6f5d4213b866532efd346a1963cf422db308f929c0e216204cdc390a69ec5e"
+  },
+  {
+   "flags": [
+    "-ruler.drain-notification-queue-on-shutdown"
+   ],
+   "id": "2.14.0/M/10",
+   "prefix_media": [],
+   "prs": [
+    9115
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "38601f9106acf2532354748f9676c738124c3e991740c5db1588f234d9ac7a0d"
+  },
+  {
+   "flags": [
+    "-ingester.limit-inflight-requests-using-grpc-method-limiter",
+    "-distributor.limit-inflight-requests-using-grpc-method-limiter"
+   ],
+   "id": "2.14.0/M/11",
+   "prefix_media": [],
+   "prs": [
+    9407
+   ],
+   "release": "2.14.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "acd45b8b81201e774c28cb89443203cee3cf81fa0aea3122d1cc26b98f0ace58"
+  },
+  {
+   "flags": [
+    "-ingester.error-sample-rate"
+   ],
+   "id": "2.13.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    7807
+   ],
+   "release": "2.13.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "78ddc90e4cedd63de1b24bdb2619d42d209b734e55997cbf8c2321d2eb79dbab"
+  },
+  {
+   "flags": [
+    "-log.buffered"
+   ],
+   "id": "2.13.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    8395
+   ],
+   "release": "2.13.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "716f0f9f557de2acefd8325afd1f7f4edf11a0878ad7890cc8c04964eba46e06"
+  },
+  {
+   "flags": [],
+   "id": "2.13.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    7778
+   ],
+   "release": "2.13.0",
+   "section": "Jsonnet",
+   "text_sha256": "bdf7a63536f4e6ad2b435804963ac6e05641c10ecad520a29ba3f6488e56f7b5"
+  },
+  {
+   "flags": [],
+   "id": "2.13.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    7958
+   ],
+   "release": "2.13.0",
+   "section": "Jsonnet",
+   "text_sha256": "bdb254175c8a9380c4bac0cc619cf0bcd7391acfb0adc0f7b002fd08c9831df9"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.head-postings-for-matchers-cache-max-bytes",
+    "-blocks-storage.tsdb.block-postings-for-matchers-cache-max-bytes"
+   ],
+   "id": "2.12.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    6764
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "fb18d08f5889257c0308085d7f80cd0cf0368ea7b5b27678e778e5febeaf3284"
+  },
+  {
+   "flags": [
+    "-memberlist.stream-timeout"
+   ],
+   "id": "2.12.0/M/2",
+   "prefix_media": [
+    "gossip"
+   ],
+   "prs": [
+    7076
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "1fbf182f853497d530232d660b6c07f0b7a7aad2bb5bb5739d43b6af389ba131"
+  },
+  {
+   "flags": [
+    "-query-frontend.not-running-timeout"
+   ],
+   "id": "2.12.0/M/3",
+   "prefix_media": [],
+   "prs": [
+    7127
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "acbe12361e8335512007d91dbb9401ee779b1a686eba5d333156477bee011e4b"
+  },
+  {
+   "flags": [],
+   "id": "2.12.0/M/4",
+   "prefix_media": [],
+   "prs": [
+    7136
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "0955cccdb20f7ca1b4b4c0ccc691ad408a41963e6403ea69426a3b81b6d37350"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.index-header.sparse-persistence-enabled"
+   ],
+   "id": "2.12.0/M/5",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    7535
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "1bc4ce04a12c159dd75074df3d1d958ac93373e1e7f4406eb47ca58a1d05e1ae"
+  },
+  {
+   "flags": [
+    "-server.report-grpc-codes-in-instrumentation-label-enabled"
+   ],
+   "id": "2.12.0/M/6",
+   "prefix_media": [],
+   "prs": [
+    7144
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "17d9875c96cffad265502fe778f800adf23b7e2e6f4469ae053675b4380e7196"
+  },
+  {
+   "flags": [],
+   "id": "2.12.0/M/7",
+   "prefix_media": [],
+   "prs": [
+    7144
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "4c3f94b2836a708534add50a38aa0c7b5f5cf1b722f9634a6c81fe85ce6e9a1b"
+  },
+  {
+   "flags": [
+    "-ingester.client.report-grpc-codes-in-instrumentation-label-enabled"
+   ],
+   "id": "2.12.0/M/8",
+   "prefix_media": [],
+   "prs": [
+    7144
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "d8b800df2bd50f7e08a5cda2e5f768b74a70617f96520ded4a5a78815436751b"
+  },
+  {
+   "flags": [
+    "-ingester.return-only-grpc-errors"
+   ],
+   "id": "2.12.0/M/9",
+   "prefix_media": [],
+   "prs": [
+    7151
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "e2ad570d28ae56b14a5af0420873a43b8c77fe43b21380299c06778de7633337"
+  },
+  {
+   "flags": [
+    "-query-frontend.max-cache-freshness"
+   ],
+   "id": "2.12.0/M/10",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    7161
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "b84a3532bc2ba0b013a205c333673e19b7fbfc0486a6642dc4d7f776aacb6b2d"
+  },
+  {
+   "flags": [
+    "-distributor.write-requests-buffer-pooling-enabled"
+   ],
+   "id": "2.12.0/M/11",
+   "prefix_media": [],
+   "prs": [
+    7165
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "8bbf50275716764276d15b26ed645ff62a7434e7616b15897b9b5f2a1e883d71"
+  },
+  {
+   "flags": [
+    "-ingester.client.circuit-breaker.cooldown-period"
+   ],
+   "id": "2.12.0/M/12",
+   "prefix_media": [],
+   "prs": [
+    7310
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "c3e90c1726c54c013ecf7c5515ce6e330c4e96e8129a942de145b7b2d7f20ef8"
+  },
+  {
+   "flags": [
+    "-ingester.limit-inflight-requests-using-grpc-method-limiter",
+    "-distributor.limit-inflight-requests-using-grpc-method-limiter"
+   ],
+   "id": "2.12.0/M/13",
+   "prefix_media": [],
+   "prs": [
+    7360
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "877b3397b7569f0bc4534140bcfed5d8bf5f0eeff5accf1a0d39b3f2ab0785d7"
+  },
+  {
+   "flags": [
+    "-distributor.enable-otlp-metadata-storage"
+   ],
+   "id": "2.12.0/M/14",
+   "prefix_media": [],
+   "prs": [
+    7366
+   ],
+   "release": "2.12.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "2e1d8045d4891370aae67053e7fb846a27541094bb8fec78de96bddb50a0a8d4"
+  },
+  {
+   "flags": [],
+   "id": "2.12.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    7259
+   ],
+   "release": "2.12.0",
+   "section": "Jsonnet",
+   "text_sha256": "4cfc0c6b90d1836946324471ba5b2a56de3e711de992bc0fad217d0d525abc98"
+  },
+  {
+   "flags": [],
+   "id": "2.12.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    7066
+   ],
+   "release": "2.12.0",
+   "section": "Jsonnet",
+   "text_sha256": "f71a4a769b7ace85df676dceda887922acc68579288d19678dd523a006701699"
+  },
+  {
+   "flags": [],
+   "id": "2.12.0/J/3",
+   "prefix_media": [],
+   "prs": [
+    7068
+   ],
+   "release": "2.12.0",
+   "section": "Jsonnet",
+   "text_sha256": "266ffda972fba7d09bad3ef82e85301a4980b0877dd3688dba0d641a68dbdf8a"
+  },
+  {
+   "flags": [],
+   "id": "2.12.0/J/4",
+   "prefix_media": [],
+   "prs": [
+    7086
+   ],
+   "release": "2.12.0",
+   "section": "Jsonnet",
+   "text_sha256": "7ce5f7511edbe7244f96edd592722093248dae886aee26600705b4cfd28dd57c"
+  },
+  {
+   "flags": [],
+   "id": "2.11.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    6005
+   ],
+   "release": "2.11.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "f58486f9731afcc4cb0e908115c7d576ee4fc49851e6bab8dc52919fbc7a1a38"
+  },
+  {
+   "flags": [],
+   "id": "2.11.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    6004
+   ],
+   "release": "2.11.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "49bec285e3eeced318ac4687948d594540d8804a3d81e4acf5ebf5d7cbb151d1"
+  },
+  {
+   "flags": [
+    "-log.buffered"
+   ],
+   "id": "2.11.0/M/3",
+   "prefix_media": [],
+   "prs": [
+    6131
+   ],
+   "release": "2.11.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "e9d19e3d26c9b63cd48f3478bae4676b631cdd1666f355ff049daaae3143ab71"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.series-hash-cache-max-size-bytes"
+   ],
+   "id": "2.11.0/M/4",
+   "prefix_media": [],
+   "prs": [
+    6130
+   ],
+   "release": "2.11.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "5fa0612733af9ead2d0a54df690d968219ab2638c949bed8e1f2ef6f0c09d623"
+  },
+  {
+   "flags": [],
+   "id": "2.11.0/M/5",
+   "prefix_media": [],
+   "prs": [
+    6174
+   ],
+   "release": "2.11.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "9d4ee0f03cb231604f4ccc79831de092ac9c73cb06a51e6c70ae5e9a1acaaaae"
+  },
+  {
+   "flags": [],
+   "id": "2.11.0/M/6",
+   "prefix_media": [],
+   "prs": [
+    6174
+   ],
+   "release": "2.11.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "67e908f34b66af6c308de103eb4181c7b1ac7b1180d373450a7e935eb2447c00"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.early-head-compaction-min-estimated-series-reduction-percentage"
+   ],
+   "id": "2.11.0/M/7",
+   "prefix_media": [],
+   "prs": [
+    6186
+   ],
+   "release": "2.11.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "e842d2379ad36295eede248ac1efe364382be3b7d2192260c8e38db2f5f60889"
+  },
+  {
+   "flags": [],
+   "id": "2.11.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    6389
+   ],
+   "release": "2.11.0",
+   "section": "Jsonnet",
+   "text_sha256": "35f40fb2a07433f59b2ba8d938650a5240538d70b314e8ddfd88e134013d62ca"
+  },
+  {
+   "flags": [],
+   "id": "2.11.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    6395
+   ],
+   "release": "2.11.0",
+   "section": "Jsonnet",
+   "text_sha256": "d64c19df59aecd8a1d92f8794e1eff1f29ee4cf49d02dbcda46b685c83f9da64"
+  },
+  {
+   "flags": [],
+   "id": "2.11.0/J/3",
+   "prefix_media": [],
+   "prs": [
+    6786
+   ],
+   "release": "2.11.0",
+   "section": "Jsonnet",
+   "text_sha256": "86d07087b6e4497d8268aaa47cf8f85bbfcd5d30b977d5614b903052ab71b71f"
+  },
+  {
+   "flags": [
+    "-querier.streaming-chunks-per-ingester-buffer-size"
+   ],
+   "id": "2.10.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    5203
+   ],
+   "release": "2.10.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "551e961f893a32f3415b1ee87d8733f1785d56e30406deea4ab297978b069677"
+  },
+  {
+   "flags": [],
+   "id": "2.10.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    5562
+   ],
+   "release": "2.10.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "e84d6620ab809798a08706fd7af0d823d99ec65ea55db07d9ebd10e9b00b7b2e"
+  },
+  {
+   "flags": [
+    "-query-frontend.query-sharding-max-regexp-size-bytes"
+   ],
+   "id": "2.9.0/M/1",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    4932
+   ],
+   "release": "2.9.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "a9b63a161786611390d6a598cd92e4335074689cf09ca6a9779aed0967aa395f"
+  },
+  {
+   "flags": [
+    "-compactor.partial-block-deletion-delay"
+   ],
+   "id": "2.9.0/M/2",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    5026
+   ],
+   "release": "2.9.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "0d07f1399cd9fa5fcf9a1148b03151b85fda3c81e5df2bc7a47944d71aa19da2"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.bucket-index.enabled"
+   ],
+   "id": "2.9.0/M/3",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    5051
+   ],
+   "release": "2.9.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "17f42441605b278256381708d0cf339a7ed3d30c7f47b54908aef86d553a662c"
+  },
+  {
+   "flags": [
+    "-querier.iterators",
+    "-query.batch-iterators",
+    "-querier.batch-iterators"
+   ],
+   "id": "2.9.0/M/4",
+   "prefix_media": [],
+   "prs": [
+    5114
+   ],
+   "release": "2.9.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "0925eaec05e63a8d404fe258ff8633248269b33d4c255232fe566aeb646e3059"
+  },
+  {
+   "flags": [
+    "-compactor.first-level-compaction-wait-period"
+   ],
+   "id": "2.9.0/M/5",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    5128
+   ],
+   "release": "2.9.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "93b77211fd4e87d5ae086641acc207f8fff5d0274a23a4da4e12331ab8e489f3"
+  },
+  {
+   "flags": [
+    "-ruler.poll-interval"
+   ],
+   "id": "2.9.0/M/6",
+   "prefix_media": [],
+   "prs": [
+    5170
+   ],
+   "release": "2.9.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "f4e56ce3374966214e9098009969f22d47b6e68e3d90cc0d171ae4df7cb3d47a"
+  },
+  {
+   "flags": [],
+   "id": "2.9.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    4907,
+    4921
+   ],
+   "release": "2.9.0",
+   "section": "Jsonnet",
+   "text_sha256": "694510c2888aa5538db3292cf9a3ba7f81ad29f71413fec2ee46e41d1dbd6eea"
+  },
+  {
+   "flags": [
+    "-query-frontend.query-sharding-target-series-per-shard"
+   ],
+   "id": "2.9.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    5128
+   ],
+   "release": "2.9.0",
+   "section": "Jsonnet",
+   "text_sha256": "578c1ce20d0189bccd1e1d38100d278e117e427a3580e0ab5cc8bc8e3e627797"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.retention-period",
+    "-querier.query-store-after"
+   ],
+   "id": "2.8.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    4382
+   ],
+   "release": "2.8.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "1ef484abbcf6f293b8843d93884c94f888c64db68d01b174c09fa93c983bceaf"
+  },
+  {
+   "flags": [],
+   "id": "2.8.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    4557,
+    4709
+   ],
+   "release": "2.8.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "2d5d6201d1ffcd0b8d00f73d68e9409665cd5f3767bf459d62720d898cf9413e"
+  },
+  {
+   "flags": [
+    "-ruler.evaluation-delay-duration"
+   ],
+   "id": "2.7.1/M/1",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    4250
+   ],
+   "release": "2.7.1",
+   "section": "Grafana Mimir",
+   "text_sha256": "d9e99bc282fb54aa44dd657ed4ce7971b2ccbbc183babbc9da4cf84730ec4190"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.chunks-cache.subrange-size"
+   ],
+   "id": "2.7.1/M/2",
+   "prefix_media": [
+    "cache"
+   ],
+   "prs": [
+    4135
+   ],
+   "release": "2.7.1",
+   "section": "Grafana Mimir",
+   "text_sha256": "3f01ed3f8cdcebc470a283d69d99bb79f3765181a2ed68a54ec3129e04714fb8"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.index-header.map-populate-enabled",
+    "-blocks-storage.bucket-store.index-header.stream-reader-enabled",
+    "-blocks-storage.bucket-store.index-header.stream-reader-max-idle-file-handles",
+    "-blocks-storage.bucket-store.index-header.max-idle-file-handles"
+   ],
+   "id": "2.7.1/M/3",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    4280
+   ],
+   "release": "2.7.1",
+   "section": "Grafana Mimir",
+   "text_sha256": "5df8fdfc60cc4ddfc46bdfecbc2daca5d78807c4175a2de83cbd967ff4940920"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.batch-series-size"
+   ],
+   "id": "2.7.1/M/4",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    4330
+   ],
+   "release": "2.7.1",
+   "section": "Grafana Mimir",
+   "text_sha256": "3d3837f220caefc5f72787df9c03583def8e6dbc5d627797239292b5ffe38744"
+  },
+  {
+   "flags": [
+    "-alertmanager.configs.fallback"
+   ],
+   "id": "2.6.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    3541
+   ],
+   "release": "2.6.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "dc52dbc6c5d862818eb78c957258b738e3e61a22c634f872801f4a694d8aded9"
+  },
+  {
+   "flags": [
+    "-server.http-write-timeout",
+    "-querier.timeout"
+   ],
+   "id": "2.6.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    3836
+   ],
+   "release": "2.6.0",
+   "section": "Jsonnet",
+   "text_sha256": "aa0f22387ac8510f47f2b2dd363683657db3abedefde7686fcb8cc6d933d774f"
+  },
+  {
+   "flags": [],
+   "id": "2.6.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    3894
+   ],
+   "release": "2.6.0",
+   "section": "Jsonnet",
+   "text_sha256": "7c18b806fae5a0a39d8a1da70918cb3eb280f6cd7a5d2d55403a0fff01276abe"
+  },
+  {
+   "flags": [
+    "-server.http-write-timeout"
+   ],
+   "id": "2.5.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    3346
+   ],
+   "release": "2.5.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "857d8064f19bf5a7707f4bf386b03c7e43fb726c957255d5626ad5498c36554f"
+  },
+  {
+   "flags": [],
+   "id": "2.5.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    3257
+   ],
+   "release": "2.5.0",
+   "section": "Jsonnet",
+   "text_sha256": "f9d5455ca859f1afd1d16363ee12f46d1beb147ece9ebc89182a13ed99520159"
+  },
+  {
+   "flags": [
+    "-distributor.remote-timeout",
+    "-distributor.forwarding.request-timeout"
+   ],
+   "id": "2.4.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    2728,
+    2912
+   ],
+   "release": "2.4.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "68a1fc6b99b0ad46c2dc7dc15ffb567263c5f32713b2f21016213fcb0d5ef229"
+  },
+  {
+   "flags": [
+    "-ingester.ring.readiness-check-ring-health"
+   ],
+   "id": "2.4.0/M/2",
+   "prefix_media": [
+    "ring"
+   ],
+   "prs": [
+    2953
+   ],
+   "release": "2.4.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "ebf1c8a8047c4fceefa6d7724e0f8db2ccdcc8d5e86feb804a3deb6fa350bf7a"
+  },
+  {
+   "flags": [],
+   "id": "2.4.0/M/3",
+   "prefix_media": [],
+   "prs": [
+    2939,
+    3034
+   ],
+   "release": "2.4.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "6cb0d9186b9e64761c9a84cce63f62da37d1b2c544b679d0ba5f5591ad4bd00e"
+  },
+  {
+   "flags": [],
+   "id": "2.4.0/M/4",
+   "prefix_media": [],
+   "prs": [
+    3033
+   ],
+   "release": "2.4.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "52cd8006cf04f1190660276542c0908a0bf6e00b5a4aa3a6fac559c701e508e4"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.head-compaction-concurrency"
+   ],
+   "id": "2.4.0/M/5",
+   "prefix_media": [],
+   "prs": [
+    3093
+   ],
+   "release": "2.4.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "3c2a7b6368c5681a18ab3ba5078376625c28b8861a163c74012082648c1f5d49"
+  },
+  {
+   "flags": [],
+   "id": "2.3.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    2309
+   ],
+   "release": "2.3.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "f5e7ad4bca4ec057e3c366b480427b7daace0f5f4d4d4e8244052fe6781a3fb1"
+  },
+  {
+   "flags": [
+    "-distributor.ha-tracker.max-clusters"
+   ],
+   "id": "2.3.0/M/2",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    2465
+   ],
+   "release": "2.3.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "22aff5ada58febfb3e119b8127e9af01515e85972ef1477fc214281070cff78e"
+  },
+  {
+   "flags": [
+    "-compactor.max-compaction-time"
+   ],
+   "id": "2.3.0/M/3",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    2514
+   ],
+   "release": "2.3.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "90e0d426dc0ab2a9106bff03815efa15e81a68566925130d9e1ba7eb2241394d"
+  },
+  {
+   "flags": [],
+   "id": "2.3.0/M/4",
+   "prefix_media": [],
+   "prs": [
+    2714
+   ],
+   "release": "2.3.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "fdd9d5489a9cb86cb2bd372e42e9963b809621d9683afc3d99faeeb96e38c61a"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.new-chunk-disk-mapper",
+    "-blocks-storage.tsdb.head-chunks-write-queue-size"
+   ],
+   "id": "2.3.0/M/5",
+   "prefix_media": [],
+   "prs": [
+    2762
+   ],
+   "release": "2.3.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "8414f53299100e42cc06025a235361b6e2805d22767a06c44d11e14faa8d64ca"
+  },
+  {
+   "flags": [],
+   "id": "2.3.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    2431
+   ],
+   "release": "2.3.0",
+   "section": "Jsonnet",
+   "text_sha256": "ffc35327eae6f2bbde3c081c395ff30d659dfe67a36ab31049373c43dbfd8ff7"
+  },
+  {
+   "flags": [],
+   "id": "2.3.0/J/2",
+   "prefix_media": [],
+   "prs": [
+    2669
+   ],
+   "release": "2.3.0",
+   "section": "Jsonnet",
+   "text_sha256": "ab9910a14dc0b2c606d95b5ef1f79efedb0d47f4f2f14a900a9651486eeffafc"
+  },
+  {
+   "flags": [
+    "-server.grpc-max-recv-msg-size-bytes",
+    "-server.grpc-max-send-msg-size-bytes"
+   ],
+   "id": "2.2.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    1884
+   ],
+   "release": "2.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "fbfa113dea454728cf41887b5f5ed06effdbc7b3ec2e13c4033979fe46ceedc3"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.ignore-blocks-within",
+    "-querier.query-store-after"
+   ],
+   "id": "2.2.0/M/2",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    1909,
+    1921
+   ],
+   "release": "2.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "70664aa7e3e8fe06dcd00eb6401f0eda6b9a807bb324dc930353461c0d82461a"
+  },
+  {
+   "flags": [
+    "-querier.query-ingesters-within",
+    "-querier.query-store-after"
+   ],
+   "id": "2.2.0/M/3",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    1929
+   ],
+   "release": "2.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "db3e5da85fa6214dfe7f410079ead6d9f5eebb5a4166fba4ffbb54753e074d66"
+  },
+  {
+   "flags": [
+    "-memberlist.abort-if-join-fails"
+   ],
+   "id": "2.2.0/M/4",
+   "prefix_media": [
+    "gossip"
+   ],
+   "prs": [
+    2168
+   ],
+   "release": "2.2.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "dd6a69cfaf60320a9d3640c7ea590c9acd83d2c122642d51193c03eec05d4718"
+  },
+  {
+   "flags": [
+    "-querier.query-store-after",
+    "-querier.shuffle-sharding-ingesters-lookback-period",
+    "-blocks-storage.bucket-store.ignore-blocks-within",
+    "-blocks-storage.tsdb.close-idle-tsdb-timeout"
+   ],
+   "id": "2.2.0/J/1",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    1915,
+    1921
+   ],
+   "release": "2.2.0",
+   "section": "Jsonnet",
+   "text_sha256": "09113cf035dd844f4b0c4c7baee00122ce1c06b1135fb2e627f2205b203f9bbd"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.chunks-cache.memcached.timeout"
+   ],
+   "id": "2.2.0/J/2",
+   "prefix_media": [
+    "cache"
+   ],
+   "prs": [
+    2035
+   ],
+   "release": "2.2.0",
+   "section": "Jsonnet",
+   "text_sha256": "12ef959d99085a833e6764a204ae7a87be907ff97af1ce40eb6955852df0e654"
+  },
+  {
+   "flags": [],
+   "id": "2.2.0/J/3",
+   "prefix_media": [],
+   "prs": [
+    2161
+   ],
+   "release": "2.2.0",
+   "section": "Jsonnet",
+   "text_sha256": "55f364ee69bbd7be76f8f5751f471cfb1e5f91673821a03ae9e8437169cbf781"
+  },
+  {
+   "flags": [
+    "-alertmanager.alertmanager-client.grpc-max-recv-msg-size",
+    "-alertmanager.alertmanager-client.grpc-max-send-msg-size",
+    "-alertmanager.max-recv-msg-size"
+   ],
+   "id": "2.1.0/M/1",
+   "prefix_media": [],
+   "prs": [
+    1547
+   ],
+   "release": "2.1.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "e594c05b3008a4ecd726a3e2f0c73cb2469cdc7d89acf5942dbf9e039386ef25"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.isolation-enabled"
+   ],
+   "id": "2.1.0/M/2",
+   "prefix_media": [],
+   "prs": [
+    1655
+   ],
+   "release": "2.1.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "f8709b6b0b563499d02f56bc1a79782f795ffffd18180bbb4e7927b7aa023de9"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.chunks-cache.attributes-in-memory-max-items"
+   ],
+   "id": "2.1.0/M/3",
+   "prefix_media": [
+    "cache"
+   ],
+   "prs": [
+    1727
+   ],
+   "release": "2.1.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "fa6cd41fa81eda307079db0173cc6fe575f163ae58ade9627ef574af14f26b02"
+  },
+  {
+   "flags": [
+    "-blocks-storage.backend",
+    "-blocks-storage.filesystem.dir",
+    "-alertmanager-storage.backend",
+    "-alertmanager-storage.filesystem.dir",
+    "-ruler-storage.backend",
+    "-ruler-storage.filesystem.dir"
+   ],
+   "id": "2.0.0/M/1",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    833
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "b140bcf809d13672a78eb87d4f6d774077d31c9936d96947df8ef8c4bbcaf56a"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.index-header-lazy-loading-enabled",
+    "-blocks-storage.bucket-store.index-header-lazy-loading-idle-timeout"
+   ],
+   "id": "2.0.0/M/2",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    693
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "499ef8ab488dc13a055d95b352e06e9ff1f2303c84f877d33c04e384e9feddc5"
+  },
+  {
+   "flags": [
+    "-distributor.sharding-strategy",
+    "-ruler.sharding-strategy",
+    "-store-gateway.sharding-strategy"
+   ],
+   "id": "2.0.0/M/3",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    888,
+    889,
+    891
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "7e8471215f7722283928832c4a4e86af312b61af498ce2ea76640876135a4654"
+  },
+  {
+   "flags": [
+    "-server.http-listen-port"
+   ],
+   "id": "2.0.0/M/4",
+   "prefix_media": [],
+   "prs": [
+    871
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "b9196228327c704ea512c9213631817ee2a50ef1b502d1587d2e7332344b9ad4"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.ignore-deletion-marks-delay"
+   ],
+   "id": "2.0.0/M/5",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    892
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "d8790b1d32bd2b2ab8f5dfad98e24e7b9726ca1fb09dc0b875e3e97920aad13f"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.chunks-cache.memcached.max-async-buffer-size",
+    "-blocks-storage.bucket-store.index-cache.memcached.max-async-buffer-size",
+    "-blocks-storage.bucket-store.metadata-cache.memcached.max-async-buffer-size",
+    "-query-frontend.results-cache.memcached.max-async-buffer-size",
+    "-blocks-storage.bucket-store.chunks-cache.memcached.max-get-multi-batch-size",
+    "-blocks-storage.bucket-store.index-cache.memcached.max-get-multi-batch-size",
+    "-blocks-storage.bucket-store.metadata-cache.memcached.max-get-multi-batch-size",
+    "-query-frontend.results-cache.memcached.max-get-multi-batch-size",
+    "-blocks-storage.bucket-store.chunks-cache.memcached.max-idle-connections",
+    "-blocks-storage.bucket-store.index-cache.memcached.max-idle-connections",
+    "-blocks-storage.bucket-store.metadata-cache.memcached.max-idle-connections",
+    "-query-frontend.results-cache.memcached.max-idle-connections",
+    "-blocks-storage.bucket-store.metadata-cache.memcached.timeout",
+    "-blocks-storage.bucket-store.index-cache.memcached.timeout",
+    "-blocks-storage.bucket-store.chunks-cache.memcached.timeout",
+    "-query-frontend.results-cache.memcached.timeout"
+   ],
+   "id": "2.0.0/M/6",
+   "prefix_media": [
+    "cache"
+   ],
+   "prs": [
+    959,
+    1000
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "526d2fc2ce4ecd07fbf59957f77e2504367a4fcba753add6b385dc281d953488"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.bucket-index.enabled"
+   ],
+   "id": "2.0.0/M/7",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    924
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "3395d9cd0697d170b07f863c3c4002140e4f6d75c5375dc65143dfddd04e73d5"
+  },
+  {
+   "flags": [
+    "-auth.multitenancy-enabled",
+    "-auth.no-auth-tenant"
+   ],
+   "id": "2.0.0/M/8",
+   "prefix_media": [],
+   "prs": [
+    1063
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "aeddff9bb6ab02d120b54eedfd793391101f8d67e479e463db1a9d6ce495237d"
+  },
+  {
+   "flags": [
+    "-alertmanager.storage.path",
+    "-compactor.data-dir",
+    "-ruler.rule-path"
+   ],
+   "id": "2.0.0/M/9",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    1072
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "70c3950cf82815268e5100a9102d263157b584dd53278a7c0fefb9203ce187e9"
+  },
+  {
+   "flags": [
+    "-query-frontend.grpc-client-config.grpc-max-send-msg-size",
+    "-ingester.client.grpc-max-send-msg-size",
+    "-querier.frontend-client.grpc-max-send-msg-size",
+    "-query-scheduler.grpc-client-config.grpc-max-send-msg-size",
+    "-ruler.client.grpc-max-send-msg-size"
+   ],
+   "id": "2.0.0/M/10",
+   "prefix_media": [
+    "queue"
+   ],
+   "prs": [
+    1152
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "0c2dd9d94c96f34da33b5429539d005cacbdf40bf61f8ff0c595fa7b6a867f49"
+  },
+  {
+   "flags": [
+    "-ingester.stream-chunks-when-using-blocks"
+   ],
+   "id": "2.0.0/M/11",
+   "prefix_media": [],
+   "prs": [
+    717
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "1a2fa3354e0e4024323f0d33b1fa6dc0c35c3fe23f40be320bb31d12432228de"
+  },
+  {
+   "flags": [
+    "-ingester.ring.min-ready-duration"
+   ],
+   "id": "2.0.0/M/12",
+   "prefix_media": [
+    "ring"
+   ],
+   "prs": [
+    126
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "60ea1ce8937b09972fa93f21d21f27960e9532e8a47ecbf2cbcc9f980c5d87fb"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.retention-period"
+   ],
+   "id": "2.0.0/M/13",
+   "prefix_media": [],
+   "prs": [
+    966
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "20ff7182ef423aff502d7fc249116a6a86f6814672e73df45120a3dbedb65cec"
+  },
+  {
+   "flags": [
+    "-blocks-storage.tsdb.close-idle-tsdb-timeout"
+   ],
+   "id": "2.0.0/M/14",
+   "prefix_media": [],
+   "prs": [
+    967
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "1bf0e182f44a10e833ed16675ba34d301bc722b2c8b94ccf99a5e12ffed71fe5"
+  },
+  {
+   "flags": [
+    "-ingester.ring.final-sleep"
+   ],
+   "id": "2.0.0/M/15",
+   "prefix_media": [
+    "ring"
+   ],
+   "prs": [
+    981
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "b723d5353384e9b5e2180165fb4e2c1ff02161fc475aa1f3e9017d52b1b2a77a"
+  },
+  {
+   "flags": [
+    "-distributor.instance-limits.max-inflight-push-requests"
+   ],
+   "id": "2.0.0/M/16",
+   "prefix_media": [],
+   "prs": [
+    964
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "cc6764be5ca43c93d1b49eef3e91ae278b7d52007adb62431002782d950aaa15"
+  },
+  {
+   "flags": [
+    "-distributor.remote-timeout"
+   ],
+   "id": "2.0.0/M/17",
+   "prefix_media": [],
+   "prs": [
+    970
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "91e43429d9c8806896f7f2717366b30bf6871a99ba0e73c68ad62d0cb0dc5032"
+  },
+  {
+   "flags": [
+    "-query-frontend.query-stats-enabled"
+   ],
+   "id": "2.0.0/M/18",
+   "prefix_media": [],
+   "prs": [
+    83
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "ff3252b3b5cd2cc7b02ef11bd3afb82b9911b77fb52db862c1af9a91a804e9ab"
+  },
+  {
+   "flags": [
+    "-query-frontend.results-cache.backend",
+    "-query-frontend.cache-results",
+    "-frontend.memcached.hostname",
+    "-frontend.memcached.service",
+    "-query-frontend.results-cache.memcached.addresses",
+    "-frontend.background.write-back-concurrency",
+    "-query-frontend.results-cache.memcached.max-async-concurrency",
+    "-frontend.background.write-back-buffer",
+    "-query-frontend.results-cache.memcached.max-async-buffer-size",
+    "-frontend.memcached.batchsize",
+    "-query-frontend.results-cache.memcached.max-get-multi-batch-size",
+    "-frontend.memcached.parallelism",
+    "-query-frontend.results-cache.memcached.max-get-multi-concurrency",
+    "-frontend.memcached.timeout",
+    "-query-frontend.results-cache.memcached.timeout",
+    "-frontend.memcached.max-item-size",
+    "-query-frontend.results-cache.memcached.max-item-size",
+    "-frontend.memcached.max-idle-conns",
+    "-query-frontend.results-cache.memcached.max-idle-connections",
+    "-frontend.compression",
+    "-query-frontend.results-cache.compression",
+    "-frontend.memcached.circuit-breaker-consecutive-failures",
+    "-frontend.memcached.circuit-breaker-timeout",
+    "-frontend.memcached.circuit-breaker-interval",
+    "-frontend.memcached.update-interval",
+    "-frontend.memcached.consistent-hash",
+    "-frontend.default-validity",
+    "-frontend.memcached.expiration"
+   ],
+   "id": "2.0.0/M/19",
+   "prefix_media": [
+    "cache"
+   ],
+   "prs": [
+    821
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "649c33641fba696b2c7dcbbd89465a9e456d64406a50a3e78ecfd21de0c40a29"
+  },
+  {
+   "flags": [
+    "-query-frontend.split-queries-by-interval"
+   ],
+   "id": "2.0.0/M/20",
+   "prefix_media": [],
+   "prs": [
+    1131
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "d511f62f2c4ee12f14a15ca0af6d053775ac93c7788526aff2f4b6d2ac867544"
+  },
+  {
+   "flags": [
+    "-querier.active-query-tracker-dir",
+    "-activity-tracker.filepath",
+    "-querier.max-concurrent"
+   ],
+   "id": "2.0.0/M/21",
+   "prefix_media": [],
+   "prs": [
+    661,
+    822
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "0ea34e8a44c67f549e03debf98ea2177546f459054dd860ac84862feee404cf9"
+  },
+  {
+   "flags": [
+    "-querier.query-ingesters-within"
+   ],
+   "id": "2.0.0/M/22",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    967
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "9a2f6a65e9bcf73d93e0cd9e785797a70223cc358218a936d95e4d1ff005d7ba"
+  },
+  {
+   "flags": [
+    "-ruler.max-rules-per-rule-group",
+    "-ruler.max-rule-groups-per-tenant"
+   ],
+   "id": "2.0.0/M/23",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    847
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "5df0a4a5004629fc8303e127a7164c22b63db8c9979d57e10286d29186032cd1"
+  },
+  {
+   "flags": [
+    "-ruler.enable-sharding",
+    "-ruler.ring.store"
+   ],
+   "id": "2.0.0/M/24",
+   "prefix_media": [
+    "ring"
+   ],
+   "prs": [
+    943
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "1497c42638a4aed2c5e7a08598758dd9a056802142c5b17ef88e221f346d6477"
+  },
+  {
+   "flags": [
+    "-experimental.ruler.enable-api",
+    "-ruler.enable-api"
+   ],
+   "id": "2.0.0/M/25",
+   "prefix_media": [],
+   "prs": [
+    913,
+    1065
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "b219c878cf3b8d9223185a1282e0551ce2175bf3c6928bf227005413374e0088"
+  },
+  {
+   "flags": [
+    "-store-gateway.sharding-enabled",
+    "-querier.store-gateway-addresses",
+    "-store-gateway.sharding-ring.store",
+    "-store-gateway.sharding-ring.wait-stability-min-duration"
+   ],
+   "id": "2.0.0/M/26",
+   "prefix_media": [
+    "bucket",
+    "ring"
+   ],
+   "prs": [
+    976
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "c640f39fcd9e79ae75fcccb0130ee03fe65c93a108293983fdf1fd88ecd5e16f"
+  },
+  {
+   "flags": [
+    "-compactor.block-sync-concurrency"
+   ],
+   "id": "2.0.0/M/27",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    552
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "f44150ea8f707ad5964517bbe7a314b1beeea8f2780fb7318411c60640e6ef1d"
+  },
+  {
+   "flags": [
+    "-compactor.sharding-enabled",
+    "-compactor.ring.store",
+    "-compactor.ring.wait-stability-min-duration"
+   ],
+   "id": "2.0.0/M/28",
+   "prefix_media": [
+    "bucket",
+    "ring"
+   ],
+   "prs": [
+    956
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "f28990a5cc17bedb8cbf5006848a6eccfee908a214a95a356379b8a13b483672"
+  },
+  {
+   "flags": [
+    "-alertmanager.web.external-url"
+   ],
+   "id": "2.0.0/M/29",
+   "prefix_media": [],
+   "prs": [
+    808,
+    1067
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "365e5d2bcaed7a884c7f7f6c228c2ee02754e713a3e02ba792f703e522ab7a6e"
+  },
+  {
+   "flags": [
+    "-alertmanager.sharding-ring.store"
+   ],
+   "id": "2.0.0/M/30",
+   "prefix_media": [
+    "ring"
+   ],
+   "prs": [
+    1171
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "6eb658945ebfa7be5ee1e483852af6bfd489337fb02f1ac24c07bd32179f0a8d"
+  },
+  {
+   "flags": [
+    "-distributor.ring.store",
+    "-ring.store"
+   ],
+   "id": "2.0.0/M/31",
+   "prefix_media": [
+    "ring"
+   ],
+   "prs": [
+    1046
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "d80b88bda3e3920bbcfe4f46a6e0a60e6cf405dc77fbed85747bd74a2f753a88"
+  },
+  {
+   "flags": [
+    "-distributor.ingestion-rate-strategy",
+    "-ingester.max-series-per-user",
+    "-ingester.max-global-series-per-user",
+    "-ingester.max-series-per-metric",
+    "-ingester.max-global-series-per-metric",
+    "-ingester.max-metadata-per-user",
+    "-ingester.max-global-metadata-per-user",
+    "-ingester.max-metadata-per-metric",
+    "-ingester.max-global-metadata-per-metric",
+    "-distributor.ingestion-rate-limit",
+    "-distributor.ingestion-burst-size"
+   ],
+   "id": "2.0.0/M/32",
+   "prefix_media": [
+    "overrides"
+   ],
+   "prs": [
+    725
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "2af568180c25b25dbc9cef44ae7dbd9d997dfb00a5634f06b7f30d5597c31711"
+  },
+  {
+   "flags": [
+    "-ingester.max-samples-per-query",
+    "-querier.ingester-streaming"
+   ],
+   "id": "2.0.0/M/33",
+   "prefix_media": [],
+   "prs": [
+    204,
+    1132
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "5d85c0f6ae84e3d5b78aba64374132a264cb8de8d5a96a45e307bab911bd6f10"
+  },
+  {
+   "flags": [
+    "-ingester.instance-limits.max-inflight-push-requests"
+   ],
+   "id": "2.0.0/M/34",
+   "prefix_media": [],
+   "prs": [
+    259
+   ],
+   "release": "2.0.0",
+   "section": "Grafana Mimir",
+   "text_sha256": "b870897d697317aa8494303234f61c38224265e65578e2b5e8b783128b0bae26"
+  },
+  {
+   "flags": [],
+   "id": "2.0.0/J/1",
+   "prefix_media": [],
+   "prs": [
+    639
+   ],
+   "release": "2.0.0",
+   "section": "Jsonnet",
+   "text_sha256": "9fdeae8eb741664c33555e7402e4333f97a618b1b8f61228882fd55da2e830bd"
+  },
+  {
+   "flags": [
+    "-blocks-storage.bucket-store.max-chunk-pool-bytes"
+   ],
+   "id": "2.0.0/J/2",
+   "prefix_media": [
+    "bucket"
+   ],
+   "prs": [
+    322
+   ],
+   "release": "2.0.0",
+   "section": "Jsonnet",
+   "text_sha256": "27674a58b0ae2f1467a4bc470d496c1cad3ae4e98dacb528ef08b954db933225"
+  },
+  {
+   "flags": [
+    "-server.grpc-max-send-msg-size-bytes"
+   ],
+   "id": "2.0.0/J/3",
+   "prefix_media": [],
+   "prs": [
+    326
+   ],
+   "release": "2.0.0",
+   "section": "Jsonnet",
+   "text_sha256": "01d0e10c7f37618e9da8874792cc63c3bc5ed5b08025079257f9de32dee370df"
+  },
+  {
+   "flags": [],
+   "id": "2.0.0/J/4",
+   "prefix_media": [],
+   "prs": [
+    896
+   ],
+   "release": "2.0.0",
+   "section": "Jsonnet",
+   "text_sha256": "441a2dad9d14e65701431340325ff7bff94ac1973fc517909ec4afb5f1dda52e"
+  },
+  {
+   "flags": [],
+   "id": "2.0.0/J/5",
+   "prefix_media": [],
+   "prs": [
+    899
+   ],
+   "release": "2.0.0",
+   "section": "Jsonnet",
+   "text_sha256": "db5f0290798de8478da585edfe933bbb6735738d8289f8dab942cf8da7dc65fa"
+  },
+  {
+   "flags": [],
+   "id": "2.0.0/J/6",
+   "prefix_media": [],
+   "prs": [
+    924
+   ],
+   "release": "2.0.0",
+   "section": "Jsonnet",
+   "text_sha256": "f4cece233e55a148f9711ad90588d398e09882b0feb2544cd7704071ed357497"
+  },
+  {
+   "flags": [],
+   "id": "2.0.0/J/7",
+   "prefix_media": [],
+   "prs": [
+    1526
+   ],
+   "release": "2.0.0",
+   "section": "Jsonnet",
+   "text_sha256": "4017d892274753104b7e5983a0093735358f9ee50606588a8e7476f0503b9318"
+  }
+ ],
+ "limit_flags": [
+  "-alertmanager.max-alerts-count",
+  "-alertmanager.max-alerts-size-bytes",
+  "-alertmanager.max-config-size-bytes",
+  "-alertmanager.max-dispatcher-aggregation-groups",
+  "-alertmanager.max-silence-size-bytes",
+  "-alertmanager.max-silences-count",
+  "-alertmanager.max-template-size-bytes",
+  "-alertmanager.max-templates-count",
+  "-alertmanager.notification-rate-limit",
+  "-alertmanager.notification-rate-limit-per-integration",
+  "-alertmanager.receivers-firewall-block-cidr-networks",
+  "-alertmanager.receivers-firewall-block-private-addresses",
+  "-compactor.block-upload-enabled",
+  "-compactor.block-upload-max-block-size-bytes",
+  "-compactor.block-upload-validation-enabled",
+  "-compactor.block-upload-verify-chunks",
+  "-compactor.blocks-retention-period",
+  "-compactor.compactor-tenant-shard-size",
+  "-compactor.max-lookback",
+  "-compactor.max-per-block-upload-concurrency",
+  "-compactor.ooo-split-and-merge-shards",
+  "-compactor.partial-block-deletion-delay",
+  "-compactor.split-and-merge-shards",
+  "-compactor.split-groups",
+  "-distributor.active-series-limit-response-code",
+  "-distributor.drop-label",
+  "-distributor.ha-tracker.cluster",
+  "-distributor.ha-tracker.enable-for-all-users",
+  "-distributor.ha-tracker.failover-sample-timeout",
+  "-distributor.ha-tracker.failover-timeout",
+  "-distributor.ha-tracker.max-clusters",
+  "-distributor.ha-tracker.per-sample-dedupe",
+  "-distributor.ha-tracker.replica",
+  "-distributor.ha-tracker.update-timeout",
+  "-distributor.ha-tracker.update-timeout-jitter-max",
+  "-distributor.ingestion-artificial-delay",
+  "-distributor.ingestion-burst-factor",
+  "-distributor.ingestion-burst-size",
+  "-distributor.ingestion-rate-limit",
+  "-distributor.ingestion-tenant-shard-size",
+  "-distributor.max-active-series-per-user",
+  "-distributor.max-exemplars-per-series-per-request",
+  "-distributor.otel-convert-histograms-to-nhcb",
+  "-distributor.otel-created-timestamp-zero-ingestion-enabled",
+  "-distributor.otel-keep-identifying-resource-attributes",
+  "-distributor.otel-label-name-preserve-underscores",
+  "-distributor.otel-label-name-underscore-sanitization",
+  "-distributor.otel-native-delta-ingestion",
+  "-distributor.otel-promote-resource-attributes",
+  "-distributor.otel-promote-scope-metadata",
+  "-distributor.otel-translation-strategy",
+  "-distributor.request-burst-size",
+  "-distributor.request-rate-limit",
+  "-ingest-storage.ingestion-partition-tenant-shard-size",
+  "-ingest-storage.ingestion-partition-tenant-write-shard-size",
+  "-ingest-storage.read-consistency",
+  "-ingester.active-series-custom-trackers",
+  "-ingester.early-head-compaction-min-estimated-series-reduction-percentage",
+  "-ingester.early-head-compaction-owned-series-threshold",
+  "-ingester.float-chunk-encoding",
+  "-ingester.ignore-ooo-exemplars",
+  "-ingester.max-global-exemplars-per-user",
+  "-ingester.max-global-metadata-per-metric",
+  "-ingester.max-global-metadata-per-user",
+  "-ingester.max-global-series-per-metric",
+  "-ingester.max-global-series-per-user",
+  "-ingester.native-histograms-ingestion-enabled",
+  "-ingester.out-of-order-blocks-external-label-enabled",
+  "-ingester.out-of-order-time-window",
+  "-querier.active-series-results-max-size-bytes",
+  "-querier.cardinality-analysis-enabled",
+  "-querier.cardinality-api-max-series-limit",
+  "-querier.enable-delayed-name-removal",
+  "-querier.label-names-and-values-results-max-size-bytes",
+  "-querier.label-values-max-cardinality-label-names-per-request",
+  "-querier.max-estimated-fetched-chunks-per-query-multiplier",
+  "-querier.max-estimated-memory-consumption-per-query",
+  "-querier.max-fetched-chunk-bytes-per-query",
+  "-querier.max-fetched-chunks-per-query",
+  "-querier.max-fetched-series-per-query",
+  "-querier.max-label-names-limit",
+  "-querier.max-label-values-limit",
+  "-querier.max-partial-query-length",
+  "-querier.max-query-lookback",
+  "-querier.max-query-parallelism",
+  "-querier.max-series-query-limit",
+  "-querier.query-ingesters-within",
+  "-query-frontend.cache-unaligned-requests",
+  "-query-frontend.cardinality-sharding-max-sharded-queries",
+  "-query-frontend.enabled-promql-experimental-functions",
+  "-query-frontend.enabled-promql-extended-range-selectors",
+  "-query-frontend.labels-query-optimizer-enabled",
+  "-query-frontend.max-cache-freshness",
+  "-query-frontend.max-queriers-per-tenant",
+  "-query-frontend.max-query-expression-size-bytes",
+  "-query-frontend.max-total-query-length",
+  "-query-frontend.prom2-range-compat",
+  "-query-frontend.query-sharding-max-regexp-size-bytes",
+  "-query-frontend.query-sharding-max-sharded-queries",
+  "-query-frontend.query-sharding-total-shards",
+  "-query-frontend.results-cache-ttl-for-cardinality-query",
+  "-query-frontend.results-cache-ttl-for-errors",
+  "-query-frontend.results-cache-ttl-for-labels-query",
+  "-query-frontend.subquery-spin-off-enabled",
+  "-ruler.alerting-rules-evaluation-enabled",
+  "-ruler.evaluation-consistency-max-delay",
+  "-ruler.evaluation-delay-duration",
+  "-ruler.max-independent-rule-evaluation-concurrency-per-tenant",
+  "-ruler.max-rule-evaluation-results",
+  "-ruler.max-rule-groups-per-tenant",
+  "-ruler.max-rule-groups-per-tenant-by-namespace",
+  "-ruler.max-rules-per-rule-group",
+  "-ruler.max-rules-per-rule-group-by-namespace",
+  "-ruler.min-rule-evaluation-interval",
+  "-ruler.protected-namespaces",
+  "-ruler.recording-rules-evaluation-enabled",
+  "-ruler.sync-rules-on-changes-enabled",
+  "-ruler.tenant-shard-size",
+  "-store-gateway.tenant-shard-size",
+  "-store-gateway.tenant-shard-size-per-zone",
+  "-store.max-labels-query-length",
+  "-validation.cost-attribution-cooldown",
+  "-validation.cost-attribution-trackers",
+  "-validation.create-grace-period",
+  "-validation.enforce-metadata-metric-name",
+  "-validation.enforce-out-of-order-window-on-distributor",
+  "-validation.label-value-length-over-limit-strategy",
+  "-validation.max-active-series-additional-custom-trackers",
+  "-validation.max-cost-attribution-cardinality",
+  "-validation.max-label-names-per-info-series",
+  "-validation.max-label-names-per-series",
+  "-validation.max-length-label-name",
+  "-validation.max-length-label-value",
+  "-validation.max-metadata-length",
+  "-validation.name-validation-scheme",
+  "-validation.past-grace-period",
+  "-validation.reduce-native-histogram-over-max-buckets",
+  "-validation.separate-metrics-group-label"
+ ],
+ "sources": {
+  "CHANGELOG.md": "54dc1ea2ea23796c7cfdf3aa69d0559e5b4dbad418bd3e81698d88170268f395",
+  "pkg/util/validation/limits.go": "91dd9cfdbca84e2b007fc9c80726435ea6eb6ebb4e8531cc23f61ecf91965768"
+ },
+ "tag": "mimir-3.2.7"
+}

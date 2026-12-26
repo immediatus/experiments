@@ -1,0 +1,29 @@
+%% Tally v6: container diagram, drawn as the family's documentation draws its architecture.
+%% Boxes are components, arrows are request flow, the bucket and the log are cylinders.
+%% Frozen before any v6 mechanism exists (design Section 5).
+%% Drawn from the text of Mimir's "About ingest storage architecture" page: the write path ends at Kafka,
+%% ingesters consume partitions, the Kafka cluster replicates. Zones, the partition ring, offsets and the
+%% classic path kept alive during the migration are not drawn, because the page draws none of them.
+%% The ruler's queries go to a query-frontend (remote evaluation); the jsonnet runs a separate copy of the
+%% read path for rules, which this drawing folds into the one read path.
+flowchart LR
+    writers["Tenant writers"] -->|push| distributor["Distributor"]
+    distributor -->|"produce, replicated by the log"| kafka[("Kafka")]
+    ingester["Ingester"] -->|"consume one partition"| kafka
+    ingester -->|"upload blocks"| bucket[("Object storage")]
+    compactor["Compactor"] -->|"compact blocks"| bucket
+    readers["Tenant readers"] -->|query| frontend["Query-frontend"]
+    frontend -->|"cached results"| resultscache["Results cache"]
+    frontend -->|enqueue| scheduler["Query-scheduler"]
+    scheduler -->|"queries"| querier["Querier"]
+    querier -->|results| frontend
+    querier -->|"recent data"| ingester
+    querier -->|"older data"| storegateway["Store-gateway"]
+    storegateway -->|"read blocks"| bucket
+    storegateway -->|"cached chunks"| chunkscache["Chunks cache"]
+    storegateway -->|"cached index"| indexcache["Index cache"]
+    storegateway -->|"cached metadata"| metadatacache["Metadata cache"]
+    querier -->|"cached metadata"| metadatacache
+    ruler["Ruler"] -->|"rule queries"| frontend
+    ruler -->|"rule results"| distributor
+    ruler -->|"rule groups"| rulesbucket[("Rules storage")]

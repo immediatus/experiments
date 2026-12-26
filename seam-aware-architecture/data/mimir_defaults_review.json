@@ -1,0 +1,1169 @@
+{
+ "about": "Hand classification of the census of default changes of Part 2: each census entry of mimir_changelog.json, read in Mimir 3.2.7's CHANGELOG.md by one reader on 2026-12-24. The notes are the reader's words, never the entry's text.",
+ "entries": {
+  "2.0.0/J/1": {
+   "b_change": true,
+   "cond": false,
+   "medium": "bucket",
+   "note": "chunks storage and its stores removed",
+   "order": false
+  },
+  "2.0.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "store-gateway chunk pool",
+   "order": false
+  },
+  "2.0.0/J/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "gRPC send sizes",
+   "order": false
+  },
+  "2.0.0/J/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "image field name",
+   "order": false
+  },
+  "2.0.0/J/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "overrides file mount path",
+   "order": false
+  },
+  "2.0.0/J/6": {
+   "b_change": true,
+   "cond": false,
+   "medium": "bucket",
+   "note": "bucket index on (jsonnet)",
+   "order": false
+  },
+  "2.0.0/J/7": {
+   "b_change": false,
+   "cond": false,
+   "medium": "gossip",
+   "note": "gossip configuration imported; rings opt in",
+   "order": false
+  },
+  "2.0.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "storage backend default",
+   "order": false
+  },
+  "2.0.0/M/10": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "gRPC send sizes",
+   "order": false
+  },
+  "2.0.0/M/11": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "ingester streams chunks",
+   "order": false
+  },
+  "2.0.0/M/12": {
+   "b_change": false,
+   "cond": false,
+   "medium": "ring",
+   "note": "ingester ring minimum ready duration",
+   "order": false
+  },
+  "2.0.0/M/13": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "ingester retention 24h",
+   "order": false
+  },
+  "2.0.0/M/14": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "idle TSDB close timeout",
+   "order": false
+  },
+  "2.0.0/M/15": {
+   "b_change": false,
+   "cond": false,
+   "medium": "ring",
+   "note": "ingester ring final sleep",
+   "order": false
+  },
+  "2.0.0/M/16": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "distributor in-flight instance limit",
+   "order": false
+  },
+  "2.0.0/M/17": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "distributor to ingester timeout",
+   "order": false
+  },
+  "2.0.0/M/18": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "query statistics",
+   "order": false
+  },
+  "2.0.0/M/19": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "results cache client",
+   "order": false
+  },
+  "2.0.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "index-header lazy loading",
+   "order": false
+  },
+  "2.0.0/M/20": {
+   "b_change": false,
+   "cond": false,
+   "medium": "queue",
+   "note": "day splits multiply requests into the queue",
+   "order": false
+  },
+  "2.0.0/M/21": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "activity tracker",
+   "order": false
+  },
+  "2.0.0/M/22": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "querier asks ingesters for the last 13h",
+   "order": false
+  },
+  "2.0.0/M/23": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "rule group limits",
+   "order": false
+  },
+  "2.0.0/M/24": {
+   "b_change": true,
+   "cond": false,
+   "medium": "gossip",
+   "note": "ruler ring moves to gossip",
+   "order": false
+  },
+  "2.0.0/M/25": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "ruler and Alertmanager APIs on",
+   "order": false
+  },
+  "2.0.0/M/26": {
+   "b_change": true,
+   "cond": false,
+   "medium": "gossip",
+   "note": "store-gateway ring moves to gossip; stability wait off",
+   "order": false
+  },
+  "2.0.0/M/27": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "compactor transfer concurrency",
+   "order": false
+  },
+  "2.0.0/M/28": {
+   "b_change": true,
+   "cond": false,
+   "medium": "gossip",
+   "note": "compactor ring moves to gossip",
+   "order": false
+  },
+  "2.0.0/M/29": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "Alertmanager external URL",
+   "order": false
+  },
+  "2.0.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "ring",
+   "note": "shuffle sharding on with shard size 0",
+   "order": false
+  },
+  "2.0.0/M/30": {
+   "b_change": true,
+   "cond": false,
+   "medium": "gossip",
+   "note": "Alertmanager ring moves to gossip",
+   "order": false
+  },
+  "2.0.0/M/31": {
+   "b_change": true,
+   "cond": false,
+   "medium": "gossip",
+   "note": "distributor and ingester rings move to gossip",
+   "order": false
+  },
+  "2.0.0/M/32": {
+   "b_change": true,
+   "cond": false,
+   "medium": "overrides",
+   "note": "global limits; the distributor ring becomes required",
+   "order": false
+  },
+  "2.0.0/M/33": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "samples per query limit removed",
+   "order": false
+  },
+  "2.0.0/M/34": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "ingester in-flight instance limit",
+   "order": false
+  },
+  "2.0.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "HTTP port",
+   "order": false
+  },
+  "2.0.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "store-gateway ignores deletion marks after 1h",
+   "order": false
+  },
+  "2.0.0/M/6": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "memcached client buffers and limits",
+   "order": false
+  },
+  "2.0.0/M/7": {
+   "b_change": true,
+   "cond": true,
+   "medium": "bucket",
+   "note": "bucket index on: the compactor writes it, queriers and store-gateways read it; queries fail without the compactor",
+   "order": false
+  },
+  "2.0.0/M/8": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "tenant ID without authentication",
+   "order": false
+  },
+  "2.0.0/M/9": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "local directories",
+   "order": false
+  },
+  "2.1.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "Alertmanager gRPC message sizes",
+   "order": false
+  },
+  "2.1.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "TSDB isolation",
+   "order": false
+  },
+  "2.1.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "in-process cache of chunk attributes",
+   "order": false
+  },
+  "2.10.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "ingester streaming buffer",
+   "order": false
+  },
+  "2.10.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "gRPC connect timeout and backoff",
+   "order": false
+  },
+  "2.11.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "substrate",
+   "note": "cluster DNS domain",
+   "order": false
+  },
+  "2.11.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "substrate",
+   "note": "frontend autoscaling target",
+   "order": false
+  },
+  "2.11.0/J/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "index cache timeout",
+   "order": false
+  },
+  "2.11.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "sparse index headers",
+   "order": false
+  },
+  "2.11.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "lazy-loading concurrency",
+   "order": false
+  },
+  "2.11.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "buffered logging",
+   "order": false
+  },
+  "2.11.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "in-process series hash cache",
+   "order": false
+  },
+  "2.11.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "ingester to querier streaming",
+   "order": false
+  },
+  "2.11.0/M/6": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "querier asks fewer ingesters",
+   "order": false
+  },
+  "2.11.0/M/7": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "early head compaction",
+   "order": false
+  },
+  "2.12.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "tracing queue",
+   "order": false
+  },
+  "2.12.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "substrate",
+   "note": "rollout operator CPU limit",
+   "order": false
+  },
+  "2.12.0/J/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "tracing queue",
+   "order": false
+  },
+  "2.12.0/J/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "tracing queue",
+   "order": false
+  },
+  "2.12.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "in-process postings cache",
+   "order": false
+  },
+  "2.12.0/M/10": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "per-tenant results cache freshness",
+   "order": false
+  },
+  "2.12.0/M/11": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "distributor buffer pooling",
+   "order": false
+  },
+  "2.12.0/M/12": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "distributor to ingester circuit breaker cooldown",
+   "order": false
+  },
+  "2.12.0/M/13": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "in-flight limiting before reading requests",
+   "order": false
+  },
+  "2.12.0/M/14": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "OTLP metadata storage",
+   "order": false
+  },
+  "2.12.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "gossip",
+   "note": "memberlist stream timeout",
+   "order": false
+  },
+  "2.12.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "frontend not-running timeout",
+   "order": false
+  },
+  "2.12.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "store-gateway sync concurrency against the bucket",
+   "order": false
+  },
+  "2.12.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "index-header persistence",
+   "order": false
+  },
+  "2.12.0/M/6": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "metric labels",
+   "order": false
+  },
+  "2.12.0/M/7": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "metric labels",
+   "order": false
+  },
+  "2.12.0/M/8": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "metric labels",
+   "order": false
+  },
+  "2.12.0/M/9": {
+   "b_change": false,
+   "cond": true,
+   "medium": "interface",
+   "note": "ingester error format to distributors; set false during migration from before 2.11",
+   "order": true
+  },
+  "2.13.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "chunks and index cache read timeout",
+   "order": false
+  },
+  "2.13.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "continuous test port",
+   "order": false
+  },
+  "2.13.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "log sampling",
+   "order": false
+  },
+  "2.13.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "buffered logging",
+   "order": false
+  },
+  "2.14.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "store-gateway to querier streaming",
+   "order": false
+  },
+  "2.14.0/M/10": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "ruler notification drain on shutdown",
+   "order": false
+  },
+  "2.14.0/M/11": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "in-flight limiter options removed",
+   "order": false
+  },
+  "2.14.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "store-gateway internal concurrency queue timeout",
+   "order": false
+  },
+  "2.14.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "store-gateway index-header loading queue timeout",
+   "order": false
+  },
+  "2.14.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "OTLP request size at the distributor",
+   "order": false
+  },
+  "2.14.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "query alignment moved to per-tenant limits; old frontend option removed",
+   "order": false
+  },
+  "2.14.0/M/6": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "store-gateway query concurrency",
+   "order": false
+  },
+  "2.14.0/M/7": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "store-gateway series selection",
+   "order": false
+  },
+  "2.14.0/M/8": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "distributor answers carry Retry-After to writers",
+   "order": false
+  },
+  "2.14.0/M/9": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "active series idle timeout",
+   "order": false
+  },
+  "2.15.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "substrate",
+   "note": "rollout operator state in a ConfigMap",
+   "order": false
+  },
+  "2.16.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "substrate",
+   "note": "Kubernetes tolerations for zones",
+   "order": false
+  },
+  "2.16.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "three cache servers for every cache",
+   "order": false
+  },
+  "2.16.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "out-of-order native histograms ingestion",
+   "order": false
+  },
+  "2.16.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "native histograms ingestion",
+   "order": false
+  },
+  "2.17.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "ruler storage cache timeout",
+   "order": false
+  },
+  "2.17.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "topic",
+   "note": "ruler producer buffer",
+   "order": false
+  },
+  "2.17.0/J/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "tracing queue",
+   "order": false
+  },
+  "2.17.0/J/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "store-gateway to querier message size",
+   "order": false
+  },
+  "2.17.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "overrides exporter output",
+   "order": false
+  },
+  "2.17.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "query engine",
+   "order": false
+  },
+  "2.17.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "gossip",
+   "note": "memberlist timeouts and write concurrency",
+   "order": false
+  },
+  "2.2.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "deployment drops four time settings and inherits the code defaults",
+   "order": false
+  },
+  "2.2.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "chunks cache timeout",
+   "order": false
+  },
+  "2.2.0/J/3": {
+   "b_change": true,
+   "cond": false,
+   "medium": "gossip",
+   "note": "every ring moves from the consensus store to gossip",
+   "order": false
+  },
+  "2.2.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "gRPC message sizes",
+   "order": false
+  },
+  "2.2.0/M/2": {
+   "b_change": false,
+   "cond": true,
+   "medium": "bucket",
+   "note": "store-gateway ignores blocks within 10h, querier store cut-off 12h",
+   "order": false
+  },
+  "2.2.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "flag classification only",
+   "order": false
+  },
+  "2.2.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "gossip",
+   "note": "start despite failed join",
+   "order": false
+  },
+  "2.3.0/J/1": {
+   "b_change": true,
+   "cond": false,
+   "medium": "queue",
+   "note": "query-scheduler deployed by default: a component and its queue added",
+   "order": false
+  },
+  "2.3.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "series per metric limit off (jsonnet)",
+   "order": false
+  },
+  "2.3.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "kv",
+   "note": "consensus store CAS retry delay",
+   "order": false
+  },
+  "2.3.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "per-tenant HA clusters limit",
+   "order": false
+  },
+  "2.3.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "compactor time per tenant",
+   "order": false
+  },
+  "2.3.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "series per metric limit off",
+   "order": false
+  },
+  "2.3.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "chunk disk mapper",
+   "order": false
+  },
+  "2.4.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "distributor to ingester timeout",
+   "order": false
+  },
+  "2.4.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "ring",
+   "note": "ingester readiness ignores ring health",
+   "order": false
+  },
+  "2.4.0/M/3": {
+   "b_change": true,
+   "cond": false,
+   "medium": "bucket",
+   "note": "usage statistics seed: every component reads and writes it in the bucket",
+   "order": false
+  },
+  "2.4.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "ring",
+   "note": "ring heartbeat 15s",
+   "order": false
+  },
+  "2.4.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "head compaction concurrency",
+   "order": false
+  },
+  "2.5.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "common object storage configuration in every component",
+   "order": false
+  },
+  "2.5.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "HTTP write timeout",
+   "order": false
+  },
+  "2.6.0/J/1": {
+   "b_change": false,
+   "cond": true,
+   "medium": "interface",
+   "note": "HTTP write timeout no lower than the query timeout",
+   "order": false
+  },
+  "2.6.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "substrate",
+   "note": "backend disk size",
+   "order": false
+  },
+  "2.6.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "Alertmanager fallback configuration",
+   "order": false
+  },
+  "2.7.1/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "per-tenant ruler evaluation delay for ingestion lag",
+   "order": false
+  },
+  "2.7.1/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "chunks cache subrange size",
+   "order": false
+  },
+  "2.7.1/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "index-header reader",
+   "order": false
+  },
+  "2.7.1/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "store-gateway batch size",
+   "order": false
+  },
+  "2.8.0/M/1": {
+   "b_change": false,
+   "cond": true,
+   "medium": "interface",
+   "note": "ingester retention 13h, stated against the querier store cut-off",
+   "order": false
+  },
+  "2.8.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "query result payload format",
+   "order": false
+  },
+  "2.9.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "alertmanager data directory",
+   "order": false
+  },
+  "2.9.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "queue",
+   "note": "frontend target series per shard: shards multiply requests into the queue",
+   "order": false
+  },
+  "2.9.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "per-tenant sharding regexp size",
+   "order": false
+  },
+  "2.9.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "per-tenant partial block deletion delay, enforced by the compactor on the bucket",
+   "order": false
+  },
+  "2.9.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "bucket index always on",
+   "order": false
+  },
+  "2.9.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "batch iterators",
+   "order": false
+  },
+  "2.9.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "compactor waits for blocks of all ingesters",
+   "order": false
+  },
+  "2.9.0/M/6": {
+   "b_change": false,
+   "cond": false,
+   "medium": "bucket",
+   "note": "ruler polls the rules bucket every 10m",
+   "order": false
+  },
+  "3.0.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "cache server discovery: the parties view of cache membership",
+   "order": false
+  },
+  "3.0.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "query engine",
+   "order": false
+  },
+  "3.0.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "streaming required between queriers, ingesters, store-gateways",
+   "order": false
+  },
+  "3.0.0/M/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "ring",
+   "note": "store-gateway dynamic replication of recent blocks",
+   "order": false
+  },
+  "3.0.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "cost attribution cardinality limit",
+   "order": false
+  },
+  "3.0.0/M/6": {
+   "b_change": true,
+   "cond": false,
+   "medium": "gossip",
+   "note": "HA tracker moves to memberlist: a component joins the gossip medium",
+   "order": false
+  },
+  "3.1.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "ruler memory ballast",
+   "order": false
+  },
+  "3.1.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "ring",
+   "note": "ingesters stop registering ring tokens under ingest storage",
+   "order": false
+  },
+  "3.1.0/J/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "substrate",
+   "note": "KEDA autoscaler on null metrics",
+   "order": false
+  },
+  "3.1.0/J/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "topic",
+   "note": "ingester consumption concurrency from Kafka",
+   "order": false
+  },
+  "3.1.0/J/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "gossip",
+   "note": "gossip seed nodes",
+   "order": false
+  },
+  "3.1.0/J/6": {
+   "b_change": false,
+   "cond": false,
+   "medium": "gossip",
+   "note": "gossip bridge copies per zone",
+   "order": false
+  },
+  "3.1.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "profiling labels",
+   "order": false
+  },
+  "3.1.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "overrides",
+   "note": "new per-tenant limit",
+   "order": false
+  },
+  "3.1.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "query engine flags removed",
+   "order": false
+  },
+  "3.2.0/J/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "cache",
+   "note": "results cache item size",
+   "order": false
+  },
+  "3.2.0/J/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "continuous test",
+   "order": false
+  },
+  "3.2.0/J/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "queue",
+   "note": "querier workers (jsonnet)",
+   "order": false
+  },
+  "3.2.0/J/4": {
+   "b_change": false,
+   "cond": false,
+   "medium": "queue",
+   "note": "query sharding (jsonnet)",
+   "order": false
+  },
+  "3.2.0/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "tooling",
+   "note": "continuous test",
+   "order": false
+  },
+  "3.2.0/M/2": {
+   "b_change": false,
+   "cond": false,
+   "medium": "queue",
+   "note": "querier workers draining the scheduler queue: the queue service rate",
+   "order": false
+  },
+  "3.2.0/M/3": {
+   "b_change": false,
+   "cond": false,
+   "medium": "interface",
+   "note": "querier to ingester hedging",
+   "order": false
+  },
+  "3.2.0/M/4": {
+   "b_change": false,
+   "cond": true,
+   "medium": "interface",
+   "note": "frontend to querier query plans; queriers must run 3.1 first",
+   "order": true
+  },
+  "3.2.0/M/5": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "query engine optimisation",
+   "order": false
+  },
+  "3.2.0/M/6": {
+   "b_change": false,
+   "cond": false,
+   "medium": "queue",
+   "note": "query sharding multiplies requests into the scheduler queue",
+   "order": false
+  },
+  "3.2.5/M/1": {
+   "b_change": false,
+   "cond": false,
+   "medium": "component",
+   "note": "Alertmanager receiver credentials",
+   "order": false
+  }
+ },
+ "rubric": [
+  "medium: the kind of shared medium whose inside the changed default sets, by the media kinds of Part 1's role table (ring, bucket, cache, queue, topic, gossip, kv, overrides) plus substrate (Kubernetes and DNS settings the deployment shares); otherwise interface (a request between two components or with an outside actor), component (a setting inside one component), or tooling (logs, metrics labels, tracing, test programs, documentation).",
+  "A default is assigned to a medium only when its parameter appears in that medium's equation (specification 3.1): a party's view, delay, policy or rate on the medium, or the medium's capacity, retention or service. Effects that travel only through the data a component writes stay with the component, so the medium count is a lower bound.",
+  "Per-tenant limits are the inside of the overrides medium, whatever component enforces them; a flag is judged as it stood at the entry's release (query-ingesters-within was a querier flag in 2.0.0 and is read as such).",
+  "b_change: the entry adds or removes a component, a medium, or a component's incidence on a medium (a ring moving to gossip, a new object in the bucket every party reads). A change in the number of copies is not a change of the drawing.",
+  "order: the entry states that one component or version must be rolled out before another.",
+  "cond: the entry states a condition between parameters or versions of different components.",
+  "Second rater: the prefix rule of model/incidence/changelog.py, fixed before the reading and deliberately mechanical; its agreement with the reading is reported in T10, and every disagreement was read once, which corrected two classifications (2.9.0/M/2 and 2.7.1/M/1, both per-tenant limits at their release)."
+ ]
+}

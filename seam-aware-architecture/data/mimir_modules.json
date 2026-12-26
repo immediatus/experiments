@@ -1,0 +1,327 @@
+{
+ "commit": "8ee7c07863ad0692dea3cc149d2a0d2279e5a330",
+ "deps": {
+  "alertmanager": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "vault"
+  ],
+  "api": [
+   "server",
+   "activity-tracker"
+  ],
+  "block-builder": [
+   "api",
+   "overrides"
+  ],
+  "block-builder-scheduler": [
+   "api"
+  ],
+  "cache-key-generator": [
+   "query-frontend-codec"
+  ],
+  "compactor": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "vault"
+  ],
+  "compactor-scheduler": [
+   "api"
+  ],
+  "continuous-test": [
+   "api"
+  ],
+  "cost-attribution-service": [
+   "api",
+   "overrides"
+  ],
+  "distributor": [
+   "distributor-service",
+   "api",
+   "active-groups-cleanup-service",
+   "vault"
+  ],
+  "distributor-service": [
+   "ingester-ring",
+   "ingester-partitions-ring",
+   "overrides",
+   "vault",
+   "cost-attribution-service",
+   "usage-tracker-instance-ring",
+   "usage-tracker-partition-ring"
+  ],
+  "ingester": [
+   "ingester-service",
+   "api",
+   "active-groups-cleanup-service",
+   "vault"
+  ],
+  "ingester-partitions-ring": [
+   "memberlist-kv",
+   "ingester-ring",
+   "api"
+  ],
+  "ingester-ring": [
+   "api",
+   "runtime-config",
+   "memberlist-kv",
+   "vault"
+  ],
+  "ingester-service": [
+   "ingester-ring",
+   "ingester-partitions-ring",
+   "overrides",
+   "runtime-config",
+   "memberlist-kv",
+   "cost-attribution-service"
+  ],
+  "memberlist-kv": [
+   "api",
+   "vault"
+  ],
+  "overrides": [
+   "runtime-config"
+  ],
+  "overrides-exporter": [
+   "overrides",
+   "memberlist-kv",
+   "vault"
+  ],
+  "querier": [
+   "tenant-federation",
+   "vault",
+   "querier-lifecycler"
+  ],
+  "querier-lifecycler": [
+   "api",
+   "runtime-config",
+   "memberlist-kv",
+   "vault"
+  ],
+  "querier-query-planner": [
+   "api",
+   "overrides",
+   "cache-key-generator"
+  ],
+  "querier-ring": [
+   "api",
+   "runtime-config",
+   "memberlist-kv",
+   "vault"
+  ],
+  "query-frontend": [
+   "query-frontend-tripperware",
+   "memberlist-kv",
+   "vault"
+  ],
+  "query-frontend-topic-offsets-reader": [
+   "ingester-partitions-ring"
+  ],
+  "query-frontend-tripperware": [
+   "api",
+   "overrides",
+   "query-frontend-codec",
+   "query-frontend-topic-offsets-reader",
+   "querier-ring",
+   "query-frontend-cache-client",
+   "cache-key-generator"
+  ],
+  "query-scheduler": [
+   "api",
+   "overrides",
+   "memberlist-kv",
+   "vault"
+  ],
+  "queryable": [
+   "overrides",
+   "distributor-service",
+   "ingester-ring",
+   "ingester-partitions-ring",
+   "api",
+   "store-queryable",
+   "memberlist-kv",
+   "querier-query-planner"
+  ],
+  "ruler-distributor-client": [
+   "vault"
+  ],
+  "ruler-storage": [
+   "overrides"
+  ],
+  "runtime-config": [
+   "api"
+  ],
+  "server": [
+   "activity-tracker",
+   "sanity-check",
+   "usage-stats"
+  ],
+  "store-gateway": [
+   "api",
+   "overrides",
+   "memberlist-kv",
+   "vault"
+  ],
+  "store-queryable": [
+   "overrides",
+   "memberlist-kv"
+  ],
+  "tenant-federation": [
+   "queryable"
+  ],
+  "usage-tracker": [
+   "api",
+   "overrides",
+   "usage-tracker-instance-ring",
+   "usage-tracker-partition-ring"
+  ],
+  "usage-tracker-instance-ring": [
+   "memberlist-kv"
+  ],
+  "usage-tracker-partition-ring": [
+   "memberlist-kv",
+   "usage-tracker-instance-ring"
+  ]
+ },
+ "names": {
+  "API": "api",
+  "ActiveGroupsCleanupService": "active-groups-cleanup-service",
+  "ActivityTracker": "activity-tracker",
+  "AlertManager": "alertmanager",
+  "BlockBuilder": "block-builder",
+  "BlockBuilderScheduler": "block-builder-scheduler",
+  "CacheKeyGenerator": "cache-key-generator",
+  "Compactor": "compactor",
+  "CompactorScheduler": "compactor-scheduler",
+  "ContinuousTest": "continuous-test",
+  "CostAttributionService": "cost-attribution-service",
+  "Distributor": "distributor",
+  "DistributorService": "distributor-service",
+  "Ingester": "ingester",
+  "IngesterPartitionRing": "ingester-partitions-ring",
+  "IngesterRing": "ingester-ring",
+  "IngesterService": "ingester-service",
+  "MemberlistKV": "memberlist-kv",
+  "Overrides": "overrides",
+  "OverridesExporter": "overrides-exporter",
+  "Querier": "querier",
+  "QuerierLifecycler": "querier-lifecycler",
+  "QuerierQueryPlanner": "querier-query-planner",
+  "QuerierRing": "querier-ring",
+  "QueryFrontend": "query-frontend",
+  "QueryFrontendCacheClient": "query-frontend-cache-client",
+  "QueryFrontendCodec": "query-frontend-codec",
+  "QueryFrontendTopicOffsetsReaders": "query-frontend-topic-offsets-reader",
+  "QueryFrontendTripperware": "query-frontend-tripperware",
+  "QueryScheduler": "query-scheduler",
+  "Queryable": "queryable",
+  "Ruler": "ruler",
+  "RulerDistributorClient": "ruler-distributor-client",
+  "RulerStorage": "ruler-storage",
+  "RuntimeConfig": "runtime-config",
+  "SanityCheck": "sanity-check",
+  "Server": "server",
+  "StoreGateway": "store-gateway",
+  "StoreQueryable": "store-queryable",
+  "TenantFederation": "tenant-federation",
+  "UsageStats": "usage-stats",
+  "UsageTracker": "usage-tracker",
+  "UsageTrackerInstanceRing": "usage-tracker-instance-ring",
+  "UsageTrackerPartitionRing": "usage-tracker-partition-ring",
+  "Vault": "vault"
+ },
+ "ruler_conditions": [
+  "t.Cfg.Ruler.QueryFrontend.Address == \"\"",
+  "t.Cfg.rulerLocalWritesEnabled()",
+  "t.Cfg.rulerRemoteWritesEnabled() && t.Cfg.shouldInitRulerStorage()"
+ ],
+ "ruler_deps": {
+  "0,0,0": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "ruler-storage",
+   "runtime-config",
+   "vault"
+  ],
+  "0,0,1": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "ruler-storage",
+   "runtime-config",
+   "vault",
+   "ruler-distributor-client"
+  ],
+  "0,1,0": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "ruler-storage",
+   "runtime-config",
+   "vault",
+   "distributor-service"
+  ],
+  "0,1,1": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "ruler-storage",
+   "runtime-config",
+   "vault",
+   "distributor-service",
+   "ruler-distributor-client"
+  ],
+  "1,0,0": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "ruler-storage",
+   "runtime-config",
+   "vault",
+   "distributor-service",
+   "store-queryable",
+   "querier-query-planner"
+  ],
+  "1,0,1": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "ruler-storage",
+   "runtime-config",
+   "vault",
+   "distributor-service",
+   "store-queryable",
+   "querier-query-planner",
+   "ruler-distributor-client"
+  ],
+  "1,1,0": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "ruler-storage",
+   "runtime-config",
+   "vault",
+   "distributor-service",
+   "store-queryable",
+   "querier-query-planner"
+  ],
+  "1,1,1": [
+   "api",
+   "memberlist-kv",
+   "overrides",
+   "ruler-storage",
+   "runtime-config",
+   "vault",
+   "distributor-service",
+   "store-queryable",
+   "querier-query-planner",
+   "ruler-distributor-client"
+  ]
+ },
+ "sha256": "dc0c2f23f2831e9d742ae46ff5ec8fcd13508fbdbf0cd04a7ab8df16d98314c0",
+ "source": "pkg/mimir/modules.go",
+ "tag": "mimir-3.2.7"
+}

@@ -8,7 +8,8 @@ Every Markdown file in the experiment is read, and six things are checked:
 
 * a relative link or image points at a file that exists;
 * a link into the blog named by ``experiment.json`` (``blog``), other than the blog's home page,
-  points at one of the posts the manifest lists;
+  points at one of the posts the manifest lists, or at the series' page ``<blog>/series/<slug>/``, and is named
+  by what it points to: a post's link text holds the post's title, and the series page's the series' title;
 * a section name such as ``T12`` is a section of ``expected/results.txt``;
 * every number in the *Statement* column of ``docs/CLAIMS.md`` is a value printed by one of
   the sections the row cites, possibly rounded to the decimals the statement shows;
@@ -33,6 +34,7 @@ from typing import Iterator
 import results
 
 LINK = re.compile(r'!?\[[^\]]*\]\(([^)\s]+)\)')
+NAMED = re.compile(r'(?<!!)\[((?:[^\[\]]|\[[^\]]*\])*)\]\((https?://[^)\s]+)\)')
 SECTION = re.compile(r'\bT(\d+)\b')
 NUMBER = re.compile(r'(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w])')
 FORMULA = re.compile(r'\$[^$]*\$')
@@ -80,9 +82,13 @@ def is_result(token: str, decimals: str, values: list[float]) -> bool:
     return any(round(v, places) == value for v in values)
 
 
+NOTE = re.compile(r'\]\(([\w.-]*design-note\.md)\)')
+
+
 def claim_numbers(path: str, values: dict[str, list[float]]) -> list[str]:
     """Problems with the numbers in the Statement column of a claims table. Each number must be
-    printed by one of the sections the row cites; a row that cites none is checked against all."""
+    printed by one of the sections the row cites, or written in a design note it links, whose
+    findings record runs of the acceptance scenarios; a row that cites neither is checked against all."""
     with open(path, encoding='utf-8') as f:
         rows = [line for line in f.read().splitlines() if line.startswith('|')]
     errors = []
@@ -95,13 +101,24 @@ def claim_numbers(path: str, values: dict[str, list[float]]) -> list[str]:
             continue
         if header is None or set(row) <= set('|-: '):
             continue
-        cited = ['T' + n for n in SECTION.findall(cells[header.index('Section')])] if 'Section' in header else []
-        pool = [v for name in cited for v in values.get(name, [])] if cited else everything
+        source = cells[header.index('Section')] if 'Section' in header else ''
+        cited = ['T' + n for n in SECTION.findall(source)]
+        notes = NOTE.findall(source)
+        pool = [v for name in cited for v in values.get(name, [])]
+        for note in notes:
+            note_path = os.path.join(os.path.dirname(path), note)
+            if not os.path.isfile(note_path):
+                errors.append('%s: design note %s is missing' % (os.path.basename(path), note))
+                continue
+            with open(note_path, encoding='utf-8') as f:
+                pool += _numbers(f.read())
+        if not cited and not notes:
+            pool = everything
         statement = FORMULA.sub('', cells[header.index('Statement')])
         for token, decimals in NUMBER.findall(statement):
             if not is_result(token, decimals, pool):
                 shown = token + ('.' + decimals if decimals else '')
-                where = 'sections ' + ', '.join(cited) if cited else 'expected/results.txt'
+                where = ', '.join(['sections ' + ', '.join(cited)] * bool(cited) + notes) or 'expected/results.txt'
                 errors.append('%s: %s in "%s" is not printed by %s' % (os.path.basename(path), shown, statement, where))
     return errors
 
@@ -159,7 +176,8 @@ def check(folder: str) -> list[str]:
     errors = []
     meta = manifest(folder)
     home = meta['blog'].rstrip('/')
-    posts = {p['url'] for p in meta['posts']}
+    posts = {p['url']: p['title'] for p in meta['posts']}
+    series_page = '%s/series/%s/' % (home, meta['slug'])
     values = section_values(folder)
     for path in markdown_files(folder):
         rel = os.path.relpath(path, folder)
@@ -168,12 +186,17 @@ def check(folder: str) -> list[str]:
         for target in LINK.findall(text):
             if target.startswith(('http://', 'https://')):
                 page = target.split('#')[0]
-                if page.startswith(home) and page.rstrip('/') != home and page not in posts:
+                if page.startswith(home) and page.rstrip('/') != home and page not in posts and page != series_page:
                     errors.append('%s: %s is not a post of this series' % (rel, target))
             elif not target.startswith(('mailto:', '#')):
                 local = os.path.normpath(os.path.join(os.path.dirname(path), target.split('#')[0]))
                 if not os.path.exists(local):
                     errors.append('%s: link to missing file %s' % (rel, target))
+        for name, target in NAMED.findall(text):
+            page, plain = target.split('#')[0], re.sub(r'[*_`]', '', name)
+            title = posts.get(page) or (meta['title'] if page == series_page else None)
+            if title is not None and title not in plain:
+                errors.append('%s: the link [%s] to %s is not named %r' % (rel, name, target, title))
         for n in SECTION.findall(LINK.sub('', text)):
             if 'T' + n not in values:
                 errors.append('%s: section T%s is not in expected/results.txt' % (rel, n))

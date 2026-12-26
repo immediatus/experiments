@@ -336,5 +336,16 @@ class Publish(unittest.TestCase):
             zr.Zenodo('https://z.test', '', FakeTransport())
 
 
+class BlogChecksStayOut(unittest.TestCase):
+    """The checks of the posts against the experiments belong to the blog's checkout: no series archive packs the
+    tool that runs them, so no file of a series folder may import it."""
+
+    def test_no_series_archive_packs_post_sync(self):
+        repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+        slugs = [d for d in sorted(os.listdir(repo)) if os.path.isfile(os.path.join(repo, d, 'experiment.json'))]
+        self.assertTrue(slugs)
+        self.assertEqual([s for s in slugs if 'post_sync.py' in zr.tool_dependencies(repo, s)], [])
+
+
 if __name__ == '__main__':
     unittest.main()

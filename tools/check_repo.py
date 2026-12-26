@@ -15,10 +15,13 @@ For each experiment, a top-level folder with an ``experiment.json``:
 * docs/FALSIFICATION.md has a "Reporting a run" section;
 * every figure in figures/ is shown by at least one of the experiment's documents, since a
   generated file that nothing references does not belong in the repository;
-* reproduce.py hands its command line to the shared harness.
+* reproduce.py hands its command line to the shared harness;
+* a released experiment, one whose manifest records a ``release``, has the notes of that
+  version, and its README names the tag, the version DOI and the concept DOI.
 
 For the repository: the README links every experiment's folder, and CHANGELOG.md has a
-heading for each.
+heading for each. For each release, the README names its tag and version DOI and CITATION.cff
+carries both DOIs, so a new version cannot be recorded in one place and missed in another.
 """
 from __future__ import annotations
 
@@ -36,6 +39,7 @@ REQUIRED_FOLDERS = ['model', 'tests']
 TOP_LEVEL_FILES = {'README.md', 'experiment.json', 'reproduce.py', 'NOTICE', 'RELEASE_NOTES.md'}
 MANIFEST = {'title': str, 'slug': str, 'blog': str, 'posts': list, 'python': str, 'dependencies': list}
 POST = {'part': int, 'title': str, 'url': str}
+RELEASE = ('tag', 'doi', 'concept_doi')
 SECTION_ROW = re.compile(r'^\|\s*(T\d+)\s*\|', re.M)
 
 
@@ -111,10 +115,32 @@ def experiment_problems(root: str, slug: str) -> list[str]:
         errors += ['RELEASE_NOTES.md heading %r is not "## Unreleased" or "## v<major>.<minor> (YYYY-MM-DD)"' % h
                    for h in re.findall(r'^## .*$', _read(notes), re.M)
                    if not re.match(r'^## (Unreleased|v\d+\.\d+ \(\d{4}-\d{2}-\d{2}\))\s*$', h)]
+    release = meta.get('release')
+    if release is not None:
+        errors += release_problems(here, slug, release)
     entry = os.path.join(here, 'reproduce.py')
     if os.path.isfile(entry) and 'harness.main(' not in _read(entry):
         errors.append('reproduce.py does not hand its command line to tools/harness.py')
     return ['%s: %s' % (slug, e) for e in errors]
+
+
+def release_problems(here: str, slug: str, release: dict) -> list[str]:
+    """Problems with an experiment's recorded release: its fields, its notes and its README."""
+    missing = [k for k in RELEASE if not isinstance(release.get(k), str)]
+    if missing:
+        return ['experiment.json: release lacks %s' % ', '.join(missing)]
+    m = re.match(r'^%s-v(\d+\.\d+)$' % re.escape(slug), release['tag'])
+    if not m:
+        return ['experiment.json: release tag %r is not %s-v<major>.<minor>' % (release['tag'], slug)]
+    errors = []
+    notes = os.path.join(here, 'RELEASE_NOTES.md')
+    if not os.path.isfile(notes) or not re.search(r'^## v%s \(' % re.escape(m.group(1)), _read(notes), re.M):
+        errors.append('RELEASE_NOTES.md has no section for v%s, the release experiment.json records' % m.group(1))
+    readme = os.path.join(here, 'README.md')
+    text = _read(readme) if os.path.isfile(readme) else ''
+    errors += ['README.md does not cite %s, the release experiment.json records' % release[k]
+               for k in RELEASE if release[k] not in text]
+    return errors
 
 
 def check(root: str) -> list[str]:
@@ -128,6 +154,26 @@ def check(root: str) -> list[str]:
             errors.append('README.md does not link the experiment folder %s/' % slug)
         if not re.search(r'^### %s$' % re.escape(slug), changelog, re.M):
             errors.append('CHANGELOG.md has no "### %s" heading' % slug)
+        errors += repository_release_problems(root, slug, readme)
+    return errors
+
+
+def repository_release_problems(root: str, slug: str, readme: str) -> list[str]:
+    """Problems with how the repository's README and CITATION.cff cite one experiment's recorded release."""
+    try:
+        release = json.loads(_read(os.path.join(root, slug, 'experiment.json'))).get('release')
+    except (OSError, ValueError):
+        return []
+    if not isinstance(release, dict) or any(not isinstance(release.get(k), str) for k in RELEASE):
+        return []
+    errors = []
+    if not any(release['tag'] in line and release['doi'] in line for line in readme.splitlines()):
+        errors.append('README.md has no row with %s and %s, the release %s/experiment.json records'
+                      % (release['tag'], release['doi'], slug))
+    path = os.path.join(root, 'CITATION.cff')
+    citation = _read(path) if os.path.isfile(path) else ''
+    errors += ['CITATION.cff does not carry %s, the %s of %s' % (release[k], k.replace('_', ' '), release['tag'])
+               for k in ('doi', 'concept_doi') if release[k] not in citation]
     return errors
 
 

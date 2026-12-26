@@ -1,0 +1,78 @@
+{
+ "note": "Hand transcription of the official Grafana Mimir ingest-storage diagrams. Images are not stored: URL, retrieval date and SHA-256 of the bytes retrieved. A node is a component, a medium, or an outside actor; `copies` marks a component drawn with copies (stacked shapes, or a plural label: `copies_by`). An arrow between two components that runs through a medium in the deployment carries `stands_for`. Arrow direction is the request direction and is kept as drawn.",
+ "diagrams": [
+  {
+   "name": "overview",
+   "url": "https://grafana.com/media/docs/mimir/ingest-storage-overview2.png",
+   "retrieved": "2026-12-10",
+   "sha256": "dc12f161da35831b24f1acb89f232927c128478fdfa531b51e7b0f3b5096e2c8",
+   "nodes": [
+    {"id": "queries", "label": "Queries", "actor": true},
+    {"id": "data", "label": "Data to ingest", "actor": true},
+    {"id": "qf", "label": "query-frontend", "component": "query-frontend", "copies": true, "copies_by": "stacked shapes"},
+    {"id": "q", "label": "querier", "component": "querier", "copies": true, "copies_by": "stacked shapes"},
+    {"id": "sg", "label": "store-gateway", "component": "store-gateway", "copies": true, "copies_by": "stacked shapes"},
+    {"id": "d", "label": "distributor", "component": "distributor", "copies": true, "copies_by": "stacked shapes"},
+    {"id": "k", "label": "WarpStream (Kafka)", "medium": "topic:kafka/ingest"},
+    {"id": "ing", "label": "ingester", "component": "ingester", "copies": true, "copies_by": "stacked shapes"},
+    {"id": "obj", "label": "Object storage", "medium": "bucket:blocks-bucket"},
+    {"id": "c", "label": "compactor", "component": "compactor", "copies": false}
+   ],
+   "edges": [
+    {"from": "queries", "to": "qf"},
+    {"from": "qf", "to": "q", "stands_for": "queue:query-scheduler"},
+    {"from": "q", "to": "sg"},
+    {"from": "q", "to": "ing"},
+    {"from": "data", "to": "d"},
+    {"from": "d", "to": "k"},
+    {"from": "k", "to": "ing"},
+    {"from": "sg", "to": "obj"},
+    {"from": "ing", "to": "obj"},
+    {"from": "obj", "to": "c", "both_ways": true}
+   ]
+  },
+  {
+   "name": "write path",
+   "url": "https://grafana.com/media/docs/mimir/ingest-storage-write-path.png",
+   "retrieved": "2026-12-10",
+   "sha256": "2668d2ea5c6bc3ee56db133bc4d5eb76f00aa20bb06388328964fedbcc90b518",
+   "nodes": [
+    {"id": "writes", "label": "Writes", "actor": true},
+    {"id": "d", "label": "distributor", "component": "distributor", "copies": false},
+    {"id": "k", "label": "Kafka", "medium": "topic:kafka/ingest"},
+    {"id": "ing", "label": "ingesters", "component": "ingester", "copies": true, "copies_by": "plural label"},
+    {"id": "obj", "label": "Object storage", "medium": "bucket:blocks-bucket"},
+    {"id": "c", "label": "compactor", "component": "compactor", "copies": false}
+   ],
+   "edges": [
+    {"from": "writes", "to": "d"},
+    {"from": "d", "to": "k"},
+    {"from": "k", "to": "ing", "dashed": true},
+    {"from": "ing", "to": "obj"},
+    {"from": "obj", "to": "c"}
+   ],
+   "unattached": ["a dashed arrow labelled 'Asynchronous transfers' leaves Kafka toward the right edge and ends at no node"]
+  },
+  {
+   "name": "read path",
+   "url": "https://grafana.com/media/docs/mimir/ingest_storage_read.png",
+   "retrieved": "2026-12-10",
+   "sha256": "31b42a431c3429a5f4936b6f67592ed0ff3d8e6f4a5f4ad133d21c0f39eb4411",
+   "nodes": [
+    {"id": "reads", "label": "Reads", "actor": true},
+    {"id": "qf", "label": "query-frontend", "component": "query-frontend", "copies": false},
+    {"id": "q", "label": "querier", "component": "querier", "copies": false},
+    {"id": "ing", "label": "ingester", "component": "ingester", "copies": false},
+    {"id": "sg", "label": "store-gateway", "component": "store-gateway", "copies": false},
+    {"id": "obj", "label": "Object storage", "medium": "bucket:blocks-bucket"}
+   ],
+   "edges": [
+    {"from": "reads", "to": "qf"},
+    {"from": "qf", "to": "q", "stands_for": "queue:query-scheduler"},
+    {"from": "q", "to": "ing"},
+    {"from": "q", "to": "sg"},
+    {"from": "sg", "to": "obj"}
+   ]
+  }
+ ]
+}

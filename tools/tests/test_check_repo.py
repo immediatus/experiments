@@ -57,6 +57,28 @@ def _edit(rel, old, new):
     return change
 
 
+RELEASE = {'tag': 'series-v1.0', 'doi': '10.5281/zenodo.2', 'concept_doi': '10.5281/zenodo.1'}
+
+
+def _released(d):
+    """The compliant repository with its series released as RELEASE, recorded everywhere a release is cited."""
+    _repo(d, release=RELEASE)
+    e = os.path.join(d, 'series')
+    _write(os.path.join(e, 'README.md'), '[First](%s)\n\nRelease `series-v1.0`: 10.5281/zenodo.2, concept DOI 10.5281/zenodo.1\n' % POST)
+    _write(os.path.join(e, 'RELEASE_NOTES.md'), '# Release notes\n\n## Unreleased\n\n- Next.\n\n## v1.0 (2026-11-30)\n\n- First.\n')
+    with open(os.path.join(d, 'README.md'), 'a', encoding='utf-8') as f:
+        f.write('| Series | `series-v1.0` | 10.5281/zenodo.2 |\n')
+    _write(os.path.join(d, 'CITATION.cff'), 'identifiers:\n  - value: 10.5281/zenodo.1\n  - value: 10.5281/zenodo.2\n')
+    return d
+
+
+def _release_problems(change):
+    with tempfile.TemporaryDirectory() as d:
+        _released(d)
+        change(d)
+        return check_repo.check(d)
+
+
 class CheckRepoTest(unittest.TestCase):
 
     def test_compliant_repository_passes(self):
@@ -121,6 +143,44 @@ class CheckRepoTest(unittest.TestCase):
 
     def test_changelog_needs_a_heading(self):
         self.assertTrue(any('CHANGELOG' in p for p in _problems(_edit('CHANGELOG.md', '### series', '### other'))))
+
+
+    def test_recorded_release_passes(self):
+        self.assertEqual(_release_problems(lambda d: None), [])
+
+    def test_release_needs_tag_doi_and_concept_doi(self):
+        self.assertTrue(any('release' in p and 'concept_doi' in p
+                            for p in _problems(release={'tag': 'series-v1.0', 'doi': '10.5281/zenodo.2'})))
+
+    def test_release_tag_names_the_series(self):
+        self.assertTrue(any('other-v1.0' in p for p in _problems(release=dict(RELEASE, tag='other-v1.0'))))
+
+    def test_release_needs_its_notes_section(self):
+        problems = _release_problems(_edit('series/RELEASE_NOTES.md', '## v1.0 (2026-11-30)', '## v0.9 (2026-11-30)'))
+        self.assertTrue(any('RELEASE_NOTES.md' in p and 'v1.0' in p for p in problems))
+
+    def test_series_readme_must_cite_the_version_doi(self):
+        problems = _release_problems(_edit('series/README.md', ': 10.5281/zenodo.2,', ':'))
+        self.assertTrue(any('series: README.md' in p and '10.5281/zenodo.2' in p for p in problems))
+
+    def test_series_readme_must_cite_the_concept_doi(self):
+        problems = _release_problems(_edit('series/README.md', 'concept DOI 10.5281/zenodo.1', ''))
+        self.assertTrue(any('series: README.md' in p and '10.5281/zenodo.1' in p for p in problems))
+
+    def test_series_readme_must_name_the_release_tag(self):
+        problems = _release_problems(_edit('series/README.md', '`series-v1.0`', 'the release'))
+        self.assertTrue(any('series: README.md' in p and 'series-v1.0' in p for p in problems))
+
+    def test_repository_readme_must_cite_the_release(self):
+        problems = _release_problems(_edit('README.md', '| `series-v1.0` | 10.5281/zenodo.2 |', '| `series-v0.9` | 10.5281/zenodo.0 |'))
+        self.assertTrue(any(p.startswith('README.md') and 'series-v1.0' in p for p in problems))
+
+    def test_citation_must_carry_both_dois(self):
+        problems = _release_problems(_edit('CITATION.cff', '  - value: 10.5281/zenodo.2\n', ''))
+        self.assertTrue(any(p.startswith('CITATION.cff') and '10.5281/zenodo.2' in p for p in problems))
+
+    def test_unreleased_series_needs_no_citation(self):
+        self.assertEqual(_problems(), [])
 
 
 if __name__ == '__main__':
