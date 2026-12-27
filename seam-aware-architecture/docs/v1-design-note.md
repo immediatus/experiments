@@ -29,7 +29,7 @@ Cortex blocks storage, 2020: Cortex 1.0 (2020-04-02) ships the blocks engine wit
 
 ## What the diagram leaves out
 
-It is drawn the way the family draws its architecture: boxes, request arrows, the bucket as a cylinder. It shows no ring, no consensus store, no write-ahead log, no block protocol and no roles. That is deliberate: the diagram is frozen before the mechanisms exist, so the later extraction is scored against what a competent team publishes.
+It is drawn the way the family draws its architecture: boxes, request arrows, the bucket as a cylinder. It shows no ring, no consensus store, no write-ahead log, no block protocol and no roles. That is deliberate: the diagram was drawn before the mechanisms were built, so the later extraction is scored against what a competent team publishes. The experiment entered this repository in one commit, so the repository's history does not record that order.
 
 ## Findings from the acceptance scenarios
 

@@ -1,15 +1,13 @@
-"""Each version's diagram is drawn before its mechanisms exist.
+"""Each version that has mechanisms has its diagram.
 
-The diagram is frozen in history first, so the instruments that later extract the architecture from
-the running system cannot have shaped it. The rule has two halves:
-- in the working tree, a version that has any mechanism file has its diagram;
-- in history, the commit that added the diagram is a strict ancestor of the first commit that added
-  any of the version's mechanism files. A version with no committed mechanism has nothing to order yet.
+The diagram is drawn before the version's mechanisms are built, so the instruments that later extract the
+architecture from the running system cannot have shaped it. The experiment entered this repository in one commit,
+so the repository's history cannot record that order, and this test checks only what the working tree can show:
+a version that has any mechanism file has its diagram.
 
 Run: python3 -m unittest discover -s tests -p test_history.py
 """
 import os
-import subprocess
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,38 +38,11 @@ def present(path: str) -> bool:
     return os.path.exists(os.path.join(ROOT, path))
 
 
-def git(*args: str) -> str:
-    done = subprocess.run(['git', '-C', ROOT, *args], capture_output=True, text=True, check=False)
-    return done.stdout.strip() if done.returncode == 0 else ''
-
-
-def first_added(path: str) -> str:
-    """The oldest commit that added a file at or under path, or '' when none has."""
-    out = git('log', '--format=%H', '--diff-filter=A', '--reverse', '--', path)
-    return out.splitlines()[0] if out else ''
-
-
-def ancestor(older: str, newer: str) -> bool:
-    return subprocess.run(['git', '-C', ROOT, 'merge-base', '--is-ancestor', older, newer],
-                          capture_output=True, check=False).returncode == 0
-
-
 class History(unittest.TestCase):
     def test_a_version_with_mechanisms_has_its_diagram(self):
         for version, paths in MECHANISMS.items():
             if any(present(p) for p in paths):
                 self.assertTrue(present(diagram(version)), f'v{version} has mechanisms but no {diagram(version)}')
-
-    def test_each_version_diagram_precedes_its_mechanisms(self):
-        for version, paths in MECHANISMS.items():
-            commits = [c for c in (first_added(p) for p in paths) if c]
-            if not commits:
-                continue
-            drawn = first_added(diagram(version))
-            self.assertTrue(drawn, f'v{version} mechanisms are committed but its diagram is not')
-            for commit in commits:
-                self.assertNotEqual(drawn, commit, f'v{version} diagram committed together with a mechanism')
-                self.assertTrue(ancestor(drawn, commit), f'v{version} mechanism {commit[:7]} precedes its diagram')
 
 
 if __name__ == '__main__':

@@ -119,7 +119,7 @@ class Section(unittest.TestCase):
         here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'expected', 'results.txt')
         with open(here, encoding='utf-8') as f:
             text = f.read()
-        block = text[text.index('\nT2 '):]
+        block = text[text.index('\nT2 '):text.index('\nT3 ')]
         versions = block.split('\n  v')[1:]
         self.assertEqual(len(versions), 4)
         for i, v in enumerate(versions, 1):
