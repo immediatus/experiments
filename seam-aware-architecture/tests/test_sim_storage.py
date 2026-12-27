@@ -12,7 +12,7 @@ import random
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
+from cairn.rt.sim import World
 
 MIB = 2 ** 20
 PROFILE = {'latency': 0.001, 'iops': 3000.0, 'bandwidth': 125 * MIB}

@@ -7,9 +7,9 @@ the writers' push latency in v5, the strong reads' wait at the ingesters in v6.
 """
 from __future__ import annotations
 
-from tally.components.ingester import DEFAULTS as INGESTER
-from tally.rt.sim import World
-from tally.versions import role_names, v5, v6
+from cairn.components.ingester import DEFAULTS as INGESTER
+from cairn.rt.sim import World
+from cairn.versions import role_names, v5, v6
 
 from incidence.score import small_topology
 
@@ -21,7 +21,7 @@ def stats(xs):
     return {'min': xs[0], 'median': xs[len(xs) // 2], 'max': xs[-1]}
 
 
-SCALE = 1000  # Tally's tenants are Mimir's sizes over 1,000, so a written sample stands for 1,000
+SCALE = 1000  # Cairn's tenants are Mimir's sizes over 1,000, so a written sample stands for 1,000
 CORES = {'ingester': 4.0, 'distributor': 2.0}  # the jsonnet's CPU requests
 LOADED = 32  # tenants of the CPU scenarios: about 40% of an ingester's cores in both versions
 

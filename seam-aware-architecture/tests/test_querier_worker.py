@@ -11,13 +11,13 @@ Run: python3 -m unittest discover -s tests -p test_querier_worker.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.components.querier import Querier
-from tally.components.scheduler import Scheduler
-from tally.media.bucket import BucketServer
-from tally.media.kv import ConsensusServer
-from tally.rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import HttpError
+from cairn.components.querier import Querier
+from cairn.components.scheduler import Scheduler
+from cairn.media.bucket import BucketServer
+from cairn.media.kv import ConsensusServer
+from cairn.rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import HttpError
 
 H = 3600 * 1000
 OLD = {'tenant': 't1', 'matchers': {}, 'start': -48 * H, 'end': -46 * H}  # the store path only

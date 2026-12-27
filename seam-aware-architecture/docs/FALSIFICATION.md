@@ -2,7 +2,7 @@
 
 Each part of the series ends with observations that would refute it, each with the condition, the prediction
 and what would count as a refutation. They are predictions: the posts were written without running them, and
-nothing here claims they have been confirmed. Mimir and Tally, the two specimens the predictions were drawn
+nothing here claims they have been confirmed. Mimir and Cairn, the two specimens the predictions were drawn
 from, cannot test them. F1, F2 and F5 ask for another system, F8 for other projects' procedures, and F11
 for later releases of Mimir. F3, F4, F6, F7, F9, F10, F12 to F16, F18, F19, F22 and F23 ask for a run or a
 later release of Mimir, and F17, F20, F21 and F24 for a staged medium, a service behind proxies or a chain of
@@ -81,16 +81,16 @@ included, as [Reporting a run](#reporting-a-run) describes.
   measured, and FCI run on the anomalies and loads with enough episodes for its independence tests: in the linear
   model of T23, 783 at a medium share of 0.1 and 30 at 0.5.
 - **F18.** Faults injected into Mimir 3.2.7's shared media in staging, ranked over the service graph by the implementations of the 11 methods that Fang and
-  coauthors' re-evaluation releases. T14 runs the same rankers on Tally v6, and T1 gives the media each component touches.
+  coauthors' re-evaluation releases. T14 runs the same rankers on Cairn v6, and T1 gives the media each component touches.
 - **F19.** Faults injected into Mimir 3.2.7's store-gateways and into the cache of index queries only they use,
   at levels that match the store-gateways' anomalies in mean and spread, ranked by any method on the components'
   request rates, errors and durations and the register. T17 gives the class the two causes share.
 - **F20, F21.** A service whose k proxies run Envoy's adaptive concurrency filter at default settings in front
   of one pool of servers, offered more than the pool serves, with k from 1 to 8, and for F21 the limit pooled.
-  T15 gives the medians on Tally's query path.
+  T15 gives the medians on Cairn's query path.
 - **F22, F23.** Mimir 3.2.7 with the global ingestion rate strategy, one distributor cut off from the gossip
   cluster while clients and ingesters still reach it, a tenant offering twice its rate, and for F23 the rejoin
-  interval at its default of zero. T16 gives the admitted rates on Tally v6.
+  interval at its default of zero. T16 gives the admitted rates on Cairn v6.
 - **F24.** A chain of three services, each client making up to four attempts on failure with a timeout per
   attempt and no deadline that cuts retries short, the last service failing each attempt independently at a
   probability set by fault injection, and a second arm with a retry budget of a tenth at every hop. T22 gives the

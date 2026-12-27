@@ -2,7 +2,7 @@
 import unittest
 
 import model_path  # noqa: F401
-from tally.versions import role_names
+from cairn.versions import role_names
 
 
 class RoleNames(unittest.TestCase):

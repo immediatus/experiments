@@ -11,7 +11,7 @@
       'ebpf'   as 'mimir', and every bucket, memcached cluster and the topic as a node joined to all its parties, each
                of which reaches it over HTTP, the memcached protocol or Kafka's; the rings, the gossip cluster, the HA
                tracker's store (memberlist in the deployment measured) and the runtime-config file stay absent
-  run_v6(hours, end_offset_s, step) Tally v6 in its small topology (four tenants, as the v6 tests run it) under
+  run_v6(hours, end_offset_s, step) Cairn v6 in its small topology (four tenants, as the v6 tests run it) under
                                 Part 1's coverage configuration, read every `step` seconds and forgotten, so a long
                                 run's memory stays flat; returns the truth and each instrument's drawing
 """
@@ -20,13 +20,13 @@ from __future__ import annotations
 import collections
 import copy
 
-from tally.rt.sim import World
-from tally.versions import v6
+from cairn.rt.sim import World
+from cairn.versions import v6
 
+from incidence.cairn import coverage_config
 from incidence.compare import compare
 from incidence.inside import coverage
 from incidence.instruments import config_drawing, merge, placement_drawing, trace_drawing
-from incidence.tally import coverage_config
 from incidence.truth import incidences, truth
 
 SMALL_KEEP = {'distributor': 2, 'querier': 4, 'store-gateway': 3, 'ruler': 2, 'ruler-querier': 2}

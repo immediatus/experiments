@@ -8,10 +8,10 @@ import sys
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
+from cairn.rt.sim import World
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROBE = ('import sys; sys.path.insert(0, %r); from tally.rt.sim import World; '
+PROBE = ('import sys; sys.path.insert(0, %r); from cairn.rt.sim import World; '
          'print(World(seed=1).node("a").rng("net").random())' % os.path.join(HERE, '..', 'model'))
 
 

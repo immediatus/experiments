@@ -18,9 +18,9 @@ defaults to 0), so `rejoin` sets the interval for the arms that heal.
 """
 from __future__ import annotations
 
-from tally.rt.sim import World
-from tally.scenario.faults import gossip_cut
-from tally.versions import v6
+from cairn.rt.sim import World
+from cairn.scenario.faults import gossip_cut
+from cairn.versions import v6
 
 from incidence.score import small_topology
 

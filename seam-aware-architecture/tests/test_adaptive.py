@@ -6,8 +6,8 @@ Run: python3 -m unittest discover -s tests -p test_adaptive.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.adaptive import Gradient
-from tally.rt.sim import World
+from cairn.media.adaptive import Gradient
+from cairn.rt.sim import World
 from test_frontend import DAY, HOUR, Env, midnight
 
 

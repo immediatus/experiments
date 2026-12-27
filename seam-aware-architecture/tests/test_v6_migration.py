@@ -11,9 +11,9 @@ import json
 import unittest
 
 import model_path  # noqa: F401
-from tally import blockfmt
-from tally.rt.sim import World
-from tally.versions import v5, v6
+from cairn import blockfmt
+from cairn.rt.sim import World
+from cairn.versions import v5, v6
 
 KEEP = {'distributor': 2, 'querier': 2, 'store-gateway': 3, 'ruler': 1, 'ruler-querier': 2, 'writer': 2, 'reader': 2}
 PER_ZONE = 2

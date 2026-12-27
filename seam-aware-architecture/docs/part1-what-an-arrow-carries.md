@@ -23,7 +23,7 @@ module graph says which modules each target loads, the Kubernetes manifest its t
 step of the migration to ingest storage says which targets run with which flags and how many copies, and the
 three official ingest-storage diagrams say what is drawn. The facts are stored in [`data/`](../data/README.md)
 with pinned fetchers, and [`model/incidence/`](../model/incidence/) builds the typed incidence from them (T1).
-The dynamic track runs Tally v1 to v4, an original metrics backend of the same family, in the deterministic
+The dynamic track runs Cairn v1 to v4, an original metrics backend of the same family, in the deterministic
 simulation for 28 simulated hours, records every call between processes, and builds each version's incidence
 from the calls; each version's diagram is frozen in [`diagrams/`](../diagrams/) (T2). The projection, the
 coarser grains and the coverage are computed from the incidence (T3, T4). The inside of a medium is checked by
@@ -41,7 +41,7 @@ enumeration of the order seam (T9).
   and no two media share a pair; a medium of three or more parties can be replaced by its pairs, and a medium of two
   parties already joined by another can be removed, with the same projection. The only point at which an arrow
   keeps a medium's ends and copies is two components that each run one copy (the private point), and even there it
-  needs facts from outside the drawing ([arity-mimir](../figures/arity-mimir.svg), [arity-tally](../figures/arity-tally.svg)).
+  needs facts from outside the drawing ([arity-mimir](../figures/arity-mimir.svg), [arity-cairn](../figures/arity-cairn.svg)).
 - **Bound. Proposition 2.** The number of systems of groups behind a drawing lies between two to the number of
   its non-maximal cliques and two to the number of its cliques; for Mimir's projection, between 2^1016 and 2^1019 (T3).
 - **Fit. Definition 3.** A medium's dynamics: a stock shared by the copies that touch it, seen through a view
@@ -66,9 +66,9 @@ enumeration of the order seam (T9).
 - **Measured. Coarser grains.** At the grain of targets, of the read-write mode of release 2.17.0, and of one
   box, lost ends turn into lost copies and then into seams inside one box (T3).
 - **Measured. Coverage.** The official diagrams join 5 of the 63 parties of Mimir's register to a node, 8% (T4).
-- **Estimate. Tally.** 2, 3, 5 and 10 seams in v1 to v4; coverage of 2 of 5, 3 of 9, 6 of 12 and 12 of 21
+- **Estimate. Cairn.** 2, 3, 5 and 10 seams in v1 to v4; coverage of 2 of 5, 3 of 9, 6 of 12 and 12 of 21
   parties; every ring left off; the v4 ruler wired to the blocks bucket and never reading it in 28 hours
-  ([arity-tally](../figures/arity-tally.svg), T2).
+  ([arity-cairn](../figures/arity-cairn.svg), T2).
 
 ## The inside of a medium
 
@@ -105,7 +105,7 @@ one alone misses touches the other records (T1, T2).
 
 - The Mimir release and deployment: the pins in [`data/pins.py`](../data/pins.py) and the fetchers
   `fetch_mimir.py` and `fetch_readwrite.py` (run with `--check` to compare against the stored facts).
-- The Tally versions, the run length and the workload: `model/tally/` and `T2_HOURS` and `T2_END_OFFSET_S` in `reproduce.py`.
+- The Cairn versions, the run length and the workload: `model/cairn/` and `T2_HOURS` and `T2_END_OFFSET_S` in `reproduce.py`.
 - The trap: copies, rate per copy, attempts, timeout, backlog and seeds (`T5_*` in `reproduce.py`).
 - The view window: period, copies, lead, clock spread, edits and arrangements (`T6_*`).
 - Shuffle sharding: instances and shard size (`T7_SHARDS`).

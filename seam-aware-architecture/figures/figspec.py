@@ -135,7 +135,7 @@ MIMIR_LABELS = [
     ('queue:ruler-query-scheduler', 'scheduler queues, the red one drawn as arrows', 'queues', 'left', False),
     ('cache:memcached-frontend', 'results cache', 'results', 'left', False),
 ]
-TALLY_LABELS = [
+CAIRN_LABELS = [
     ('kv:collectors/ring', 'blocks bucket (drawn), ingester ring', 'bucket, ring', 'left', False),
     ('kv:store-gateway', 'metadata cache (drawn), store-gateway ring', 'cache, SG ring', 'left', False),
     ('queue:query-scheduler', 'scheduler queue (drawn), 3 with its scheduler', 'queue', 'left', False),
@@ -167,19 +167,19 @@ def fig_arity_mimir(text):
     return Figure('arity-mimir', s, _aria('Mimir 3.2.7', rows), cap)
 
 
-def fig_arity_tally(text):
+def fig_arity_cairn(text):
     rows = media(text, 'T2', version=4)
     one, two, more = _census(rows)
-    s = _plane('chart-arity-tally', 'Tally v4', rows, TALLY_LABELS)
+    s = _plane('chart-arity-cairn', 'Cairn v4', rows, CAIRN_LABELS)
     pair = next(r for r in rows if r[1] == 2)
-    cap = ('Tally v4 meets the same ground: no seam sits where arrows keep ends and copies. Each dot is one medium '
-           'of Tally v4, measured from a run. Filled dots are boxes in the version\'s diagram, open dots are left '
+    cap = ('Cairn v4 meets the same ground: no seam sits where arrows keep ends and copies. Each dot is one medium '
+           'of Cairn v4, measured from a run. Filled dots are boxes in the version\'s diagram, open dots are left '
            'off. Of %d seams, %d have a single component, %d have three or more, and one, the scheduler queue drawn '
            'as a box, shows two components and %d processes. A run\'s calls cannot see control, so the scheduler is '
            'not counted in the queue it controls. Counted as Mimir\'s extraction counts it, the queue has three components '
            'and no seam has exactly two. Every ring is left off.' % (len(rows), one, more, pair[2]))
     assert two == 1
-    return Figure('arity-tally', s, _aria('Tally v4', rows), cap)
+    return Figure('arity-cairn', s, _aria('Cairn v4', rows), cap)
 
 
 TRAP = re.compile(r'^  A=(\d+) loads ([\d. ]+) seam-size (\S+)$')
@@ -599,7 +599,7 @@ def fig_commons(text):
                 lo[0], hi[0], lo[1], lo[2], hi[1], hi[2], none[1], none[2], copy[0][1], copy[0][2], copy[-1][1],
                 copy[-1][2], pooled[-1][1], pooled[-1][2]))
     cap = ('More copies of a controller answer more queries at a longer delay, and a cap held by the queue\'s owner '
-           'answers as many at a shorter one. Each point is the mean of five seeds on Tally\'s query path, 16 workers offered 1.5 '
+           'answers as many at a shorter one. Each point is the mean of five seeds on Cairn\'s query path, 16 workers offered 1.5 '
            'times their capacity. In green, the owner caps outstanding requests at %d to %d. In blue, every frontend '
            'copy runs Envoy\'s adaptive limit, for k from 1 to 8 copies. In orange, the copies pool one limit. Mimir\'s '
            'default, a cap of 100, answers about as many as any policy at the longest median, %.2f seconds.' % (
@@ -662,7 +662,7 @@ def fig_divided(text):
             'count without a rejoin stays at %.2f, and with the rejoin returns to %.2f.' % (
                 seen0[2]['cut'], bnd0[2]['cut'], seen0[2]['after'], seen60[2]['after']))
     cap = ("A limit divided over a split view admits more than the limit, and without a rejoin it keeps doing so after the "
-           'network heals. Each bar is the mean of %d seeds on Tally, one of three distributors cut off from the gossip '
+           'network heals. Each bar is the mean of %d seeds on Cairn, one of three distributors cut off from the gossip '
            'cluster for 20 minutes while a tenant offers about twice its rate. The bounded count holds the level for its '
            'hold time, then stays under its bound of one and a half times. Without a rejoin the split outlived the heal in %d '
            'of %d seeds.' % (seen0[5], seen0[4], seen0[5]))
@@ -674,11 +674,11 @@ def coverage_rows(text):
     """T13's drawings: (system, drawing, parties covered, parties), with the media no run-time instrument covered."""
     rows, missed = [], None
     for line in _section(text, 'T13'):
-        m = re.match(r'  (tally|mimir) (\S+)\s+(\d+) of (\d+) parties', line)
+        m = re.match(r'  (cairn|mimir) (\S+)\s+(\d+) of (\d+) parties', line)
         if m:
             rows.append((m.group(1), m.group(2), int(m.group(3)), int(m.group(4))))
             last = m.group(1), m.group(2)
-        elif line.startswith('      not covered: ') and last == ('tally', 'run-time'):
+        elif line.startswith('      not covered: ') and last == ('cairn', 'run-time'):
             missed = line.split(': ', 1)[1].split()
     if not rows:
         raise ValueError('no T13 rows')
@@ -688,9 +688,9 @@ def coverage_rows(text):
 def fig_coverage(text):
     rows, missed = coverage_rows(text)
     get = {(sy, d): (c, n) for sy, d, c, n in rows}
-    bars = [(1, 'tally', 'configuration', 'configuration', 'config'), (2, 'tally', 'mimir-traces', 'traces', 'traces'),
-            (3, 'tally', 'ebpf', 'eBPF', 'eBPF'), (4, 'tally', 'placement', 'placement', 'hosts'),
-            (5, 'tally', 'run-time', 'run time', 'all'),
+    bars = [(1, 'cairn', 'configuration', 'configuration', 'config'), (2, 'cairn', 'mimir-traces', 'traces', 'traces'),
+            (3, 'cairn', 'ebpf', 'eBPF', 'eBPF'), (4, 'cairn', 'placement', 'placement', 'hosts'),
+            (5, 'cairn', 'run-time', 'run time', 'all'),
             (7, 'mimir', 'mimir-traces', 'traces', 'traces'), (8, 'mimir', 'ebpf', 'eBPF', 'eBPF')]
     s = dict(id='chart-coverage', h=320, ml=[40, 44], mr=[10, 16], mt=30, mb=48, els=[])
     s['X'] = dict(lo=0.3, hi=8.7, ticks=[[x, lab] for x, _, _, lab, _ in bars], nticks=[[x, n] for x, _, _, _, n in bars],
@@ -701,25 +701,25 @@ def fig_coverage(text):
     for x, sy, d, _, _ in bars:
         c, n = get[(sy, d)]
         v = 100.0 * c / n
-        e.append(dict(t='rect', x0=x - 0.36, x1=x + 0.36, y0=0, y1=v, c='b' if sy == 'tally' else 'd', al=0.85))
+        e.append(dict(t='rect', x0=x - 0.36, x1=x + 0.36, y0=0, y1=v, c='b' if sy == 'cairn' else 'd', al=0.85))
         e.append(dict(t='txt', x=x, y=v, s='%d of %d' % (c, n), n='%d' % c, al='center', bl='bottom', dy=-3, c='ink'))
-    tn, mn = get[('tally', 'configuration')][1], get[('mimir', 'ebpf')][1]
-    e.append(dict(t='txt', x=3, y=108, s='Tally v6, %d parties' % tn, n='Tally, %d' % tn, al='center', c='b', b=True))
+    tn, mn = get[('cairn', 'configuration')][1], get[('mimir', 'ebpf')][1]
+    e.append(dict(t='txt', x=3, y=108, s='Cairn v6, %d parties' % tn, n='Cairn, %d' % tn, al='center', c='b', b=True))
     e.append(dict(t='txt', x=7.5, y=108, s='Mimir 3.2.7, %d parties' % mn, n='Mimir, %d' % mn, al='center', c='d', b=True))
-    tr, tm, te = get[('tally', 'run-time')], get[('tally', 'mimir-traces')], get[('tally', 'ebpf')]
+    tr, tm, te = get[('cairn', 'run-time')], get[('cairn', 'mimir-traces')], get[('cairn', 'ebpf')]
     mm, me = get[('mimir', 'mimir-traces')], get[('mimir', 'ebpf')]
     aria = ('Bar chart in two groups. The y axis is the share of the parties of all seams that a drawing joins to a node '
-            'for their medium. Tally v6, %d parties: configuration %d, a service graph from the spans Mimir emits %d, '
+            'for their medium. Cairn v6, %d parties: configuration %d, a service graph from the spans Mimir emits %d, '
             'eBPF %d, placement %d, all run-time instruments together %d. Mimir 3.2.7, %d parties: the service graph from '
             'its traces %d, '
-            'eBPF %d.' % (tn, get[('tally', 'configuration')][0], tm[0], te[0], get[('tally', 'placement')][0], tr[0],
+            'eBPF %d.' % (tn, get[('cairn', 'configuration')][0], tm[0], te[0], get[('cairn', 'placement')][0], tr[0],
                           mn, mm[0], me[0]))
     kinds = {m.split(':', 1)[0] for m in missed}
     names = [n for k, n in (('overrides', 'the runtime overrides'), ('gossip', 'the gossip cluster'),
                             ('ring', 'the rings that cluster carries')) if k in kinds]
-    cap = ("What runs shows the network half of a system's media, and in Tally configuration named the rest. Each bar is "
-           "one instrument's coverage by Definition 4, on Tally after 16 simulated hours and on Mimir's register from "
-           'the first part. In Tally every run-time instrument missed the same %d media, %s and %s, which hold %d of the '
+    cap = ("What runs shows the network half of a system's media, and in Cairn configuration named the rest. Each bar is "
+           "one instrument's coverage by Definition 4, on Cairn after 16 simulated hours and on Mimir's register from "
+           'the first part. In Cairn every run-time instrument missed the same %d media, %s and %s, which hold %d of the '
            '%d parties.' % (len(missed), ', '.join(names[:-1]), names[-1], tn - tr[0], tn))
     return Figure('coverage', s, aria, cap)
 
@@ -780,7 +780,7 @@ def fig_blame(text):
                 ', '.join(label[r[0]][0] for r in rows), n, ' '.join(
                     '%s: %d, %d, %d, %d.' % (label[r[0]][0], r[2], r[4], r[5], r[7]) for r in rows)))
     cap = ('Rankers of components named a party of every medium fault they saw, and missed the fault inside a '
-           'component. Each group is one fault injected into Tally in steady state, %d seeds each, with a quiet run as '
+           'component. Each group is one fault injected into Cairn in steady state, %d seeds each, with a quiet run as '
            'the control and a CPU hog on one ingester\'s host as the fault inside a component. The register\'s rule '
            'put the faulty medium first in %d of the %d detected media faults and among its first three in %d.' % (
                n, sum(r[6] for r in media), seen, sum(r[7] for r in media)))
@@ -1352,7 +1352,7 @@ def figures(results_path: str) -> list[Figure]:
     """Every figure, in post order, from the results file at results_path."""
     with open(results_path, encoding='utf-8') as f:
         text = f.read()
-    return [fig_arity_mimir(text), fig_arity_tally(text), fig_grains(text), fig_trap(text), fig_skew(text), fig_activation(text),
+    return [fig_arity_mimir(text), fig_arity_cairn(text), fig_grains(text), fig_trap(text), fig_skew(text), fig_activation(text),
             fig_window(text), fig_lookback(text), fig_census(text), fig_decoupling(text),
             fig_coverage(text), fig_episodes(text), fig_blame(text), fig_reach(text), fig_probe(text),
             fig_commons(text), fig_divided(text), fig_inspection(text), fig_frontier(text), fig_nesting(text),

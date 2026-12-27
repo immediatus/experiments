@@ -1,4 +1,4 @@
-"""Tally v1 assembled: one configuration file, deployed into simulation or as real processes.
+"""Cairn v1 assembled: one configuration file, deployed into simulation or as real processes.
 
 The configuration names every node with its role and parameters (spec Section 2.3: six ingesters, two of
 every other component, the consensus store, the bucket), plus the workload: tenants, writers, readers.
@@ -17,19 +17,19 @@ import time
 import unittest
 
 import model_path  # noqa: F401
+from cairn.rt.api import RpcError
+from cairn.rt.real import RealCluster
+from cairn.rt.sim import World
+from cairn.versions import v1
 from hashseeds import under_hash_seeds
-from tally.rt.api import RpcError
-from tally.rt.real import RealCluster
-from tally.rt.sim import World
-from tally.versions import v1
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')
 
 RUN = '''
 import sys
 sys.path.insert(0, %r)
-from tally.rt.sim import World
-from tally.versions import v1
+from cairn.rt.sim import World
+from cairn.versions import v1
 cfg = v1.load()
 w = World(seed=3)
 nodes = v1.deploy_sim(w, cfg)
@@ -105,12 +105,12 @@ class RealTest(unittest.TestCase):
         cfg = v1.load()
         cfg['nodes'] = {name: node for name, node in cfg['nodes'].items() if node['role'] not in ('writer', 'reader')}
         cfg['nodes']['consul'].setdefault('params', {})['election_timeout'] = 0.5
-        with tempfile.TemporaryDirectory(prefix='tally-v1-') as base:
+        with tempfile.TemporaryDirectory(prefix='cairn-v1-') as base:
             path = os.path.join(base, 'v1.json')
             with open(path, 'w', encoding='utf-8') as f:
                 json.dump(cfg, f)
             env = dict(os.environ, PYTHONPATH=MODEL)
-            sup = subprocess.Popen([sys.executable, '-m', 'tally.supervisor', path, os.path.join(base, 'run')],
+            sup = subprocess.Popen([sys.executable, '-m', 'cairn.supervisor', path, os.path.join(base, 'run')],
                                    env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:
                 ready = os.path.join(base, 'run', '_ready', 'ALL')

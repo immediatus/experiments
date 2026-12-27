@@ -15,7 +15,7 @@
   magnitude(a)              components by anomaly, ties by name
   register_rule(register, a) media by the mean anomaly of their parties, then by how many parties are above the
       threshold, then by name (ruling M9-i)
-  fault_run(fault, seed, at, duration)  one v6 run in the small topology with one fault of tally.scenario.faults; up to
+  fault_run(fault, seed, at, duration)  one v6 run in the small topology with one fault of cairn.scenario.faults; up to
       the baseline the recorder keeps only calls and the tap, which leaves the run unchanged; the anomalies over the
       baseline and the fault, each ranker's top three when some component passes the threshold
       (empty lists when none does), and whether each ranker's first pick names the fault's target: a party of the
@@ -31,13 +31,13 @@ import pickle
 import traceback
 from collections.abc import Callable
 
-from tally.rt.sim import World
-from tally.scenario.faults import FAULTS, inject
-from tally.versions import v6
+from cairn.rt.sim import World
+from cairn.scenario.faults import FAULTS, inject
+from cairn.versions import v6
 
+from incidence.cairn import coverage_config
 from incidence.instruments import trace_drawing
 from incidence.score import small_topology
-from incidence.tally import coverage_config
 from incidence.truth import incidences, truth
 
 THRESHOLD = 3.0

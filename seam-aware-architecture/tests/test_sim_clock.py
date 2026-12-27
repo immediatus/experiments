@@ -12,7 +12,7 @@ Run: python3 -m unittest discover -s tests
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
+from cairn.rt.sim import World
 
 
 def wall_errors(seed, hours, lose_source_at=None, level=2, hosts=10):

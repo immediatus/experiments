@@ -14,8 +14,8 @@ Run: python3 -m unittest discover -s tests -p test_ruler_remote.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.components.ruler import strong_rules
-from tally.series import HttpError
+from cairn.components.ruler import strong_rules
+from cairn.series import HttpError
 from test_ruler import REnv, group
 
 

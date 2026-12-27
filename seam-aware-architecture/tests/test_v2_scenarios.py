@@ -1,4 +1,4 @@
-"""Tally v2's acceptance scenarios: each states what its source says and what the model adds.
+"""Cairn v2's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
 mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
@@ -14,14 +14,14 @@ import unittest
 import zlib
 
 import model_path  # noqa: F401
-from tally import blockfmt
-from tally.components.compactor import Compactor
-from tally.components.querier import Querier
-from tally.components.store_gateway import StoreGateway
-from tally.media.bucket import BucketClient, BucketServer
-from tally.media.kv import ConsensusServer
-from tally.rt.api import RpcError
-from tally.rt.sim import World
+from cairn import blockfmt
+from cairn.components.compactor import Compactor
+from cairn.components.querier import Querier
+from cairn.components.store_gateway import StoreGateway
+from cairn.media.bucket import BucketClient, BucketServer
+from cairn.media.kv import ConsensusServer
+from cairn.rt.api import RpcError
+from cairn.rt.sim import World
 
 FINDINGS: dict[str, dict] = {}
 H = 3600 * 1000
@@ -126,7 +126,7 @@ class Scenarios(unittest.TestCase):
     def test_v1_querier_bucket_cost_grows_with_blocks_and_v2s_does_not(self):
         """Spec Section 4, row v2: "querier memory grows with the bucket, and old blocks become too many".
         Mimir's querier reads one bucket index per tenant and asks store-gateways for series; Cortex 1.0's
-        (Tally v1's) lists the bucket on every sync and fetches every block's chunks itself. The model
+        (Cairn v1's) lists the bucket on every sync and fetches every block's chunks itself. The model
         measures both against the number of blocks."""
         rows = []
         for n in (10, 100, 400):

@@ -1,4 +1,4 @@
-# Tally v6: design note
+# Cairn v6: design note
 
 The sections down to "What the diagram leaves out" were written before any v6 mechanism existed. The findings will be added after the acceptance scenarios run.
 
@@ -51,7 +51,7 @@ The design decisions of this version, in short:
 - the classic ingesters and the double write of the migration;
 - the separate read path for rules.
 
-One difference from the page is deliberate. The page draws the arrow from Kafka to the ingester, the direction data moves. Tally's diagrams draw requests, as v1 to v5 do, so the arrow runs from the ingester, which fetches, to the log.
+One difference from the page is deliberate. The page draws the arrow from Kafka to the ingester, the direction data moves. Cairn's diagrams draw requests, as v1 to v5 do, so the arrow runs from the ingester, which fetches, to the log.
 
 ## Findings from the acceptance scenarios
 
@@ -76,7 +76,7 @@ These are measurements of the model. They are not gates: each scenario's asserti
   - Every sample acknowledged before the dual write began, 10,000 / 10,000 / 10,200, was missing, in every arm: it lives only in the classic ingesters, which queriers no longer ask, and the store is asked only for data older than 12 h. It comes back when it ages past 12 h. The documented steps state switches, not waits; this one needs a wait at least as long as `query-store-after`.
   - With both followers of every partition lost for 120 s during the dual write and `ingest_storage_migration_ignore_ingest_storage_errors` on, 1,329 / 1,368 / 1,436 samples were acknowledged by the classic ingesters alone and were missing after the switch.
   - With the default (errors not ignored) none was missing. The writers retried 26 / 27 / 29 times, and when the log came back their backlog met the rate limit: 0 / 350 / 1,382 samples were dropped on a 429.
-- **A lost follower stalls every write until the leader drops it, and a lost log becomes loss at the rate limiter when it returns.** Tally's leaders are fixed (M2-d), so the scenario takes down a broker that leads no active partition, the state after Kafka's election.
+- **A lost follower stalls every write until the leader drops it, and a lost log becomes loss at the rate limiter when it returns.** Cairn's leaders are fixed (M2-d), so the scenario takes down a broker that leads no active partition, the state after Kafka's election.
   - With one follower lost, writes stalled and the writers retried until 25 / 28 / 30 s after the loss: the leader waits for the follower's acknowledgement until `replica.lag.time.max.ms` (30 s) removes it from the in-sync set. Nothing was lost.
   - With two brokers lost, the in-sync replicas fell below `min.insync.replicas` and no write succeeded for 300 s. The writers held 31,706 / 31,726 / 32,440 samples and lost none.
   - When both returned, the writers sent the backlog as fast as it was acknowledged, the distributors' rate limiter refused part of it (`rate_limited` was the only discard reason), and Prometheus drops a 429: 17,724 / 18,782 / 18,822 samples, 55% to 59% of the backlog, were lost after the outage was over. v5's finding, behind the log.

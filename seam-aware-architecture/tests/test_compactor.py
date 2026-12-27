@@ -19,12 +19,12 @@ import unittest
 import zlib
 
 import model_path  # noqa: F401
-from tally import blockfmt
-from tally.components.compactor import Compactor
-from tally.media.bucket import BucketClient, BucketServer
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.ring import ACTIVE, RingClient
-from tally.rt.sim import World
+from cairn import blockfmt
+from cairn.components.compactor import Compactor
+from cairn.media.bucket import BucketClient, BucketServer
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.ring import ACTIVE, RingClient
+from cairn.rt.sim import World
 from test_media_metrics import samples
 
 H = 3600 * 1000
@@ -32,7 +32,7 @@ LAB = [['__name__', 'm'], ['pod', 'p']]
 
 
 def ulid(k):
-    return '%032d' % k  # Tally's ULID form: 32 hex digits
+    return '%032d' % k  # Cairn's ULID form: 32 hex digits
 
 
 class Env:

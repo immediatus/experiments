@@ -20,8 +20,8 @@ import math
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import Network, World
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import Network, World
 
 
 def fixed(seconds):

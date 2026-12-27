@@ -1,6 +1,6 @@
 # Milestone 9: instruments, scorer and media faults, design note
 
-Milestone 9 adds no Tally version. On Tally v6 it measures what a running system's telemetry recovers of its media, and where root-cause ranking puts the blame for a fault inside a medium. It supplies the Estimates of Part 3 (*A Latent Common Cause*), sections T13 and T14.
+Milestone 9 adds no Cairn version. On Cairn v6 it measures what a running system's telemetry recovers of its media, and where root-cause ranking puts the blame for a fault inside a medium. It supplies the Estimates of Part 3 (*A Latent Common Cause*), sections T13 and T14.
 
 ## Requirement
 
@@ -16,7 +16,7 @@ Every change leaves v6's runs byte-identical: the tap stays out of the run diges
 - **A ground-truth tap.** Every medium client records each touch (process, medium, role) beside the recorded calls. The truth of T13 and T14 is built from the calls and the tap.
 - **Instruments** ([`model/incidence/instruments.py`](../model/incidence/instruments.py)) read only what a production system exports: spans, the deployment configuration and the placement of processes on hosts. Each returns a drawing in Part 1's transcription format, which Part 1's comparison scores against the truth.
 - **A scorer** ([`model/incidence/score.py`](../model/incidence/score.py)) gives the coverage of Definition 4 and a row per medium (found, parties, copies, roles) for each instrument and for their union.
-- **Media faults** ([`model/tally/scenario/faults.py`](../model/tally/scenario/faults.py)), one per medium kind of v6 and one inside a component, as listed under M9-h.
+- **Media faults** ([`model/cairn/scenario/faults.py`](../model/cairn/scenario/faults.py)), one per medium kind of v6 and one inside a component, as listed under M9-h.
 - **Rankers and anomalies** ([`model/incidence/rca.py`](../model/incidence/rca.py)): a random walk on the trace graph, a ranking by anomaly magnitude, and the register's rule.
 
 ## Rulings
@@ -32,7 +32,7 @@ Every change leaves v6's runs byte-identical: the tap stays out of the run diges
 - **M9-h. One fault per medium kind of v6, and one inside a component.** Bucket: every request takes 0.4 s, twenty times the production median first-byte latency. Cache: every node of the metadata cache unreachable. Overrides: the busiest tenant's ingestion rate and burst cut to a tenth. Gossip: memberlist traffic between zone c and every other process dropped. Log: two of three brokers unreachable. CPU: one ingester's host given one core, shared with nine busy loops. Each lasts 10 minutes, the log's 5. Every level is an Estimate.
 - **M9-i. Rankers.** Random walk, as in the MonitorRank and MicroRank family: a walker on the trace graph moves from a component to the ones it calls in proportion to their anomaly, back to its callers at a tenth of theirs, stays in proportion to how far its own anomaly exceeds its callees', and restarts with probability 0.15 in proportion to anomaly; components rank by the stationary share. Magnitude: components by anomaly. Register rule: media by the mean anomaly of their parties, ties broken by the number of parties above a z-score of 3. A node ranker names the medium's party when its first pick is a party, and the register rule names the medium when its first pick is the faulty one.
 - **M9-j. The prediction under test.** Blame from node rankers concentrates on the parties that touch the most media. The score is the share of first picks that go to the party of the faulty medium with the most media.
-- **M9-k. A node for the process that hosts a queue counts as the queue's node,** as Part 1 counted the scheduler's box in Tally's diagrams.
+- **M9-k. A node for the process that hosts a queue counts as the queue's node,** as Part 1 counted the scheduler's box in Cairn's diagrams.
 - **M9-l. Faults in steady state.** A fault at minute 20 left the bucket unseen, because no block was yet older than `query_store_after` (12 h) and no query reached a store-gateway. The faults move to hour 14, with T13's configuration so that queries reach the store-gateways. Each seed runs 14 hours once as a base, and each fault runs in a child forked from it.
 
 ## Not modelled

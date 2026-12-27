@@ -21,14 +21,14 @@ import unittest
 from unittest import mock
 
 import model_path  # noqa: F401
-from tally.components.ingester import Ingester
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.log import Consumer, LogBroker, Producer
-from tally.media.overrides import Overrides
-from tally.media.partition_ring import ACTIVE, PENDING, PartitionRing, spread_minimizing_tokens
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import HttpError, http_status
+from cairn.components.ingester import Ingester
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.log import Consumer, LogBroker, Producer
+from cairn.media.overrides import Overrides
+from cairn.media.partition_ring import ACTIVE, PENDING, PartitionRing, spread_minimizing_tokens
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import HttpError, http_status
 from test_ingester import Env as PushEnv
 from test_ingester import H
 

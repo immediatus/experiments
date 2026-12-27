@@ -11,8 +11,8 @@ Run: python3 -m unittest discover -s tests
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.overrides import ConfigMap, Overrides, RuntimeConfig, assign_class, tenant_classes
-from tally.rt.sim import World
+from cairn.media.overrides import ConfigMap, Overrides, RuntimeConfig, assign_class, tenant_classes
+from cairn.rt.sim import World
 
 PATH = '/etc/mimir/runtime.json'
 

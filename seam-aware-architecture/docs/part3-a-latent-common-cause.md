@@ -17,12 +17,12 @@ shows up in the components that touch it, and a ranking of anomalous components 
 
 ## The mechanism, as the code runs it
 
-Two tracks, both on Tally v6 in a small deployment, with the design and its rulings in the
+Two tracks, both on Cairn v6 in a small deployment, with the design and its rulings in the
 [M9 design note](m9-design-note.md). The instruments ([`model/incidence/instruments.py`](../model/incidence/instruments.py))
 read only what a production system exports, spans, the deployment configuration and the placement of processes,
 and each returns a drawing that [`model/incidence/score.py`](../model/incidence/score.py) scores against the
 register built from the recorded calls and a tap on every medium client. Mimir's half applies the same profiles
-to the measured incidence of T1 (T13). The faults ([`model/tally/scenario/faults.py`](../model/tally/scenario/faults.py))
+to the measured incidence of T1 (T13). The faults ([`model/cairn/scenario/faults.py`](../model/cairn/scenario/faults.py))
 are injected one per medium kind at hour 14, forked from one base run per seed, and
 [`model/incidence/rca.py`](../model/incidence/rca.py) ranks the components and the media by the anomalies a
 RED dashboard holds (T14). Mimir's causes are grouped by reach from the same incidence
@@ -53,7 +53,7 @@ against seeded samples ([`model/incidence/episodes.py`](../model/incidence/episo
 - **Measured. Mimir's spans.** Read from release 3.2.7 and the libraries its module file names, Mimir's trace
   profile draws the query-schedulers' queues and the topic as an edge from writers to readers, and no node for a
   bucket, a cache, a ring, the gossip cluster or the runtime overrides (T13, F15).
-- **Estimate. Tally's register.** v6's register holds 17 media, 16 of them seams with 50 parties. The span profile
+- **Estimate. Cairn's register.** v6's register holds 17 media, 16 of them seams with 50 parties. The span profile
   joins 4 of the 50 to a node, the eBPF profile 18, the run-time instruments together the same 18, and the
   configuration all 50 (T13).
 - **Estimate. The ceiling.** The 32 parties no run-time instrument joins belong to the overrides, the gossip
@@ -73,7 +73,7 @@ against seeded samples ([`model/incidence/episodes.py`](../model/incidence/episo
   in the fifteen detected media faults; in 13 of them it picked a medium with a single component, whose score is
   that component's anomaly (T14).
 - **Estimate. The corollary as a prediction.** In 15 of the 20 detected runs the most anomalous component was the
-  only party of a registered medium, and in all 15 the rule's first pick was such a medium. Tally's quiet-run
+  only party of a registered medium, and in all 15 the rule's first pick was such a medium. Cairn's quiet-run
   register holds 27 causes in 20 classes of one reach, the same in every seed (T14).
 - **Measured. Causes by reach.** Mimir's 22 media and 12 components give 34 causes in 22 classes; 20 causes share
   a class, so a rule on symptoms names at most 22 of 34 in every model (T17).
@@ -107,7 +107,7 @@ components that touch it can name it; and a test matrix with a cell for each con
 - The instruments: the drawings scored and their profiles (`T13_DRAWINGS` in `reproduce.py`, and
   `model/incidence/instruments.py`), the run length and the shifted reader (`T13_HOURS`, `T13_END_OFFSET_S`).
 - The faults: which faults, the seeds, the hour of injection and the shifted reader (`T14_FAULTS`, `T14_SEEDS`,
-  `T14_AT`, `T14_OFFSET`), and each fault's level in `model/tally/scenario/faults.py`.
+  `T14_AT`, `T14_OFFSET`), and each fault's level in `model/cairn/scenario/faults.py`.
 - The rankers: the anomaly threshold and the restart probability in `model/incidence/rca.py`.
 - The probe: the medium, cap, period, cycles, probes and amplitudes (`T21_RHO0`, `T21_LIMIT`, `T21_PERIOD`,
   `T21_CYCLES`, `T21_RUNS`, `T21_AMPLITUDES`).

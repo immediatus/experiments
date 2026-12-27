@@ -21,9 +21,9 @@ import tempfile
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.kv import Backoff, CasFailed, ConsensusClient, ConsensusServer
-from tally.rt.real import RealCluster
-from tally.rt.sim import World
+from cairn.media.kv import Backoff, CasFailed, ConsensusClient, ConsensusServer
+from cairn.rt.real import RealCluster
+from cairn.rt.sim import World
 
 LEADER = 10.0  # the longest a fresh server takes to elect itself, with a 5 s heartbeat timeout
 
@@ -272,7 +272,7 @@ class BackoffTest(unittest.TestCase):
 
 class RealMode(unittest.TestCase):
     def test_same_client_and_server_in_real_mode(self):
-        with tempfile.TemporaryDirectory(prefix='tally-kv-') as base:
+        with tempfile.TemporaryDirectory(prefix='cairn-kv-') as base:
             cluster = RealCluster(base, seed=1)
             srv = cluster.node('consul')
 

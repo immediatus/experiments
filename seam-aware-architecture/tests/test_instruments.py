@@ -7,8 +7,8 @@ import inspect
 import unittest
 
 import model_path  # noqa: F401
+from cairn.versions import v6
 from incidence.instruments import config_drawing, merge, placement_drawing, trace_drawing
-from tally.versions import v6
 
 ROLES = {'d1': 'distributor', 'i1': 'ingester', 'i2': 'ingester', 'q1': 'querier', 'qf1': 'query-frontend',
          'qs1': 'query-scheduler', 's3': 'bucket', 'mc1': 'metadata-cache', 'mc2': 'metadata-cache',

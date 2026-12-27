@@ -1,4 +1,4 @@
-"""Tally v6 assembled: v5 with ingest storage. Writes go through the log, ingesters in three zones consume it, strong
+"""Cairn v6 assembled: v5 with ingest storage. Writes go through the log, ingesters in three zones consume it, strong
 reads wait for offsets, and rules are evaluated through the ruler query path. Simulation, and one start in real mode.
 
 Run: python3 -m unittest discover -s tests -p test_v6.py
@@ -12,11 +12,11 @@ import time
 import unittest
 
 import model_path  # noqa: F401
+from cairn.rt.api import RpcError
+from cairn.rt.real import RealCluster
+from cairn.rt.sim import World
+from cairn.versions import role_names, v5, v6
 from hashseeds import under_hash_seeds
-from tally.rt.api import RpcError
-from tally.rt.real import RealCluster
-from tally.rt.sim import World
-from tally.versions import role_names, v5, v6
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEEP = {'distributor': 2, 'querier': 4, 'store-gateway': 3, 'ruler': 2, 'ruler-querier': 2}
@@ -165,7 +165,7 @@ def tiny():
 class RealTest(unittest.TestCase):
     def test_a_small_v6_writes_and_reads_strongly_in_real_mode(self):
         cfg = tiny()
-        with tempfile.TemporaryDirectory(prefix='tally-v6-') as base:
+        with tempfile.TemporaryDirectory(prefix='cairn-v6-') as base:
             cluster = RealCluster(base, seed=1)
             for name in sorted(cfg['nodes'], key=lambda n: (v6.ORDER.index(cfg['nodes'][n]['role']), n)):
                 rt = cluster.node(name, cfg['nodes'][name].get('zone', 'z0'))
@@ -201,8 +201,8 @@ class RealTest(unittest.TestCase):
 
 RUN = '''
 import test_v6 as t
-from tally.rt.sim import World
-from tally.versions import v6
+from cairn.rt.sim import World
+from cairn.versions import v6
 cfg = t.small(v6.load())
 w = World(seed=3)
 d = v6.deploy_sim(w, cfg)

@@ -274,12 +274,12 @@ GRAIN = {
                 'processes.'),
 }
 
-# Tally v4's ruler (T2): the media it touched in 28 simulated hours, and the bucket it is wired to and never read.
+# Cairn v4's ruler (T2): the media it touched in 28 simulated hours, and the bucket it is wired to and never read.
 WIRED = {
     'nw': 0.37, 'bp': 10000, 'cols': 1, 'nmax': 640, 'ph': 420,
     'legend': [['comp', 'the ruler'], ['med', 'a medium'], ['line', 'touched in the run'], ['dash', 'wired and never touched']],
     'panels': [
-        {'title': "Tally v4's ruler", 'sub': 'its media over 28 simulated hours',
+        {'title': "Cairn v4's ruler", 'sub': 'its media over 28 simulated hours',
          'nodes': [_node('r', 'comp', 'Ruler', 0.5, 0.5, l2='2 copies'),
                    _node('ir', 'med', 'Ingester ring', 0.15, 0.25, l2='read', medium='kv:collectors/ring'),
                    _node('mc', 'med', 'Metadata cache', 0.85, 0.25, l2='read, write', medium='cache:metadata-cache'),
@@ -290,11 +290,11 @@ WIRED = {
          'edges': [_edge('r', m) for m in ('ir', 'mc', 'sg', 'rr', 'rb')] + [_edge('r', 'bb', 'dash')],
          'result': 'five media touched, the bucket wired and idle'},
     ],
-    'aria': ("One panel. Tally v4's ruler, 2 copies, at the center. Solid lines to the media it touched over 28 "
+    'aria': ("One panel. Cairn v4's ruler, 2 copies, at the center. Solid lines to the media it touched over 28 "
              "simulated hours: the ingester ring (read), the metadata cache (read and write), the store-gateway ring "
              "(read), the ruler's ring (read and write) and the rules bucket (read). A dashed line to the blocks bucket, "
              'labeled wired: the ruler is wired to it and never touched it.'),
-    'caption': ('Configuration and a run disagree about who shares the bucket. Over 28 simulated hours Tally\'s '
+    'caption': ('Configuration and a run disagree about who shares the bucket. Over 28 simulated hours Cairn\'s '
                 'fourth-version ruler touched five media and never the blocks bucket it is wired to, because a rule '
                 'looks back five minutes and that data lives in the ingesters. A register built from configuration '
                 'would list the ruler as a party of the bucket, and one built from calls would miss it. The register keeps '
@@ -583,12 +583,12 @@ OVERFLOW = {
          'result': 'the bound decides what overload looks like'},
     ],
     'aria': ('One panel. Senders enqueue into a stock whose bound the owner picks, and c workers dequeue from it. A '
-             'dashed line from the stock leads to the action taken when it is full: refuse, hold or shed. On Tally\'s '
+             'dashed line from the stock leads to the action taken when it is full: refuse, hold or shed. On Cairn\'s '
              'query path the queue refused with status 429 at its bound. At Mimir\'s default of 100 per tenant the '
              'median delay was 1.418 seconds with 78.4 queries answered per second, and at the workers\' count of 16 '
              'it was 0.144 seconds with 72.2 answered per second.'),
     'caption': ('The bound decides what overload looks like. A stock\'s bound and its action when full are both '
-                'decisions. On Tally\'s query path the queue refuses a tenant\'s query with status 429 at its bound. '
+                'decisions. On Cairn\'s query path the queue refuses a tenant\'s query with status 429 at its bound. '
                 'At Mimir\'s default of 100 per tenant it held work the 16 workers could not start, and the median '
                 'delay was 1.418 seconds, against 0.144 seconds with the bound at the workers\' count, which answered '
                 'about six fewer queries per second. Means of five seeds.'),
@@ -633,7 +633,7 @@ ARBITER = {
     'aria': ('One panel. Three copies of one controller send into a shared queue whose one signal is its delay. They '
              'keep no local cap of their own and only enqueue. The queue owner\'s cap, joined to the queue both '
              'ways, is the one control that reads the delay and acts on it, at the workers\' count, and the queue '
-             'feeds the workers. In Tally\'s runs eight frontend copies, each with its own adaptive limit, gave a '
+             'feeds the workers. In Cairn\'s runs eight frontend copies, each with its own adaptive limit, gave a '
              'median delay of 0.682 seconds, and the owner\'s cap gave 0.144 seconds at every number of copies.'),
     'caption': ('Copies of one controller read one signal and act on it, so each reads what the others set. On the '
                 'query queue each frontend copy\'s adaptive limit timed a delay the other copies kept up, and with '
@@ -912,7 +912,7 @@ FIXES3 = {
                 'span, chaos experiments fail one component at a time, and a ranking orders components, so all three '
                 'iterate over components and a shared medium is never one of them. No call reaches a file every copy '
                 'rereads, none of the experiments slows the cache its parties share, and a ranking of components picks '
-                'one of the cache\'s parties, the ruler in every seed of Tally\'s cache fault.'),
+                'one of the cache\'s parties, the ruler in every seed of Cairn\'s cache fault.'),
 }
 
 # Part 4: a control is a party of its medium. GitHub's cluster with its writers, then with the three controls.

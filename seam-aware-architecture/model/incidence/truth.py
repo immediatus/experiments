@@ -1,7 +1,7 @@
 """The ground truth of a run's media, for scoring the instruments (Milestone 9).
 
 Two records the world keeps and no instrument may read give it. `calls`: a call into a medium's server is an
-incidence of the caller on that medium, as in `incidence.tally`, with two more server kinds than track 1 had, the
+incidence of the caller on that medium, as in `incidence.cairn`, with two more server kinds than track 1 had, the
 log's brokers (the topic) and the memberlist transport between components (the gossip cluster), and with both
 query-schedulers' queues. `touches`: what no call shows, a ring key read or written in a process's memberlist state
 or through the consensus client, and the runtime-config file each process rereads. Workload drivers are outside
@@ -10,7 +10,7 @@ role that touched the medium in the run.
 """
 from __future__ import annotations
 
-from incidence.tally import ACTORS, METHOD_ROLES
+from incidence.cairn import ACTORS, METHOD_ROLES
 
 LOG_ROLES = {'log_produce': ('write',), 'log_fetch': ('read',), 'log_commit': ('write',),
              'log_committed': ('read',), 'log_offsets': ('read',)}

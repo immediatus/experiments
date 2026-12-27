@@ -1,4 +1,4 @@
-# Tally v4: design note
+# Cairn v4: design note
 
 ## Requirement
 
@@ -31,7 +31,7 @@ Object storage charges per request, and every request adds latency. In v3 each s
   - alerting rules.
 - **The store-gateway first reads the way Mimir's does.** Earlier versions loaded each block's whole index into memory and read one whole chunks object per query. Mimir keeps only the index-header in memory and reads postings, series and chunks by range for every query. v2's and v3's findings are remeasured with this read path.
 - **A block's index and chunks objects have a byte layout,** so a range read returns real bytes. Each record is padded to an estimate of its encoded size.
-- **The ruler evaluates internally,** Mimir's default. Tally has no query language, so a recording rule counts the series that match one selector, at the evaluation time minus the 1-minute evaluation delay.
+- **The ruler evaluates internally,** Mimir's default. Cairn has no query language, so a recording rule counts the series that match one selector, at the evaluation time minus the 1-minute evaluation delay.
 - **The compactor has no cache.** Mimir's jsonnet configures none for it, so its writes clear nothing that others have cached. Mimir 3.2.7 has an experimental mode where compactors take jobs from a compactor scheduler (`compactor_scheduler_enabled`, off by default). With metadata caching on, the jsonnet then points the workers at the store-gateways' metadata memcached, and they read `meta.json` through it under the store-gateways' keys. Their writes still go straight to the bucket. The model leaves that mode out.
 - **Rule changes reach the rulers through the ruler's API and through the bucket.** A change made through the API is stored, then queued and sent to every ruler on a 10 s ticker; each ruler syncs that tenant on its own 10 s ticker and lists it past the cache (`-ruler.sync-rules-on-changes-enabled`, true by default). A change written straight to the bucket, as a tool that bypasses the API would write it, is found by polling only. (Added by A6, 2026-12-11.)
 - **Stale markers are not written.** When a recording rule stops returning a series, Prometheus writes a staleness marker for it. The model writes nothing, so a query of the recorded series returns its last sample for up to 5 minutes after it, where Prometheus returns nothing from the marker on.

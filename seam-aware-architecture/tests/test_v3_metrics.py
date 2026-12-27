@@ -7,8 +7,8 @@ Run: python3 -m unittest discover -s tests -p test_v3_metrics.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
-from tally.versions import v3
+from cairn.rt.sim import World
+from cairn.versions import v3
 
 RUN = None
 

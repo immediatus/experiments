@@ -11,10 +11,10 @@ from __future__ import annotations
 import collections
 import json
 
-from tally.media.partition_ring import INACTIVE
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.versions import role_names, v6
+from cairn.media.partition_ring import INACTIVE
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.versions import role_names, v6
 
 from incidence.score import small_topology
 

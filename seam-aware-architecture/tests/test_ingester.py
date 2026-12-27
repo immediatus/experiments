@@ -19,15 +19,15 @@ import json
 import unittest
 
 import model_path  # noqa: F401
-from tally import blockfmt
-from tally.components.ingester import Ingester, samples_record_bytes
-from tally.media.bucket import BucketServer
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.overrides import ConfigMap, Overrides, RuntimeConfig
-from tally.media.ring import ACTIVE, LEAVING, PENDING, WRITE, ClassicLifecycler, Ring, RingClient
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import http_status
+from cairn import blockfmt
+from cairn.components.ingester import Ingester, samples_record_bytes
+from cairn.media.bucket import BucketServer
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.overrides import ConfigMap, Overrides, RuntimeConfig
+from cairn.media.ring import ACTIVE, LEAVING, PENDING, WRITE, ClassicLifecycler, Ring, RingClient
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import http_status
 
 H = 3600 * 1000  # one hour in milliseconds
 

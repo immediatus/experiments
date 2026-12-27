@@ -135,7 +135,7 @@ REVIEW = {'entries': {
 }}
 
 
-class Tally(unittest.TestCase):
+class Cairn(unittest.TestCase):
     def test_media_entries_split_into_inside_changed_with_b_fixed_and_b_changed(self):
         t = tally(FACTS, REVIEW)
         self.assertEqual((t['entries'], t['media'], t['inside_b_fixed'], t['b_changed']), (4, 3, 2, 1))

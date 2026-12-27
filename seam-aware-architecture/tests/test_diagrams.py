@@ -134,8 +134,8 @@ def _mimir():
     return realise(path)
 
 
-def _tally_v4_parties():
-    """medium -> parties of Tally v4, read from the frozen results (T2)."""
+def _cairn_v4_parties():
+    """medium -> parties of Cairn v4, read from the frozen results (T2)."""
     with open(os.path.join(HERE, '..', 'expected', 'results.txt'), encoding='utf-8') as fh:
         lines = fh.read().splitlines()
     start = next(i for i, line in enumerate(lines) if line.startswith('  v4 seed'))
@@ -224,7 +224,7 @@ class Grain(unittest.TestCase):
 
 class Wired(unittest.TestCase):
     def test_solid_edges_are_the_rulers_measured_media_and_the_dashed_one_is_the_unread_bucket(self):
-        v4 = _tally_v4_parties()
+        v4 = _cairn_v4_parties()
         used = {m for m, ps in v4.items() if 'ruler' in ps}
         p = panel('wired', 0)
         med = {n['id']: n['medium'] for n in p['nodes'] if n['k'] == 'med'}

@@ -1,4 +1,4 @@
-# Tally v5: design note
+# Cairn v5: design note
 
 The sections down to "What the diagram leaves out" were written before any v5 mechanism existed. The findings were added after the acceptance scenarios ran.
 

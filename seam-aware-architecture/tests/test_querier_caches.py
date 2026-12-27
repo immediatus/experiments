@@ -11,9 +11,9 @@ import unittest
 import zlib
 
 import model_path  # noqa: F401
-from tally.media.bucketcache import CachingBucket
-from tally.media.cache import CacheServer
-from tally.rt.api import RpcError
+from cairn.media.bucketcache import CachingBucket
+from cairn.media.cache import CacheServer
+from cairn.rt.api import RpcError
 from test_querier_v2 import H, QEnv
 from test_store_gateway import LAB, ulid
 

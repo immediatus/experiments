@@ -6,7 +6,7 @@ Run: python3 -m unittest discover -s tests
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
+from cairn.rt.sim import World
 
 
 def two_node_run(seed, jitter=True, world=None):

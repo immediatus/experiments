@@ -14,7 +14,7 @@ processes on hosts. None takes the recorded calls or the tap (tests/test_instrum
                server's address as the peer, so each bucket server, cache server and broker becomes a node joined to
                its callers; memberlist's transport and file reads are not on its protocol list.
       In both, a node for the process that hosts a query-scheduler's queue counts as the queue's node, as Part 1
-      counted the scheduler's box in Tally's diagrams (ruling M9-k). Unclosed and internal spans draw nothing, and
+      counted the scheduler's box in Cairn's diagrams (ruling M9-k). Unclosed and internal spans draw nothing, and
       workload drivers are outside the graph.
   config_drawing(cfg)        v6's wiring as its configuration states it: each component joined to every medium its
                              flags name (the jsonnet's per-component arguments, transcribed below).
@@ -23,8 +23,8 @@ processes on hosts. None takes the recorded calls or the tap (tests/test_instrum
 """
 from __future__ import annotations
 
-from tally.media.overrides import PATH as RUNTIME_CONFIG
-from tally.versions import v5, v6
+from cairn.media.overrides import PATH as RUNTIME_CONFIG
+from cairn.versions import v5, v6
 
 ACTORS = frozenset({'writer', 'reader', 'rules-loader'})
 QUEUES = frozenset({'query-scheduler', 'ruler-query-scheduler'})

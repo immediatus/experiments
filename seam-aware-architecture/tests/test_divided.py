@@ -7,8 +7,8 @@ Run: python3 -m unittest discover -s tests -p test_divided.py
 import unittest
 
 import model_path  # noqa: F401
+from cairn.media.ring import BoundedCount
 from incidence.divided import divided_run
-from tally.media.ring import BoundedCount
 from test_distributor import Cluster
 
 

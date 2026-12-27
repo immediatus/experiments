@@ -23,15 +23,15 @@ import json
 import unittest
 
 import model_path  # noqa: F401
+from cairn.components import ruler as rulermod
+from cairn.components.ruler import Ruler
+from cairn.media.bucket import BucketClient, BucketServer
+from cairn.media.cache import CacheServer
+from cairn.media.kv import ConsensusClient
+from cairn.media.ring import JOINING, Lifecycler
+from cairn.rt.api import RpcTimeout
+from cairn.series import HttpError
 from fixed_limits import FixedLimits
-from tally.components import ruler as rulermod
-from tally.components.ruler import Ruler
-from tally.media.bucket import BucketClient, BucketServer
-from tally.media.cache import CacheServer
-from tally.media.kv import ConsensusClient
-from tally.media.ring import JOINING, Lifecycler
-from tally.rt.api import RpcTimeout
-from tally.series import HttpError
 from test_querier import Env
 
 MiB = 1024 * 1024

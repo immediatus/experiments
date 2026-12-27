@@ -21,14 +21,14 @@ import json
 import unittest
 
 import model_path  # noqa: F401
-from tally.components.distributor import DEFAULTS, Distributor
-from tally.components.ingester import Ingester
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.overrides import ConfigMap, Overrides, RuntimeConfig
-from tally.media.ring import WRITE, RingClient
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import http_status, series_token
+from cairn.components.distributor import DEFAULTS, Distributor
+from cairn.components.ingester import Ingester
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.overrides import ConfigMap, Overrides, RuntimeConfig
+from cairn.media.ring import WRITE, RingClient
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import http_status, series_token
 
 INGESTERS = ['ing1', 'ing2', 'ing3', 'ing4', 'ing5']
 

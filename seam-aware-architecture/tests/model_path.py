@@ -1,4 +1,4 @@
-"""Put model/ on sys.path so tests import tally the way reproduce.py does."""
+"""Put model/ on sys.path so tests import cairn the way reproduce.py does."""
 import os
 import sys
 

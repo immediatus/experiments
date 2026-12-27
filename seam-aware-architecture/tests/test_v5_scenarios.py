@@ -1,4 +1,4 @@
-"""Tally v5's acceptance scenarios: each states what its source says and what the model adds.
+"""Cairn v5's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
 mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
@@ -11,14 +11,14 @@ import unittest
 from unittest import mock
 
 import model_path  # noqa: F401
-from tally.components.querier import Querier
-from tally.media.gossip import GossipNode
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.ring import Lifecycler, RingCodec
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import http_status
-from tally.versions import v5
+from cairn.components.querier import Querier
+from cairn.media.gossip import GossipNode
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.ring import Lifecycler, RingCodec
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import http_status
+from cairn.versions import v5
 from test_v4_scenarios import over_seeds, stats
 
 FINDINGS: dict[str, dict] = {}

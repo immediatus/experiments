@@ -1,4 +1,4 @@
-"""Tally v3's acceptance scenarios: each states what its source says and what the model adds.
+"""Cairn v3's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
 mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
@@ -15,17 +15,17 @@ import json
 import unittest
 
 import model_path  # noqa: F401
-from tally.components.frontend import Frontend
-from tally.components.querier import Querier, Reader
-from tally.components.scheduler import Scheduler
-from tally.media.bucket import BucketServer
-from tally.media.cache import CacheServer
-from tally.media.kv import ConsensusServer
-from tally.rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import HttpError, http_status
-from tally.versions import v2, v3
-from tally.workload import pareto
+from cairn.components.frontend import Frontend
+from cairn.components.querier import Querier, Reader
+from cairn.components.scheduler import Scheduler
+from cairn.media.bucket import BucketServer
+from cairn.media.cache import CacheServer
+from cairn.media.kv import ConsensusServer
+from cairn.rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import HttpError, http_status
+from cairn.versions import v2, v3
+from cairn.workload import pareto
 
 FINDINGS: dict[str, dict] = {}
 H = 3600 * 1000

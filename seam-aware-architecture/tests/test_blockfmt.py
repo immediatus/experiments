@@ -19,7 +19,7 @@ import sys
 import unittest
 
 import model_path  # noqa: F401
-from tally import blockfmt
+from cairn import blockfmt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -144,7 +144,7 @@ class Layout(unittest.TestCase):
 
     def test_layout_is_identical_under_both_hash_seeds(self):
         code = ('import sys,hashlib; sys.path.insert(0, %r); sys.path.insert(0, %r); import test_blockfmt as t; '
-                'from tally import blockfmt; i, c = blockfmt.write(t.stripes()); '
+                'from cairn import blockfmt; i, c = blockfmt.write(t.stripes()); '
                 'print(hashlib.sha256(i + c).hexdigest())' % (os.path.join(HERE, '..', 'model'), HERE))
         outs = {subprocess.run([sys.executable, '-c', code], env=dict(os.environ, PYTHONHASHSEED=seed),
                                capture_output=True, text=True, check=True).stdout for seed in ('0', '1')}

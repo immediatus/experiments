@@ -81,6 +81,19 @@ class Archive(unittest.TestCase):
                 self.assertIn(root + want, names)
             self.assertFalse([n for n in names if 'beta' in n or '__pycache__' in n or n.endswith('lint.py')])
 
+    def test_the_citation_carries_each_creators_orcid(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+            repo = _repo(d)
+            meta_path = os.path.join(repo, 'alpha', 'experiment.json')
+            with open(meta_path, encoding='utf-8') as f:
+                meta = json.load(f)
+            meta['zenodo']['creators'] = [{'name': 'Doe, Jane', 'orcid': '0009-0000-3281-2191'}, {'name': 'Roe, Rick'}]
+            _write(meta_path, json.dumps(meta))
+            with zipfile.ZipFile(zr.build_archive(repo, 'alpha', '1.0', out, files=None)) as z:
+                cff = z.read('alpha-v1.0/CITATION.cff').decode('utf-8')
+            self.assertIn('  - family-names: Doe\n    given-names: Jane\n    orcid: "https://orcid.org/0009-0000-3281-2191"\n', cff)
+            self.assertIn('  - family-names: Roe\n    given-names: Rick\nlicense:', cff)
+
     def test_a_tracked_file_list_limits_the_folder(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
             repo = _repo(d)

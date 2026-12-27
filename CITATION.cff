@@ -25,6 +25,7 @@ identifiers:
 authors:
   - family-names: Polyulya
     given-names: Yuriy
+    orcid: "https://orcid.org/0009-0000-3281-2191"
 repository-code: "https://github.com/immediatus/experiments"
 url: "https://e-mindset.space"
 license: Apache-2.0

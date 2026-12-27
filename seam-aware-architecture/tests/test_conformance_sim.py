@@ -5,8 +5,8 @@ Run: python3 -m unittest discover -s tests
 import unittest
 
 import model_path  # noqa: F401
+from cairn.rt.sim import World
 from conformance import Conformance
-from tally.rt.sim import World
 
 
 class SimEnv:

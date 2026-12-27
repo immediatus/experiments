@@ -5,9 +5,9 @@ Run: python3 -m unittest discover -s tests -p test_m9_faults.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
-from tally.scenario.faults import FAULTS, inject
-from tally.versions import v6
+from cairn.rt.sim import World
+from cairn.scenario.faults import FAULTS, inject
+from cairn.versions import v6
 from test_v6 import small
 
 AT, LONG = 300.0, 600.0

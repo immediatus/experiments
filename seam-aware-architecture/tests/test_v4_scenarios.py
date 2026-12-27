@@ -1,4 +1,4 @@
-"""Tally v4's acceptance scenarios: each states what its source says and what the model adds.
+"""Cairn v4's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
 mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
@@ -19,12 +19,12 @@ import unittest
 from concurrent.futures import ProcessPoolExecutor
 
 import model_path  # noqa: F401
-from tally.components.ruler import rule_group_key
-from tally.media.bucket import BucketClient
-from tally.media.cache import CacheServer
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.versions import v3, v4
+from cairn.components.ruler import rule_group_key
+from cairn.media.bucket import BucketClient
+from cairn.media.cache import CacheServer
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.versions import v3, v4
 from test_v2_scenarios import Path, replicas
 from test_v3_scenarios import pct
 

@@ -9,8 +9,8 @@ Run: python3 -m unittest discover -s tests
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.api import RpcTimeout
-from tally.rt.sim import World
+from cairn.rt.api import RpcTimeout
+from cairn.rt.sim import World
 
 KINDS = {'state', 'time-scale', 'signal', 'order', 'assumption'}
 

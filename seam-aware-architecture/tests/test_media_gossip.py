@@ -1,6 +1,6 @@
 """The gossip medium: hashicorp/memberlist with dskit's memberlist KV, at Mimir's defaults.
 
-See the module docstring of tally.media.gossip for the rules, each from the programs' source. These tests
+See the module docstring of cairn.media.gossip for the rules, each from the programs' source. These tests
 pin the timing the medium's inside is made of: the loops' ticker, dissemination, failure detection,
 anti-entropy, and the split that only a rejoin repairs (Mimir issue #16254).
 
@@ -13,9 +13,9 @@ import sys
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.gossip import GossipNode, Ticker
-from tally.media.kv import CasFailed
-from tally.rt.sim import World
+from cairn.media.gossip import GossipNode, Ticker
+from cairn.media.kv import CasFailed
+from cairn.rt.sim import World
 
 
 class Lww:

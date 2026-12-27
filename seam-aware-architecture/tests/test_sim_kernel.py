@@ -7,8 +7,8 @@ import unittest
 import warnings
 
 import model_path  # noqa: F401
-from tally.rt.api import Cancelled
-from tally.rt.sim import World
+from cairn.rt.api import Cancelled
+from cairn.rt.sim import World
 
 
 class KernelTest(unittest.TestCase):

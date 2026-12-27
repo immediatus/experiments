@@ -10,9 +10,9 @@ import math
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.bucket import BucketClient, BucketServer, SlowDown
-from tally.rt.sim import World
-from tally.scenario.media import bucket_capacity_margin, bucket_host, bucket_options, register_media_drivers, start_bucket_load
+from cairn.media.bucket import BucketClient, BucketServer, SlowDown
+from cairn.rt.sim import World
+from cairn.scenario.media import bucket_capacity_margin, bucket_host, bucket_options, register_media_drivers, start_bucket_load
 
 
 def run(latency=0, load=0, seed=4, limits=(100, 200), watch=False):

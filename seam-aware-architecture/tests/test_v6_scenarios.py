@@ -1,4 +1,4 @@
-"""Tally v6's acceptance scenarios: each states its source and what the model adds.
+"""Cairn v6's acceptance scenarios: each states its source and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
 mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
@@ -12,11 +12,11 @@ import unittest
 from unittest import mock
 
 import model_path  # noqa: F401
+from cairn.media.ring import READ_NO_EXTEND
+from cairn.rt.sim import World
+from cairn.versions import v5, v6
 from incidence.decoupling import calls, cpu_cluster, cpus, heavy_queries, metrics
 from incidence.lookback import ARMS, H, copied_13h, forget, until_done
-from tally.media.ring import READ_NO_EXTEND
-from tally.rt.sim import World
-from tally.versions import v5, v6
 from test_v4_scenarios import over_seeds, stats
 from test_v6 import names, small
 from test_v6_migration import PER_ZONE
@@ -170,7 +170,7 @@ def zone_roll(args):
 # -- 8. brokers lost
 
 def spread(cfg):
-    """Tally's leaders are fixed, so a lost leader would take its partition down for good, where Kafka elects
+    """Cairn's leaders are fixed, so a lost leader would take its partition down for good, where Kafka elects
     another in-sync replica. Here kafka-2 leads no partition that has an owner (0 to 3), which is the state after
     Kafka's election: the scenario loses a follower first, then a leader of half the partitions."""
     b = cfg['log']['brokers']

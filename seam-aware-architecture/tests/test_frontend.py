@@ -8,12 +8,12 @@ Run: python3 -m unittest discover -s tests -p test_frontend.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.components.frontend import Frontend
-from tally.components.scheduler import Scheduler
-from tally.media.cache import CacheServer
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import http_status
+from cairn.components.frontend import Frontend
+from cairn.components.scheduler import Scheduler
+from cairn.media.cache import CacheServer
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import http_status
 
 EPOCH = 1_700_000_000.0  # 2023-11-14 22:13:20 UTC
 DAY, HOUR, MIN = 86_400_000, 3_600_000, 60_000

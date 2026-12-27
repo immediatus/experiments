@@ -3,9 +3,9 @@ the long runs in test_v6_scenarios measure."""
 import unittest
 
 import model_path  # noqa: F401
+from cairn.versions import v5, v6
 from incidence.decoupling import CORES, cpu_cluster
 from incidence.lookback import ARMS, SETTINGS, H
-from tally.versions import v5, v6
 
 
 class LookbackArmsTest(unittest.TestCase):

@@ -21,9 +21,9 @@ import random
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.gossip import GossipNode
-from tally.media.kv import CasFailed, ConsensusClient, ConsensusServer
-from tally.media.ring import (
+from cairn.media.gossip import GossipNode
+from cairn.media.kv import CasFailed, ConsensusClient, ConsensusServer
+from cairn.media.ring import (
     ACTIVE,
     IGNORE_UNHEALTHY,
     JOINING,
@@ -41,7 +41,7 @@ from tally.media.ring import (
     TooFewReplicas,
     shuffle_shard_seed,
 )
-from tally.rt.sim import World
+from cairn.rt.sim import World
 
 
 def inst(ts, state=ACTIVE, tokens=(), zone='', addr='a'):

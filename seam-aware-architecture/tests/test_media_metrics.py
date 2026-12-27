@@ -13,10 +13,10 @@ import model_path  # noqa: F401
 import test_media_gossip
 import test_media_log
 import test_media_ring
-from tally.media.cache import CacheClient, CacheServer
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.log import Consumer, ProduceFailed, Producer
-from tally.rt.sim import World
+from cairn.media.cache import CacheClient, CacheServer
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.log import Consumer, ProduceFailed, Producer
+from cairn.rt.sim import World
 
 LEADERS = test_media_log.LEADERS
 

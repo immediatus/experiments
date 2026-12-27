@@ -56,7 +56,7 @@ T1 Mimir 3.2.7 media against the official drawings: 22 media, 21 seams (n >= 2);
   dropped ruler-query-scheduler runtime-config overrides read: -runtime-config.file absent
   per-tenant limit no running copy takes from the overrides: max_queriers_per_tenant, read only by query-scheduler, ruler-query-scheduler
   ring read by a module none of whose copies can see it: query-frontend-topic-offsets-reader reads ingester-partitions-ring in query-frontend, ruler-query-frontend
-T2 Tally v1 to v4 measured against their frozen diagrams: 28 h runs, second reader shifted 13 h into the past; control not measured
+T2 Cairn v1 to v4 measured against their frozen diagrams: 28 h runs, second reader shifted 13 h into the past; control not measured
   v1 seed 1, 827696 calls: 2 media, 2 seams; drawn as node 1, as edges 0, absent 1
     coverage: 2 of 5 parties joined to a node
     kv:collectors/ring             |P|=3  n=10  absent  missing=3 lost=more ends,inside,more copies
@@ -316,18 +316,18 @@ T12 heavy queries against v5 and v6: 32 tenants writing, extra readers 0,32,64 f
   v6 readers=32 busiest ingester 0.717 [0.699, 0.772] push p99 s 0.0081 [0.0081, 0.0081] strong wait p99 s 2.999 [2.703, 3.445] probe p50 s 1.477 [1.335, 1.774] heavy answered 9588 [9581, 9592] failed 0 [0, 0]
   v6 readers=64 busiest ingester 0.902 [0.864, 0.969] push p99 s 0.0081 [0.0081, 0.0081] strong wait p99 s 4.574 [4.376, 6.091] probe p50 s 2.583 [2.203, 3.139] heavy answered 19077 [18016, 19153] failed 0 [0, 961]
   v5 push p99 at 64 readers over twice that at 0 in 5 of 5 seeds; v6 strong wait p99 rising 0 < 32 < 64 in 4 of 5
-T13 instruments against the register by Definition 4: Tally v6 small topology, 16 h, reader shifted 13 h, seed 1; Mimir 3.2.7 from T1
-  tally configuration    50 of 50 parties (100%), 16 of 16 seams with a node; edges only: -
+T13 instruments against the register by Definition 4: Cairn v6 small topology, 16 h, reader shifted 13 h, seed 1; Mimir 3.2.7 from T1
+  cairn configuration    50 of 50 parties (100%), 16 of 16 seams with a node; edges only: -
       not covered: -
-  tally mimir-traces      4 of 50 parties (  8%),  2 of 16 seams with a node; edges only: topic:ingest
+  cairn mimir-traces      4 of 50 parties (  8%),  2 of 16 seams with a node; edges only: topic:ingest
       not covered: overrides:/etc/mimir/runtime.json gossip:memberlist ring:collectors/ring ring:ingester-partitions bucket:s3 topic:ingest ring:store-gateway cache:metadata-cache cache:chunks-cache cache:index-cache bucket:s3-rules cache:results-cache ring:distributor ring:ruler
-  tally ebpf             18 of 50 parties ( 36%),  9 of 16 seams with a node; edges only: -
+  cairn ebpf             18 of 50 parties ( 36%),  9 of 16 seams with a node; edges only: -
       not covered: overrides:/etc/mimir/runtime.json gossip:memberlist ring:collectors/ring ring:ingester-partitions ring:store-gateway ring:distributor ring:ruler
-  tally placement         0 of 50 parties (  0%),  0 of 16 seams with a node; edges only: -
+  cairn placement         0 of 50 parties (  0%),  0 of 16 seams with a node; edges only: -
       not covered: overrides:/etc/mimir/runtime.json gossip:memberlist ring:collectors/ring ring:ingester-partitions bucket:s3 topic:ingest ring:store-gateway cache:metadata-cache queue:query-scheduler queue:ruler-query-scheduler cache:chunks-cache cache:index-cache bucket:s3-rules cache:results-cache ring:distributor ring:ruler
-  tally run-time         18 of 50 parties ( 36%),  9 of 16 seams with a node; edges only: -
+  cairn run-time         18 of 50 parties ( 36%),  9 of 16 seams with a node; edges only: -
       not covered: overrides:/etc/mimir/runtime.json gossip:memberlist ring:collectors/ring ring:ingester-partitions ring:store-gateway ring:distributor ring:ruler
-  tally all              50 of 50 parties (100%), 16 of 16 seams with a node; edges only: -
+  cairn all              50 of 50 parties (100%), 16 of 16 seams with a node; edges only: -
       not covered: -
     bucket:s3                            compactor[1] ingester[8] querier[4] store-gateway[3]
     bucket:s3-rules                      ruler[2]

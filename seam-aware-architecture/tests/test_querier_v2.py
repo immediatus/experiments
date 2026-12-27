@@ -18,9 +18,9 @@ import json
 import unittest
 
 import model_path  # noqa: F401
+from cairn.components.querier import Querier
+from cairn.rt.api import RpcError
 from fixed_limits import FixedLimits
-from tally.components.querier import Querier
-from tally.rt.api import RpcError
 from test_store_gateway import LAB, Env, ulid
 
 H = 3600 * 1000

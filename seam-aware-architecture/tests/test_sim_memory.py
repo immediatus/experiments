@@ -13,8 +13,8 @@ import random
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.api import RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
+from cairn.rt.api import RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
 
 MB = 2 ** 20
 

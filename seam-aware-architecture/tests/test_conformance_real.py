@@ -6,15 +6,15 @@ import tempfile
 import unittest
 
 import model_path  # noqa: F401
+from cairn.rt.real import RealCluster
 from conformance import Conformance
-from tally.rt.real import RealCluster
 
 
 class RealEnv:
     seed = 1
 
     def __init__(self):
-        self._dir = tempfile.TemporaryDirectory(prefix='tally-conformance-')
+        self._dir = tempfile.TemporaryDirectory(prefix='cairn-conformance-')
         self.cluster = RealCluster(self._dir.name, seed=self.seed)
 
     def node(self, name, zone='z0'):

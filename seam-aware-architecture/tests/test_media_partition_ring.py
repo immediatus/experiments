@@ -5,7 +5,7 @@ Run: python3 -m unittest discover -s tests -p test_media_partition_ring.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.partition_ring import (
+from cairn.media.partition_ring import (
     ACTIVE,
     DELETED,
     INACTIVE,

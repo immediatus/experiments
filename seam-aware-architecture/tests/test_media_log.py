@@ -25,9 +25,9 @@ import tempfile
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.log import Consumer, LogBroker, ProduceFailed, Producer
-from tally.rt.real import RealCluster
-from tally.rt.sim import World
+from cairn.media.log import Consumer, LogBroker, ProduceFailed, Producer
+from cairn.rt.real import RealCluster
+from cairn.rt.sim import World
 
 ASSIGNMENT = {0: ['b0', 'b1', 'b2'], 1: ['b1', 'b2', 'b0']}
 LEADERS = {p: replicas[0] for p, replicas in ASSIGNMENT.items()}
@@ -801,7 +801,7 @@ print(len(e.w.recorder.calls), len(got), len(failed), e.w.trace_hash())
 
 class RealMode(unittest.TestCase):
     def test_produce_and_fetch_over_real_sockets(self):
-        with tempfile.TemporaryDirectory(prefix='tally-log-') as base:
+        with tempfile.TemporaryDirectory(prefix='cairn-log-') as base:
             cluster = RealCluster(base, seed=1)
             for b in ('b0', 'b1', 'b2'):
                 rt = cluster.node(b)

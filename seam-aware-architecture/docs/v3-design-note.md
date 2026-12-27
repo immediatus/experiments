@@ -1,4 +1,4 @@
-# Tally v3: design note
+# Cairn v3: design note
 
 ## Requirement
 
@@ -20,13 +20,13 @@ One heavy tenant starves the others' queries. In v2 a reader's query goes straig
 - The query-frontend, with splitting by day and a results cache: Cortex, from a July 2018 design ("Cortex Query Optimisations", cited by the family's history but not read). Thanos embedded the same frontend in 2020.
 - The queue inside the frontend: Cortex's "Scalable Query Frontend" proposal (April 2020) records that operators ran very few frontends to keep tenant fairness, because each frontend held its own queue.
 - The query-scheduler: Cortex #3374, released in Cortex 1.6.0 (29 December 2020): "simply a queue of requests, moved outside of Query-Frontend".
-- Mimir 3.2.7 keeps all three, and Tally copies its defaults.
+- Mimir 3.2.7 keeps all three, and Cairn copies its defaults.
 
 ## Rulings
 
-- **Mimir 3.2.7 supplies the semantics and the defaults of everything v3 adds.** Query sharding stays out: Mimir shards only aggregations, and a Tally query is a plain selector. Remote execution, subquery spin-off, error caching and the cardinality and labels caches also stay out.
+- **Mimir 3.2.7 supplies the semantics and the defaults of everything v3 adds.** Query sharding stays out: Mimir shards only aggregations, and a Cairn query is a plain selector. Remote execution, subquery spin-off, error caching and the cardinality and labels caches also stay out.
 - **The results cache is on.** Mimir's flag defaults to off, but Mimir's own deployments turn it on with memcached.
-- **A Tally query returns raw samples,** so a cached piece holds series rather than evaluated points, and cached entries are larger than Mimir's.
+- **A Cairn query returns raw samples,** so a cached piece holds series rather than evaluated points, and cached entries are larger than Mimir's.
 - **Two frontends, two schedulers and three results-cache memcacheds,** as Mimir's jsonnet deploys them (`memcached-frontend`: 3 replicas, 1 GiB each, 25 MiB items; a 500 ms client timeout). Frontends and queriers find the schedulers from a fixed list, which stands in for the DNS name they re-resolve every 10 seconds.
 - **The per-query parallelism stays 14 and the per-tenant outstanding limit 100.** The jsonnet raises them to 240 and 800 only together with query sharding, which is out.
 

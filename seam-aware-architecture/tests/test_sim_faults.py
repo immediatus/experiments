@@ -11,8 +11,8 @@ import time
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.api import Cancelled, RpcTimeout, RpcUnavailable
-from tally.rt.sim import SimDisk, World
+from cairn.rt.api import Cancelled, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import SimDisk, World
 
 
 def fixed(seconds):

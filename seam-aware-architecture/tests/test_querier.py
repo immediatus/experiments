@@ -21,16 +21,16 @@ import json
 import unittest
 
 import model_path  # noqa: F401
+from cairn import blockfmt
+from cairn.components.ingester import Ingester
+from cairn.components.querier import Querier, Reader
+from cairn.media.bucket import BucketClient, BucketServer
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.ring import RingClient
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import http_status
 from fixed_limits import FixedLimits
-from tally import blockfmt
-from tally.components.ingester import Ingester
-from tally.components.querier import Querier, Reader
-from tally.media.bucket import BucketClient, BucketServer
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.ring import RingClient
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import http_status
 
 H = 3600 * 1000
 INGESTERS = ['ing%d' % i for i in range(1, 7)]

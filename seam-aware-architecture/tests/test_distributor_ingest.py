@@ -16,15 +16,15 @@ Run: python3 -m unittest discover -s tests -p test_distributor_ingest.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.components.distributor import Distributor
-from tally.components.ingester import Ingester
-from tally.media.kv import ConsensusServer
-from tally.media.log import LogBroker, Producer
-from tally.media.overrides import ConfigMap, Overrides, RuntimeConfig
-from tally.media.partition_ring import ACTIVE, INACTIVE, PENDING, PartitionRing, spread_minimizing_tokens
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import http_status, series_token
+from cairn.components.distributor import Distributor
+from cairn.components.ingester import Ingester
+from cairn.media.kv import ConsensusServer
+from cairn.media.log import LogBroker, Producer
+from cairn.media.overrides import ConfigMap, Overrides, RuntimeConfig
+from cairn.media.partition_ring import ACTIVE, INACTIVE, PENDING, PartitionRing, spread_minimizing_tokens
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import http_status, series_token
 
 BROKERS = ('b0', 'b1', 'b2')
 # b0 and b1 lead; b2 only follows, so a b2 outage takes no partition down (leaders are fixed)

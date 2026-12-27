@@ -17,8 +17,8 @@ import tempfile
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.gossip import GossipNode
-from tally.media.partition_ring import (
+from cairn.media.gossip import GossipNode
+from cairn.media.partition_ring import (
     ACTIVE,
     INACTIVE,
     PENDING,
@@ -27,8 +27,8 @@ from tally.media.partition_ring import (
     PartitionRingWatcher,
     partition_of,
 )
-from tally.rt.real import RealCluster
-from tally.rt.sim import World
+from cairn.rt.real import RealCluster
+from cairn.rt.sim import World
 
 KEY = 'collectors/ingester-partitions'
 START = 2.0

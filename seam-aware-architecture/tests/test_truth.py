@@ -7,10 +7,10 @@ import unittest
 from unittest import mock
 
 import model_path  # noqa: F401
+from cairn.rt.record import Recorder
+from cairn.rt.sim import World
+from cairn.versions import v6
 from incidence.truth import incidences, truth
-from tally.rt.record import Recorder
-from tally.rt.sim import World
-from tally.versions import v6
 from test_v6 import small
 
 

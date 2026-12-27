@@ -1,4 +1,4 @@
-"""Tally v3 assembled: v2's deployment plus two query-frontends, two query-schedulers and three results-cache
+"""Cairn v3 assembled: v2's deployment plus two query-frontends, two query-schedulers and three results-cache
 memcacheds; queriers pull work from the schedulers and readers query the frontends. Simulation only.
 
 Run: python3 -m unittest discover -s tests -p test_v3.py
@@ -8,10 +8,10 @@ import os
 import unittest
 
 import model_path  # noqa: F401
+from cairn import supervisor
+from cairn.rt.sim import World
+from cairn.versions import v2, v3
 from hashseeds import under_hash_seeds
-from tally import supervisor
-from tally.rt.sim import World
-from tally.versions import v2, v3
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')
 H = 3600 * 1000
@@ -19,8 +19,8 @@ H = 3600 * 1000
 RUN = '''
 import sys
 sys.path.insert(0, %r)
-from tally.rt.sim import World
-from tally.versions import v3
+from cairn.rt.sim import World
+from cairn.versions import v3
 cfg = v3.load()
 w = World(seed=3)
 nodes = v3.deploy_sim(w, cfg)

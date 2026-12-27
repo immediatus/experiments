@@ -1,4 +1,4 @@
-"""Tally v5 assembled: v4's components on gossip, with one overrides file, global limits and shuffle sharding, at
+"""Cairn v5 assembled: v4's components on gossip, with one overrides file, global limits and shuffle sharding, at
 v5's topology; and Mimir's documented move of the rings from Consul to memberlist, on a running deployment.
 Simulation only.
 
@@ -12,12 +12,12 @@ import os
 import unittest
 
 import model_path  # noqa: F401
+from cairn import supervisor
+from cairn.media.overrides import assign_class, tenant_classes
+from cairn.media.ring import ACTIVE
+from cairn.rt.sim import World
+from cairn.versions import v4, v5
 from hashseeds import under_hash_seeds
-from tally import supervisor
-from tally.media.overrides import assign_class, tenant_classes
-from tally.media.ring import ACTIVE
-from tally.rt.sim import World
-from tally.versions import v4, v5
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -305,8 +305,8 @@ class MigrationTest(unittest.TestCase):
 RUN = '''
 import sys
 import test_v5 as t
-from tally.rt.sim import World
-from tally.versions import v5
+from cairn.rt.sim import World
+from cairn.versions import v5
 cfg = t.small(v5.load())
 w = World(seed=3)
 d = v5.deploy_sim(w, cfg)

@@ -9,10 +9,10 @@ Run: python3 -m unittest discover -s tests -p test_scheduler.py
 import unittest
 
 import model_path  # noqa: F401
+from cairn.components.scheduler import Request, Scheduler
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
 from fixed_limits import FixedLimits
-from tally.components.scheduler import Request, Scheduler
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
 
 LAT = 0.001
 

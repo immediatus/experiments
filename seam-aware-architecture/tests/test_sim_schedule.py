@@ -3,7 +3,7 @@ cancelled by a liveness check, so model code outside the simulator never reaches
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
+from cairn.rt.sim import World
 
 
 class Schedule(unittest.TestCase):

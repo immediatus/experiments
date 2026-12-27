@@ -1,4 +1,4 @@
-"""Tally v1's acceptance scenarios: each states what its source says and what the model adds.
+"""Cairn v1's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
 mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
@@ -9,8 +9,8 @@ import json
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
-from tally.versions import v1
+from cairn.rt.sim import World
+from cairn.versions import v1
 
 FINDINGS: dict[str, dict] = {}
 MB = 2 ** 20

@@ -16,11 +16,11 @@ import hashlib
 import unittest
 
 import model_path  # noqa: F401
-from tally import blockfmt
-from tally.components import indexcache
-from tally.media.bucket import BucketClient
-from tally.media.bucketcache import CachingBucket
-from tally.media.cache import CacheServer
+from cairn import blockfmt
+from cairn.components import indexcache
+from cairn.media.bucket import BucketClient
+from cairn.media.bucketcache import CachingBucket
+from cairn.media.cache import CacheServer
 from test_store_gateway import LAB, Env, H, ulid
 
 MiB = 1024 * 1024

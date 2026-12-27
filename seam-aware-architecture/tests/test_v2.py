@@ -1,4 +1,4 @@
-"""Tally v2 assembled: v1's deployment plus one compactor and three store-gateways; the queriers read blocks
+"""Cairn v2 assembled: v1's deployment plus one compactor and three store-gateways; the queriers read blocks
 through the store-gateways and the bucket index. Simulation only: real mode is built for v1 and v6.
 
 Run: python3 -m unittest discover -s tests -p test_v2.py
@@ -8,10 +8,10 @@ import os
 import unittest
 
 import model_path  # noqa: F401
+from cairn import supervisor
+from cairn.rt.sim import World
+from cairn.versions import v1, v2
 from hashseeds import under_hash_seeds
-from tally import supervisor
-from tally.rt.sim import World
-from tally.versions import v1, v2
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')
 H = 3600 * 1000
@@ -19,8 +19,8 @@ H = 3600 * 1000
 RUN = '''
 import sys
 sys.path.insert(0, %r)
-from tally.rt.sim import World
-from tally.versions import v2
+from cairn.rt.sim import World
+from cairn.versions import v2
 cfg = v2.load()
 w = World(seed=3)
 nodes = v2.deploy_sim(w, cfg)

@@ -10,7 +10,7 @@ import random
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
+from cairn.rt.sim import World
 
 
 def ps_mean_response(seed, rho, mean_work=0.1, jobs=3000):

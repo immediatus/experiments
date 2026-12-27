@@ -1,4 +1,4 @@
-# Tally v2: design note
+# Cairn v2: design note
 
 ## Requirement
 
@@ -22,7 +22,7 @@ The querier's cost grows with the bucket. In v1 every querier lists every tenant
 - The Thanos bucket contract (2019): blocks are immutable, `meta.json` is written last, and a compactor deletes sources behind deletion marks with a delay (thanos-io/thanos#564, fixed by #1528).
 - The store-gateway and its ring: Cortex 1.1 (2020).
 - The bucket index: Cortex 1.7 (2021).
-- Mimir 3.2.7's classic architecture keeps all three, and Tally copies its defaults.
+- Mimir 3.2.7's classic architecture keeps all three, and Cairn copies its defaults.
 
 ## Rulings
 

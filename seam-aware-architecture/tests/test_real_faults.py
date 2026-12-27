@@ -10,13 +10,13 @@ import time
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.api import RpcTimeout, RpcUnavailable
-from tally.rt.real import RealCluster
+from cairn.rt.api import RpcTimeout, RpcUnavailable
+from cairn.rt.real import RealCluster
 
 
 class RealFaults(unittest.TestCase):
     def setUp(self):
-        self._dir = tempfile.TemporaryDirectory(prefix='tally-real-')
+        self._dir = tempfile.TemporaryDirectory(prefix='cairn-real-')
         self.cluster = RealCluster(self._dir.name, seed=1)
         self.a = self.cluster.node('a')
 

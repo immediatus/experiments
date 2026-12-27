@@ -19,9 +19,9 @@ import tempfile
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.cache import CacheClient, CacheError, CacheServer, LRUCache, item_size, jump_hash, key_hash, natural_key, slab_sizes
-from tally.rt.real import RealCluster
-from tally.rt.sim import World
+from cairn.media.cache import CacheClient, CacheError, CacheServer, LRUCache, item_size, jump_hash, key_hash, natural_key, slab_sizes
+from cairn.rt.real import RealCluster
+from cairn.rt.sim import World
 
 MiB = 1024 * 1024
 
@@ -442,7 +442,7 @@ class InProcessLru(unittest.TestCase):
 
 class RealMode(unittest.TestCase):
     def test_same_client_and_server_in_real_mode(self):
-        with tempfile.TemporaryDirectory(prefix='tally-cache-') as base:
+        with tempfile.TemporaryDirectory(prefix='cairn-cache-') as base:
             cluster = RealCluster(base, seed=1)
             servers = ['cache-0', 'cache-1']
             for name in servers:

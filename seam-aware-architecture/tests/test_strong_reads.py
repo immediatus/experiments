@@ -19,19 +19,19 @@ Run: python3 -m unittest discover -s tests -p test_strong_reads.py
 import unittest
 
 import model_path  # noqa: F401
-from tally.components.frontend import Frontend, OffsetsReader
-from tally.components.ingester import Ingester
-from tally.components.querier import Querier
-from tally.components.scheduler import Scheduler
-from tally.media.bucket import BucketServer
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.log import Consumer, LogBroker, Producer
-from tally.media.overrides import Overrides
-from tally.media.partition_ring import ACTIVE, PENDING, PartitionRing, spread_minimizing_tokens
-from tally.media.ring import ClassicLifecycler
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import http_status
+from cairn.components.frontend import Frontend, OffsetsReader
+from cairn.components.ingester import Ingester
+from cairn.components.querier import Querier
+from cairn.components.scheduler import Scheduler
+from cairn.media.bucket import BucketServer
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.log import Consumer, LogBroker, Producer
+from cairn.media.overrides import Overrides
+from cairn.media.partition_ring import ACTIVE, PENDING, PartitionRing, spread_minimizing_tokens
+from cairn.media.ring import ClassicLifecycler
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import http_status
 
 BROKERS = ('b0', 'b1', 'b2')
 ASSIGNMENT = {p: ['b0', 'b1', 'b2'] for p in range(4)}

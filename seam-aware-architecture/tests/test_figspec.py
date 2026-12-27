@@ -34,7 +34,7 @@ SAMPLE = '''T1 Mimir header
   ring:compactor                     |P|=1  n=1   no-seam missing=1 lost=-
   bucket:blocks-bucket               |P|=5  n=19  node   missing=2 lost=more ends,more copies
   queue:query-scheduler              |P|=3  n=10  edges  missing=1 lost=more ends,inside,more copies
-T2 Tally header
+T2 Cairn header
   v1 seed 1, 10 calls: 1 media, 1 seams; drawn as node 0, as edges 0, absent 1
     kv:collectors/ring             |P|=3  n=10  absent  missing=3 lost=more ends,inside,more copies
         parties distributor:r[1] ingester:r+w(cas)[1] querier:r[1]
@@ -50,7 +50,7 @@ class Media(unittest.TestCase):
         self.assertEqual(got, [('ring:compactor', 1, 1, 'no-seam'), ('bucket:blocks-bucket', 5, 19, 'node'),
                                ('queue:query-scheduler', 3, 10, 'edges')])
 
-    def test_reads_one_tally_version(self):
+    def test_reads_one_cairn_version(self):
         self.assertEqual(media(SAMPLE, 'T2', version=4), [('cache:metadata-cache', 3, 7, 'node')])
         self.assertEqual(media(SAMPLE, 'T2', version=1), [('kv:collectors/ring', 3, 10, 'absent')])
 
@@ -63,11 +63,11 @@ class Plane(unittest.TestCase):
         return [e for e in self.figs[name].spec['els'] if e['t'] == 'pt' and e.get('r', 4) <= 5]
 
     def test_two_panels_one_per_system(self):
-        self.assertEqual(sorted(self.figs), ['arity-mimir', 'arity-tally'])
+        self.assertEqual(sorted(self.figs), ['arity-cairn', 'arity-mimir'])
 
     def test_every_medium_is_one_point(self):
         self.assertEqual(len(self.points('arity-mimir')), 22)
-        self.assertEqual(len(self.points('arity-tally')), 10)
+        self.assertEqual(len(self.points('arity-cairn')), 10)
 
     def test_no_seam_sits_where_an_arrow_suffices(self):
         for name in self.figs:
@@ -81,7 +81,7 @@ class Plane(unittest.TestCase):
 
     def test_the_aria_names_every_medium(self):
         self.assertIn('blocks-bucket', self.figs['arity-mimir'].aria)
-        self.assertIn('kv:ruler', self.figs['arity-tally'].aria)
+        self.assertIn('kv:ruler', self.figs['arity-cairn'].aria)
 
     def test_spread_points_stay_nearer_their_own_component_count(self):
         for name in self.figs:
@@ -102,28 +102,28 @@ class Plane(unittest.TestCase):
         self.assertIn('10 have a single component, 10 have three or more', mimir)
         self.assertIn('only one has exactly two', mimir)
         self.assertIn('labeled', mimir)
-        tally = self.figs['arity-tally'].caption
-        self.assertIn('5 have a single component, 4 have three or more', tally)
-        self.assertIn('shows two components', tally)
+        cairn = self.figs['arity-cairn'].caption
+        self.assertIn('5 have a single component, 4 have three or more', cairn)
+        self.assertIn('shows two components', cairn)
 
     def test_the_aria_counts_agree_in_number(self):
         for name in self.figs:
             self.assertFalse(re.findall(r'\b1 (components|processes)\b', self.figs[name].aria), name)
             self.assertIn('1 component,', self.figs[name].aria)
 
-    def test_the_tally_caption_states_what_its_instrument_cannot_see(self):
+    def test_the_cairn_caption_states_what_its_instrument_cannot_see(self):
         # calls show reads and writes, never control, so the scheduler is not a party of its own queue; counted
-        # as Mimir's extraction counts it, the queue has three components and no Tally v4 seam has two
-        tally = self.figs['arity-tally'].caption
-        self.assertIn('cannot see control', tally)
-        self.assertIn('no seam has exactly two', tally)
+        # as Mimir's extraction counts it, the queue has three components and no Cairn v4 seam has two
+        cairn = self.figs['arity-cairn'].caption
+        self.assertIn('cannot see control', cairn)
+        self.assertIn('no seam has exactly two', cairn)
 
     def test_the_queue_label_says_which_dot_is_drawn_as_arrows(self):
         texts = [e['s'] for e in self.figs['arity-mimir'].spec['els'] if e['t'] == 'txt']
         self.assertTrue([t for t in texts if 'scheduler queues' in t and 'red' in t])
 
-    def test_the_tally_queue_label_carries_its_count_with_control(self):
-        texts = [e['s'] for e in self.figs['arity-tally'].spec['els'] if e['t'] == 'txt']
+    def test_the_cairn_queue_label_carries_its_count_with_control(self):
+        texts = [e['s'] for e in self.figs['arity-cairn'].spec['els'] if e['t'] == 'txt']
         self.assertTrue([t for t in texts if t.startswith('scheduler queue') and '3 with its scheduler' in t])
 
     def test_figure_text_uses_american_spelling(self):
@@ -202,7 +202,7 @@ class Inside(unittest.TestCase):
 
     def test_figures_come_in_post_order(self):
         self.assertEqual([f.name for f in figures(RESULTS)],
-                         ['arity-mimir', 'arity-tally', 'grains', 'trap', 'skew', 'activation',  # Part 1
+                         ['arity-mimir', 'arity-cairn', 'grains', 'trap', 'skew', 'activation',  # Part 1
                           'window', 'lookback', 'census', 'decoupling',  # Part 2
                           'coverage', 'episodes', 'blame', 'reach', 'probe',  # Part 3
                           'commons', 'divided', 'inspection', 'frontier', 'nesting', 'retries'])  # Part 4

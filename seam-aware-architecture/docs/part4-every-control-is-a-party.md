@@ -17,11 +17,11 @@ tenant inside its share, and adding a control after an outage removes the cause 
 
 ## The mechanism, as the code runs it
 
-Two runs on Tally v6, with the design and its rulings in the [M10 design note](m10-design-note.md). The query
+Two runs on Cairn v6, with the design and its rulings in the [M10 design note](m10-design-note.md). The query
 path's queue ([`model/incidence/commons.py`](../model/incidence/commons.py)) is a pool of querier workers behind
 the query-scheduler, offered more than it can serve over k frontend copies, under four policies: Mimir's default,
 Envoy's adaptive limit in each copy, one limit pooled over the copies
-([`model/tally/media/adaptive.py`](../model/tally/media/adaptive.py)), and a cap held by the queue's owner, swept
+([`model/cairn/media/adaptive.py`](../model/cairn/media/adaptive.py)), and a cap held by the queue's owner, swept
 to trace the frontier (T15). The split ([`model/incidence/divided.py`](../model/incidence/divided.py)) cuts one
 distributor off from the gossip cluster while a tenant offers twice its rate, under Mimir's count of the healthy
 distributors and the bounded count of v6-SA, each with and without a rejoin (T16). The splitting frontier is

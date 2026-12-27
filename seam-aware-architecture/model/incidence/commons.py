@@ -1,6 +1,6 @@
 """Part 4: who sets the load on a shared queue, the copies one by one, the component as a pool, or the queue's owner.
 
-The medium is the query path's queue: Tally's query-frontends and query-scheduler as v6 runs them, in front of
+The medium is the query path's queue: Cairn's query-frontends and query-scheduler as v6 runs them, in front of
 a pool of querier workers. The pool stands in for the queriers: a fixed number of workers, each holding one
 stream to the scheduler and taking one job at a time, with a service time drawn per job (exponential, mean
 `SERVICE`), so that its capacity is known and only the policies in front of it change. What the queriers do
@@ -23,11 +23,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from tally.components.frontend import Frontend
-from tally.components.scheduler import Scheduler
-from tally.rt.api import RpcError, RpcTimeout, RpcUnavailable
-from tally.rt.sim import World
-from tally.series import http_status
+from cairn.components.frontend import Frontend
+from cairn.components.scheduler import Scheduler
+from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.sim import World
+from cairn.series import http_status
 
 EPOCH = 1_700_000_000.0
 DAY, HOUR = 86_400_000, 3_600_000

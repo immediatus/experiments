@@ -5,8 +5,8 @@ Run: python3 -m unittest discover -s tests
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.api import RpcError, RpcTimeout
-from tally.rt.sim import World
+from cairn.rt.api import RpcError, RpcTimeout
+from cairn.rt.sim import World
 
 
 class NetTest(unittest.TestCase):

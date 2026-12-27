@@ -1,4 +1,4 @@
-# Tally v1: design note
+# Cairn v1: design note
 
 ## Requirement
 
@@ -18,7 +18,7 @@ Durable multi-tenant writes and reads beyond one machine. A batch of samples is 
 
 ## Precedent
 
-Cortex blocks storage, 2020: Cortex 1.0 (2020-04-02) ships the blocks engine with ingesters that upload 2 h TSDB blocks and queriers that "periodically iterate over the storage bucket to discover recently uploaded Blocks" (Cortex 1.0 blocks-storage page). The ring, replication, head, write-ahead log, shipping and query routing are unchanged in Mimir 3.2.7's classic architecture, whose defaults Tally copies.
+Cortex blocks storage, 2020: Cortex 1.0 (2020-04-02) ships the blocks engine with ingesters that upload 2 h TSDB blocks and queriers that "periodically iterate over the storage bucket to discover recently uploaded Blocks" (Cortex 1.0 blocks-storage page). The ring, replication, head, write-ahead log, shipping and query routing are unchanged in Mimir 3.2.7's classic architecture, whose defaults Cairn copies.
 
 ## Rulings
 

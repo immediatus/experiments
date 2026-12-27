@@ -17,7 +17,7 @@ components out one at a time, in the right order, carries the system from the ol
 
 ## The mechanism, as the code runs it
 
-Three tracks. The genesis of Tally runs version by version: each version's acceptance scenarios pin a mechanism,
+Three tracks. The genesis of Cairn runs version by version: each version's acceptance scenarios pin a mechanism,
 and each version's design note records what the runs showed ([v1](v1-design-note.md) to
 [v6](v6-design-note.md)). The census reads Mimir's changelog from release 2.0.0 to 3.2.7, stored with the other
 facts in [`data/`](../data/README.md), and classifies each `[CHANGE]` entry that mentions a default by hand, with

@@ -14,13 +14,13 @@ import tempfile
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.gossip import GossipNode
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.multikv import MultiClient, multi_kv
-from tally.media.overrides import ConfigMap, Overrides, RuntimeConfig
-from tally.media.ring import LEFT, RingCodec
-from tally.rt.real import RealCluster
-from tally.rt.sim import World
+from cairn.media.gossip import GossipNode
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.multikv import MultiClient, multi_kv
+from cairn.media.overrides import ConfigMap, Overrides, RuntimeConfig
+from cairn.media.ring import LEFT, RingCodec
+from cairn.rt.real import RealCluster
+from cairn.rt.sim import World
 
 LEADER = 11.0  # Consul has elected itself by then
 

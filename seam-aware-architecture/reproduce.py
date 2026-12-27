@@ -4,7 +4,7 @@
     python3 reproduce.py --check           the tests, then every section against expected/results.txt
 
 T1 sets Grafana Mimir 3.2.7's realised incidence against its official drawings (Part 1, track 1), from the stored
-files in data/ (data/manifest.json). T2 sets each Tally version's measured incidence against its frozen diagram
+files in data/ (data/manifest.json). T2 sets each Cairn version's measured incidence against its frozen diagram
 (Part 1, track 2); its four runs go in parallel processes. The command line is the repository's shared
 tools/harness.py.
 """
@@ -19,6 +19,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, 'model'), os.path.join(HERE, '..', 'too
 
 import harness
 from datafiles import path
+from incidence.cairn import DIAGRAM_NAMES, incidence_of, run_version
 from incidence.cells import erlang_c, halfin_whitt_wait, headroom, heavy_tail, servers_for, simulated_wait
 from incidence.changelog import agreement, flag_pairs, tally
 from incidence.commons import BUFFER, FLOOR, SERVICE, WORKERS, commons_run
@@ -48,7 +49,6 @@ from incidence.probe import probe_runs, signal, slope, slope_bias
 from incidence.rca import fault_runs
 from incidence.retries import budget_bound, expected_attempts, simulate_chain
 from incidence.score import media_of, mimir_drawing, run_v6, score
-from incidence.tally import DIAGRAM_NAMES, incidence_of, run_version
 from incidence.window import both_mean, exposure_mean, simulated_window
 from incidence.zoom import ambiguity_bits, cliques, coarsen, levels, masked, min_clique_cover, projection, read_back, region, writers
 
@@ -87,14 +87,14 @@ def _t2_run(version):
 
 
 def t2():
-    """Tally v1 to v4: each version run for 28 simulated hours (long enough for the compactor's first deletes: a 12 h
+    """Cairn v1 to v4: each version run for 28 simulated hours (long enough for the compactor's first deletes: a 12 h
     block, then the 12 h deletion delay), with its second reader time-shifted 13 hours into the past (a window past
     query-store-after, so the store path is exercised behind the results cache); the incidence measured from the
     recorded calls, set against the version's frozen diagram. Control is not measurable from calls and is printed
     as such."""
     with ProcessPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(_t2_run, (1, 2, 3, 4)))
-    print('T2 Tally v1 to v4 measured against their frozen diagrams: %.0f h runs, second reader shifted %.0f h into '
+    print('T2 Cairn v1 to v4 measured against their frozen diagrams: %.0f h runs, second reader shifted %.0f h into '
           'the past; control not measured' % (T2_HOURS, T2_END_OFFSET_S / 3600))
     for r in results:
         inc = incidence_of(r)
@@ -394,16 +394,16 @@ def _t13_lines(label, media, drawings):
 
 
 def t13():
-    """What each instrument draws of the media (Part 3, rulings M9-a to M9-f and M9-k of the M9 design note). Tally v6 in the small topology, run for
+    """What each instrument draws of the media (Part 3, rulings M9-a to M9-f and M9-k of the M9 design note). Cairn v6 in the small topology, run for
     16 simulated hours with the second reader shifted 13 hours into the past (the store path is reached once data is
     older than query-store-after), read hour by hour; the truth from the recorded calls and the tap. Mimir 3.2.7
     from T1's register, with the two trace profiles' rules applied medium by medium."""
     r = run_v6(T13_HOURS, T13_END_OFFSET_S)
     media = media_of(r['truth'])
-    print('T13 instruments against the register by Definition 4: Tally v6 small topology, %.0f h, reader shifted %.0f '
+    print('T13 instruments against the register by Definition 4: Cairn v6 small topology, %.0f h, reader shifted %.0f '
           'h, seed %d; Mimir 3.2.7 from T1' % (r['hours'], T13_END_OFFSET_S / 3600, r['seed']))
     for label, keys in T13_DRAWINGS:
-        _t13_lines('tally ' + label, media, [r['drawings'][k] for k in keys])
+        _t13_lines('cairn ' + label, media, [r['drawings'][k] for k in keys])
     for medium in sorted(media):
         m = media[medium]
         print('    %-36s %s' % (medium, ' '.join('%s[%d]' % (c, m['copies'][c]) for c in sorted(m['parties']))))

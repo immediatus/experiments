@@ -17,15 +17,15 @@ import unittest
 import zlib
 
 import model_path  # noqa: F401
+from cairn import blockfmt
+from cairn.components.store_gateway import BLOCKS_OWNER_SYNC, StoreGateway, hash_block_id
+from cairn.media.bucket import BucketClient, BucketServer
+from cairn.media.kv import ConsensusClient, ConsensusServer
+from cairn.media.ring import ACTIVE, IGNORE_UNHEALTHY, JOINING, Lifecycler, Ring, RingClient
+from cairn.rt.api import RpcError
+from cairn.rt.sim import World
+from cairn.series import http_status
 from fixed_limits import FixedLimits
-from tally import blockfmt
-from tally.components.store_gateway import BLOCKS_OWNER_SYNC, StoreGateway, hash_block_id
-from tally.media.bucket import BucketClient, BucketServer
-from tally.media.kv import ConsensusClient, ConsensusServer
-from tally.media.ring import ACTIVE, IGNORE_UNHEALTHY, JOINING, Lifecycler, Ring, RingClient
-from tally.rt.api import RpcError
-from tally.rt.sim import World
-from tally.series import http_status
 
 H = 3600 * 1000
 LAB = [['__name__', 'm'], ['pod', 'p']]

@@ -1,6 +1,6 @@
 # Milestone 10: controls as parties, design note
 
-Milestone 10 adds three controls to Tally v6 as options, each off by default, and measures what each does to the medium it reads and acts on. It supplies the Estimates of Part 4 (*Every Control Is a Party*), sections T15 and T16.
+Milestone 10 adds three controls to Cairn v6 as options, each off by default, and measures what each does to the medium it reads and acts on. It supplies the Estimates of Part 4 (*Every Control Is a Party*), sections T15 and T16.
 
 ## Requirement
 

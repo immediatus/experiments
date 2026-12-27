@@ -14,9 +14,9 @@ import random
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.sim import World
-from tally.series import HttpError, series_token
-from tally.workload import Tenant, Writer, tenants
+from cairn.rt.sim import World
+from cairn.series import HttpError, series_token
+from cairn.workload import Tenant, Writer, tenants
 
 
 class Token(unittest.TestCase):

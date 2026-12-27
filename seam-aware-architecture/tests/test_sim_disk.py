@@ -16,8 +16,8 @@ Run: python3 -m unittest discover -s tests
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.api import DiskError, RpcUnavailable
-from tally.rt.sim import World
+from cairn.rt.api import DiskError, RpcUnavailable
+from cairn.rt.sim import World
 
 
 class DiskTest(unittest.TestCase):

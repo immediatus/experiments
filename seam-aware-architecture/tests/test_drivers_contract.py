@@ -3,7 +3,7 @@ driver's name, and each driver's stream is fixed by the seed alone."""
 import unittest
 
 import model_path  # noqa: F401
-from tally.rt.drivers import Drivers
+from cairn.rt.drivers import Drivers
 
 
 class DriversContract(unittest.TestCase):

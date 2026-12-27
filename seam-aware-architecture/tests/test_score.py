@@ -70,7 +70,7 @@ class RunTest(unittest.TestCase):
         mimir = score(media, [r['drawings']['mimir']])
         self.assertEqual({x['medium'] for x in mimir['rows'] if x['drawn'] == 'node'},
                          {'queue:query-scheduler', 'queue:ruler-query-scheduler'})
-        self.assertEqual(score(media, [r['drawings']['placement']])['drawn'], 0)  # one process per host in Tally
+        self.assertEqual(score(media, [r['drawings']['placement']])['drawn'], 0)  # one process per host in Cairn
 
 
 if __name__ == '__main__':

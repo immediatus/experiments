@@ -1,4 +1,4 @@
-"""Tally v4 assembled: v3's deployment plus Mimir's three block caches (chunks, index, metadata), two rulers
+"""Cairn v4 assembled: v3's deployment plus Mimir's three block caches (chunks, index, metadata), two rulers
 with their own rules bucket, and a rules loader that writes each tenant's rule groups to that bucket.
 Store-gateways use all three caches; queriers and rulers share the metadata cache. Simulation only.
 
@@ -8,12 +8,12 @@ import os
 import unittest
 
 import model_path  # noqa: F401
+from cairn import supervisor
+from cairn.components.ruler import rule_group_key
+from cairn.media.bucketcache import CachingBucket
+from cairn.rt.sim import World
+from cairn.versions import v3, v4
 from hashseeds import under_hash_seeds
-from tally import supervisor
-from tally.components.ruler import rule_group_key
-from tally.media.bucketcache import CachingBucket
-from tally.rt.sim import World
-from tally.versions import v3, v4
 from test_v3 import small
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')
@@ -25,8 +25,8 @@ METADATA = ['metadata-cache1', 'metadata-cache2', 'metadata-cache3']
 RUN = '''
 import sys
 sys.path.insert(0, %r)
-from tally.rt.sim import World
-from tally.versions import v4
+from cairn.rt.sim import World
+from cairn.versions import v4
 cfg = v4.load()
 w = World(seed=3)
 nodes = v4.deploy_sim(w, cfg)

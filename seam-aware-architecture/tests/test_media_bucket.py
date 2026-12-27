@@ -12,11 +12,11 @@ import tempfile
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.bucket import BucketClient, BucketServer, Conflict, InvalidRange, NotFound, PreconditionFailed, SlowDown
-from tally.rt.api import RpcTimeout, RpcUnavailable
-from tally.rt.real import RealCluster
-from tally.rt.sim import World
-from tally.scenario.media import bucket_host
+from cairn.media.bucket import BucketClient, BucketServer, Conflict, InvalidRange, NotFound, PreconditionFailed, SlowDown
+from cairn.rt.api import RpcTimeout, RpcUnavailable
+from cairn.rt.real import RealCluster
+from cairn.rt.sim import World
+from cairn.scenario.media import bucket_host
 
 # a device whose every access takes a millisecond, so crashes land between the steps of a put
 STEPS = {'latency': 0.001, 'iops': 1e6, 'bandwidth': 1e12}
@@ -499,7 +499,7 @@ class Durability(unittest.TestCase):
 
 class RealMode(unittest.TestCase):
     def test_same_semantics_in_real_mode(self):
-        with tempfile.TemporaryDirectory(prefix='tally-bucket-') as base:
+        with tempfile.TemporaryDirectory(prefix='cairn-bucket-') as base:
             cluster = RealCluster(base, seed=1)
             s3 = cluster.node('s3')
             cluster.spawn(s3, BucketServer.start(s3), 'main')

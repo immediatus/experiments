@@ -14,7 +14,7 @@ Durations are real seconds in real mode, so they are kept short.
 """
 from __future__ import annotations
 
-from tally.rt.api import Cancelled, CloseConnection, DiskError, RpcError, RpcTimeout, RpcUnavailable
+from cairn.rt.api import Cancelled, CloseConnection, DiskError, RpcError, RpcTimeout, RpcUnavailable
 
 
 class Conformance:

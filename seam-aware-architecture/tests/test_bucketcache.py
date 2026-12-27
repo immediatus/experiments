@@ -14,10 +14,10 @@ import hashlib
 import unittest
 
 import model_path  # noqa: F401
-from tally.media.bucket import BucketClient, BucketServer, NotFound
-from tally.media.bucketcache import CachingBucket, CachingBucketConfig, cache_key
-from tally.media.cache import CacheClient, CacheError, CacheServer
-from tally.rt.sim import World
+from cairn.media.bucket import BucketClient, BucketServer, NotFound
+from cairn.media.bucketcache import CachingBucket, CachingBucketConfig, cache_key
+from cairn.media.cache import CacheClient, CacheError, CacheServer
+from cairn.rt.sim import World
 
 MiB = 1024 * 1024
 META = 't1/01ABC/meta.json'

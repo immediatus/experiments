@@ -119,11 +119,18 @@ def _readme(meta: dict, slug: str, version: str, tools: list[str]) -> str:
                ', '.join(tools) or 'none', meta.get('repository', 'https://github.com/immediatus/experiments')))
 
 
+def _cff_author(creator: dict) -> str:
+    """One CITATION.cff author: family and given names from a Zenodo "Family, Given" name, and the ORCID iD if any."""
+    name = creator['name']
+    entry = ('  - family-names: %s\n    given-names: %s\n' % tuple(s.strip() for s in name.split(',', 1))
+             if ',' in name else '  - name: %s\n' % name)
+    return entry + ('    orcid: "https://orcid.org/%s"\n' % creator['orcid'] if creator.get('orcid') else '')
+
+
 def _citation(meta: dict, slug: str, version: str) -> str:
     """The archive's CITATION.cff, from the experiment's Zenodo metadata."""
     z = meta['zenodo']
-    authors = ''.join('  - family-names: %s\n    given-names: %s\n' % tuple(s.strip() for s in c['name'].split(',', 1))
-                      if ',' in c['name'] else '  - name: %s\n' % c['name'] for c in z['creators'])
+    authors = ''.join(_cff_author(c) for c in z['creators'])
     return ('cff-version: 1.2.0\nmessage: "If you use this experiment or its results, please cite it as below."\n'
             'title: %s\ntype: software\nversion: %s-v%s\nauthors:\n%slicense: %s\nurl: "%s"\n'
             % (json.dumps(meta['title']), slug, version, authors, z.get('license', 'Apache-2.0'), meta['blog']))
