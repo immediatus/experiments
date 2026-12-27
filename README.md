@@ -93,5 +93,6 @@ explains how a series is released and gets its DOI.
 
 | Series | Latest release | Release DOI | Concept DOI |
 |---|---|---|---|
-| Adoption Mechanics | `adoption-mechanics-v1.1` | [10.5281/zenodo.24702864](https://doi.org/10.5281/zenodo.24702864) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24702863.svg)](https://doi.org/10.5281/zenodo.24702863) |
-| Correct in Isolation | `correct-in-isolation-v1.0` | [10.5281/zenodo.24808325](https://doi.org/10.5281/zenodo.24808325) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24808324.svg)](https://doi.org/10.5281/zenodo.24808324) |
+| Adoption Mechanics | `adoption-mechanics-v1.2` | [10.5281/zenodo.25669415](https://doi.org/10.5281/zenodo.25669415) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24702863.svg)](https://doi.org/10.5281/zenodo.24702863) |
+| Capacity in Arrears | `capacity-in-arrears-v1.0` | [10.5281/zenodo.25669023](https://doi.org/10.5281/zenodo.25669023) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25669022.svg)](https://doi.org/10.5281/zenodo.25669022) |
+| Correct in Isolation | `correct-in-isolation-v1.1` | [10.5281/zenodo.25669888](https://doi.org/10.5281/zenodo.25669888) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24808324.svg)](https://doi.org/10.5281/zenodo.24808324) |

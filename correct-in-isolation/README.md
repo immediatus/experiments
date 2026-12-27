@@ -27,8 +27,8 @@ closed forms they are checked against, their frozen output, and the figures draw
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24808324.svg)](https://doi.org/10.5281/zenodo.24808324)
 
-The published posts rest on release `correct-in-isolation-v1.0`, archived on Zenodo as this series' own record:
-[10.5281/zenodo.24808325](https://doi.org/10.5281/zenodo.24808325) pins these numbers, and the concept DOI [10.5281/zenodo.24808324](https://doi.org/10.5281/zenodo.24808324) always resolves to the
+The published posts rest on release `correct-in-isolation-v1.1`, archived on Zenodo as this series' own record:
+[10.5281/zenodo.25669888](https://doi.org/10.5281/zenodo.25669888) pins these numbers, and the concept DOI [10.5281/zenodo.24808324](https://doi.org/10.5281/zenodo.24808324) always resolves to the
 latest release. Each release's notes are in [`RELEASE_NOTES.md`](RELEASE_NOTES.md); changes after a release are dated
 errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
 

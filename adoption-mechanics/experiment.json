@@ -32,8 +32,8 @@
   "dependencies": [],
   "criteria": 25,
   "release": {
-    "tag": "adoption-mechanics-v1.1",
-    "doi": "10.5281/zenodo.24702864",
+    "tag": "adoption-mechanics-v1.2",
+    "doi": "10.5281/zenodo.25669415",
     "concept_doi": "10.5281/zenodo.24702863"
   },
   "zenodo": {
@@ -56,6 +56,6 @@
       "human-AI collaboration"
     ],
     "license": "Apache-2.0",
-    "record_id": 24702864
+    "record_id": 25669415
   }
 }

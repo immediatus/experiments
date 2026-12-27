@@ -19,6 +19,15 @@ cluster.
 | 3 | [Demand Is Not Debt](https://e-mindset.space/blog/capacity-in-arrears-part3-demand-is-not-debt/) | With retries, a scaler on first attempts holds a failed service failed at any target of 1/A or more | [docs/part3](docs/part3-demand-is-not-debt.md) |
 | 4 | [The Barrier the Scaler Cannot Hold](https://e-mindset.space/blog/capacity-in-arrears-part4-the-barrier-the-scaler-cannot-hold/) | An admission bound shorter than the client timeout removes the retry debt; a limit only moves the excess | [docs/part4](docs/part4-the-barrier-the-scaler-cannot-hold.md) |
 
+## Release
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25669022.svg)](https://doi.org/10.5281/zenodo.25669022)
+
+The published posts rest on release `capacity-in-arrears-v1.0`, archived on Zenodo as this series' own record:
+[10.5281/zenodo.25669023](https://doi.org/10.5281/zenodo.25669023) pins these numbers, and the concept DOI [10.5281/zenodo.25669022](https://doi.org/10.5281/zenodo.25669022) always resolves to the
+latest release. Each release's notes are in [`RELEASE_NOTES.md`](RELEASE_NOTES.md); changes after a release are dated
+errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
+
 ![Pods ordered after a 3x, 10x and 30x load step](figures/staircase.svg)
 
 ## Check it yourself

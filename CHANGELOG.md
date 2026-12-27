@@ -79,7 +79,8 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
 ## capacity-in-arrears-v1.0 (2026-12-26)
 
 The release the four *Capacity in Arrears* posts rest on, the first archive of the series on its own Zenodo record,
-holding the series folder and the shared tools it imports. Later changes to this experiment are dated errata.
+holding the series folder and the shared tools it imports: [10.5281/zenodo.25669023](https://doi.org/10.5281/zenodo.25669023), concept DOI
+[10.5281/zenodo.25669022](https://doi.org/10.5281/zenodo.25669022). Later changes to this experiment are dated errata.
 
 ### capacity-in-arrears
 
@@ -90,7 +91,7 @@ holding the series folder and the shared tools it imports. Later changes to this
 
 ## adoption-mechanics-v1.2 (2026-12-26)
 
-An erratum release of the *Adoption Mechanics* experiment, a new version of its Zenodo record under the concept DOI
+An erratum release of the *Adoption Mechanics* experiment, [10.5281/zenodo.25669415](https://doi.org/10.5281/zenodo.25669415), a new version of its Zenodo record under the concept DOI
 [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863), with the notes in its `RELEASE_NOTES.md`. It
 restates two results and narrows two claims to the data, and no frozen number moved.
 
@@ -110,7 +111,7 @@ restates two results and narrows two claims to the data, and no frozen number mo
 
 ## correct-in-isolation-v1.1 (2026-12-26)
 
-An erratum release of the *Correct in Isolation* experiment, a new version of its Zenodo record under the concept DOI
+An erratum release of the *Correct in Isolation* experiment, [10.5281/zenodo.25669888](https://doi.org/10.5281/zenodo.25669888), a new version of its Zenodo record under the concept DOI
 [10.5281/zenodo.24808324](https://doi.org/10.5281/zenodo.24808324), with the notes in its `RELEASE_NOTES.md`. It
 renumbers propositions and corrects documents, and no frozen value moved.
 
