@@ -1,7 +1,7 @@
 """The ground truth of v6's media: who touches which medium, from the calls the world records and from the tap
 the media modules write for what no call shows (ring keys held in memberlist, the runtime-config file).
 
-Run: python3 -m unittest discover -s tests -p test_truth.py
+Run: python3 -m unittest discover -s tests -p test_truth_runs.py
 """
 import unittest
 from unittest import mock
@@ -11,7 +11,7 @@ from cairn.rt.record import Recorder
 from cairn.rt.sim import World
 from cairn.versions import v6
 from incidence.truth import incidences, truth
-from test_v6 import small
+from test_v6_config import small
 
 
 def run(seed, until, tenants=4):

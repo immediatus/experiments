@@ -1,5 +1,5 @@
 """Scoring a drawing against the truth by Part 1's Definition 4, and Mimir 3.2.7's register under the two trace
-profiles (ruling M9-f).
+profiles (ruling M9-f). Fast: on hand-built truths and drawings.
 
 Run: python3 -m unittest discover -s tests -p test_score.py
 """
@@ -8,13 +8,15 @@ import unittest
 import model_path  # noqa: F401
 from datafiles import path
 from incidence.mimir import realise
-from incidence.score import media_of, mimir_drawing, run_v6, score
+from incidence.score import media_of, mimir_drawing, score
 
 TRUTH = {
     'cache:c': {'parties': {'a': {'roles': {'read'}, 'copies': 2}, 'b': {'roles': {'read', 'write'}, 'copies': 1}}},
     'ring:r': {'parties': {'a': {'roles': {'read', 'write'}, 'copies': 3}}},
     'ring:solo': {'parties': {'b': {'roles': {'write'}, 'copies': 1}}},
 }
+
+
 DRAWING = {'nodes': [{'id': 'a', 'component': 'a'}, {'id': 'b', 'component': 'b'},
                      {'id': 'x', 'medium': 'cache:c'}, {'id': 'y', 'medium': 'ring:r'}],
            'edges': [{'from': 'a', 'to': 'x'}, {'from': 'a', 'to': 'y'}]}
@@ -58,19 +60,6 @@ class MimirTest(unittest.TestCase):
         self.assertEqual({m.split(':')[0] for m in media}, {'bucket', 'cache', 'topic', 'queue'})
         self.assertEqual((s['drawn'], s['parties']), (24, 63))
         self.assertFalse(any(m.startswith(('ring:', 'gossip:', 'overrides:', 'kv:')) for m in media))
-
-
-class RunTest(unittest.TestCase):
-    def test_a_short_run_scores_every_instrument_against_its_truth(self):
-        r = run_v6(0.1, 13 * 3600.0, step=120.0)
-        self.assertEqual(set(r['drawings']), {'configuration', 'mimir', 'ebpf', 'placement'})
-        media = media_of(r['truth'])
-        self.assertIn('gossip:memberlist', media)
-        self.assertEqual(score(media, [r['drawings']['configuration']])['drawn'], score(media, [])['parties'])
-        mimir = score(media, [r['drawings']['mimir']])
-        self.assertEqual({x['medium'] for x in mimir['rows'] if x['drawn'] == 'node'},
-                         {'queue:query-scheduler', 'queue:ruler-query-scheduler'})
-        self.assertEqual(score(media, [r['drawings']['placement']])['drawn'], 0)  # one process per host in Cairn
 
 
 if __name__ == '__main__':

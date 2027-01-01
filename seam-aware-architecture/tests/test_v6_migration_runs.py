@@ -3,7 +3,7 @@
 The steps are those of Mimir 3.2.7's jsonnet tests (`operations/mimir-tests/test-ingest-storage-migration-step-*`),
 whose generated manifests say which workloads each step replaces; see `v6.MIGRATION`.
 
-Run: python3 -m unittest discover -s tests -p test_v6_migration.py
+Run: python3 -m unittest discover -s tests -p test_v6_migration_runs.py
 """
 import collections
 import copy

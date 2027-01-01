@@ -22,9 +22,9 @@ from findings import ScenarioCase
 from incidence.decoupling import calls, cpu_cluster, cpus, metrics
 from incidence.lookback import H, forget, until_done
 from test_v4_scenarios import over_seeds, stats
-from test_v6 import names, small
-from test_v6_migration import PER_ZONE
-from test_v6_migration import small as migration_cluster
+from test_v6_config import names, small
+from test_v6_migration_runs import PER_ZONE
+from test_v6_migration_runs import small as migration_cluster
 
 SEEDS = range(1, 11)
 WARM = 300.0  # every ingester has caught up and every rule group has run by then

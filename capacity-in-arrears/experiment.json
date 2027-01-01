@@ -18,8 +18,8 @@
   ],
   "criteria": 14,
   "release": {
-    "tag": "capacity-in-arrears-v1.0",
-    "doi": "10.5281/zenodo.25669023",
+    "tag": "capacity-in-arrears-v1.1",
+    "doi": "10.5281/zenodo.25864973",
     "concept_doi": "10.5281/zenodo.25669022"
   },
   "zenodo": {
@@ -43,6 +43,6 @@
       "overload"
     ],
     "license": "Apache-2.0",
-    "record_id": 25669023
+    "record_id": 25864973
   }
 }

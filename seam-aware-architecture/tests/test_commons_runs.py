@@ -1,7 +1,7 @@
 """Part 4 on the query path's queue (the M10 design note): the copies' adaptive limits, a pooled limit and the queue owner's cap,
 at the same offered load and a varying number of frontend copies.
 
-Run: python3 -m unittest discover -s tests -p test_commons.py
+Run: python3 -m unittest discover -s tests -p test_commons_runs.py
 """
 import unittest
 

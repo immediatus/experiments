@@ -2,7 +2,7 @@
 
 Gauges are recorded with their value whenever it changes; counters and observations as increments.
 
-Run: python3 -m unittest discover -s tests -p test_v3_metrics.py
+Run: python3 -m unittest discover -s tests -p test_v3_metrics_runs.py
 """
 import unittest
 

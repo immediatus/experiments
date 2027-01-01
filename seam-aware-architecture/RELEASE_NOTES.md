@@ -27,7 +27,10 @@ Draw the Seams*, as published.
 - Observation and control: the instruments a running system exports scored against the register, three rankers
   under one fault inside each kind of medium, copies of an adaptive limit against a cap held by the queue's owner,
   and a limit divided over a membership view with the bounded count of v6-SA.
-- 23 result sections, 1,509 tests (168 of them simulation tests, which `python3 reproduce.py --simulation` runs and
-  continuous integration does not), 21 figures, 24 falsification criteria, a design note per Cairn version, and the
-  scenario findings the posts quote frozen in `expected/findings.json`. Every result reruns byte for byte under two
-  hash seeds. No production system has run it.
+- 23 result sections, 21 figures, 24 falsification criteria, a design note per Cairn version, and the scenario
+  findings the posts quote frozen in `expected/findings.json`. Every result reruns byte for byte under two hash seeds.
+  No production system has run it.
+- 1,509 tests: 1,383 proper tests, which `python3 reproduce.py --tests` and continuous integration run in about a
+  minute, and 126 simulation tests, which `python3 reproduce.py --simulation` runs. The simulation tests are the
+  files whose names end in `_runs` or `_scenarios` and a few slow tests listed by name, and
+  `tests/test_simulation_files.py` keeps that split, so a fast test cannot hide among them.

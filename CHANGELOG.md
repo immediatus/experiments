@@ -69,8 +69,8 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   refuses an axis with an empty range by name. Lint adds ruff's SIM115, an `open()` outside a with statement, to
   the rules and to the standard-library fallback, after the six files that leaked were fixed. Adoption Mechanics'
   fetch scripts read their command line through `tools/cli.py` before any download, so `--help` or a mistyped
-  `--check` no longer starts one. The seam experiment's `test_v3_metrics` is listed whole as a simulation test,
-  since its tests share one 21-minute run.
+  `--check` no longer starts one. The seam experiment's `test_v3_metrics` (now `test_v3_metrics_runs`) is listed
+  whole as a simulation test, since its tests share one 21-minute run.
 - The code rules are checked by the repository and the review's remaining findings are fixed (2026-12-27), each
   with a test that failed first. `tools/conventions.py` checks CONVENTIONS.md §3 in every experiment, and
   `check_all.py` runs it per experiment: `math.fsum` for each float sum and `# integer sum` on an integer one, no
@@ -214,10 +214,18 @@ record, holding the series folder and the shared tools it imports. Later changes
   they apply, `docs/ASSUMPTIONS.md` records the anomaly detector's sensitivity, the call-recording limit of
   recent eBPF tracers and the floor that deployed retry budgets add to a bare share, and `docs/SOURCES.md` lists
   Envoy's circuit breaker reference and the four works Part 1 names in its text.
+- Before the tag (2027-01-01): the simulation tests are the files whose names end in `_runs` or `_scenarios`,
+  listed whole, and a few slow tests listed by name. Ten files that mixed fast and slow tests were split, among them
+  each Cairn version's `test_vN.py` into `test_vN_config.py` and `test_vN_runs.py`, so 42 fast tests (the versions'
+  configuration tests among them) run in `--tests` and continuous integration, and `tests/test_simulation_files.py`
+  keeps the split. Three configuration tests still asserted that real mode deploys v2, v3 and v4 whole; they now
+  assert that those versions run in the simulation only, as real mode's registry has said since the audit. No
+  result moved.
 
 ## correct-in-isolation-v1.2 (2027-01-01)
 
-A new version of the *Correct in Isolation* record under its concept DOI, from an engineering review of the code,
+A new version of the *Correct in Isolation* record, [10.5281/zenodo.25864918](https://doi.org/10.5281/zenodo.25864918), under its concept DOI
+[10.5281/zenodo.24808324](https://doi.org/10.5281/zenodo.24808324), from an engineering review of the code,
 with the notes in its `RELEASE_NOTES.md`. No result or figure moved.
 
 ### correct-in-isolation
@@ -233,7 +241,8 @@ with the notes in its `RELEASE_NOTES.md`. No result or figure moved.
 
 ## adoption-mechanics-v1.3 (2027-01-01)
 
-A new version of the *Adoption Mechanics* record under its concept DOI, from an engineering review of the code,
+A new version of the *Adoption Mechanics* record, [10.5281/zenodo.25864925](https://doi.org/10.5281/zenodo.25864925), under its concept DOI
+[10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863), from an engineering review of the code,
 with the notes in its `RELEASE_NOTES.md`. No result or figure moved.
 
 ### adoption-mechanics
@@ -248,7 +257,8 @@ with the notes in its `RELEASE_NOTES.md`. No result or figure moved.
 
 ## capacity-in-arrears-v1.1 (2027-01-01)
 
-A new version of the *Capacity in Arrears* record under its concept DOI, from an engineering review of the code,
+A new version of the *Capacity in Arrears* record, [10.5281/zenodo.25864973](https://doi.org/10.5281/zenodo.25864973), under its concept DOI
+[10.5281/zenodo.25669022](https://doi.org/10.5281/zenodo.25669022), from an engineering review of the code,
 with the notes in its `RELEASE_NOTES.md`. No result or figure moved.
 
 ### capacity-in-arrears

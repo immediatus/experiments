@@ -85,8 +85,8 @@
   ],
   "criteria": 74,
   "release": {
-    "tag": "correct-in-isolation-v1.1",
-    "doi": "10.5281/zenodo.25669888",
+    "tag": "correct-in-isolation-v1.2",
+    "doi": "10.5281/zenodo.25864918",
     "concept_doi": "10.5281/zenodo.24808324"
   },
   "zenodo": {
@@ -111,6 +111,6 @@
       "formal methods"
     ],
     "license": "Apache-2.0",
-    "record_id": 25669888
+    "record_id": 25864918
   }
 }

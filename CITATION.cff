@@ -8,20 +8,20 @@ identifiers:
     value: 10.5281/zenodo.24702863
     description: "Adoption Mechanics: the concept DOI of the series' own record, always its latest release"
   - type: doi
-    value: 10.5281/zenodo.25669415
-    description: "Release adoption-mechanics-v1.2, the reference for the Adoption Mechanics series"
+    value: 10.5281/zenodo.25864925
+    description: "Release adoption-mechanics-v1.3, the reference for the Adoption Mechanics series"
   - type: doi
     value: 10.5281/zenodo.25669022
     description: "Capacity in Arrears: the concept DOI of the series' own record, always its latest release"
   - type: doi
-    value: 10.5281/zenodo.25669023
-    description: "Release capacity-in-arrears-v1.0, the reference for the Capacity in Arrears series"
+    value: 10.5281/zenodo.25864973
+    description: "Release capacity-in-arrears-v1.1, the reference for the Capacity in Arrears series"
   - type: doi
     value: 10.5281/zenodo.24808324
     description: "Correct in Isolation: the concept DOI of the series' own record, always its latest release"
   - type: doi
-    value: 10.5281/zenodo.25669888
-    description: "Release correct-in-isolation-v1.1, the reference for the Correct in Isolation series"
+    value: 10.5281/zenodo.25864918
+    description: "Release correct-in-isolation-v1.2, the reference for the Correct in Isolation series"
 authors:
   - family-names: Polyulya
     given-names: Yuriy

@@ -1,11 +1,8 @@
-"""Cairn v1 assembled: one configuration file, deployed into simulation or as real processes.
+"""Cairn v1 deployed from its one configuration file, into simulation or as real processes: in simulation every node
+is a host of one World; in real mode the supervisor starts one OS process per node on loopback ports and writes the
+address book they share. Simulation tests (experiment.json).
 
-The configuration names every node with its role and parameters (spec Section 2.3: six ingesters, two of
-every other component, the consensus store, the bucket), plus the workload: tenants, writers, readers.
-In simulation every node is a host of one World; in real mode the supervisor starts one OS process per
-node on loopback ports and writes the address book they share.
-
-Run: python3 -m unittest discover -s tests -p test_v1.py
+Run: python3 -m unittest discover -s tests -p test_v1_runs.py
 """
 import json
 import os
@@ -24,7 +21,10 @@ from cairn.versions import v1
 from hashseeds import under_hash_seeds
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')
+
+
 ENTRY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'realmode', 'supervise.py')
+
 
 RUN = '''
 import sys
@@ -37,31 +37,6 @@ nodes = v1.deploy_sim(w, cfg)
 w.run(until=300)
 print(w.trace_hash(), sum(n.stats['ok'] for name, n in sorted(nodes.items()) if cfg['nodes'][name]['role'] == 'reader'))
 ''' % MODEL
-
-
-class ConfigTest(unittest.TestCase):
-    def test_the_v1_configuration_names_spec_2_3s_deployment(self):
-        cfg = v1.load()
-        roles = {}
-        for name, node in cfg['nodes'].items():
-            roles.setdefault(node['role'], []).append(name)
-        self.assertEqual(len(roles['ingester']), 6)
-        for role in ('distributor', 'querier', 'writer', 'reader'):
-            self.assertEqual(len(roles[role]), 2, role)
-        self.assertEqual(len(roles['consensus']), 1)
-        self.assertEqual(len(roles['bucket']), 1)
-
-    def test_an_unknown_role_or_parameter_is_refused(self):
-        cfg = v1.load()
-        cfg['nodes']['x'] = {'role': 'oracle'}
-        with self.assertRaisesRegex(ValueError, 'unknown role'):
-            v1.deploy_sim(World(seed=1), cfg)
-        cfg = v1.load()
-        cfg['nodes']['ing1']['params'] = {'no_such': 1}
-        w = World(seed=1)
-        with self.assertRaises(TypeError):
-            v1.deploy_sim(w, cfg)
-        w.run(until=1)  # the nodes started before the refusal run their first step
 
 
 class SimTest(unittest.TestCase):

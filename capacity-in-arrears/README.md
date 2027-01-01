@@ -23,8 +23,8 @@ cluster.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25669022.svg)](https://doi.org/10.5281/zenodo.25669022)
 
-The published posts rest on release `capacity-in-arrears-v1.0`, archived on Zenodo as this series' own record:
-[10.5281/zenodo.25669023](https://doi.org/10.5281/zenodo.25669023) pins these numbers, and the concept DOI [10.5281/zenodo.25669022](https://doi.org/10.5281/zenodo.25669022) always resolves to the
+The published posts rest on release `capacity-in-arrears-v1.1`, archived on Zenodo as this series' own record:
+[10.5281/zenodo.25864973](https://doi.org/10.5281/zenodo.25864973) pins these numbers, and the concept DOI [10.5281/zenodo.25669022](https://doi.org/10.5281/zenodo.25669022) always resolves to the
 latest release. Each release's notes are in [`RELEASE_NOTES.md`](RELEASE_NOTES.md); changes after a release are dated
 errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
 
