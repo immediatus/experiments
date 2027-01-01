@@ -5,6 +5,31 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
+## v1.2 (2026-12-27)
+
+A new version of the same record under the same concept DOI, from an engineering review of the code. No result moved:
+`python3 reproduce.py --check` prints "identical" against the `expected/results.txt` of v1.1, and every figure is
+unchanged.
+
+- **The tail fit, faster to the bit.** The Kolmogorov-Smirnov distance in `model/measure.py` evaluated the fitted law
+  at every size of the tail. Over a run of equal sizes the law is constant and the empirical step rises, so the
+  largest gap lies at one of the run's two ends; the distance now evaluates only those, by the same expression.
+  `tests/test_measure.py` checks it against the every-point maximum, bit for bit, on 200 random tails with repeated
+  sizes, and that the law is evaluated once per distinct size. The refit on the 681,081 stored surge sizes takes
+  about half the time.
+- **Proper tests and simulation tests.** `experiment.json` lists the 36 simulation tests of 480.
+  `python3 reproduce.py --tests` runs the other 444, as continuous integration does, and `--simulation` runs the 36.
+- **Conventions checked by the repository.** The checks of float sums, marked integer sums and model docstrings
+  moved from `tests/test_code_conventions.py` to the repository's `tools/conventions.py`; the test keeps the two
+  rules of this experiment alone, one draw per random variate and the section index.
+- **Fetch scripts.** They read their command line and write their output through the repository's `tools/cli.py`,
+  which the archive now carries; `data/fetching.py` keeps HTTP only. An `--out` into a folder that does not exist
+  is created, where it failed after the download.
+- **Files closed.** The cluster kit's process launcher and three tests (`test_p.py`, `test_tla.py`,
+  `test_seam_audit.py`) close every file they open.
+- **Documents.** `docs/ASSUMPTIONS.md` has one title and a section per part; the README and `tests/README.md` say
+  which mode runs which tests.
+
 ## v1.1 (2026-12-26)
 
 A new version of the same record under the same concept DOI. It renumbers the series' propositions and corrects documents, and keeps every claim. No value moved: every number in

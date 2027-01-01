@@ -69,6 +69,7 @@ unzip adoption-mechanics-v1.1.zip
 cd adoption-mechanics-v1.1
 python3 adoption-mechanics/reproduce.py --check                      # every result, byte for byte: prints "identical"
 PYTHONHASHSEED=1 python3 adoption-mechanics/reproduce.py --check     # the same under a second hash seed
+python3 adoption-mechanics/reproduce.py --simulation                 # the simulation tests: prints "tests: N pass"
 python3 adoption-mechanics/reproduce.py --figures --check            # every figure: prints "figures identical"
 ```
 
@@ -99,12 +100,15 @@ record, under the same concept DOI.
 changes only by such dated entries ([CONVENTIONS.md](CONVENTIONS.md), section 7): say what changed, why, and which
 numbers moved.
 
-**2. Check locally, if you like.** This runs exactly what the release will run, without uploading anything:
+**2. Run the full check locally.** Continuous integration validates the code and runs no simulation, so the series'
+simulation tests and its byte-for-byte reproduction under both hash seeds run here, and must pass before the tag:
 
 ```bash
-python3 tools/check_all.py --tag adoption-mechanics-v1.2              # the tools and this series' checks
+python3 tools/check_all.py --full --tag adoption-mechanics-v1.2       # the tools and this series' checks, simulations included
 python3 tools/zenodo_release.py adoption-mechanics-v1.2 --build-only   # build the archive and check it on its own
 ```
+
+The full check takes under an hour for Adoption Mechanics and many hours for Seam-Aware Architecture.
 
 **3. Commit and push.**
 
@@ -134,10 +138,10 @@ this order, and nothing is published unless every check passes:
 
 | Stage | Runs on | What it does | Time on GitHub's runners |
 |---|---|---|---|
-| **fast** | Python 3.10, 3.11, 3.12, 3.13 and 3.14, side by side | the tools' tests, the repository checks (layout, compile, lint), then only the tagged series' tests, docs and figures | a few minutes |
-| **plan** | one runner | decides what to reproduce: the tagged series alone | seconds |
-| **full** | two runners, side by side | the same checks, then the series' byte-for-byte reproduction, one runner per hash seed | about 40 to 50 minutes for Adoption Mechanics |
-| **archive** | one runner, after fast and full pass | builds, checks and publishes the archive, through [`.github/workflows/zenodo.yml`](.github/workflows/zenodo.yml) | about 2 minutes |
+| **fast** | Python 3.10, 3.11, 3.12, 3.13 and 3.14, side by side | the tools' tests, the repository checks (layout, compile, lint), then only the tagged series' tests less its simulation tests, docs and figures | a few minutes |
+| **lint** | one runner | ruff at the pinned version | under a minute |
+| **release tag?** | one runner | asks the release tool whether the tag is a release tag `<slug>-v<major>.<minor>` (`zenodo_release.py --is-release-tag`); any other tag is checked and never archived | under a minute |
+| **archive** | one runner, after the three above pass, for a release tag only | builds, checks and publishes the archive, through [`.github/workflows/zenodo.yml`](.github/workflows/zenodo.yml), which receives only the two Zenodo tokens | about 2 minutes |
 
 The archive stage runs [`tools/zenodo_release.py`](tools/zenodo_release.py), which:
 
@@ -145,12 +149,12 @@ The archive stage runs [`tools/zenodo_release.py`](tools/zenodo_release.py), whi
    before building anything.
 2. **Finds the tools the series needs.** It reads the imports of every Python file in the series' folder and takes
    the modules of `tools/` they import, then what those import in turn. A module the folder defines itself takes
-   precedence over a tool of the same name. For each series today this is `harness.py`, `results.py` and `svg.py`.
+   precedence over a tool of the same name. For each series today this is `harness.py`, `results.py`, `svg.py` and `cli.py`.
 3. **Builds the archive** `<slug>-v<major>.<minor>.zip`: the folder's files that git tracks, the tools it needs, the
    `LICENSE`, and a generated `README.md` and `CITATION.cff` for the series. Nothing from another series. The zip is
    the same bytes every time it is built from the same commit.
-4. **Checks it on its own.** It unpacks the zip into an empty directory and runs the series' tests and figure check
-   there. This proves nothing the series needs lives outside the archive.
+4. **Checks it on its own.** It unpacks the zip into an empty directory and runs the series' tests, less its
+   simulation tests, and its figure check there. This proves nothing the series needs lives outside the archive.
 5. **Publishes it** through Zenodo's API, on zenodo.org when `ZENODO_TARGET` is `zenodo` and on the sandbox
    otherwise: a new record for a series' first release, or a new version of the record named by `record_id`. It
    uploads the zip, sets the metadata and the version's notes, with the Reproduce commands appended, and publishes.
@@ -195,7 +199,7 @@ A tag that has already passed its checks can be published without running them a
 workflow**, enter the tag, choose the target, `sandbox` or `zenodo`, and run it. The target chosen here overrides the
 `ZENODO_TARGET` variable. This is the way to publish to zenodo.org a tag that went to the sandbox, or to retry after a
 failure in the publish step. Do not start it while the tag's own checks run is still going: that run publishes the
-same tag when its reproduction finishes, about an hour after the push. Whichever run reaches Zenodo second stops.
+same tag when its checks finish, a few minutes after the push. Whichever run reaches Zenodo second stops.
 
 ## When something goes wrong
 
@@ -242,7 +246,7 @@ with a note; do not reuse a published version's tag.
 | Part | File |
 |---|---|
 | The release tool | [`tools/zenodo_release.py`](tools/zenodo_release.py), tested in [`tools/tests/test_zenodo_release.py`](tools/tests/test_zenodo_release.py) |
-| The scoping of a tag's checks | [`tools/check_all.py`](tools/check_all.py) `--tag`, `--only`, `--seed`, `--list` |
+| The scoping of a tag's checks | [`tools/check_all.py`](tools/check_all.py) `--tag`, `--only`, `--seed`, `--full` |
 | The checks and the release sequence | [`.github/workflows/checks.yml`](.github/workflows/checks.yml) |
 | The archive and publish job | [`.github/workflows/zenodo.yml`](.github/workflows/zenodo.yml) |
 | A series' record metadata | the `zenodo` block of its `experiment.json` |

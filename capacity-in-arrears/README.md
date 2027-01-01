@@ -35,26 +35,27 @@ errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
 Python 3.10 or later, standard library only. Nothing to install. From this folder:
 
 ```bash
-python3 reproduce.py --check            # the tests (the port against Kubernetes' own cases, the model's
+python3 reproduce.py --check            # the proper tests (the port against Kubernetes' own cases, the model's
                                         # invariants), then every number, byte for byte: prints "identical"
+python3 reproduce.py --simulation       # the simulation tests: the loop and request simulations themselves
 python3 reproduce.py --figures --check  # redraws all 24 figures and compares: "figures identical"
 python3 reproduce.py T12                # one section: the numbers behind one table or figure
 ```
 
 The full check takes about seven minutes on one core of a recent machine; it starts with the
-tests, so a port that does not match Kubernetes, or a model that loses work, stops it within
-seconds.
+proper tests, so a port that does not match Kubernetes, or a model that loses work, stops it
+within seconds.
 
 ## What is where
 
 | Folder | Contents |
 |---|---|
-| [`model/`](model/) | The port of the replica calculation (`hpa_port.py`), the simulations built on it (the fluid autoscaling loop, the request-level checks, the backlog loop, the heavy-tail study) and the series' closed-form results (`formulas.py`) |
-| [`tests/`](tests/) | The port checked against the Kubernetes unit tests with the default tolerance pinned (`test_hpa_port.py`), the model checked against properties it must have: work conserved, the closed forms against the fluid model (`test_model.py`), and the cluster kit's verdicts on runs whose outcome is known (`test_cluster_suite.py`) |
+| [`model/`](model/README.md) | The port of the replica calculation (`hpa_port.py`), the simulations built on it (the fluid autoscaling loop, the request-level checks, the backlog loop, the heavy-tail study) and the series' closed-form results (`formulas.py`) |
+| [`tests/`](tests/README.md) | The port checked against the Kubernetes unit tests with the default tolerance pinned (`test_hpa_port.py`), the model checked against properties it must have: work conserved, the closed forms against the fluid model (`test_model.py`), and the cluster kit's verdicts on runs whose outcome is known (`test_cluster_suite.py`) |
 | [`expected/`](expected/) | `results.txt`: the frozen output every post quotes |
-| [`figures/`](figures/) | The 24 figures of the series as SVG, and `figspec.py`, which builds them from the results |
+| [`figures/`](figures/README.md) | The 24 figures of the series as SVG, and `figspec.py`, which builds them from the results |
 | [`docs/`](docs/) | A page per part; [CLAIMS](docs/CLAIMS.md), every claim mapped to its evidence; [SECTIONS](docs/SECTIONS.md), what each section prints; [FALSIFICATION](docs/FALSIFICATION.md), the cluster predictions and their status; [ASSUMPTIONS](docs/ASSUMPTIONS.md); [SOURCES](docs/SOURCES.md), the Kubernetes and KEDA source read |
-| [`cluster/`](cluster/) | A kind-based kit and `run_suite.py`, which runs every falsification criterion on a real cluster and judges it |
+| [`cluster/`](cluster/README.md) | A kind-based kit and `run_suite.py`, which runs every falsification criterion on a real cluster and judges it |
 
 [`reproduce.py`](reproduce.py) is the single entry point; the model files are libraries with no entry point of
 their own. The model's defaults are the series' specimen, and each function's docstring lists

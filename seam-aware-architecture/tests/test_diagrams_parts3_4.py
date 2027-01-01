@@ -73,7 +73,7 @@ class ServiceGraph(unittest.TestCase):
         self.assertEqual(joined(p), measured)
 
     def test_solid_lines_are_the_media_behind_network_calls_and_dashed_ones_reach_the_file(self):
-        self.assertTrue(instruments._server('bucket') and instruments._server('log-broker'))
+        self.assertTrue(instruments.media_server('bucket') and instruments.media_server('log-broker'))
         self.assertTrue(instruments.RUNTIME_CONFIG.startswith('/'))
         p = panel('servicegraph', 1)
         n = by_id(p)

@@ -19,7 +19,8 @@ def null_within_odds(accuracies: dict[str, float], n_items: int, rho: float, see
                      groups: int = 10) -> dict[str, tuple[float, float, float]]:
     """For the weakest, middle and strongest fifth of model pairs (by mean simulated accuracy), the median
     Mantel-Haenszel odds ratio within `groups` leave-pair-out difficulty strata, with all strata, without the
-    hardest stratum, and without the two hardest."""
+    hardest stratum, and without the two hardest. The null is simulated on `n_items` questions for models of the
+    measured `accuracies`, with difficulties of variance rho / (1 - rho), drawn from `seed`."""
     s2 = rho / (1.0 - rho)
     scale = math.sqrt(1.0 + s2)
     rng = random.Random(seed)
@@ -29,8 +30,8 @@ def null_within_odds(accuracies: dict[str, float], n_items: int, rho: float, see
     for m in names:
         a = scale * _N.inv_cdf(min(max(accuracies[m], 0.01), 0.99))
         x[m] = [_N.cdf(a - bj) > rng.random() for bj in b]
-    sim = {m: sum(v) / n_items for m, v in x.items()}
-    right = [sum(x[m][j] for m in names) for j in range(n_items)]
+    sim = {m: sum(v) / n_items for m, v in x.items()}  # integer sum
+    right = [sum(x[m][j] for m in names) for j in range(n_items)]  # integer sum
     pairs = sorted(((sim[p] + sim[q]) / 2, p, q) for i, p in enumerate(names) for q in names[i + 1:])
     k = len(pairs) // 5
     out = {}

@@ -41,13 +41,14 @@ errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
 Python 3.10 or later, standard library only. Nothing to install. From this folder:
 
 ```bash
-python3 reproduce.py --check            # the tests, then every number, byte for byte: prints "identical"
+python3 reproduce.py --check            # the proper tests, then every number, byte for byte: prints "identical"
+python3 reproduce.py --simulation       # the simulation tests: closed forms against the simulation, P and TLC verdicts
 python3 reproduce.py --figures --check  # redraws all 39 figures and compares: "figures identical"
 python3 reproduce.py T41                # one section: the numbers behind one table or figure
 ```
 
-The full check takes about twenty-five minutes on one core of a recent machine; it starts with the tests, which
-take about five.
+The full check, `--check` and then `--simulation`, takes about twenty-five minutes on one core of a recent machine.
+`--check` starts with the proper tests, which take under a minute, and the simulation tests take about five.
 
 ## Audit your own cluster
 

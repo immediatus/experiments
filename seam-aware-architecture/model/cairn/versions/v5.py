@@ -38,6 +38,13 @@ Writers and readers connect through a Service, so a new connection goes only to 
 kept connection stays until it ends. Every other role is started by v4's `start`, at second 0: caches, buckets and the
 rules loader. Mimir's pods start from second 5 on, when the rules are stored: a ruler that lists them earlier puts an
 empty listing in the shared metadata cache, and every ruler then works from it for 10 minutes.
+
+Shared parameters:
+- `cfg`: the version's configuration document, as `load` returns it
+- `world`: the simulation World the nodes run in
+- `rt`: the node's runtime, simulated or real
+- `name`: the node's name, a key of `cfg['nodes']`
+- `d`: the running Deployment, as `deploy_sim` returns it
 """
 from __future__ import annotations
 
@@ -77,11 +84,12 @@ POLL = 0.5                              # how often a rollout looks whether a po
 
 
 def copy_config(doc: dict) -> dict:
-    """A deep copy of a configuration or overrides document, through JSON."""
+    """A deep copy of `doc`, a configuration or overrides document, through JSON."""
     return json.loads(json.dumps(doc))  # configurations and the overrides file are JSON
 
 
 def load(path: str = CONFIG) -> dict:
+    """The configuration document at `path`, by default the JSON file beside this module."""
     with open(path, encoding='utf-8') as f:
         return json.load(f)
 

@@ -13,7 +13,7 @@ evidence. Anyone can rerun it and get the same numbers, byte for byte.
 | [Capacity in Arrears: Autoscaling Under Dead Time, Saturated Metrics, and Retry Debt](https://e-mindset.space/series/capacity-in-arrears/) (2026) | [`capacity-in-arrears/`](capacity-in-arrears/) | A port of the Kubernetes autoscaler's replica calculation checked against its upstream tests, the fluid and request-level simulations of four posts, 49 result sections, 24 figures, and a kit for testing the predictions on a real cluster |
 | [Correct in Isolation: Why Correct Parts Fail Together, and How to Find the Seams](https://e-mindset.space/series/correct-in-isolation/) (2026) | [`correct-in-isolation/`](correct-in-isolation/) | The simulations and closed forms of the series' parts: two autoscalers on one metric, nested autoscalers with scale-down memory, informers behind a queue with its wait limit and the client's backoff, start-time edges and rolling drains, mutating webhooks over every order with their match rules and audit trail, seams of every size and the whole-system audit, measured against public cloud traces, Helm charts and a real API server; 135 result sections, 39 figures and 74 falsification criteria |
 | [Adoption Mechanics: Why Correct Designs Die, and Where Human Attention Belongs](https://e-mindset.space/series/adoption-mechanics/) (2026) | [`adoption-mechanics/`](adoption-mechanics/) | The member model shared by people and agents, four stages and the write-back loop, the achievable region of six levers on better and worse designs, dependence of model errors on three HELM benchmarks pooled and within question difficulty, the upgrade condition and its critical elasticity, cascades among correlated peers, mixed panels, and AI as an instrument for review (reading in parts calibrated on published curves, mediation for agreement and for difference, debate, critics and the captured panel, the region of instruments, roles of one model stacked against the floor of their shared source, the human energy budget, and the Residual Protocol: the plane of accuracy and correlation, routing to the holders of each fact, the blind-spot list and the amendment of a design into the approvers' win-set), and the attention budget (two clocks measured on the IESG's ballots and the Rust project's design proposals, rational inattention, social loafing, strategic voting at unanimous gates); four parts, 65 sections, 14 figures and 25 criteria |
-| [Seam-Aware Architecture: Why Correct Diagrams Miss What Fails, and Where to Draw the Seams](https://e-mindset.space/series/seam-aware-architecture/) (2026, in development) | [`seam-aware-architecture/`](seam-aware-architecture/) | The typed incidence of Grafana Mimir 3.2.7's rendered ingest-storage deployment read from its source, and of Cairn v1 to v4, an original backend of the same family, measured from simulated runs, each set against its official diagrams; the projection a drawing of arrows makes and what it masks, coarser grains, the register's coverage, and the inside of a shared medium (the retry trap, the view window of reload timers and a stamped moment, shuffle sharding, the bulkhead, the order seam); the third configuration a change across two parties needs, with a census of Mimir's default changes; what instruments recover of the register and where blame lands under media faults; and controls as parties, with copies of an adaptive limit and a limit divided over a membership view; four parts, 16 sections, 5 figures and 22 criteria |
+| [Seam-Aware Architecture: Why Correct Diagrams Miss What Fails, and Where to Draw the Seams](https://e-mindset.space/series/seam-aware-architecture/) (2026, in development) | [`seam-aware-architecture/`](seam-aware-architecture/) | The typed incidence of Grafana Mimir 3.2.7's rendered ingest-storage deployment read from its source, and of Cairn v1 to v6, an original backend of the same family, measured from simulated runs, each set against its official diagrams; the projection a drawing of arrows makes and what it masks, coarser grains, the register's coverage, and the inside of a shared medium (the retry trap, the view window of reload timers and a stamped moment, shuffle sharding, the bulkhead, the order seam); the third configuration a change across two parties needs, with a census of Mimir's default changes; what instruments recover of the register and where blame lands under media faults; and controls as parties, with copies of an adaptive limit and a limit divided over a membership view; four parts, 23 sections, 21 figures and 24 criteria |
 
 ## Check any experiment
 
@@ -23,13 +23,16 @@ Python 3.10 or later, standard library only. Nothing to install.
 git clone https://github.com/immediatus/experiments.git && cd experiments
 python3 capacity-in-arrears/reproduce.py --check             # prints "identical" (about seven minutes)
 python3 capacity-in-arrears/reproduce.py --figures --check   # prints "figures identical"
-python3 correct-in-isolation/reproduce.py --check            # prints "identical" (about twenty-five minutes)
+python3 correct-in-isolation/reproduce.py --check            # prints "identical" (about twenty minutes)
 python3 correct-in-isolation/reproduce.py --figures --check  # prints "figures identical"
 python3 adoption-mechanics/reproduce.py --check              # prints "identical" (about twenty minutes)
 python3 adoption-mechanics/reproduce.py --figures --check    # prints "figures identical"
 ```
 
-Each experiment's README explains what it is, links to its posts and says what is where.
+`--check` runs an experiment's proper tests, then compares every number with the frozen results. `--tests` runs the
+proper tests alone, in under a minute, and `--simulation` runs the simulation tests, the ones that run a model or a
+model checker for a second or more. Each experiment's README explains what it is, links to its posts and says what
+is where.
 
 ## Repository
 
@@ -46,10 +49,10 @@ Each experiment's README explains what it is, links to its posts and says what i
 | [`RELEASING.md`](RELEASING.md) | How a series is released and archived on Zenodo |
 | [`LICENSE`](LICENSE) | Apache-2.0 |
 
-Continuous integration runs the fast checks of every experiment (tests, documents, figures,
-the Python 3.10 floor, lint) on every push to main and every pull request, on Python 3.10 to
-3.14. The full byte-for-byte reproduction runs weekly, on every release tag and on demand, on
-Python 3.14 under hash seeds 0 and 1, each experiment and seed on a runner of its own.
+Continuous integration validates the code and runs no simulation: the fast checks of every experiment (tests
+less the simulation tests its `experiment.json` lists, documents, figures, the Python 3.10 floor, lint) on every
+push to main, every pull request and every tag, on Python 3.10 to 3.14. The simulation tests and the
+byte-for-byte reproduction, under hash seeds 0 and 1, run on a workstation before a release tag is pushed.
 
 ## Development
 
@@ -60,7 +63,7 @@ pyenv install --skip-existing "$(cat .python-version)"   # optional: the interpr
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt                        # development tools only (ruff, pinned)
 python3 tools/check_all.py                                 # every fast check, as CI runs it
-python3 tools/check_all.py --full                          # plus each byte-for-byte reproduction
+python3 tools/check_all.py --full                          # plus the simulation tests and each reproduction
 ruff check .
 ```
 

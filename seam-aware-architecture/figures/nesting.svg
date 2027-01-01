@@ -23,6 +23,6 @@
 <rect x="210.72" y="139.36" width="141.28" height="20.62" class="f-b" fill-opacity="0.85"/>
 <rect x="387.32" y="139.36" width="14.13" height="20.62" class="f-b" fill-opacity="0.85"/>
 <rect x="401.45" y="139.36" width="127.15" height="20.62" class="f-e" fill-opacity="0.85"/>
-<text x="34.00" y="115.85" text-anchor="start" class="f-ink" font-weight="bold">caller gives up during the third attempt</text>
+<text x="34.00" y="115.85" text-anchor="start" class="f-ink" font-weight="bold">caller gives up in the third attempt</text>
 <text x="529.00" y="172.80" text-anchor="end" class="f-e">work after the caller gave up</text>
 </svg>

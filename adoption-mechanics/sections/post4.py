@@ -86,9 +86,9 @@ def t44():
         growth = log_slope(list(range(1, 7)), [days[k] - days[0] for k in range(1, 7)])
         dead = [r for r in rows if not r['approved']]
         print('  period | %d | %d | %d | %d | %d | %d | %d | %.1f | %.1f | %.1f | %.1f | %.2f | %.2f | %d | %d | %d'
-              % (first, last, len(rows), sum(r['approved'] for r in rows), len(cleared), sum(r['left'] for r in rows),
-                 sum(r['open'] for r in rows), q2, q1, q3, mean, mean / q2, growth, len(dead),
-                 sum(r['open'] > 0 for r in dead), sum(r['abstained'] for r in rows)))
+              % (first, last, len(rows), sum(r['approved'] for r in rows), len(cleared), sum(r['left'] for r in rows),  # integer sum
+                 sum(r['open'] for r in rows), q2, q1, q3, mean, mean / q2, growth, len(dead),  # integer sum
+                 sum(r['open'] > 0 for r in dead), sum(r['abstained'] for r in rows)))  # integer sum
         ks, ys = [r['objections'] for r in rows], [r['approved'] for r in rows]
         saturated = _saturated(ks, ys)
         free = len(set(ks)) - 2
@@ -101,7 +101,7 @@ def t44():
     rows = _iesg_rows(*PERIODS[0])
     fit = fits[PERIODS[0]]
     for k, g in sorted(_by_objections(rows).items()):
-        share = sum(r['approved'] for r in g) / len(g)
+        share = sum(r['approved'] for r in g) / len(g)  # integer sum
         predicted = [math.fsum(fit[name][1] * fit[name][0](r['objections'], fit[name][2]) for r in g) / len(g)
                      for name, _, _ in LAWS]
         clearing = [d for r in g for d in r['cleared']]
@@ -118,7 +118,7 @@ def t44():
     for label, keep in (('all', lambda k: k >= 1), ('1 to 3', lambda k: 1 <= k <= 3), ('4 or more', lambda k: k >= 4)):
         strata = _speeds(rows, keep)
         share, pairs = slower_share(strata)
-        print('  timing | %s | %.4f | %d | %d' % (label, share, pairs, sum(len(d) for d, _ in strata.values())))
+        print('  timing | %s | %.4f | %d | %d' % (label, share, pairs, sum(len(d) for d, _ in strata.values())))  # integer sum
 
 
 def _speeds(rows: list[dict], keep) -> dict:
@@ -325,7 +325,7 @@ def t58():
         lo, hi = slower_share_interval(strata, boots=2000, seed=seed)
         seed += 1
         print('  censoring | %s | %.4f | %.4f | %.4f | %.4f | %d' % (label, low, high, lo, hi,
-                                                                    sum(len(d) for d, _ in strata.values())))
+                                                                    sum(len(d) for d, _ in strata.values())))  # integer sum
 
 
 def t60():

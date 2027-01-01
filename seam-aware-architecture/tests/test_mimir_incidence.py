@@ -1,8 +1,10 @@
-"""Typed incidence of components on media: module closure AND enabling flag, identity from flags, arity."""
+"""Typed incidence of components on media: module closure AND enabling flag, identity from flags, and the arity
+incidence.compare.by_medium reads off it."""
 import unittest
 
 import model_path  # noqa: F401
-from incidence.incidence import arity, incidence, medium_id, normalise
+from incidence.compare import by_medium
+from incidence.incidence import incidence, medium_id, normalise
 from incidence.mimir import orphaned_limits, roles_text, starved_ring_readers
 
 CITE = {'path': 'x.go', 'line': 1, 'token': 'x'}
@@ -96,10 +98,9 @@ class Incidence(unittest.TestCase):
         self.assertNotIn('write', self.inc.get(('ruler', 'bucket:blocks-bucket'), {}))
 
     def test_instance_arity_sums_copies(self):
-        a = arity(self.inc, {n: c['replicas'] for n, c in COMPONENTS.items()})
-        m = a['cache:memcached-metadata']
+        m = by_medium(self.inc, {n: c['replicas'] for n, c in COMPONENTS.items()})['cache:memcached-metadata']
         self.assertEqual((m['logical'], m['instance']), (3, 11))
-        self.assertEqual(m['parties'], ['querier', 'ruler', 'store-gateway'])
+        self.assertEqual(sorted(m['parties']), ['querier', 'ruler', 'store-gateway'])
 
 
 

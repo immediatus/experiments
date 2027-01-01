@@ -1,4 +1,4 @@
-"""Cairn's querier in v1, and the Reader that sends it queries.
+"""Cairn's querier across v1 to v6, and the Reader that sends it queries.
 
 **Routing** (Mimir 3.2.7 `pkg/querier/querier.go`). A query reaches the ingesters only if it ends after
 now - `query-ingesters-within` (13 h), and the bucket only if it starts before now - `query-store-after`
@@ -58,6 +58,7 @@ from ..media.sync import Ticker
 from ..rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
 from ..series import HttpError, http_status
 from ..workload import endpoints
+from . import CRASH_LOOP_BACKOFF
 from .store_gateway import BLOCKS_READ, hash_block_id, tenant_ring
 
 DEFAULTS = {
@@ -98,12 +99,11 @@ NEW_BLOCK_DISCOVERY_DELAY_MULTIPLIER = 3  # mimir_tsdb.NewBlockDiscoveryDelayMul
 INDEX_NOT_FOUND = 'bucket index not found'
 
 S3_ATTEMPTS = 10  # minio-go's MaxRetry: Mimir leaves the S3 client's MaxRetries unset
-CRASH_LOOP_BACKOFF = (10.0, 300.0)
 MIN_CONCURRENCY_PER_QUEUE = 4  # worker.MinConcurrencyPerQueue
 PROCESSOR_BACKOFF = (0.25, 2.0)  # processorBackoffConfig
 MAX_NOTIFY_FRONTEND_RETRIES = 5  # maxNotifyFrontendRetries
 STREAM_TIMEOUT = 10.0 ** 9  # a stream has no deadline
-QUERY_RANGE_ROUTE = 'prometheus_api_v1_query_range'  # the route name of /prometheus/api/v1/query_range  # Kubernetes restarts a failed container after 10 s, doubling to 5 min
+QUERY_RANGE_ROUTE = 'prometheus_api_v1_query_range'  # the route name of /prometheus/api/v1/query_range
 
 BAD_MARK_DELAYS = ('value for -blocks-storage.bucket-store.ignore-deletion-marks-while-querying-delay must be less than '
                    '-blocks-storage.bucket-store.ignore-deletion-marks-delay')

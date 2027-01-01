@@ -1,9 +1,11 @@
 # tests/
 
-Every test of the experiment, run by `python3 reproduce.py --check` before it compares the sections with the
-frozen results, and by `python3 -m unittest discover -s tests` on their own. They check the model as well as its
-ports: each closed form against the simulation, properties that must hold whatever the inputs, each documented
-rule against its source, and the reader's audit tool against clusters whose verdict is known.
+Every test of the experiment. They check the model as well as its ports: each closed form against the simulation,
+properties that must hold whatever the inputs, each documented rule against its source, and the reader's audit tool
+against clusters whose verdict is known. `python3 reproduce.py --check` runs the proper tests before it compares
+the sections with the frozen results, and `--tests` runs them alone. The simulation tests that `experiment.json`
+lists run the model or a model checker for a second or more, and `python3 reproduce.py --simulation` runs them.
+`python3 -m unittest discover -s tests` runs every test.
 
 ## Part 1, a shared signal
 
@@ -105,7 +107,7 @@ rule against its source, and the reader's audit tool against clusters whose verd
 | [`test_p.py`](test_p.py) | Checks the P models in p/ against their frozen verdicts, and the abstraction they rest on. |
 | [`test_cluster_kit.py`](test_cluster_kit.py) | Checks the cluster kit's webhooks (idempotent patches, the injector, the reader, the enabler) and that the stored runs on the released API server say what Parts 3 to 5 quote. |
 | [`test_census.py`](test_census.py) | Checks the chart-census analysis: a webhook's self-edge, and the start-time edges and cycles between charts installed together (Parts 4 to 6). |
-| [`test_data.py`](test_data.py) | Checks that the stored data can be traced and refetched: every file in data/ listed in the manifest with its hash, source, terms and commands, and the census rendered with the pinned Helm and Kubernetes versions; a fetch script accepts only the options it documents, so a mistyped option never starts a download. |
+| [`test_data.py`](test_data.py) | Checks that the stored data can be traced and refetched: every file in data/ listed in the manifest with its hash, source, terms and commands, and the census rendered with the pinned Helm and Kubernetes versions; and every fetch script reads its options and writes its output through the repository's `tools/cli.py`. |
 | [`test_measure.py`](test_measure.py) | Checks the measurement functions: surge sizes, the Pareto tail fit and its interval, the rest band read for a usage ratio, and label selectors (Parts 1 to 5). |
 | [`test_tla.py`](test_tla.py) | Checks the TLA+ specifications in tla/ against their frozen verdicts. |
 | [`test_code_map.py`](test_code_map.py) | Checks that the experiment links every file of its code: each code folder has a README that links every file in it, and the experiment's README links each of those indexes. |

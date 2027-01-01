@@ -1,7 +1,8 @@
 """Cairn v2's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
-mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
+mechanism, and each test records the measured values (`findings.ScenarioCase`; stop rule: a scenario
+that runs is done).
 
 The scenarios run v2's read path (Consul, the bucket, a compactor, three store-gateways, a querier) with
 blocks shipped as the ingesters ship them: chunks, index, meta.json last. Block times lie a day in the
@@ -22,8 +23,8 @@ from cairn.media.bucket import BucketClient, BucketServer
 from cairn.media.kv import ConsensusServer
 from cairn.rt.api import RpcError
 from cairn.rt.sim import World
+from findings import ScenarioCase
 
-FINDINGS: dict[str, dict] = {}
 H = 3600 * 1000
 LAB = [['__name__', 'm'], ['pod', 'p']]
 RANGE = (-26 * H, -24 * H - 1)  # the shipped blocks' range: queried through the store path only
@@ -122,7 +123,7 @@ def replicas(e, at=20.0):
     return {json.dumps(LAB): full}
 
 
-class Scenarios(unittest.TestCase):
+class Scenarios(ScenarioCase):
     def test_v1_querier_bucket_cost_grows_with_blocks_and_v2s_does_not(self):
         """Spec Section 4, row v2: "querier memory grows with the bucket, and old blocks become too many".
         Mimir's querier reads one bucket index per tenant and asks store-gateways for series; Cortex 1.0's
@@ -192,7 +193,7 @@ class Scenarios(unittest.TestCase):
             self.assertEqual(r['v2_start_requests'], 1)
             self.assertEqual(r['v2_requests_per_sync'], 1)
             self.assertEqual(r['v2_querier_bucket_requests_per_query'], 0)
-        FINDINGS['bucket_cost'] = {'rows': rows}
+        self.record('bucket_cost', {'rows': rows})
 
     def test_a_compactor_down_for_an_hour_fails_every_store_query(self):
         """Mimir #3708: with the compactor down, the bucket index ages; past
@@ -221,9 +222,9 @@ class Scenarios(unittest.TestCase):
         self.assertTrue(all(o != 'ok' for o in between))  # every store query fails
         self.assertTrue(all(loaded.values()))  # while every store-gateway still serves its blocks
         self.assertEqual(e.answers[-1][1], 'ok')
-        FINDINGS['stale_index'] = {'onset_after_stop_s': round(onset - stopped), 'last_index_before_stop_s':
+        self.record('stale_index', {'onset_after_stop_s': round(onset - stopped), 'last_index_before_stop_s':
                                    round(stopped - last_write), 'failed_queries': len(failed),
-                                   'recovered_after_restart_s': round(last - (stopped + 2 * 3600) + 60)}
+                                   'recovered_after_restart_s': round(last - (stopped + 2 * 3600) + 60)})
 
     def test_compaction_handover_at_defaults_loses_and_doubles_nothing(self):
         """Thanos #564: a store that dropped compacted sources before it loaded their output answered with a
@@ -245,10 +246,10 @@ class Scenarios(unittest.TestCase):
         reads = {}
         for t, _, blocks in e.asked:
             reads.setdefault(round(t), set()).update(blocks)
-        FINDINGS['handover'] = {'queries': len(e.answers), 'failed_or_incomplete': 0,
+        self.record('handover', {'queries': len(e.answers), 'failed_or_incomplete': 0,
                                 'marked_at_s': round(min(marked)),
                                 'requests_reading_sources_and_output': len(both),
-                                'max_blocks_per_query': max(len(b) for b in reads.values())}
+                                'max_blocks_per_query': max(len(b) for b in reads.values())})
 
     def test_a_deletion_delay_below_the_store_gateway_keep_window_fails_queries(self):
         """Mimir validates the querier's mark delay (50 min) against the store-gateway's (1 h) and the sync
@@ -272,10 +273,10 @@ class Scenarios(unittest.TestCase):
             f.probe(3600, 60.0, 4 * 3600)
             f.run(4 * 3600 + 120)
             ensemble.append(sum(1 for _, o, _ in f.answers if o != 'ok'))
-        FINDINGS['short_deletion_delay'] = {'failed_queries': len(failed),
+        self.record('short_deletion_delay', {'failed_queries': len(failed),
                                             'first_failure_after_mark_s': round(min(t for t, _ in failed) - marked),
                                             'last_failure_after_mark_s': round(max(t for t, _ in failed) - marked),
-                                            'ensemble_failed_queries_by_seed_2_to_7': ensemble}
+                                            'ensemble_failed_queries_by_seed_2_to_7': ensemble})
 
     def test_a_late_bucket_index_makes_new_blocks_fail_the_consistency_check(self):
         """Mimir #9924: the consistency check's grace (3 x 15 min) runs from the block's upload, not from
@@ -318,13 +319,8 @@ class Scenarios(unittest.TestCase):
             f.start_compactor()
             f.run(6000 + 60)
             ensemble.append(sum(1 for t, o, _ in f.answers if o != 'ok' and t > t0 + 47 * 60))
-        FINDINGS['late_index'] = {'failing_window_s': round(window), 'failed_queries': len(failed),
-                                  'ensemble_failed_queries_by_seed': ensemble}
-
-    @classmethod
-    def tearDownClass(cls):
-        if FINDINGS:
-            print('\nFINDINGS ' + json.dumps(FINDINGS, sort_keys=True))
+        self.record('late_index', {'failing_window_s': round(window), 'failed_queries': len(failed),
+                                  'ensemble_failed_queries_by_seed': ensemble})
 
 
 if __name__ == '__main__':

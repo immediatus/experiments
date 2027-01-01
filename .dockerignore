@@ -1,0 +1,3 @@
+# The devcontainer build needs only requirements-dev.txt from the repository; nothing else enters the context.
+*
+!requirements-dev.txt

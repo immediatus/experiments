@@ -200,6 +200,18 @@ class SplitMix64:
         return (z ^ (z >> 31)) >> 32
 
 
+async def wait_instance_state(rt: Any, client: Any, instance: str, state: str) -> None:
+    """dskit's ring.WaitInstanceState: poll the view of the ring client `client` on `rt` until `instance` is in
+    `state`, backing off from 100 ms to 1 s."""
+    wait = 0.1
+    while True:
+        inst = client.ring.desc['ingesters'].get(instance)
+        if inst is not None and inst['state'] == state:
+            return
+        await rt.sleep(wait)
+        wait = min(2 * wait, 1.0)
+
+
 def shuffle_shard_seed(identifier: str, zone: str) -> int:
     """dskit's ShuffleShardSeed: the first 8 bytes of md5(identifier [+ NUL + zone]), as an int64."""
     h = hashlib.md5(identifier.encode())
@@ -248,12 +260,12 @@ class Ring:
         return instance['state'] in op.healthy and self.now() - instance['timestamp'] <= self.timeout
 
     def healthy_count(self, op: Op = WRITE) -> int:
-        return sum(self.healthy(i, op) for i in self.desc['ingesters'].values())
+        return sum(self.healthy(i, op) for i in self.desc['ingesters'].values())  # integer sum
 
     def writable_instances_with_tokens_count(self) -> int:
         """Members with tokens, whatever their state and heartbeat: what a limit shared by the ring is divided by, so a
         member silent for minutes still holds its share until it is forgotten. (Read-only members are not modelled.)"""
-        return sum(bool(i['tokens']) for i in self.desc['ingesters'].values())
+        return sum(bool(i['tokens']) for i in self.desc['ingesters'].values())  # integer sum
 
     # replicas
 
@@ -759,7 +771,8 @@ class BoundedCount:
     """v6-SA's membership count for a limit divided over a ring (the M10 design note): the count
     a lifecycler saw at its last heartbeat, bounded below by `floor` of the configured `replicas` (rounded up), a
     drop applied only once it has held for `hold` seconds, a rise at once, and the configured replicas while no
-    heartbeat has succeeded for `timeout` seconds, so that a view that stopped updating fails closed. The counter
+    heartbeat has succeeded for `timeout` seconds, so that a view that stopped updating fails closed and any drop
+    after it waits the whole hold again. The counter
     reads the view when asked, so a drop is timed from the first read that sees it."""
 
     def __init__(self, rt: Any, view: Any, *, replicas: int, floor: float = 0.5, hold: float = 120.0,
@@ -780,6 +793,7 @@ class BoundedCount:
         if beats != self.beats:
             self.beats, self.beat_at = beats, now
         if now - self.beat_at > self.timeout:
+            self.current, self.lower_since = self.replicas, None  # a drop after the stall holds again
             return self.replicas
         seen = self.view.healthy_instances_count
         if seen >= self.current:

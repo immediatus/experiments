@@ -5,6 +5,20 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
+## v1.1 (2026-12-27)
+
+A new version of the same record under the same concept DOI, from an engineering review of the code. No result moved:
+`python3 reproduce.py --check` prints "identical" against the `expected/results.txt` of v1.0, and every figure is
+unchanged.
+
+- **Sums.** The cluster kit's demand meter (`cluster/meter.py`) sums its floats with `math.fsum`, and every integer
+  sum is marked as one, as CONVENTIONS.md asks and `tools/conventions.py` checks.
+- **Docstrings.** Every public model function's docstring names each of its parameters.
+- **Proper tests and simulation tests.** `experiment.json` lists the 3 simulation tests of 36.
+  `python3 reproduce.py --tests` runs the other 33, as continuous integration does, and `--simulation` runs the 3.
+- **An index per code folder.** `model/`, `tests/`, `figures/` and `cluster/` each have a README that links every
+  file in it, and the experiment's README links each index; `tests/test_code_map.py` checks both.
+
 ## v1.0 (2026-12-26)
 
 The experiment behind the four posts of *Capacity in Arrears: Autoscaling Under Dead Time, Saturated Metrics, and

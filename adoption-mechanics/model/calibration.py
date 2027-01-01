@@ -54,7 +54,7 @@ def disagreement(committee_r: float, acceptance: float) -> float:
 
 def shared_from_disagreement(r: float, k: int, observed: float, acceptance: float) -> float:
     """The within-committee shared variance that makes committees of k reviewers with reliability r disagree on the
-    observed share of proposals."""
+    observed share of proposals when each accepts its top `acceptance` share."""
     lo, hi = 0.0, 0.999
     for _ in range(80):
         mid = (lo + hi) / 2.0
@@ -67,7 +67,9 @@ def shared_from_disagreement(r: float, k: int, observed: float, acceptance: floa
 
 
 def error_correlation(r: float, shared: float, trials: int, seed: int) -> float:
-    """Latent (tetrachoric) correlation of two reviewers' errors in one committee, by simulation."""
+    """Latent (tetrachoric) correlation of two reviewers' errors in one committee, by simulation: each reviewer's
+    score is the proposal's merit (variance r, the reliability), the committee's shared error (variance `shared`)
+    and their own noise, over `trials` proposals drawn from `seed`."""
     rng = random.Random(seed)
     n = [0, 0, 0, 0]
     s_t, s_u, s_e = math.sqrt(r), math.sqrt(shared), math.sqrt(1.0 - r - shared)
@@ -84,7 +86,9 @@ def panel_agreement(sequential: bool, r: float, shared: float, members: int, tri
                     precision: float = 0.7) -> tuple[float, float]:
     """Two panels judge the same proposal, each with its own shared error: (mean share of a panel's votes that agree
     with its own majority, share of trials in which the two panels reach the same verdict). Sequential panels vote
-    in order with the cascade rule for signals of the given precision; blind panels vote at once."""
+    in order with the cascade rule for signals of the given precision; blind panels vote at once. `sequential`
+    picks the panel kind, r is a reviewer's reliability, `shared` the shared error variance, `members` the panel
+    size, and the `trials` proposals are drawn from `seed`."""
     rng = random.Random(seed)
     s_t, s_u, s_e = math.sqrt(r), math.sqrt(shared), math.sqrt(1.0 - r - shared)
     within = between = 0.0
@@ -95,7 +99,7 @@ def panel_agreement(sequential: bool, r: float, shared: float, members: int, tri
             u = rng.gauss(0.0, s_u)
             signals = [1 if theta + u + rng.gauss(0.0, s_e) > 0 else -1 for _ in range(members)]
             acts = sequence(signals, precision) if sequential else signals
-            verdict = 1 if sum(acts) > 0 else -1
+            verdict = 1 if sum(acts) > 0 else -1  # integer sum
             within += sum(1 for a in acts if a == verdict) / members
             verdicts.append(verdict)
         between += verdicts[0] == verdicts[1]
@@ -103,7 +107,8 @@ def panel_agreement(sequential: bool, r: float, shared: float, members: int, tri
 
 
 def log_slope(xs: list[float], ys: list[float]) -> float:
-    """The least-squares slope of log y on log x: the exponent of a power law y = a x^b fitted to positive pairs."""
+    """The least-squares slope of log y on log x over the pairs of xs and ys: the exponent of a power law y = a x^b
+    fitted to positive pairs."""
     lx = [math.log(x) for x in xs]
     ly = [math.log(y) for y in ys]
     mx, my = math.fsum(lx) / len(lx), math.fsum(ly) / len(ly)
@@ -193,7 +198,8 @@ def slower_share(strata: dict) -> tuple[float, int]:
 
 
 def saturated_loglik(ks: list[int], approved: list[bool]) -> float:
-    """The log-likelihood of one free approval rate for each count of disagreements: the ceiling any law can reach."""
+    """The log-likelihood of one free approval rate for each count of disagreements, over reviews with counts `ks`
+    and outcomes `approved`: the ceiling any law can reach."""
     groups: dict[int, list[int]] = {}
     for k, y in zip(ks, approved):
         c = groups.setdefault(k, [0, 0])
@@ -207,7 +213,8 @@ def deviance_bootstrap(ks: list[int], approved: list[bool], law, grid: list[floa
     """The deviance of the fitted law against one free rate per count, and its parametric bootstrap p-value: approvals
     redrawn `boots` times from the fitted law at the observed counts, the law refitted each time, and the p-value
     (1 + the number of redrawn deviances at least the observed one) / (boots + 1). Unlike the chi-square tail, it
-    holds when few reviews carry many disagreements."""
+    holds when few reviews carry many disagreements. `ks` and `approved` are each review's count and outcome, the law
+    is fitted over `grid` as in bernoulli_fit, and the redraws come from `seed`."""
     ll, base, theta = bernoulli_fit(ks, approved, law, grid)
     observed = 2.0 * (saturated_loglik(ks, approved) - ll)
     rng = random.Random(seed)
@@ -222,7 +229,8 @@ def deviance_bootstrap(ks: list[int], approved: list[bool], law, grid: list[floa
 
 def slower_share_interval(strata: dict, boots: int, seed: int, level: float = 0.95) -> tuple[float, float]:
     """A percentile bootstrap interval for slower_share: within each stratum the dead and the decided reviews are
-    resampled with replacement, `boots` times."""
+    resampled with replacement, `boots` times, from `seed`. `strata` maps each stratum to its (dead, decided)
+    lists and `level` is the interval's coverage."""
     rng = random.Random(seed)
     values = []
     for _ in range(boots):

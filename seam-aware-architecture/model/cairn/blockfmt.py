@@ -84,11 +84,11 @@ def write(series: list) -> tuple[bytes, bytes]:
     index = bytearray(HEADER)
     symbols = sorted({s for labels, _, _ in stripes for pair in labels for s in pair})
     sym_at = len(index)
-    index.extend(_padded(symbols, 12 + sum(len(s.encode()) + 1 for s in symbols)))
+    index.extend(_padded(symbols, 12 + sum(len(s.encode()) + 1 for s in symbols)))  # integer sum
     _align(index)
     series_at = len(index)
     refs, postings = [], {ALL_POSTINGS: []}
-    for (labels, n, _), own in zip(stripes, metas):
+    for (labels, n, _), own in zip(stripes, metas, strict=True):
         _align(index)
         ref = len(index)
         refs.append(ref)
@@ -102,30 +102,32 @@ def write(series: list) -> tuple[bytes, bytes]:
     for key in sorted(postings):
         entries = postings[key]
         off = len(index)
-        index.extend(_padded([ref for ref, _ in entries], 12 + 4 * sum(n for _, n in entries)))
+        index.extend(_padded([ref for ref, _ in entries], 12 + 4 * sum(n for _, n in entries)))  # integer sum
         table.append([key[0], key[1], off, len(index) - off])
     table_at = len(index)
-    index.extend(_padded(table, 12 + sum(len(a.encode()) + len(b.encode()) + 7 for a, b, _, _ in table)))
+    index.extend(_padded(table, 12 + sum(len(a.encode()) + len(b.encode()) + 7 for a, b, _, _ in table)))  # integer sum
     index.extend(struct.pack('>6Q', sym_at, series_at, 0, 0, postings_at, table_at) + b'\0' * 4)
     return bytes(index), bytes(chunks)
 
 
 def toc(tail: bytes) -> dict:
-    """The table of contents from the index's last TOC_LEN bytes."""
+    """The table of contents, from `tail`, the index's last TOC_LEN bytes."""
     sym, series, _, _, postings_at, table = struct.unpack('>6Q', tail[-TOC_LEN:][:48])
     return {'symbols': sym, 'series': series, 'postings': postings_at, 'postings_table': table}
 
 
 def symbols(section: bytes) -> list[str]:
+    """The symbol table, from the index's symbols `section`."""
     return json.loads(section)
 
 
 def postings_table(section: bytes) -> dict[tuple[str, str], tuple[int, int]]:
-    """Label pair -> (offset, length) of its postings list."""
+    """Label pair -> (offset, length) of its postings list, from the postings-table `section`."""
     return {(a, b): (off, length) for a, b, off, length in json.loads(section)}
 
 
 def postings(data: bytes) -> list[int]:
+    """The series references of one postings list, from its bytes `data`."""
     return json.loads(data)
 
 
@@ -165,7 +167,7 @@ def chunk_range(entry: dict, k: int) -> tuple[int, int]:
 
 
 def read_chunks(data: bytes) -> list:
-    """Every stripe in a whole chunks object, as [labels, n, timestamps], in the order written."""
+    """Every stripe in `data`, a whole chunks object, as [labels, n, timestamps], in the order written."""
     if data[:len(SEGMENT_HEADER)] != SEGMENT_HEADER:
         raise ValueError('not a chunks segment')
     out: list = []

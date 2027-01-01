@@ -43,7 +43,7 @@ KERNEL = (
             3: {'poll': 1024.0, 'noise': 5e-3, 'freq': 5e-5, 'learned': 1e-6, 'wander': 2e-8, 'boot': 0.1,
                 'beta': 0.5, 'ratio': 3.0, 'maxslew': 5e-4}},
            'estimate',
-           "Each host's oscillator and its time daemon (see sim._HostClock). poll: seconds between polls; "
+           "Each host's oscillator and its time daemon (see clock.HostClock). poll: seconds between polls; "
            "noise: the offset measurement's standard deviation; freq: the oscillator's initial frequency "
            'error bound; learned: how far the daemon\'s learned frequency starts from it; wander: the '
            "frequency's random-walk step per poll; boot: the wall offset at boot; beta: the share of the "

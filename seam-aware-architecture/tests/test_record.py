@@ -93,8 +93,6 @@ class RecordTest(unittest.TestCase):
         self.assertFalse(any('record' in name.lower() for name in vars(rt)))
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class KeyLogTest(unittest.TestCase):
@@ -144,3 +142,19 @@ class DetailOffTest(unittest.TestCase):
         self.assertEqual((lean.now(), lean._events), (full.now(), full._events))
         self.assertEqual((lean.recorder.spans, lean.recorder.metrics, lean.recorder.keys), ([], [], []))
         self.assertTrue(full.recorder.spans and full.recorder.metrics)
+
+    def test_since_keeps_exactly_the_spans_and_metrics_a_reader_filtering_on_wall_time_keeps(self):
+        full = two_node_run(7)
+        cut = sorted(sp['start'] for sp in full.recorder.spans)[2]
+        world = World(seed=7)
+        world.recorder.since = cut
+        late = two_node_run(7, world=world)
+        self.assertEqual(late.recorder.spans, [sp for sp in full.recorder.spans if sp['start'] >= cut])
+        self.assertEqual(late.recorder.metrics, [m for m in full.recorder.metrics if m[0] >= cut])
+        self.assertEqual(late.recorder.calls, full.recorder.calls)
+        self.assertEqual((late.now(), late._events), (full.now(), full._events))
+        self.assertTrue(0 < len(late.recorder.spans) < len(full.recorder.spans))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -27,6 +27,8 @@ def _add(h: int, s: str) -> int:
 
 
 def series_token(tenant: str, labels: list) -> int:
+    """The series' token on the ring: Mimir's ShardByAllLabelAdapters, 32-bit FNV-1 over `tenant`, then each name and
+    value of `labels` (see the module docstring)."""
     h = _add(OFFSET32, tenant)
     for name, value in labels:
         h = _add(_add(h, name), value)
@@ -40,7 +42,7 @@ class HttpError(Exception):
 
 
 def http_status(err: Exception) -> int | None:
-    """The status a remote HttpError carried, from the RpcError's text, or None."""
+    """The status a remote HttpError carried, read from the text of `err`, an RpcError, or None."""
     name, _, msg = str(err).partition(': ')
     if name != 'HttpError':
         return None

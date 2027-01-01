@@ -14,6 +14,10 @@
   run_v6(hours, end_offset_s, step) Cairn v6 in its small topology (four tenants, as the v6 tests run it) under
                                 Part 1's coverage configuration, read every `step` seconds and forgotten, so a long
                                 run's memory stays flat; returns the truth and each instrument's drawing
+
+Shared parameters:
+- `media`: media in the form Part 1's comparison reads (`media_of`)
+- `profile`: the trace profile, 'mimir' or 'ebpf'
 """
 from __future__ import annotations
 
@@ -33,21 +37,24 @@ SMALL_KEEP = {'distributor': 2, 'querier': 4, 'store-gateway': 3, 'ruler': 2, 'r
 
 
 def media_of(truth: dict) -> dict:
+    """The run's `truth` in the form Part 1's comparison reads."""
     out = {}
     for medium, m in truth.items():
         parties = {c: {r: {''} for r in p['roles']} for c, p in m['parties'].items()}
         copies = {c: p['copies'] for c, p in m['parties'].items()}
-        out[medium] = {'parties': parties, 'copies': copies, 'logical': len(parties), 'instance': sum(copies.values())}
+        out[medium] = {'parties': parties, 'copies': copies, 'logical': len(parties), 'instance': sum(copies.values())}  # integer sum
     return out
 
 
 def score(media: dict, drawings: list[dict]) -> dict:
+    """Part 1's comparison and coverage of `drawings`, taken together."""
     rows = compare(media, drawings)
     cov = coverage(rows)
     return {'rows': rows, 'drawn': cov['drawn'], 'parties': cov['parties'], 'seams': cov['seams']}
 
 
 def mimir_drawing(media: dict, profile: str) -> dict:
+    """What a service graph under `profile` draws of Mimir 3.2.7's register."""
     if profile not in ('mimir', 'ebpf'):
         raise ValueError('unknown profile %r' % profile)
     nodes: dict[str, dict] = {}
@@ -81,8 +88,10 @@ def mimir_drawing(media: dict, profile: str) -> dict:
 
 
 def small_topology(cfg: dict, tenants: int = 4, keep: dict | None = None) -> dict:
-    """v6 with fewer tenants and replicas of the stateless roles; every ingester and broker stays (tests/test_v6.small).
-    `keep` raises or lowers the replicas kept of some roles."""
+    """The v6 configuration `cfg` with `tenants` tenants and fewer replicas of the stateless roles; every ingester
+    and broker stays. Each role keeps its first replicas in the configuration file's order, which fixes the kept
+    nodes for every hash seed (sorting the names would keep q10 to q12 before q2). `keep` raises or lowers the
+    replicas kept of some roles."""
     limits = dict(SMALL_KEEP, **(keep or {}))
     cfg, seen = copy.deepcopy(cfg), collections.Counter()
     kept = sorted(cfg['tenants'])[:tenants]
@@ -97,6 +106,8 @@ def small_topology(cfg: dict, tenants: int = 4, keep: dict | None = None) -> dic
 
 
 def run_v6(hours: float, end_offset_s: float, step: float = 3600.0) -> dict:
+    """Cairn v6's small topology under the coverage configuration for `hours`, its panel ending `end_offset_s`
+    seconds before now, read every `step` seconds: the truth and the four drawings."""
     cfg = coverage_config(small_topology(v6.load()), end_offset_s)
     roles = {n: node['role'] for n, node in cfg['nodes'].items()}
     world = World(seed=cfg['seed'])

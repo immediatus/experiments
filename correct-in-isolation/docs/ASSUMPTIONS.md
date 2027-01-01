@@ -1,6 +1,8 @@
-# Assumptions of Part 1 (a shared signal)
+# Assumptions
 
 Each row: what the model assumes, where the input comes from, and what changes if it is wrong.
+
+## Part 1: a shared signal
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|
@@ -22,7 +24,7 @@ Each row: what the model assumes, where the input comes from, and what changes i
 | Measured q (T122): the 90th percentile of a machine's five-minute average CPU over their mean, Azure virtual machines that ran the whole first day | Public data: Azure VM traces, 2019 release ([data/](../data/README.md)) | Five-minute averages smooth the per-minute samples the recommender reads, so the true q is higher and fewer machines rest; virtual machines stand in for pods |
 | Chart census (T123, T125 to T127, T129 to T131): the 1,000 most starred Helm charts on Artifact Hub rendered at their defaults, each in a namespace of its own name | Public data at pinned chart versions, Helm v3.16.4 ([data/](../data/README.md)) | Operators override defaults and controllers create objects at run time (counted, not rendered); stars measure attention, not installs |
 
-# Assumptions of Part 2 (a shared time scale)
+## Part 2: a shared time scale
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|
@@ -49,7 +51,7 @@ Each row: what the model assumes, where the input comes from, and what changes i
 | Controller (T96): cost per surge = mean gap (3600 s) x slots held + price (100) x pod-seconds short; maximum-likelihood exponent from the fifth surge on; cover capped at 8 rounds; readings capped at k = 10, 20 or 50 | Model choice; the actuator is the CapacityBuffer replicas field | Drifting or headroom-dependent sizes break convergence; a cap that moves (node quotas) is not handled by the fixed-cap estimate |
 | Surges (T124): a minute at twice the mean of the hour before it, that mean at least 10 a minute; size is the peak over that mean; invocations summed per application | Public data: Azure Functions traces, 2019 release; the trigger grid of T124 varies both thresholds | The exponent moves with the trigger (the grid); a power law is rejected, so it is reported as a local slope over the measured range |
 
-# Assumptions of Part 3 (shared state)
+## Part 3: shared state
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|
@@ -79,7 +81,7 @@ Each row: what the model assumes, where the input comes from, and what changes i
 | LIST times (T128): the 50th percentile of cluster-wide pod LIST latency in each 5,000-node GCE load test, read from Prometheus histogram buckets | Public data: Kubernetes SIG Scalability artifacts | Bucket edges round the times; a run reports one percentile per test, so the spread is between runs |
 | Storm kit (T134): released kube-apiserver 1.37.3 with etcd 3.5.17, the watch cache off for configmaps, compaction every 15 s, a concurrency limit of 4 read-only and 2 mutating requests, six seats; informers on one machine with the client library's backoff | Real code under a configuration chosen to make history short ([cluster/](../cluster/README.md)) | One processor serves the server, etcd and every client, so the threshold's value is not production's; the 410s come from compaction of lagging watches, not refused re-watches |
 
-# Assumptions of Part 4 (a shared assumption)
+## Part 4: a shared assumption
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|
@@ -103,7 +105,7 @@ Each row: what the model assumes, where the input comes from, and what changes i
 | Cycle kit (T132): released kube-apiserver, kube-controller-manager and kube-scheduler 1.37.3; kwok plays the nodes; a webhook's server runs exactly while a pod of its deployment is Running and stops at the instant its pods are lost | Real admission and ReplicaSet code; emulated nodes and servers ([cluster/](../cluster/README.md)) | A real server that outlives its pod for its grace period would admit a few creations; a reboot that keeps pods never reaches admission |
 | Needs between charts (T126, T129, T131): a chart needs another when the other's fail-closed webhook on Pod creation matches a pod that serves its webhooks or an unlabeled pod of its namespace | Model choice on rendered selectors | Labels added at install time change who matches whom; the one self-loop is set aside |
 
-# Assumptions of Part 5 (a shared order)
+## Part 5: a shared order
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|
@@ -124,7 +126,7 @@ Each row: what the model assumes, where the input comes from, and what changes i
 | Orchestrator (T102): each admission is the contract's two passes over a fixed order; the admitted object is fed back as a new dry-run admission; a common fixed point is an object every matching webhook leaves unchanged; a revisited object without one ends the iteration | Documented: dryRun admission with sideEffects None or NoneOnDryRun; the iteration is a model choice | Webhooks that remove what others add, or call outside services, can change between dry runs; pods a controller creates never pass through the orchestrator |
 | Order kit (T133): released kube-apiserver 1.37.3; three idempotent webhooks served locally; configurations named so that name order sets call order | Real admission code; the webhooks are stand-ins ([cluster/](../cluster/README.md)) | Webhooks that are not idempotent would differ on reinvocation; the order rule is the documented one |
 
-# Assumptions of Part 6 (the whole)
+## Part 6: the whole
 
 | Assumption | Source or status | If it is wrong |
 |---|---|---|

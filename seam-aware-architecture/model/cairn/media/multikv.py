@@ -109,8 +109,8 @@ class MultiClient:
 
 def multi_kv(stores: dict[str, Any], overrides: Any, primary: str, mirror_enabled: bool = False,
              mirror_timeout: float = MIRROR_TIMEOUT) -> Callable[[Any], MultiClient]:
-    """The components' `kv(rt)` parameter: each call makes a client over this process's stores, started on the flags
-    given here and kept in step with the process's overrides."""
+    """The components' `kv(rt)` parameter: each call makes a client over this process's `stores`, started on `primary`
+    with mirroring `mirror_enabled` and `mirror_timeout`, and kept in step with the process's `overrides`."""
     def make(rt: Any) -> MultiClient:
         client = MultiClient(rt, stores, primary, mirror_enabled, mirror_timeout)
         overrides.runtime_config.subscribe(lambda old, new: client.apply(overrides.multi_kv()))

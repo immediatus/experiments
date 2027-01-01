@@ -9,6 +9,11 @@
   kappa(pairs)                    Cohen's kappa for two yes/no raters, pairs of (rater 1, rater 2)
   kappa_draws(pairs, draws, seed) kappa over `draws` resamples of the pairs with replacement, from random.Random(seed)
   kappa_interval(pairs, draws, seed, conf)  the percentile bootstrap interval over those draws
+
+Shared parameters:
+- `conf`: the confidence level of the interval
+- `pairs`: the two raters' yes/no calls on each item
+- `seed`: the seed of the run or of its random draws
 """
 from __future__ import annotations
 
@@ -22,7 +27,7 @@ def binomial_tail(k: int, n: int, p: float) -> float:
         return 1.0
     if k > n:
         return 0.0
-    return min(1.0, sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1)))
+    return min(1.0, math.fsum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1)))
 
 
 def _bisect(f, lo: float, hi: float) -> float:
@@ -72,16 +77,16 @@ def poisson_interval(k: int, conf: float = 0.95) -> tuple[float, float]:
 
 def dispersion(counts: list[int]) -> float:
     """Sample variance over mean: about 1 for Poisson counts, above 1 when they come in bursts."""
-    mean = sum(counts) / len(counts)
-    return sum((c - mean) ** 2 for c in counts) / (len(counts) - 1) / mean
+    mean = sum(counts) / len(counts)  # integer sum
+    return math.fsum((c - mean) ** 2 for c in counts) / (len(counts) - 1) / mean
 
 
 def kappa(pairs: list[tuple[bool, bool]]) -> float:
     """Cohen's kappa for two raters' yes/no calls on the same items; 1 when chance agreement is already 1."""
     n = len(pairs)
     observed = sum(a == b for a, b in pairs) / n
-    p1 = sum(a for a, _ in pairs) / n
-    p2 = sum(b for _, b in pairs) / n
+    p1 = sum(a for a, _ in pairs) / n  # integer sum
+    p2 = sum(b for _, b in pairs) / n  # integer sum
     expected = p1 * p2 + (1 - p1) * (1 - p2)
     return (observed - expected) / (1 - expected) if expected < 1 else 1.0
 
@@ -94,7 +99,9 @@ def kappa_draws(pairs: list[tuple[bool, bool]], draws: int, seed: int) -> list[f
 
 
 def kappa_interval(pairs: list[tuple[bool, bool]], draws: int, seed: int, conf: float = 0.95) -> tuple[float, float]:
-    """Percentile bootstrap interval for kappa over resampled items."""
+    """Percentile bootstrap interval for kappa over resampled items.
+
+    Resampled `draws` times."""
     values = kappa_draws(pairs, draws, seed)
     tail = (1 - conf) / 2
     return values[int(tail * draws)], values[min(draws - 1, int((1 - tail) * draws))]

@@ -5,7 +5,7 @@ a source (T35), roles of one model stacked against the floor, with and without a
 exact majority error of a correlated panel, which sets the upper edge of the capture band (T37), and the human
 energy budget: the meeting's mesh of settlements against the unrouted protocol's star (T39); then the Residual Protocol's
 results: the accuracy-correlation plane beyond Part 1's levers (T40), routed review (T41), the blind-spot exhaust (T42)
-and the amendment of a design into the approvers' win-set (T43). T39 and T40, the energy budget and the plane of accuracy and correlation, are quoted in Post 4 as well. The hand-off at the corner, each
+and the amendment of a design into the approvers' win-set (T43). T39 and T40, the energy budget and the plane of accuracy and correlation, are quoted in Post 4 as well. An instrument heard after the blind vote, pooled by exact likelihood: T59. The hand-off at the corner, each
 setting at its own gate bar: T62."""
 import inspect
 import itertools

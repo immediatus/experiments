@@ -1,12 +1,15 @@
-"""Part 1's three diagrams, as small multiples drawn by one canvas engine.
+"""The series' diagrams, as small multiples drawn by one canvas engine.
 
 Each diagram is a few panels of the same kind of picture: components as boxes, media as capsules, and the edges
 between them, typed by what they carry. Positions are fractions of a panel's drawing area, so a node keeps its
 place across panels and across screen widths; panels sit side by side on a wide screen and stack on a narrow one.
+The engine comes in two builds from one template: the plain one, and one that can cross out a node or an edge, for
+the diagrams in CROSSING, which show what a change removes.
 
-- triangle: three pairwise queues, one shared queue, and the drawing of arrows both project to (Proposition 1).
-- record: the DynamoDB opener as usually drawn, and with the endpoint's record drawn as a node.
-- bucket: Mimir 3.2.7's blocks bucket as a request-flow view needs it, and as its register entry, from T1.
+- Part 1: record, triangle (Proposition 1), bucket (from T1), masking, wired, copies, grain, medium, order, bulkhead.
+- Part 2: genesis, migrations (Proposition 3), lookback_places (T11), decouple (T12), fixes2.
+- Part 3: servicegraph, latent, loops, fixes3, gauge.
+- Part 4: controlparty, fixes4, overflow, ledger, arbiter, assertion, weakpoint.
 
   DIAGRAMS: name -> spec;  block(name) -> the post's HTML for one diagram (canvas, script, caption)
 """
@@ -14,7 +17,7 @@ from __future__ import annotations
 
 import json
 
-ENGINE = r"""var dark=function(){return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;};
+_TEMPLATE = r"""var dark=function(){return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;};
 function pal(){return dark()?{bg:'#1e1e1e',ink:'#e6e6e6',sub:'#a9b1b6',comp:'#d4d1cc',compFill:'#262626',med:'#c4b5fd',medFill:'#2e2650',edge:'#b0bec5',rule:'#33383a'}:{bg:'#ffffff',ink:'#1f2937',sub:'#5f6b73',comp:'#1f2937',compFill:'#ffffff',med:'#7c3aed',medFill:'#f3f0ff',edge:'#6b7280',rule:'#e8e5e1'};}
 function F(size,bold){return (bold?'bold ':'')+size+'px sans-serif';}
 function fit(s,maxW,size,bold){var f=size;while(f>8){ctx.font=F(f,bold);if(ctx.measureText(s).width<=maxW)break;f--;}return F(f,bold);}
@@ -29,11 +32,11 @@ var labels=[];p.edges.forEach(function(e){var a=B[e.a],b=B[e.b],dx=b.cx-a.cx,dy=
 ctx.strokeStyle=P.edge;ctx.lineWidth=1.6;ctx.setLineDash(e.k==='dash'?[5,4]:[]);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.setLineDash([]);
 var ang=Math.atan2(t[1]-s[1],t[0]-s[0]);if(e.k==='arrow'||e.k==='both'){head(t[0],t[1],ang,P.edge);}if(e.k==='both'){head(s[0],s[1],ang+Math.PI,P.edge);}
 if(e.label){var f=e.t===undefined?0.5:e.t;labels.push([e.label,s[0]+(t[0]-s[0])*f,s[1]+(t[1]-s[1])*f]);}});
-p.nodes.forEach(function(n){var b=B[n.id],med=n.k==='med';rr(b.cx-b.w/2,b.cy-b.h/2,b.w,b.h,med?b.h/2:6);ctx.fillStyle=med?P.medFill:P.compFill;ctx.fill();ctx.lineWidth=med?2.2:1.6;ctx.strokeStyle=med?P.med:P.comp;ctx.stroke();
-if(n.l2){T(n.label,b.cx,b.cy-8,'center',P.ink,b.f1);T(n.l2,b.cx,b.cy+9,'center',P.sub,b.f2);}else{T(n.label,b.cx,b.cy,'center',P.ink,b.f1);}});
+p.nodes.forEach(function(n){var b=B[n.id],med=n.k==='med';rr(b.cx-b.w/2,b.cy-b.h/2,b.w,b.h,med?b.h/2:6);ctx.fillStyle=med?P.medFill:P.compFill;ctx.fill();@@node_stroke@@
+if(n.l2){T(n.label,b.cx,b.cy-8,'center',P.ink,b.f1);T(n.l2,b.cx,b.cy+9,'center',P.sub,b.f2);}else{T(n.label,b.cx,b.cy,'center',P.ink,b.f1);}@@node_cross@@});
 labels.forEach(function(l){var lines=l[0].split('|'),f=F(11,false);ctx.font=f;var w=0;lines.forEach(function(s){w=Math.max(w,ctx.measureText(s).width);});var h=14*lines.length;ctx.fillStyle=P.bg;ctx.fillRect(l[1]-w/2-3,l[2]-h/2-1,w+6,h+2);lines.forEach(function(s,k){T(s,l[1],l[2]-h/2+7+14*k,'center',P.sub,f);});});
 T(p.result,px+pw/2,py+ph-10,'center',P.ink,fit(p.result,pw-8,12,true));}
-function legend(y,W,pad,P,dry){var x=pad,rows=1;G.legend.forEach(function(it){var f=F(11,false);ctx.font=f;var tw=ctx.measureText(it[1]).width;if(x>pad&&x+28+tw>W-pad){x=pad;y+=20;rows++;}if(!dry){var ek={line:1,dash:1,arrow:1,both:1}[it[0]]?it[0]:null;if(ek){ctx.strokeStyle=P.edge;ctx.lineWidth=1.6;ctx.setLineDash(ek==='dash'?[5,4]:[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+22,y);ctx.stroke();ctx.setLineDash([]);if(ek==='arrow'||ek==='both'){head(x+22,y,0,P.edge);}if(ek==='both'){head(x,y,Math.PI,P.edge);}}else{var med=it[0]==='med';rr(x,y-7,22,14,med?7:3);ctx.fillStyle=med?P.medFill:P.compFill;ctx.fill();ctx.lineWidth=med?2:1.4;ctx.strokeStyle=med?P.med:P.comp;ctx.stroke();}T(it[1],x+28,y,'left',P.sub,f);}x+=28+tw+18;});return rows;}
+function legend(y,W,pad,P,dry){var x=pad,rows=1;G.legend.forEach(function(it){var f=F(11,false);ctx.font=f;var tw=ctx.measureText(it[1]).width;if(x>pad&&x+28+tw>W-pad){x=pad;y+=20;rows++;}if(!dry){var ek={line:1,dash:1,arrow:1,both:1}[it[0]]?it[0]:null;if(ek){ctx.strokeStyle=P.edge;ctx.lineWidth=1.6;ctx.setLineDash(ek==='dash'?[5,4]:[]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+22,y);ctx.stroke();ctx.setLineDash([]);if(ek==='arrow'||ek==='both'){head(x+22,y,0,P.edge);}if(ek==='both'){head(x,y,Math.PI,P.edge);}}else{var med=it[0]==='med'@@legend_off@@;rr(x,y-7,22,14,med?7:3);ctx.fillStyle=med?P.medFill:P.compFill;ctx.fill();@@legend_stroke@@}T(it[1],x+28,y,'left',P.sub,f);}x+=28+tw+18;});return rows;}
 function draw(){var W=cv.clientWidth;if(W<10)return;var P=pal(),pad=8,gap=18,n=G.panels.length,cols=W>=G.bp?Math.min(n,G.cols):1,rows=Math.ceil(n/cols);
 var pw=cols>1?(W-2*pad-(cols-1)*gap)/cols:Math.min(W-2*pad,G.nmax),ph=G.ph;
 var lh=20*legend(0,W,pad,P,true);var H=rows*ph+(rows-1)*gap+lh+14;cv.style.height=H+'px';if(cv.clientHeight&&cv.clientHeight!==H){cv.style.height=(2*H-cv.clientHeight)+'px';}
@@ -44,6 +47,33 @@ legend(rows*ph+(rows-1)*gap+12,W,pad,P,false);}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',draw);}else{draw();}
 window.addEventListener('load',draw);window.addEventListener('resize',draw);
 var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');if(mq&&mq.addEventListener){mq.addEventListener('change',draw);}"""
+
+# The engine's variation points, each slot (Part 1's code, Part 2's): Part 2 crosses a node out in place, a
+# configuration that breaks the medium's condition, in the drawing and in its legend. Part 1's blocks keep their
+# engine byte for byte, so the crossing is filled in for Part 2's diagrams alone.
+SLOTS = {
+    'node_stroke': ("ctx.lineWidth=med?2.2:1.6;ctx.strokeStyle=med?P.med:P.comp;ctx.stroke();",
+                    "ctx.lineWidth=med?2.2:1.6;ctx.strokeStyle=med?P.med:(n.off?P.sub:P.comp);ctx.setLineDash(n.off?[4,3]:[]);"
+                    "ctx.stroke();ctx.setLineDash([]);"),
+    'node_cross': ("",
+                   "if(n.off){ctx.strokeStyle=P.sub;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(b.cx-b.w/2+5,b.cy+b.h/2-5);"
+                   "ctx.lineTo(b.cx+b.w/2-5,b.cy-b.h/2+5);ctx.stroke();}"),
+    'legend_off': ("", ",off=it[0]==='off'"),
+    'legend_stroke': ("ctx.lineWidth=med?2:1.4;ctx.strokeStyle=med?P.med:P.comp;ctx.stroke();",
+                      "ctx.lineWidth=med?2:1.4;ctx.strokeStyle=med?P.med:(off?P.sub:P.comp);ctx.setLineDash(off?[4,3]:[]);"
+                      "ctx.stroke();ctx.setLineDash([]);if(off){ctx.beginPath();ctx.moveTo(x+4,y+5);ctx.lineTo(x+18,y-5);"
+                      "ctx.stroke();}"),
+}
+
+
+def engine(crossing: bool) -> str:
+    """The diagrams' canvas script: the template with each slot filled with Part 1's code, or with `crossing` Part 2's."""
+    out = _TEMPLATE
+    for name, (plain, crossed) in SLOTS.items():
+        assert out.count('@@%s@@' % name) == 1, name
+        out = out.replace('@@%s@@' % name, crossed if crossing else plain)
+    return out
+
 
 
 def _node(i, k, label, x, y, **kw):
@@ -412,29 +442,7 @@ BULKHEAD = {
                 'so that two tenants rarely share many, and a burst reaches only its own few.'),
 }
 
-# Part 2: a node may be crossed out in place, a configuration that breaks the medium's condition. Part 1's blocks
-# keep ENGINE byte for byte, so the crossing is a derived engine used by Part 2's diagrams alone.
-def _derive(engine):
-    swaps = [
-        ("ctx.lineWidth=med?2.2:1.6;ctx.strokeStyle=med?P.med:P.comp;ctx.stroke();",
-         "ctx.lineWidth=med?2.2:1.6;ctx.strokeStyle=med?P.med:(n.off?P.sub:P.comp);ctx.setLineDash(n.off?[4,3]:[]);"
-         "ctx.stroke();ctx.setLineDash([]);"),
-        ("else{T(n.label,b.cx,b.cy,'center',P.ink,b.f1);}});",
-         "else{T(n.label,b.cx,b.cy,'center',P.ink,b.f1);}if(n.off){ctx.strokeStyle=P.sub;ctx.lineWidth=1.4;"
-         "ctx.beginPath();ctx.moveTo(b.cx-b.w/2+5,b.cy+b.h/2-5);ctx.lineTo(b.cx+b.w/2-5,b.cy-b.h/2+5);ctx.stroke();}});"),
-        ("var med=it[0]==='med';rr(x,y-7,22,14,med?7:3);",
-         "var med=it[0]==='med',off=it[0]==='off';rr(x,y-7,22,14,med?7:3);"),
-        ("ctx.lineWidth=med?2:1.4;ctx.strokeStyle=med?P.med:P.comp;ctx.stroke();",
-         "ctx.lineWidth=med?2:1.4;ctx.strokeStyle=med?P.med:(off?P.sub:P.comp);ctx.setLineDash(off?[4,3]:[]);"
-         "ctx.stroke();ctx.setLineDash([]);if(off){ctx.beginPath();ctx.moveTo(x+4,y+5);ctx.lineTo(x+18,y-5);ctx.stroke();}"),
-    ]
-    for old, new in swaps:
-        assert engine.count(old) == 1, old
-        engine = engine.replace(old, new)
-    return engine
-
-
-ENGINE2 = _derive(ENGINE)
+ENGINE, ENGINE2 = engine(crossing=False), engine(crossing=True)
 _CORNER = {'oo': (0.0, 0.0), 'no': (1.0, 0.0), 'on': (0.0, 1.0), 'nn': (1.0, 1.0)}
 
 
@@ -539,9 +547,10 @@ LOOPS = {
              'loops through it.'),
     'caption': ('A loop that crosses domains belongs to no component. Each converter is correct where it sits, and each '
                 'has an owner, while the gain around a loop is the product of gains no one of them sees. A retry storm '
-                'closes the loop through the retry policy. Cloudflare\'s report records the other loop through its '
-                'telemetry: the systems that enrich uncaught errors consumed large amounts of CPU, and the report '
-                'traces the slower responses of the period to it. The Converter Loop Audit follows each converter\'s '
+                'closes the loop through the retry policy. Cloudflare\'s report records most of the other loop: the '
+                'systems that enrich uncaught errors consumed large amounts of CPU, and the report traces the slower '
+                'responses of the period to it. A response slow enough to cross a timeout closes it. The Converter '
+                'Loop Audit follows each converter\'s '
                 'output until it comes back as an input and records the loop in the register.'),
 }
 
@@ -989,7 +998,7 @@ DIAGRAMS = {'triangle': TRIANGLE, 'record': RECORD, 'bucket': BUCKET, 'masking':
             'genesis': GENESIS, 'lookback_places': LOOKBACK_PLACES, 'decouple': DECOUPLE, 'fixes2': FIXES2,
             'servicegraph': SERVICEGRAPH, 'fixes3': FIXES3,
             'controlparty': CONTROLPARTY, 'fixes4': FIXES4}
-PART2 = {'controlparty', 'fixes4', 'servicegraph', 'fixes3', 'genesis', 'lookback_places', 'decouple', 'fixes2', 'migrations', 'latent', 'loops', 'gauge', 'overflow', 'ledger', 'arbiter', 'assertion', 'weakpoint'}
+CROSSING = {'controlparty', 'fixes4', 'servicegraph', 'fixes3', 'genesis', 'lookback_places', 'decouple', 'fixes2', 'migrations', 'latent', 'loops', 'gauge', 'overflow', 'ledger', 'arbiter', 'assertion', 'weakpoint'}
 
 
 def block(name: str) -> str:
@@ -1000,4 +1009,4 @@ def block(name: str) -> str:
             'var G=%s;\n' % (name, json.dumps(spec, separators=(',', ':'), ensure_ascii=False)))
     return ('<div style="margin:1.5em 0;">\n<canvas id="diagram-%s" role="img" aria-label="%s" '
             'style="width:100%%;display:block;"></canvas>\n<script>\n%s%s\n})();\n</script>\n'
-            '<figcaption>%s</figcaption>\n</div>' % (name, d['aria'], head, ENGINE2 if name in PART2 else ENGINE, d['caption']))
+            '<figcaption>%s</figcaption>\n</div>' % (name, d['aria'], head, ENGINE2 if name in CROSSING else ENGINE, d['caption']))

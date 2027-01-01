@@ -251,7 +251,12 @@ class Watcher(unittest.TestCase):
                 box['watch'] = PartitionRingWatcher(b, kv)
             cluster.spawn(a, run_a(), 'a')
             cluster.spawn(b, run_b(), 'b')
-            cluster.run(2.5)
+
+            def settled():  # partition 0 seen ACTIVE with its one owner, as the assertions below require
+                ring = box['watch'].ring() if 'watch' in box else None
+                return ring is not None and 0 in ring.partition_ids() and ring.state(0) == ACTIVE and ring.owners(0) == [
+                    'ingester-zone-a-0']
+            cluster.run(30.0, until=settled)
             cluster.close()
             self.assertEqual(cluster.errors, [])
             ring = box['watch'].ring()

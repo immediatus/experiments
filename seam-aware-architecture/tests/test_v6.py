@@ -12,29 +12,21 @@ import time
 import unittest
 
 import model_path  # noqa: F401
+from cairn import supervisor
 from cairn.rt.api import RpcError
 from cairn.rt.real import RealCluster
 from cairn.rt.sim import World
 from cairn.versions import role_names, v5, v6
 from hashseeds import under_hash_seeds
+from incidence.score import small_topology
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP = {'distributor': 2, 'querier': 4, 'store-gateway': 3, 'ruler': 2, 'ruler-querier': 2}
 ZONES = {'zone-a', 'zone-b', 'zone-c'}
 
 
 def small(cfg, tenants=4):
     """Fewer tenants and replicas of the stateless roles; every ingester and broker stays, so the partitions do."""
-    cfg, seen = copy.deepcopy(cfg), collections.Counter()
-    kept = sorted(cfg['tenants'])[:tenants]
-    for name in list(cfg['nodes']):
-        node = cfg['nodes'][name]
-        seen[node['role']] += 1
-        if seen[node['role']] > KEEP.get(node['role'], 99) or node.get('tenant', kept[0]) not in kept:
-            del cfg['nodes'][name]
-    for part in ('tenants', 'overrides', 'rules'):
-        cfg[part] = {t: v for t, v in cfg[part].items() if t in kept}
-    return cfg
+    return small_topology(cfg, tenants)
 
 
 names = role_names
@@ -160,6 +152,24 @@ def tiny():
     cfg['rings'] = {'store': 'consul'}
     cfg['log'] = dict(cfg['log'], brokers=['kafka-0'], replication_factor=1, min_insync_replicas=1)
     return cfg
+
+
+class RealScope(unittest.TestCase):
+    """Real mode starts the part of v6 its test deploys; the rest of v6 runs in the simulation only, and a
+    configuration that asks for more is refused before any node starts."""
+
+    def test_the_whole_configuration_is_refused_with_what_runs_in_the_simulation_only(self):
+        with self.assertRaises(ValueError) as caught:
+            supervisor.real_version(v6.load())
+        for part in ('ruler-querier', 'chunks-cache', 'gossip', 'consensus node'):
+            self.assertIn(part, str(caught.exception))
+
+    def test_the_configuration_real_mode_deploys_is_accepted(self):
+        self.assertIs(supervisor.real_version(tiny()), v6)
+
+    def test_start_refuses_a_role_of_the_simulation_only(self):
+        with self.assertRaisesRegex(ValueError, 'ruler-querier.*simulation only'):
+            v6.start(None, 'ruler-q1', v6.load())
 
 
 class RealTest(unittest.TestCase):

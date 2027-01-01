@@ -289,7 +289,7 @@ class RealMode(unittest.TestCase):
                 await client.cas('k', lambda v: (v or 0) + 1)
                 out.append(await client.get('k'))
             cluster.spawn(c, run(), 'run')
-            cluster.run(1.5)
+            cluster.run(30.0, until=lambda: out)
             cluster.close()
             self.assertEqual(cluster.errors, [])
             self.assertEqual(out, [2])

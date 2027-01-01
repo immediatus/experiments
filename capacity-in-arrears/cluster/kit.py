@@ -289,7 +289,8 @@ def record(a):
                     metric.append(str(cur.get('averageUtilization', cur.get('averageValue', ''))))
                 src = ''
                 if a.metrics:
-                    src = urllib.request.urlopen(a.metrics, timeout=2).read().decode().replace(',', ';')
+                    with urllib.request.urlopen(a.metrics, timeout=2) as r:
+                        src = r.read().decode('utf-8').replace(',', ';')
                 f.write('%d,%s,%s,%s,%s,%s,%s\n' % (time.time() - t0, d['spec'].get('replicas'), d['status'].get('readyReplicas', 0),
                                                     h['status'].get('currentReplicas'), h['status'].get('desiredReplicas'),
                                                     '|'.join(metric), src))

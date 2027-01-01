@@ -15,8 +15,8 @@ _SHAPE = re.compile(r'^\[(\()?"([^"]*)"\)?\]$')
 
 
 def read_flowchart(text: str, names: dict[str, dict]) -> dict:
-    """{'nodes': [...], 'edges': [{'from', 'to', 'label'}]}; KeyError for a node `names` lacks, ValueError for a
-    line that is neither a comment, the header nor an edge."""
+    """The Mermaid flowchart `text` as {'nodes': [...], 'edges': [{'from', 'to', 'label'}]}; KeyError for a node
+    `names` lacks, ValueError for a line that is neither a comment, the header nor an edge."""
     nodes: dict[str, dict] = {}
     edges = []
 

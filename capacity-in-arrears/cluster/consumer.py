@@ -18,7 +18,8 @@ if __name__ == '__main__':
     nxt = time.monotonic()
     while True:
         try:
-            urllib.request.urlopen('%s/take?n=%d' % (BROKER, RATE), timeout=2).read()
+            with urllib.request.urlopen('%s/take?n=%d' % (BROKER, RATE), timeout=2) as r:
+                r.read()
         except Exception:
             pass
         nxt += 1.0

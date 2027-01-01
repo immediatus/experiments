@@ -22,10 +22,12 @@ def voice_margin(kappa: float, endorsed_incumbent: bool, delta: float, gamma: fl
                  cost_scale: float = 1.0, accuracy_value: float = ACCURACY_VALUE,
                  endorsement_weight: float = ENDORSEMENT_WEIGHT, toward_successor: bool = True) -> float:
     """Payoff of voicing a signal against the consensus minus the payoff of silence. Inputs: kappa in [0, 1],
-    whether the member endorsed the incumbent, horizon delta in [0, 1), conformity weight gamma >= 0, and a
-    scale for the reputation terms. The endorsement term is signed by the dissent's direction: a member who
-    endorsed the incumbent pays it when dissenting toward the successor (admitting an earlier error) and gains
-    it when dissenting in the incumbent's defence (consistency with the record)."""
+    endorsed_incumbent (whether the member endorsed the incumbent), horizon delta in [0, 1), conformity weight
+    gamma >= 0, cost_scale for the reputation terms, accuracy_value (the immediate payoff of voicing the
+    signal), endorsement_weight (the weight of the endorsement term) and toward_successor (whether the dissent
+    favors the successor). The endorsement term is signed by the dissent's direction: a member who endorsed the
+    incumbent pays it when dissenting toward the successor (admitting an earlier error) and gains it when
+    dissenting in the incumbent's defense (consistency with the record)."""
     sign = -1.0 if toward_successor else 1.0
     reputation = (2.0 * kappa - 1.0) * cost_scale + (sign * endorsement_weight * cost_scale if endorsed_incumbent else 0.0)
     return accuracy_value - gamma + delta * reputation
@@ -33,8 +35,9 @@ def voice_margin(kappa: float, endorsed_incumbent: bool, delta: float, gamma: fl
 
 def speaks(signal_against_consensus: bool, kappa: float, endorsed_incumbent: bool, delta: float, gamma: float,
            cost_scale: float = 1.0) -> bool:
-    """Whether the member voices their signal. A signal that agrees with the consensus is always voiced; one
-    against it is voiced when voice_margin is positive."""
+    """Whether the member voices their signal. A signal that agrees with the consensus (signal_against_consensus
+    False) is always voiced; one against it is voiced when voice_margin(kappa, endorsed_incumbent, delta, gamma,
+    cost_scale) is positive."""
     if not signal_against_consensus:
         return True
     return voice_margin(kappa, endorsed_incumbent, delta, gamma, cost_scale) > 0.0

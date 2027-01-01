@@ -1,6 +1,8 @@
 """Figure specifications for the seam-aware architecture series, built from the frozen results.
 
-Every plotted number is parsed from expected/results.txt, so a figure cannot drift from the executed code. A
+Every measured number is parsed from expected/results.txt, so a figure cannot drift from the executed code. Two
+figures draw a closed form at illustrative constants and read nothing: fig_inspection (detection over inspections)
+and fig_nesting (a deadline against three attempts). A
 specification is the plain dict of tools/svg.py; two backends draw it: the shared canvas engine in the posts and
 tools/svg.py for the repository.
 
@@ -195,6 +197,16 @@ def _section(text, tag):
     return out
 
 
+def _rows(text, tag):
+    """The rows of section `tag` in `text`, stripped, blank lines left out."""
+    return [line.strip() for line in _section(text, tag) if line.strip()]
+
+
+def closing_row(text, tag):
+    """The last row of section `tag` in `text`: the line that sums the section up."""
+    return _rows(text, tag)[-1]
+
+
 def trap_rows(text):
     rows = []
     for line in _section(text, 'T5'):
@@ -259,7 +271,7 @@ def fig_grains(text):
     rows = grains_rows(text)
     total = rows[0][2] + rows[0][3] + rows[0][4] + rows[0][5]
     by_name = {r[0]: r for r in rows}
-    s = dict(id='chart-grains', h=300, ml=[30, 40], mr=[70, 160], mt=24, mb=48, els=[])
+    s = dict(id='chart-grains', h=300, ml=[30, 40], mr=[70, 166], mt=24, mb=48, els=[])
     s['X'] = dict(lo=0.4, hi=len(rows) + 0.6,
                   ticks=[[k, '%s (%d)' % (_GRAIN_NAMES[r[0]], r[1])] for k, r in enumerate(rows, start=1)],
                   nticks=[[k, str(r[1])] for k, r in enumerate(rows, start=1)],
@@ -487,7 +499,7 @@ def fig_window(text):
     lt = [r for r in rows if r[2] > 0]
     cap = ('A simultaneous change keeps a failing configuration live for most of the period its copies switch over, '
            'and the share grows with the copies. Each party has the same number of copies, each switching at an '
-           'independent uniform moment. The upper line is Part 1\'s view skew for both parties\' copies together, '
+           'independent uniform moment. The upper line is the view skew of What an Arrow Carries for both parties\' copies together, '
            '%.2f of the period with three copies each. The lower line is the time both mixed configurations are live at '
            'once, zero with one copy each and %.2f with three. A writer whose data outlives the change adds the data\'s '
            'lifetime: with three writers, eight readers and a lifetime of %g periods the expected exposure is %.2f '
@@ -498,7 +510,7 @@ def fig_census(text):
     rows = census_rows(text)
     first, rest = rows[0], rows[1:]
     minors = sorted({_minor(r) for r, _, _ in rest}, key=lambda v: tuple(map(int, v.split('.'))))
-    after = sum(m for _, _, m in rest)
+    after = sum(m for _, _, m in rest)  # integer sum
     mean = after / len(minors)
     s = dict(id='chart-census', h=320, ml=[34, 40], mr=[10, 16], mt=24, mb=48, els=[])
     n = len(rows)
@@ -523,8 +535,8 @@ def fig_census(text):
                   al='right', c='sub'))
     e.append(dict(t='txt', x=n + 0.7, y=31, s="blue: those that set a shared medium's inside", n='blue: a medium',
                   al='right', c='b', b=True))
-    total = sum(x for _, x, _ in rows)
-    media = sum(m for _, _, m in rows)
+    total = sum(x for _, x, _ in rows)  # integer sum
+    media = sum(m for _, _, m in rows)  # integer sum
     aria = ("Bar chart. The x axis lists Mimir's %d release groups from %s to 3.2.7: %s, the %d minor releases after "
             'it and one group of patch releases. The y axis counts [CHANGE] '
             'entries that mention a default. Gray bars count every such entry, %d in all. Blue bars count those that '
@@ -580,8 +592,8 @@ def fig_commons(text):
                   b=True))
     e.append(dict(t='txt', x=hi[2], y=hi[1], s='cap %d' % hi[0], n='cap %d' % hi[0], al='left', bl='bottom', dx=6, dy=-4,
                   c='c'))
-    e.append(dict(t='line', pts=[[md, a] for _, a, md in copy], c='b', w=2, mk=True))
-    e.append(dict(t='line', pts=[[md, a] for _, a, md in pooled], c='d', w=1.5, dash=True, mk=True))
+    e.append(dict(t='line', pts=[[md, a] for _, a, md in copy], c='b', w=2, mk=3))
+    e.append(dict(t='line', pts=[[md, a] for _, a, md in pooled], c='d', w=1.5, dash=True, mk=3))
     for n, a, md in copy:
         e.append(dict(t='txt', x=md, y=a, s='k=%d' % n, n='%d' % n, al='left', bl='top', dx=6, dy=2, c='b'))
     e.append(dict(t='txt', x=1.5, y=62, s='green: the owner caps outstanding requests', n='green: owner cap', al='right',
@@ -718,8 +730,9 @@ def fig_coverage(text):
     names = [n for k, n in (('overrides', 'the runtime overrides'), ('gossip', 'the gossip cluster'),
                             ('ring', 'the rings that cluster carries')) if k in kinds]
     cap = ("What runs shows the network half of a system's media, and in Cairn configuration named the rest. Each bar is "
-           "one instrument's coverage by Definition 4, on Cairn after 16 simulated hours and on Mimir's register from "
-           'the first part. In Cairn every run-time instrument missed the same %d media, %s and %s, which hold %d of the '
+           "one instrument's coverage by Definition 4 of What an Arrow Carries, on Cairn after 16 simulated hours and on "
+           "Mimir's register from that post. "
+           'In Cairn every run-time instrument missed the same %d media, %s and %s, which hold %d of the '
            '%d parties.' % (len(missed), ', '.join(names[:-1]), names[-1], tn - tr[0], tn))
     return Figure('coverage', s, aria, cap)
 
@@ -772,7 +785,7 @@ def fig_blame(text):
         e.append(dict(t='txt', x=0.5 + (j % 2) * (len(rows) / 2.0), y=n + 1.95 - (j // 2) * 0.55, s=name,
                       n=name.split(':')[0], al='left', c=c, b=c != 'g'))
     media = [r for r in rows if r[0] not in ('none', 'cpu') and r[2]]
-    seen = sum(r[2] for r in media)
+    seen = sum(r[2] for r in media)  # integer sum
     aria = ('Grouped bar chart. The x axis lists the faults: %s. The y axis counts seeds out of %d. For each fault, four '
             'bars: seeds where some component crossed the anomaly threshold, seeds where the random walk put the '
             'fault\'s target first, a party of the faulty medium or the hogged component, seeds where the magnitude '
@@ -783,7 +796,7 @@ def fig_blame(text):
            'component. Each group is one fault injected into Cairn in steady state, %d seeds each, with a quiet run as '
            'the control and a CPU hog on one ingester\'s host as the fault inside a component. The register\'s rule '
            'put the faulty medium first in %d of the %d detected media faults and among its first three in %d.' % (
-               n, sum(r[6] for r in media), seen, sum(r[7] for r in media)))
+               n, sum(r[6] for r in media), seen, sum(r[7] for r in media)))  # integer sum
     if picks:
         cap += (' Of the %d first picks the two node rankers made on those faults, %d fell on the party of the faulty '
                 'medium that touches the most media.' % picks)
@@ -891,7 +904,7 @@ def fig_reach(text):
         centers.append(((start + x - 1.0) / 2.0, members, reach))
         x += gap
     top = len(comps)
-    s = dict(id='chart-reach', h=360, ml=[96, 84], mr=[8, 8], mt=30, mb=30, els=[])
+    s = dict(id='chart-reach', h=360, ml=[96, 96], mr=[12, 8], mt=30, mb=30, els=[])
     s['X'] = dict(lo=0.4, hi=x - gap + 0.6, ticks=[], title='causes, grouped by class', ntitle='causes by class')
     s['Y'] = dict(lo=-1.9, hi=top + 1.4, ticks=[[row[c], c] for c in comps], title='components whose anomaly it moves',
                   ntitle='anomaly moved')
@@ -1169,7 +1182,7 @@ def fig_nesting(text):
     starts = [k * (timeout + backoff) for k in range(attempts)]
     inner = attempts * timeout + (attempts - 1) * backoff
     rows = ((1, 4.0, 'caller waits longer than the attempts and their backoff', 'nested'),
-            (0, 2.6, 'caller gives up during the third attempt', 'broken'))
+            (0, 2.6, 'caller gives up in the third attempt', 'broken'))
     s = dict(id='chart-nesting', h=240, ml=[14, 20], mr=[10, 16], mt=24, mb=42, els=[])
     s['X'] = dict(lo=-0.1, hi=4.6, ticks=[[v, str(v)] for v in range(0, 5)], nticks=[[v, str(v)] for v in range(0, 5)],
                   title="time, in units of one attempt's timeout", ntitle='time, in timeouts')
@@ -1202,7 +1215,7 @@ def fig_nesting(text):
 
 
 
-LOOKBACK = re.compile(r'^  (\w+)\s+acked (\d+); missing at hours 10 to 26: ([\d ]+); failed (.+); partition left (\w+)$')
+LOOKBACK = re.compile(r'^(\w+)\s+acked (\d+); missing at hours (\d+) to (\d+): ([\d ]+); failed (.+); partition left (yes|no)$')
 LOOKBACK_ROWS = (  # bands in the order the settings are raised, each with the arms that share its outcome
     (('defaults', 'lookback_raised'), 'defaults, or the lookback alone at 25 h', 'defaults'),
     (('store_after_raised',), 'with it the store cut-off at 24 h', '+ store cut-off'),
@@ -1215,13 +1228,20 @@ LOOKBACK_ROWS = (  # bands in the order the settings are raised, each with the a
 
 
 def lookback_rows(text):
-    """T11: arm -> (acknowledged samples of the audited hour, {hour: samples a querier did not return})."""
+    """T11 by arm: 'acked', the samples acknowledged in the audited hour; 'missing', {hour after the downscale: samples
+    a querier did not return}; 'failed', the hours a query failed ('-' for none); 'left', whether the partition was
+    left in the ring. A row in another shape, or with more or fewer hours than its range, is a ValueError."""
     out = {}
-    for line in _section(text, 'T11'):
-        m = LOOKBACK.match(line)
-        if m:
-            missing = [int(x) for x in m.group(3).split()]
-            out[m.group(1)] = (int(m.group(2)), dict(zip(range(10, 27), missing)))
+    for row in _rows(text, 'T11'):
+        m = LOOKBACK.match(row)
+        if not m:
+            raise ValueError('not a T11 row: ' + row)
+        first, last = int(m.group(3)), int(m.group(4))
+        missing = [int(x) for x in m.group(5).split()]
+        if len(missing) != last - first + 1:
+            raise ValueError('T11 row with %d hours, not %d to %d: %s' % (len(missing), first, last, row))
+        out[m.group(1)] = {'acked': int(m.group(2)), 'missing': dict(zip(range(first, last + 1), missing, strict=True)),
+                           'failed': m.group(6), 'left': m.group(7) == 'yes'}
     return out
 
 
@@ -1239,10 +1259,10 @@ def _runs(missing):
 
 def fig_lookback(text):
     rows = lookback_rows(text)
-    acked = {a for a, _ in rows.values()}
+    acked = {r['acked'] for r in rows.values()}
     assert len(acked) == 1, acked
     acked = acked.pop()
-    part = {n for _, m in rows.values() for n in m.values() if 0 < n < acked}
+    part = {n for r in rows.values() for n in r['missing'].values() if 0 < n < acked}
     assert len(part) == 1, part
     part = part.pop()
     s = dict(id='chart-lookback', h=360, ml=[14, 20], mr=[10, 16], mt=24, mb=42, els=[])
@@ -1264,10 +1284,10 @@ def fig_lookback(text):
                   al='right', bl='top', c='a', b=True))
     described = []
     for i, (arms, label, short) in enumerate(LOOKBACK_ROWS):
-        outcome = {tuple(sorted(rows[a][1].items())) for a in arms}
+        outcome = {tuple(sorted(rows[a]['missing'].items())) for a in arms}
         assert len(outcome) == 1, (arms, outcome)
         y = n - 1 - i
-        runs = _runs(rows[arms[0]][1])
+        runs = _runs(rows[arms[0]]['missing'])
         for first, last, count in runs:
             e.append(dict(t='rect', x0=first - 0.5, x1=last + 0.5, y0=y - 0.17, y1=y + 0.17,
                           c='a' if count == acked else 'b', al=0.85))
@@ -1289,20 +1309,23 @@ def fig_lookback(text):
     return Figure('lookback', s, aria, cap)
 
 
-DECOUPLING = re.compile(r'^  v(\d) readers=(\d+)\s+busiest ingester (\S+) \[(\S+), (\S+)\] push p99 s (\S+) \[(\S+), '
-                        r'(\S+)\] strong wait p99 s (-|(\S+) \[(\S+), (\S+)\]) probe p50 s')
+DECOUPLING = re.compile(r'^v(\d) readers=(\d+)\s+busiest ingester ([\d.]+) \[([\d.]+), ([\d.]+)\] push p99 s ([\d.]+) '
+                        r'\[([\d.]+), ([\d.]+)\] strong wait p99 s (-|([\d.]+) \[([\d.]+), ([\d.]+)\]) probe p50 s ')
 
 
 def decoupling_rows(text):
-    """T12: (version, readers) -> {'busy', 'push', 'wait'}, each (median, min, max) over the seeds; wait None in v5."""
+    """T12: (version, extra readers) -> {'busy', 'push', 'wait'}: the busiest ingester's CPU share, the writers' push
+    p99 and the strong reads' wait p99 at the ingesters, each (median, lowest seed, highest seed) over the seeds; the
+    wait None where reads are not strong (v5). Every row but the closing one must have this shape, or it is a
+    ValueError."""
     out = {}
-    for line in _section(text, 'T12'):
-        m = DECOUPLING.match(line)
-        if m:
-            g = m.groups()
-            f = lambda i: tuple(float(x) for x in g[i:i + 3])  # noqa: E731
-            out[int(g[0]), int(g[1])] = {'busy': f(2), 'push': f(5),
-                                         'wait': None if g[8] == '-' else f(9)}
+    for row in _rows(text, 'T12')[:-1]:
+        m = DECOUPLING.match(row)
+        if not m:
+            raise ValueError('not a T12 row: ' + row)
+        g = m.groups()
+        f = lambda i: tuple(float(x) for x in g[i:i + 3])  # noqa: E731
+        out[int(g[0]), int(g[1])] = {'busy': f(2), 'push': f(5), 'wait': None if g[8] == '-' else f(9)}
     return out
 
 

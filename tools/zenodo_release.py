@@ -34,9 +34,12 @@ import urllib.error
 import urllib.request
 import zipfile
 
+import harness  # the split of an experiment's tests into mechanisms and simulations
+
 TAG = re.compile(r'^(?:refs/tags/)?([a-z0-9][a-z0-9-]*?)-v(\d+)\.(\d+)$')
 SANDBOX = 'https://sandbox.zenodo.org'
-SKIP_DIRS = {'__pycache__', '.ruff_cache', '.pytest_cache'}
+# caches, and the build output .gitignore keeps out: P's compiler and checker, .NET, TLC's states
+SKIP_DIRS = {'__pycache__', '.ruff_cache', '.pytest_cache', 'PGenerated', 'PCheckerOutput', 'bin', 'obj', 'states'}
 EPOCH = (1980, 1, 1, 0, 0, 0)   # one timestamp for every archive entry, so the same tree gives the same bytes
 
 
@@ -58,25 +61,45 @@ def _python_files(folder: str) -> list[str]:
 
 
 def _imports(path: str) -> set[str]:
-    """The top-level module names a Python file imports."""
+    """The top-level module names a Python file imports; ``from tools import a, b`` counts as importing a and b."""
     with open(path, encoding='utf-8') as f:
         tree = ast.parse(f.read(), filename=path)
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             names |= {a.name.split('.')[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module == 'tools' and not node.level:
+            names |= {a.name for a in node.names}
         elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
             names.add(node.module.split('.')[0])
     return names
 
 
+def _top_level_names(files: list[str]) -> set[str]:
+    """The module names the files can be imported under without a package prefix: a module or a package whose
+    folder is no package itself. Experiments put such folders (model/, figures/ and the like) on sys.path, so these
+    are the names that shadow a tool; a module inside a package is imported as pkg.name and shadows nothing."""
+    def package(folder: str) -> bool:
+        return os.path.isfile(os.path.join(folder, '__init__.py'))
+    names = set()
+    for path in files:
+        folder = os.path.dirname(path)
+        if os.path.basename(path) == '__init__.py':
+            if not package(os.path.dirname(folder)):
+                names.add(os.path.basename(folder))
+        elif not package(folder):
+            names.add(os.path.basename(path)[:-3])
+    return names
+
+
 def tool_dependencies(repo: str, slug: str) -> list[str]:
     """The files of ``tools/`` that the experiment's Python files import, with everything those tools import from
-    ``tools/`` in turn. A module the experiment defines itself shadows a tool of the same name."""
+    ``tools/`` in turn. A module or package the experiment defines at the top level shadows a tool of the same name
+    (_top_level_names)."""
     tools_dir = os.path.join(repo, 'tools')
     tools = {f[:-3] for f in os.listdir(tools_dir) if f.endswith('.py')}
     own_files = _python_files(os.path.join(repo, slug))
-    own = {os.path.basename(p)[:-3] for p in own_files}
+    own = _top_level_names(own_files)
     wanted = set()
     for path in own_files:
         wanted |= (_imports(path) & tools) - own
@@ -119,11 +142,16 @@ def _readme(meta: dict, slug: str, version: str, tools: list[str]) -> str:
                ', '.join(tools) or 'none', meta.get('repository', 'https://github.com/immediatus/experiments')))
 
 
+def _yaml(text: str) -> str:
+    """A YAML double-quoted scalar: a JSON string is one, so quotes, colons and hashes in names stay text."""
+    return json.dumps(text)
+
+
 def _cff_author(creator: dict) -> str:
     """One CITATION.cff author: family and given names from a Zenodo "Family, Given" name, and the ORCID iD if any."""
     name = creator['name']
-    entry = ('  - family-names: %s\n    given-names: %s\n' % tuple(s.strip() for s in name.split(',', 1))
-             if ',' in name else '  - name: %s\n' % name)
+    entry = ('  - family-names: %s\n    given-names: %s\n' % tuple(_yaml(s.strip()) for s in name.split(',', 1))
+             if ',' in name else '  - name: %s\n' % _yaml(name))
     return entry + ('    orcid: "https://orcid.org/%s"\n' % creator['orcid'] if creator.get('orcid') else '')
 
 
@@ -132,8 +160,8 @@ def _citation(meta: dict, slug: str, version: str) -> str:
     z = meta['zenodo']
     authors = ''.join(_cff_author(c) for c in z['creators'])
     return ('cff-version: 1.2.0\nmessage: "If you use this experiment or its results, please cite it as below."\n'
-            'title: %s\ntype: software\nversion: %s-v%s\nauthors:\n%slicense: %s\nurl: "%s"\n'
-            % (json.dumps(meta['title']), slug, version, authors, z.get('license', 'Apache-2.0'), meta['blog']))
+            'title: %s\ntype: software\nversion: %s-v%s\nauthors:\n%slicense: %s\nurl: %s\n'
+            % (_yaml(meta['title']), slug, version, authors, _yaml(z.get('license', 'Apache-2.0')), _yaml(meta['blog'])))
 
 
 def build_archive(repo: str, slug: str, version: str, out_dir: str, files: list[str] | None = None) -> str:
@@ -170,9 +198,21 @@ def build_archive(repo: str, slug: str, version: str, out_dir: str, files: list[
     return path
 
 
+def test_commands(root: str, slug: str, full: bool = False) -> list[tuple[str, list[str]]]:
+    """The commands, run from ``root``, that test an experiment: ``('tests', argv)`` for its proper tests, and with
+    ``full`` also ``('simulation tests', argv)`` when its experiment.json lists any. Both run through the experiment's
+    reproduce.py (tools/harness.py). A simulation test runs the model for a second or more, so it runs on a
+    workstation before a release, never in continuous integration."""
+    reproduce = os.path.join(slug, 'reproduce.py')
+    out = [('tests', [sys.executable, reproduce, '--tests'])]
+    if full and harness.simulation_tests(os.path.join(root, slug)):
+        out.append(('simulation tests', [sys.executable, reproduce, '--simulation']))
+    return out
+
+
 def verify_archive(path: str, slug: str, full: bool = False, report=None) -> None:
     """Unpacks the archive into an empty directory and runs the series' tests and figure check there, and with
-    ``full`` the byte-for-byte reproduction; raises RuntimeError naming the step that failed. ``report`` receives a
+    ``full`` its simulation tests and the byte-for-byte reproduction; raises RuntimeError naming the step that failed. ``report`` receives a
     line as each check starts and ends (print, flushed, by default), so a long run shows its progress."""
     if report is None:
         def report(line):
@@ -181,8 +221,8 @@ def verify_archive(path: str, slug: str, full: bool = False, report=None) -> Non
         with zipfile.ZipFile(path) as z:
             z.extractall(d)
         root = os.path.join(d, os.listdir(d)[0])
-        steps = [('tests', [sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join(slug, 'tests')]),
-                 ('figures', [sys.executable, os.path.join(slug, 'reproduce.py'), '--figures', '--check'])]
+        steps = test_commands(root, slug, full)
+        steps.append(('figures', [sys.executable, os.path.join(slug, 'reproduce.py'), '--figures', '--check']))
         if full:
             steps.append(('reproduction', [sys.executable, os.path.join(slug, 'reproduce.py'), '--check']))
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
@@ -281,11 +321,12 @@ def reproduce_block(slug: str, version: str, repository: str) -> str:
             'unzip %s.zip\ncd %s\n'
             'python3 %s/reproduce.py --check                      # every result, byte for byte: prints "identical"\n'
             'PYTHONHASHSEED=1 python3 %s/reproduce.py --check     # the same under a second hash seed\n'
+            'python3 %s/reproduce.py --simulation                 # the simulation tests: prints "tests: N pass"\n'
             'python3 %s/reproduce.py --figures --check            # every figure: prints "figures identical"\n'
             '```\n\nOr from the repository at this release:\n\n```bash\n'
             'git clone %s\ncd %s\ngit checkout %s\n'
             'python3 %s/reproduce.py --check\n```\n'
-            % (name, name, slug, slug, slug, repository, repository.rstrip('/').rsplit('/', 1)[-1], name, slug))
+            % (name, name, slug, slug, slug, slug, repository, repository.rstrip('/').rsplit('/', 1)[-1], name, slug))
 
 
 def metadata(repo: str, slug: str, version: str) -> dict:
@@ -356,9 +397,9 @@ class Zenodo:
         if record_id is None:
             same = [d for d in existing if d.get('metadata', {}).get('title') == meta.get('title')]
             if same:
-                raise RuntimeError('"%s" already has a record on Zenodo (DOI %s); add its "record_id" to the zenodo '
+                raise RuntimeError('"%s" already has a record on Zenodo (DOI %s); add "record_id": %s to the zenodo '
                                    'block of experiment.json so this release becomes a new version of it'
-                                   % (meta.get('title'), same[0].get('doi')))
+                                   % (meta.get('title'), same[0].get('doi'), same[0].get('record_id', same[0].get('id'))))
 
     def publish(self, zip_path: str, meta: dict, record_id: int | None) -> dict:
         """Uploads the archive as a new version of record ``record_id`` (any of its versions), or as a new record
@@ -382,7 +423,15 @@ class Zenodo:
 
 
 def main(argv: list[str]) -> int:
-    """Builds the archive for a release tag, checks it, and unless --build-only uploads and publishes it."""
+    """Builds the archive for a release tag, checks it, and unless --build-only uploads and publishes it.
+    ``--is-release-tag <tag>`` only answers whether the tag is one: exit 0 if it is, 1 if not (the checks workflow
+    archives a tag only then)."""
+    if argv[:1] == ['--is-release-tag']:
+        try:
+            parse_tag(argv[1] if len(argv) == 2 else '')
+        except ValueError:
+            return 1
+        return 0 if len(argv) == 2 else 2
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('tag', help='the release tag, <slug>-v<major>.<minor>')
     ap.add_argument('--repo', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -397,7 +446,11 @@ def main(argv: list[str]) -> int:
     if not os.path.isfile(os.path.join(repo, slug, 'experiment.json')):
         raise SystemExit('%s is not an experiment of this repository' % slug)
     release_notes(repo, slug, version)
-    path = build_archive(repo, slug, version, args.out, files=tracked_files(repo, slug))
+    tracked = tracked_files(repo, slug)
+    if tracked is None and not args.build_only:  # a published archive holds what git tracks, never a stray file
+        raise SystemExit('%s is not a git checkout, so the tracked files are unknown; publish from one, or use '
+                         '--build-only' % repo)
+    path = build_archive(repo, slug, version, args.out, files=tracked)
     print('built %s with tools: %s' % (path, ', '.join(tool_dependencies(repo, slug)) or 'none'))
     if args.no_verify:
         print('the checks inside the archive were made by an earlier step; the rebuild is byte for byte the same')

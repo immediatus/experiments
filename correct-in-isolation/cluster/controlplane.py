@@ -118,9 +118,9 @@ current-context: kit
 
 def start(d: str, name: str, args: list[str]) -> None:
     """Start a binary from BIN in a session of its own, logging to DIR/NAME.log and recording its pid in DIR/NAME.pid."""
-    log = open(os.path.join(d, name + '.log'), 'w', encoding='utf-8')
-    p = subprocess.Popen([os.path.join(BIN, args[0])] + args[1:], stdout=log, stderr=subprocess.STDOUT,
-                         start_new_session=True)
+    with open(os.path.join(d, name + '.log'), 'w', encoding='utf-8') as log:  # the child keeps its own descriptor
+        p = subprocess.Popen([os.path.join(BIN, args[0])] + args[1:], stdout=log, stderr=subprocess.STDOUT,
+                             start_new_session=True)
     with open(os.path.join(d, name + '.pid'), 'w', encoding='utf-8') as f:
         f.write(str(p.pid))
 

@@ -177,8 +177,8 @@ class ConsensusServer:
 # --- the client -------------------------------------------------------------------------------
 
 async def instrumented(rt: Any, operation: str, coro: Any) -> Any:
-    """dskit's KV metrics wrapper, around every backend: each GET and CAS is observed in
-    kv_request_duration_seconds with its operation and a status code, 200 on success and 500 on any
+    """dskit's KV metrics wrapper, around every backend: `coro`, a GET or CAS named by `operation`, is awaited and
+    observed on `rt` in kv_request_duration_seconds with its operation and a status code, 200 on success and 500 on any
     error."""
     t0, code = rt.monotonic(), '500'
     try:

@@ -9,6 +9,7 @@
 Run: python3 -m unittest discover -s tests
 """
 import ast
+import inspect
 import os
 import subprocess
 import sys
@@ -16,6 +17,13 @@ import tempfile
 import unittest
 
 import model_path  # noqa: F401
+from cairn.components import CRASH_LOOP_BACKOFF
+from cairn.rt import clock as rt_clock
+from cairn.rt import cpu as rt_cpu
+from cairn.rt import disk as rt_disk
+from cairn.rt import net as rt_net
+from cairn.rt import sim as rt_sim
+from cairn.rt.api import Runtime
 from cairn.rt.real import RealRuntime
 from cairn.rt.sim import SimRuntime
 
@@ -113,7 +121,7 @@ def python_files(root, skip=()):
                 yield os.path.join(dirpath, name)
 
 
-COMPONENT_SKIP = ('rt', 'instruments', 'scenario')  # the runtime, the instruments and the harness
+COMPONENT_SKIP = ('rt', 'scenario')  # the runtime and the harness
 SUPERVISOR = 'supervisor.py'  # real mode's process manager builds the real runtime: harness, not component
 
 
@@ -138,24 +146,29 @@ def component_violations(model_root=MODEL):
 FORBIDDEN_TO_INSTRUMENTS = ('cairn.rt.record', 'cairn.rt.sim', 'cairn.rt.real', 'cairn.rt.drivers', 'cairn.scenario')
 
 
-def instrument_violations(model_root=MODEL):
-    """Instruments read exported telemetry only: never the recorder, nor a runtime that holds it."""
-    cairn = os.path.join(model_root, 'cairn')
-    root = os.path.join(cairn, 'instruments')
+INSTRUMENTS = ('incidence/instruments.py',)  # Part 3's instruments (Milestone 9), relative to model/
+
+
+def instrument_violations(model_root=MODEL, files=INSTRUMENTS):
+    """Instruments read exported telemetry only: never the recorder, nor a runtime that holds it. A listed file that
+    does not exist is a violation too, so that the check cannot pass by reading nothing."""
     bad = []
-    if os.path.isdir(root):
-        for path in python_files(root):
-            for mod in imports_of(path, model_root):
-                if any(mod == f or mod.startswith(f + '.') for f in FORBIDDEN_TO_INSTRUMENTS):
-                    bad.append((os.path.relpath(path, cairn), mod))
+    for rel in files:
+        path = os.path.join(model_root, rel)
+        if not os.path.isfile(path):
+            bad.append((rel, 'missing'))
+            continue
+        for mod in imports_of(path, model_root):
+            if any(mod == f or mod.startswith(f + '.') for f in FORBIDDEN_TO_INSTRUMENTS):
+                bad.append((rel, mod))
     return bad
 
 
-def probe_tree(files):
-    """A scratch model tree holding the given {relative path: source} files."""
+def probe_tree(files, top='cairn'):
+    """A scratch model tree holding the given {relative path: source} files under the package `top` ('' for model/)."""
     tmp = tempfile.TemporaryDirectory(prefix='cairn-probe-')
     for rel, src in files.items():
-        path = os.path.join(tmp.name, 'cairn', rel)
+        path = os.path.join(tmp.name, top, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='utf-8') as f:
             f.write(src)
@@ -163,12 +176,54 @@ def probe_tree(files):
 
 
 class DisciplineTest(unittest.TestCase):
-    def test_both_runtimes_offer_components_the_same_surface(self):
-        # ground truth (stalls, cracks, episodes) lives on the World, never on a runtime; real mode's
-        # start and stop are the harness's lifecycle, not the components'
-        def public(cls):
-            return {n for n in dir(cls) if not n.startswith('_') and callable(getattr(cls, n))}
-        self.assertEqual(public(SimRuntime), public(RealRuntime) - {'start', 'stop'})
+    def test_the_runtime_protocol_is_the_surface_both_runtimes_offer(self):
+        # rt/api.py writes the interface down once; each runtime offers exactly its methods, with its parameters (a
+        # parameter one runtime alone accepts is a call that works in simulation and fails in real mode). Ground
+        # truth lives on the World, never on a runtime; real mode's start and stop are the harness's lifecycle.
+        def parameters(fn):
+            return [(p.name, p.kind, p.default) for p in inspect.signature(fn).parameters.values()]
+        declared = {n for n, v in vars(Runtime).items() if not n.startswith('_') and callable(v)}
+        for cls, extra in ((SimRuntime, set()), (RealRuntime, {'start', 'stop'})):
+            offered = {n for n in dir(cls) if not n.startswith('_') and callable(getattr(cls, n))}
+            self.assertEqual(offered - extra, declared, cls.__name__)
+            differ = [n for n in sorted(declared) if parameters(getattr(cls, n)) != parameters(getattr(Runtime, n))]
+            self.assertEqual(differ, [], cls.__name__)
+        self.assertEqual(set(Runtime.__annotations__), {'name', 'zone', 'incarnation', 'alive'})
+
+    def test_kubernetes_crash_loop_backoff_is_written_once(self):
+        # every component that fails its start waits the same kubelet backoff; one definition keeps them in step
+        assigned = []
+        folder = os.path.join(CAIRN, 'components')
+        for name in sorted(os.listdir(folder)):
+            if name.endswith('.py') and name != '__init__.py':
+                with open(os.path.join(folder, name), encoding='utf-8') as f:
+                    tree = ast.parse(f.read())
+                assigned += [name for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                             for t in node.targets if isinstance(t, ast.Name) and t.id == 'CRASH_LOOP_BACKOFF']
+        self.assertEqual(assigned, [])
+        self.assertEqual(CRASH_LOOP_BACKOFF, (10.0, 300.0))
+
+    def test_every_zip_in_the_model_is_strict(self):
+        # each pairs requests with their answers: a short list must fail loudly, never drop the tail
+        loose = []
+        for path in python_files(MODEL):
+            with open(path, encoding='utf-8') as f:
+                tree = ast.parse(f.read())
+            loose += ['%s:%d' % (os.path.relpath(path, MODEL), n.lineno) for n in ast.walk(tree)
+                      if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'zip'
+                      and not any(k.arg == 'strict' for k in n.keywords)]
+        self.assertEqual(loose, [])
+
+    def test_the_simulation_runtime_keeps_its_hosts_parts_in_modules_of_their_own(self):
+        # the scheduler, World and SimRuntime stay in sim.py; a host's CPU, clock, network and disk are leaf
+        # modules that know nothing of tasks, and sim.py re-exports what callers import from it
+        self.assertEqual((rt_sim.Network, rt_sim.SimDisk), (rt_net.Network, rt_disk.SimDisk))
+        self.assertTrue(rt_clock.HostClock and rt_cpu.Cpu)
+        for module in (rt_clock, rt_cpu, rt_disk, rt_net):
+            with open(module.__file__, encoding='utf-8') as f:
+                imported = {a.name for n in ast.walk(ast.parse(f.read())) if isinstance(n, ast.ImportFrom)
+                            for a in n.names}
+            self.assertFalse(imported & {'Task', 'World', 'SimRuntime', '_Suspend'}, module.__name__)
 
     def test_components_import_only_allowed_modules(self):
         self.assertEqual(component_violations(), [])
@@ -183,6 +238,7 @@ class DisciplineTest(unittest.TestCase):
             self.assertIn(os.path.join('media', name), walked)
 
     def test_instruments_cannot_import_recorder(self):
+        self.assertEqual(INSTRUMENTS, ('incidence/instruments.py',))
         self.assertEqual(instrument_violations(), [])
 
     def test_component_probes_are_caught(self):
@@ -212,16 +268,16 @@ class DisciplineTest(unittest.TestCase):
         self.assertEqual(caught, ['versions/supervisor.py', 'versions/v9.py'])
 
     def test_instrument_probes_are_caught(self):
-        probes = {'instruments/p1.py': 'from cairn.rt import record\n',
-                  'instruments/p2.py': 'from ..rt import record\n',
-                  'instruments/p3.py': 'from cairn.rt.sim import World\n',
-                  'instruments/p4.py': 'import cairn.rt.real as r\n',
-                  'instruments/p5.py': 'from ..rt.drivers import KERNEL\n',
-                  'instruments/ok.py': 'import json\nimport os\nfrom ..rt.api import RpcError\n'}
-        with probe_tree(probes) as root:
-            caught = sorted({path for path, _ in instrument_violations(root)})
-        self.assertEqual(caught, ['instruments/p1.py', 'instruments/p2.py', 'instruments/p3.py', 'instruments/p4.py',
-                                  'instruments/p5.py'])
+        probes = {'incidence/p1.py': 'from cairn.rt import record\n',
+                  'incidence/p2.py': 'import cairn.rt.record\n',
+                  'incidence/p3.py': 'from cairn.rt.sim import World\n',
+                  'incidence/p4.py': 'import cairn.rt.real as r\n',
+                  'incidence/p5.py': 'from cairn.scenario.faults import inject\n',
+                  'incidence/ok.py': 'import json\nfrom cairn.versions import v6\nfrom cairn.rt.api import RpcError\n'}
+        with probe_tree(probes, top='') as root:
+            caught = sorted({path for path, _ in instrument_violations(root, files=tuple(probes) + ('incidence/gone.py',))})
+        self.assertEqual(caught, ['incidence/gone.py', 'incidence/p1.py', 'incidence/p2.py', 'incidence/p3.py',
+                                  'incidence/p4.py', 'incidence/p5.py'])
 
     def test_whole_run_identical_under_hash_seeds(self):
         out = []

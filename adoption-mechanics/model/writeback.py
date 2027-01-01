@@ -13,6 +13,13 @@ records. A review adopts a design when the belief plus a review noise of deviati
 `pilots` of designs runs as a reversible pilot regardless. In the steady state with adoption share a the belief is
 (a * driver + m) / (a + 1), m the naive limit; a wrong belief sustains itself when it adopts too little to be
 corrected (a self-confirming equilibrium, Fudenberg and Levine 1993).
+
+Shared parameters:
+- `phi`: the faithfulness of a recorded reason, in (0, 1]
+- `true_driver`: the true effect the reasons should reveal
+- `driver`: the same, in the selection functions
+- `story_bias`: the bias of the story a reason tells in place of the driver
+- `bias`: the same, in the selection functions
 """
 import random
 from statistics import NormalDist
@@ -67,7 +74,8 @@ def selected_fixed_points(phi: float, driver: float, bias: float, pilots: float,
                           spread: float) -> list[tuple[float, bool]]:
     """The steady beliefs of the write-back loop with selection: the roots of g(B) = B, with
     g(B) = (a(B) * driver + m) / (a(B) + 1) and a(B) = pilots + (1 - pilots) * Phi(B / spread), each with whether it
-    is stable (|g'| < 1). Roots are found on a grid over [-3, 3] and refined by bisection."""
+    is stable (|g'| < 1), for review noise `spread` and pilot share `pilots`. Roots are found on a grid over [-3, 3]
+    and refined by bisection."""
     def f(b):
         return _selected_map(b, phi, driver, bias, pilots, spread) - b
     grid = [-3.0 + 0.0005 * i for i in range(12001)]
@@ -96,8 +104,8 @@ def cohort_learning(rounds: int, cohort: int, phi: float, driver: float, bias: f
     with chance `pilots`, and otherwise when the belief plus normal review noise of deviation `spread` is positive;
     every design records a reason, phi * (driver + e1) + (1 - phi) * (bias + e2), and every adopted design also
     records telemetry, driver + e3, with e1, e2, e3 normal of deviation `noise`. The belief starts at `prior`,
-    worth `prior_weight` records, and is updated to the mean of all records after each cohort. Returns the final
-    belief and the share of the last cohort adopted."""
+    worth `prior_weight` records, and is updated to the mean of all records after each cohort. Draws come from
+    `seed`. Returns the final belief and the share of the last cohort adopted."""
     rng = random.Random(seed)
     total, count, belief, share = prior * prior_weight, prior_weight, prior, 0.0
     for _ in range(rounds):

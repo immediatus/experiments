@@ -29,8 +29,9 @@ def erlang_c_mean_response(lam, mu, k):
 
 
 def onoff_inf_mean_response(lam, mu, alpha, mmax=5000):
-    """Mean response time of ON/OFF(inf) from Theorem 2 and Little's law: jobs in service ~ Poisson(rho),
-    independent of the number M waiting for their setup, P(M = m) proportional to prod_{l<=m} lam/(lam+l alpha)."""
+    """Mean response time of ON/OFF(inf) from Theorem 2 and Little's law, for arrival rate lam, service rate mu and
+    setup rate alpha: jobs in service ~ Poisson(rho), independent of the number M waiting for their setup,
+    P(M = m) proportional to prod_{l<=m} lam/(lam+l alpha), the series cut at `mmax` terms."""
     rho = lam / mu
     w = [1.0]
     for m in range(1, mmax):
@@ -40,7 +41,9 @@ def onoff_inf_mean_response(lam, mu, alpha, mmax=5000):
 
 
 def simulate(lam, mu, alpha, k, stag, seed, jobs=300000, warm=30000):
-    """Mean response time by event simulation. stag=True: at most one server in setup. k=None: unbounded."""
+    """Mean response time by event simulation of k servers (None: unbounded) for arrival rate lam, service rate mu
+    and setup rate alpha. stag=True: at most one server in setup. The run is seeded by `seed`, lasts `jobs`
+    completed jobs and averages those after the first `warm`."""
     rng = random.Random(seed)
     events = [(rng.expovariate(lam), 0, 0.0)]           # (time, kind, payload)
     queue = deque()                                     # arrival times of jobs not in service, FIFO

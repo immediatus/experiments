@@ -11,7 +11,8 @@ from __future__ import annotations
 
 
 def by_medium(inc: dict[tuple[str, str], dict], replicas: dict[str, int]) -> dict[str, dict]:
-    """medium -> {'parties': {component: roles}, 'copies': {component: r_c}, 'logical': |P_m|, 'instance': n_m}."""
+    """The incidence `inc` ((component, medium) -> roles) by medium, with each party's copies from `replicas`:
+    medium -> {'parties': {component: roles}, 'copies': {component: r_c}, 'logical': |P_m|, 'instance': n_m}."""
     out: dict[str, dict] = {}
     for (comp, med), roles in inc.items():
         m = out.setdefault(med, {'parties': {}, 'copies': {}})
@@ -19,7 +20,7 @@ def by_medium(inc: dict[tuple[str, str], dict], replicas: dict[str, int]) -> dic
         m['copies'][comp] = replicas[comp]
     for m in out.values():
         m['logical'] = len(m['parties'])
-        m['instance'] = sum(replicas[c] for c in m['parties'])
+        m['instance'] = sum(replicas[c] for c in m['parties'])  # integer sum
     return out
 
 
@@ -53,7 +54,8 @@ def _drawn(medium: str, diagrams: list[dict]) -> tuple[str, set[str], set[str]]:
 
 
 def compare(media: dict[str, dict], diagrams: list[dict]) -> list[dict]:
-    """One row per realised medium, sorted by instance arity (largest first), then by name."""
+    """One row per realised medium of `media` (as `by_medium` returns them) against the transcribed `diagrams`,
+    sorted by instance arity (largest first), then by name."""
     rows = []
     for med, m in media.items():
         kind, drawn, copies = _drawn(med, diagrams)

@@ -48,8 +48,8 @@ def _cut_off(world: Any, inside: set[str], transport: str | None, on: bool) -> N
 
 
 def gossip_cut(deployment: Any, zone: set[str], on: bool) -> None:
-    """Cut (`on`) or heal memberlist traffic between the processes in `zone` and the rest, through each gossip node's
-    `cut`; other traffic is untouched."""
+    """Cut (`on`) or heal memberlist traffic between the processes of `deployment` in `zone` and the rest, through each
+    gossip node's `cut`; other traffic is untouched."""
     for name in sorted(deployment.processes):
         node = deployment.processes[name].gossip
         if node is None:
@@ -61,6 +61,8 @@ def gossip_cut(deployment: Any, zone: set[str], on: bool) -> None:
 
 
 def inject(world: Any, deployment: Any, cfg: dict, fault: str, at: float, duration: float) -> str | None:
+    """Schedule `fault`, one of FAULTS or 'none', in `world` on `deployment` of `cfg`: on at `at`, off `duration`
+    seconds later. Returns what it acts on (see the module docstring)."""
     if fault == 'none':
         return None
     if fault not in FAULTS:

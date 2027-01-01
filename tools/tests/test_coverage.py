@@ -47,9 +47,36 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(total, 5)
         self.assertEqual(run, 3)
 
+    def test_packages_inside_model_are_measured(self):
+        with tempfile.TemporaryDirectory() as d:
+            for sub, name, text in (('model/pkg', '__init__.py', ''), ('model/pkg', 'm.py', MODEL),
+                                    ('tests', 'test_m.py', TEST.replace('import m\n', 'from pkg import m\n'))):
+                os.makedirs(os.path.join(d, sub), exist_ok=True)
+                with open(os.path.join(d, sub, name), 'w', encoding='utf-8') as f:
+                    f.write(text)
+            report = coverage.measure(d)
+        self.assertEqual(report['model/pkg/m.py'], (3, 5))
+
+    def test_failing_tests_stop_the_measurement(self):
+        with tempfile.TemporaryDirectory() as d:
+            for sub, name, text in (('model', 'm.py', MODEL), ('tests', 'test_m.py', TEST.replace('4)', '5)'))):
+                os.makedirs(os.path.join(d, sub), exist_ok=True)
+                with open(os.path.join(d, sub, name), 'w', encoding='utf-8') as f:
+                    f.write(text)
+            with self.assertRaises(RuntimeError):
+                coverage.measure(d)
+
+    def test_handler_and_case_bodies_are_executable(self):
+        source = ('try:\n    x = 1\nexcept ValueError:\n    x = 2\n'
+                  'match x:\n    case 1:\n        y = 3\n')
+        self.assertEqual(coverage.executable_lines(source), {1, 2, 3, 4, 5, 6, 7})
+
     def test_executable_lines_skip_docstrings(self):
         lines = coverage.executable_lines('def f():\n    """Doc."""\n    return 1\n')
         self.assertEqual(lines, {1, 3})
+
+    def test_non_numeric_floor_exits_2(self):
+        self.assertEqual(coverage.main(['demo', '--floor', 'abc']), 2)
 
 
 if __name__ == '__main__':

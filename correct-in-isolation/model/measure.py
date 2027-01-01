@@ -23,6 +23,7 @@ Shared parameters:
 """
 from __future__ import annotations
 
+import bisect
 import math
 import random
 
@@ -62,9 +63,18 @@ def pareto_mle(ks: list[float], xmin: float) -> float:
 
 
 def ks_distance(tail: list[float], xmin: float, a: float) -> float:
-    """The Kolmogorov-Smirnov distance between a sorted tail and the Pareto law with exponent a above xmin."""
+    """The Kolmogorov-Smirnov distance between a sorted tail and the Pareto law with exponent a above xmin: the largest
+    |(i + 1) / m - F(k_i)|. Over a run of equal sizes F is constant and (i + 1) / m rises, so the largest lies at one
+    of the run's two ends, and only those are evaluated, by the same expression, so the distance is the same to the bit."""
     m = len(tail)
-    return max(abs((i + 1) / m - (1 - (xmin / k) ** a)) for i, k in enumerate(tail))
+    best, i = 0.0, 0
+    while i < m:
+        k = tail[i]
+        j = bisect.bisect_right(tail, k, i)  # the run of k is tail[i:j]
+        law = 1 - (xmin / k) ** a
+        best = max(best, abs((i + 1) / m - law), abs(j / m - law))
+        i = j
+    return best
 
 
 def pareto_fit(ks: list[float], min_tail: int = 50, candidates: int = 200) -> dict:

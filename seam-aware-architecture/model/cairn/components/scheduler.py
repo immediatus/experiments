@@ -103,7 +103,7 @@ class Scheduler:
     # -- the tree -----------------------------------------------------------------------------
 
     def queued(self, tenant: str | None = None) -> int:
-        return sum(len(q) for comp in self.queues.values() for t, q in comp.items() if tenant in (None, t))
+        return sum(len(q) for comp in self.queues.values() for t, q in comp.items() if tenant in (None, t))  # integer sum
 
     def _enqueue_back(self, req: Request) -> None:
         comp = req.component or UNKNOWN
@@ -243,7 +243,7 @@ class Scheduler:
     async def _frontend_loop(self, caller: str, p: dict) -> dict:
         frontend = p['frontend']
         self.frontends[frontend] += 1
-        self.rt.metric('cortex_query_scheduler_connected_frontend_clients', sum(self.frontends.values()))
+        self.rt.metric('cortex_query_scheduler_connected_frontend_clients', sum(self.frontends.values()))  # integer sum
         try:
             await self.rt.caller_gone().wait()
         finally:
@@ -252,7 +252,7 @@ class Scheduler:
                 del self.frontends[frontend]
                 for key in sorted(k for k in self.pending if k[0] == frontend):
                     self._cancel_sync(key)
-            self.rt.metric('cortex_query_scheduler_connected_frontend_clients', sum(self.frontends.values()))
+            self.rt.metric('cortex_query_scheduler_connected_frontend_clients', sum(self.frontends.values()))  # integer sum
         return {}
 
     def _over_capacity(self, tenant: str) -> bool:
@@ -327,7 +327,7 @@ class Scheduler:
             c['gone_at'] = self.rt.monotonic()
 
     def _connected_metric(self) -> None:
-        n = sum(sum(c['slots']) for c in self.consumers.values())
+        n = sum(sum(c['slots']) for c in self.consumers.values())  # integer sum
         self.rt.metric('cortex_query_scheduler_connected_querier_clients', n)
 
     async def _querier_shutdown(self, caller: str, p: dict) -> dict:

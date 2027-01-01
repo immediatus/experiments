@@ -28,7 +28,8 @@ other. Shared utilities live in [`tools/`](tools/) and are covered by their own 
   RELEASE_NOTES.md   from the first release: the notes of each release (section 7)
   model/             the simulations and any port of third-party logic
   sections/          optional: the sections reproduce.py collects, one module per part
-  tests/             every test of the experiment, its kit's included, run by reproduce.py --check
+  tests/             every test of the experiment, its kit's included: proper tests run by reproduce.py --tests
+                     and --check, simulation tests by reproduce.py --simulation (see the manifest below)
   expected/          results.txt: the frozen output the posts quote
   figures/           optional: figspec.py and the SVG figures it draws from expected/results.txt
   diagrams/          optional: frozen diagrams of a specimen the experiment builds, one per version
@@ -36,8 +37,8 @@ other. Shared utilities live in [`tools/`](tools/) and are covered by their own 
   data/              optional: measured inputs, the scripts that fetch them, and manifest.json (below)
   docs/              one page per part, CLAIMS.md, SECTIONS.md, FALSIFICATION.md,
                      ASSUMPTIONS.md, SOURCES.md
-  <kit>/             optional: a kit for testing predictions on real infrastructure
-                     (cluster/ in capacity-in-arrears)
+  <kit>/             optional: a kit for running the experiment's code on real infrastructure
+                     (cluster/ in capacity-in-arrears, realmode/ in seam-aware-architecture)
   <tool>/            optional: a tool readers run on their own systems, named for what it does
                      (audit/ in correct-in-isolation); never named tools/, which is the repository's
 ```
@@ -55,11 +56,24 @@ The manifest, `experiment.json`, describes the experiment to the repository's to
   "posts": [{"part": 1, "title": "the post's title", "url": "https://the-blog/..."}],
   "python": ">=3.10",
   "dependencies": [],
-  "specimen": {"free-form": "the versions and settings the experiment simulates"}
+  "simulation_tests": ["test_deploy_v1", "test_model.Drift.test_matches_the_simulation", "..."],
+  "specimen": {"free-form": "the versions and settings the experiment simulates"},
+  "criteria": 24,
+  "zenodo": {"description": "<p>the archive's description</p>", "creators": [{"name": "Family, Given", "orcid": "0000-0000-0000-0000"}],
+             "keywords": ["..."], "license": "Apache-2.0", "record_id": 12345678},
+  "release": {"tag": "<slug>-v1.0", "doi": "10.5281/zenodo.<version>", "concept_doi": "10.5281/zenodo.<concept>"}
 }
 ```
 
-Every field but `specimen` is required; parts are numbered 1, 2, ... in order, every post lies
+Every field from `title` to `dependencies` is required; the rest are optional. `criteria` is the number of
+falsification criteria `docs/FALSIFICATION.md` lists, checked by `tools/check_docs.py`. `zenodo` is what a
+release publishes from (section 7): a description, creators with an optional ORCID iD, keywords, a license, and the
+`record_id` once the first version is out. `release` records the latest published version, whose notes, tag and
+DOIs the README must carry. A proper test checks a function or a mechanism on
+a constructed input; a simulation test runs the model (a simulation, an ensemble or a model checker) for a second
+or more. `simulation_tests` lists every simulation test, as a test file without `.py`, a class in it or one test
+(`test_x.Class.test_y`): `reproduce.py --tests`, which continuous integration runs, leaves them out, and
+`reproduce.py --simulation` runs them in the full run; parts are numbered 1, 2, ... in order, every post lies
 under `blog`, and `dependencies` stays empty. [`tools/check_repo.py`](tools/check_repo.py)
 enforces this section: the layout, the manifest, and the repository's README and CHANGELOG
 listing the experiment.
@@ -140,19 +154,19 @@ every number the text quotes. A numeric table of four or more rows is drawn as a
 ## 6. Checks before an experiment's first release
 
 ```bash
-python3 tools/check_all.py --full   # every check of every experiment, as CI runs it
+python3 tools/check_all.py --full   # every check of every experiment, the simulations included
 ```
 
 It runs the shared tools' tests, `tools/check_repo.py`, the Python 3.10 floor and a compile of
-every file and `tools/lint.py`, then, for each experiment, `tests/`, `tools/check_docs.py`,
-`reproduce.py --figures --check` and `reproduce.py --check`, the last twice, under hash seeds 0 and 1, so
+every file and `tools/lint.py`, then, for each experiment, `tests/` but its simulation tests, `tools/check_docs.py`,
+`reproduce.py --figures --check`, the simulation tests, and `reproduce.py --check`, the last twice, under hash seeds 0 and 1, so
 that no number depends on the order Python gives a set. `tools/lint.py` runs ruff with the pinned rules of
 `requirements-dev.txt` when it is installed, and a standard-library fallback for unused and private imports,
 imports inside a function and `open()` without an encoding when it is not.
 
-Continuous integration runs `python3 tools/check_all.py` on every push to main and every pull
-request, on Python 3.10 to 3.14, and `--full` weekly, on release tags and on demand, on Python
-3.14 under hash seeds 0 and 1. Before the first release, a scan for local paths, private names and credentials
+Continuous integration validates the code and runs no simulation: `python3 tools/check_all.py`, without `--full`,
+on every push to main, every pull request and every tag, on Python 3.10 to 3.14. The simulation tests and the
+reproduction run on a workstation, and `--full` passes there before a release tag is pushed. Before the first release, a scan for local paths, private names and credentials
 comes back empty, and every file has been read once.
 
 ## 7. Releases and errata
@@ -161,10 +175,11 @@ comes back empty, and every file has been read once.
 
 - A release is tagged `<slug>-v<major>.<minor>` and archived with a DOI (Zenodo). The tag that
   matches the published series is the reference for its numbers.
-- Each series is archived on its own: a release tag runs the checks, then the byte-for-byte
-  reproduction of that series, and only when both pass `.github/workflows/zenodo.yml`, which packs the
-  series folder with the shared tools it imports (`tools/zenodo_release.py`), reruns the series inside
-  the archive, and publishes it as a version of that series' Zenodo record. The metadata is the
+- Each series is archived on its own: its simulation tests and byte-for-byte reproduction pass on a
+  workstation before the tag is pushed (section 6); the tag then runs the fast checks of that series, and
+  only when they pass `.github/workflows/zenodo.yml`, which packs the series folder with the shared tools
+  it imports (`tools/zenodo_release.py`), reruns its proper tests and figure check inside the archive,
+  and publishes it as a version of that series' Zenodo record. The metadata is the
   `zenodo` block of the series' `experiment.json`, with the record's `record_id` once it exists.
 - Each series keeps `RELEASE_NOTES.md` at its top level: one section per release, headed
   `## v<major>.<minor> (YYYY-MM-DD)`, newest first. The section of the tagged version becomes that

@@ -70,7 +70,7 @@ INGESTER, STORE_GATEWAY, BOTH = 'ingester', 'store-gateway', 'ingester-and-store
 
 
 def fnv64a(text: str) -> str:
-    """hashCacheKey: FNV-1a 64-bit, in hex."""
+    """hashCacheKey: FNV-1a 64-bit of `text`, in hex."""
     h = 0xcbf29ce484222325
     for b in text.encode():
         h = ((h ^ b) * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF
@@ -78,7 +78,8 @@ def fnv64a(text: str) -> str:
 
 
 def split_by_interval(start: int, end: int, interval_ms: int, step: int = STEP) -> list[tuple[int, int]]:
-    """splitQueryByInterval with nextIntervalBoundary, for non-negative times."""
+    """splitQueryByInterval with nextIntervalBoundary, for non-negative times: [`start`, `end`] cut at multiples of
+    `interval_ms`, each piece ending on its last `step` before the cut."""
     out = []
     while start <= end:
         nxt = (start // interval_ms + 1) * interval_ms
@@ -104,6 +105,8 @@ def extract(start: int, end: int, series: list) -> list:
 
 
 def merge(responses: list[list]) -> list:
+    """The answers of the split queries in `responses` merged: one entry per label set, its timestamps joined, sorted by
+    label set."""
     found: dict[str, list] = {}
     for series in responses:
         for labels, n, ts in series:
@@ -113,7 +116,8 @@ def merge(responses: list[list]) -> list:
 
 
 def partition(start: int, end: int, extents: list[dict]) -> tuple[list[tuple[int, int]], list[list]]:
-    """partitionCacheExtents: the ranges to fetch and the cached answers, for a split [start, end]."""
+    """partitionCacheExtents: the ranges to fetch and the cached answers, for a split [`start`, `end`] and the cached
+    `extents`."""
     requests, cached = [], []
     at = start
     for ext in extents:
@@ -133,7 +137,8 @@ def partition(start: int, end: int, extents: list[dict]) -> tuple[list[tuple[int
 
 
 def merge_extents(extents: list[dict]) -> list[dict]:
-    """mergeCacheExtentsForRequest."""
+    """mergeCacheExtentsForRequest: the cached `extents` with those that overlap or lie within one step of each other
+    joined."""
     if len(extents) <= 1:
         return extents
     extents = sorted(extents, key=lambda e: (e['start'], -e['end']))
@@ -540,7 +545,7 @@ class Frontend:
             self.rt.metric('cortex_frontend_query_result_cache_requests_total', len(hashed), request_type='query_range')
             self.rt.metric('cortex_frontend_query_result_cache_hits_total', len(found), request_type='query_range')
             ttl = int(self.p['results_cache_ttl'] * 1000)
-            for plan, h in zip(lookups, hashed):
+            for plan, h in zip(lookups, hashed, strict=True):
                 if h not in found:
                     continue
                 entry = json.loads(found[h])

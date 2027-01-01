@@ -54,6 +54,13 @@ class Registry(unittest.TestCase):
             self.assertEqual(sorted(d.levels), [0, 1, 2, 3])
             self.assertTrue(d.medium and d.stream and d.source)
 
+    def test_steal_never_takes_a_whole_host(self):
+        # the CPU divides a job's remaining work by its rate, which is above 0 while the host keeps some cores
+        cat = {d.name: d for d in World(seed=1).drivers.catalog()}
+        for level, params in cat['cpu.steal'].levels.items():
+            if params is not None:
+                self.assertLess(params['share'], 1.0, level)
+
     def test_unknown_driver_or_level_is_refused(self):
         w = World(seed=1)
         with self.assertRaises(KeyError):

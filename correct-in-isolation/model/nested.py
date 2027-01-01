@@ -24,7 +24,7 @@ Shared parameters (times in seconds):
 - sync: the pod autoscaler's sync period
 - tol: the pod autoscaler's tolerance, a fraction
 - dt: the simulation's time step
-- trace: True to return the run's events as well
+- trace: optional list updated with run events in `simulate_two_surges` (unused by `simulate`)
 """
 import math
 

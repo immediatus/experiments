@@ -33,9 +33,10 @@ import zlib
 from typing import Any
 
 from cairn import blockfmt
+from cairn.components import CRASH_LOOP_BACKOFF
 from cairn.media.bucket import BucketClient, BucketError, NotFound
 from cairn.media.kv import ConsensusClient
-from cairn.media.ring import ACTIVE, Lifecycler, RingClient
+from cairn.media.ring import ACTIVE, Lifecycler, RingClient, wait_instance_state
 from cairn.rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
 
 H = 3600 * 1000
@@ -61,7 +62,6 @@ DEFAULTS: dict[str, Any] = {
     'block_bytes_per_sample': 1.5,            # Estimate, as the ingester's
 }
 
-CRASH_LOOP_BACKOFF = (10.0, 300.0)
 MARK = 'deletion-mark.json'
 INDEX = 'bucket-index.json.gz'
 HEX = frozenset('0123456789ABCDEF')
@@ -123,10 +123,8 @@ class Compactor:
             self.stats['start_failures'] += 1
             await self.rt.sleep(backoff)
             backoff = min(2 * backoff, CRASH_LOOP_BACKOFF[1])
-        wait = 0.1
-        while not self.running():  # ring.WaitInstanceState polls, backing off from 100 ms to 1 s
-            await self.rt.sleep(wait)
-            wait = min(2 * wait, 1.0)
+        if self.ring is not None:
+            await wait_instance_state(self.rt, self.ring, self.rt.name, ACTIVE)
         self._work()
 
     async def stop(self) -> None:
@@ -480,14 +478,15 @@ class Compactor:
 
 
 def remove(idx: dict, uid: str) -> None:
-    """Index.RemoveBlock: the block and its mark leave the index."""
+    """Index.RemoveBlock: block `uid` and its mark leave the bucket index `idx`."""
     idx['blocks'] = [b for b in idx['blocks'] if b['block_id'] != uid]
     idx['block_deletion_marks'] = [m for m in idx['block_deletion_marks'] if m['block_id'] != uid]
 
 
 def dedupe(metas: dict[str, dict]) -> tuple[dict[str, dict], list[str]]:
-    """ShardAwareDeduplicateFilter without shards: a block is a duplicate when another block's sources
-    include all of its own and that block has more sources, or as many and a greater ULID."""
+    """ShardAwareDeduplicateFilter without shards, over `metas` (block id -> meta): a block is a duplicate when another
+    block's sources include all of its own and that block has more sources, or as many and a greater ULID. Returns the
+    kept metas and the duplicate ids."""
     order = sorted(metas.values(), key=lambda m: (len(set(m['sources'])), m['ulid']))
     sources = {m['ulid']: set(m['sources']) for m in order}
     duplicates = []
@@ -498,11 +497,13 @@ def dedupe(metas: dict[str, dict]) -> tuple[dict[str, dict], list[str]]:
 
 
 def range_start(min_t: int, tr: int) -> int:
+    """The start of the time range of length `tr` that holds `min_t`, both in milliseconds."""
     return tr * (min_t // tr)  # floor division: TSDB's alignment for negative times too
 
 
 def plan(metas: list[dict], ranges: list[int], now_ms: float) -> list[list[dict]]:
-    """planCompaction for one group (merge stage only): the jobs, each a list of metas."""
+    """planCompaction for one group (merge stage only), over its `metas` and the block `ranges` in milliseconds, at
+    `now_ms`: the jobs, each a list of metas."""
     blocks = sorted(metas, key=lambda m: (m['min_t'], m['ulid']))
     jobs: list[tuple[int, int, list[dict]]] = []
     for tr in ranges:

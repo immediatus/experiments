@@ -3,42 +3,42 @@
 <desc>Stacked bar chart. The x axis lists four drawings of the Mimir 3.2.7 deployment, from each component in its own box to one box for the whole system. Each bar stacks the same 21 seams by how many of the drawing's boxes their parties fall in. Each component, 12 boxes: 10 on three or more boxes, 1 on two and 10 inside one box. Each target, 9 boxes: 9 on three or more boxes, 1 on two and 11 inside one box. Read-write mode, 3 boxes: 6 on three or more boxes, 4 on two and 11 inside one box. One box, 1 box: 0 on three or more boxes, 0 on two and 21 inside one box.</desc>
 <style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
 <rect x="0" y="0" width="700" height="300" class="f-bg"/>
-<path d="M40.00 252.50 H540.00" class="s-grid" fill="none"/>
+<path d="M40.00 252.50 H534.00" class="s-grid" fill="none"/>
 <text x="35.00" y="255.85" text-anchor="end" class="f-sub">0</text>
-<path d="M40.00 176.50 H540.00" class="s-grid" fill="none"/>
+<path d="M40.00 176.50 H534.00" class="s-grid" fill="none"/>
 <text x="35.00" y="179.85" text-anchor="end" class="f-sub">7</text>
-<path d="M40.00 100.50 H540.00" class="s-grid" fill="none"/>
+<path d="M40.00 100.50 H534.00" class="s-grid" fill="none"/>
 <text x="35.00" y="103.85" text-anchor="end" class="f-sub">14</text>
-<path d="M40.00 24.50 H540.00" class="s-grid" fill="none"/>
+<path d="M40.00 24.50 H534.00" class="s-grid" fill="none"/>
 <text x="35.00" y="27.85" text-anchor="end" class="f-sub">21</text>
 <text x="111.00" y="266.80" text-anchor="middle" class="f-sub">each component (12)</text>
-<text x="230.00" y="266.80" text-anchor="middle" class="f-sub">each target (9)</text>
-<text x="350.00" y="266.80" text-anchor="middle" class="f-sub">read-write mode (3)</text>
-<text x="469.00" y="266.80" text-anchor="middle" class="f-sub">one box (1)</text>
-<path d="M40.00 252.50 H540.00" class="s-sub" fill="none"/>
+<text x="228.00" y="266.80" text-anchor="middle" class="f-sub">each target (9)</text>
+<text x="346.00" y="266.80" text-anchor="middle" class="f-sub">read-write mode (3)</text>
+<text x="463.00" y="266.80" text-anchor="middle" class="f-sub">one box (1)</text>
+<path d="M40.00 252.50 H534.00" class="s-sub" fill="none"/>
 <text x="40.00" y="12.80" text-anchor="start" class="f-ink">seams of Mimir 3.2.7</text>
-<text x="540.00" y="295.80" text-anchor="end" class="f-ink">the drawing, with its number of boxes</text>
-<rect x="70.95" y="143.43" width="80.95" height="108.57" class="f-b" fill-opacity="0.4"/>
+<text x="534.00" y="295.80" text-anchor="end" class="f-ink">the drawing, with its number of boxes</text>
+<rect x="70.58" y="143.43" width="79.98" height="108.57" class="f-b" fill-opacity="0.4"/>
 <text x="111.00" y="201.85" text-anchor="middle" class="f-ink" font-weight="bold">10</text>
-<rect x="70.95" y="132.57" width="80.95" height="10.86" class="f-e" fill-opacity="0.4"/>
+<rect x="70.58" y="132.57" width="79.98" height="10.86" class="f-e" fill-opacity="0.4"/>
 <text x="111.00" y="141.85" text-anchor="middle" class="f-ink" font-weight="bold">1</text>
-<rect x="70.95" y="24.00" width="80.95" height="108.57" class="f-g" fill-opacity="0.2"/>
+<rect x="70.58" y="24.00" width="79.98" height="108.57" class="f-g" fill-opacity="0.2"/>
 <text x="111.00" y="81.85" text-anchor="middle" class="f-ink" font-weight="bold">10</text>
-<rect x="190.00" y="154.29" width="80.95" height="97.71" class="f-b" fill-opacity="0.4"/>
-<text x="230.00" y="206.85" text-anchor="middle" class="f-ink" font-weight="bold">9</text>
-<rect x="190.00" y="143.43" width="80.95" height="10.86" class="f-e" fill-opacity="0.4"/>
-<text x="230.00" y="152.85" text-anchor="middle" class="f-ink" font-weight="bold">1</text>
-<rect x="190.00" y="24.00" width="80.95" height="119.43" class="f-g" fill-opacity="0.2"/>
-<text x="230.00" y="87.85" text-anchor="middle" class="f-ink" font-weight="bold">11</text>
-<rect x="309.05" y="186.86" width="80.95" height="65.14" class="f-b" fill-opacity="0.4"/>
-<text x="350.00" y="222.85" text-anchor="middle" class="f-ink" font-weight="bold">6</text>
-<rect x="309.05" y="143.43" width="80.95" height="43.43" class="f-e" fill-opacity="0.4"/>
-<text x="350.00" y="168.85" text-anchor="middle" class="f-ink" font-weight="bold">4</text>
-<rect x="309.05" y="24.00" width="80.95" height="119.43" class="f-g" fill-opacity="0.2"/>
-<text x="350.00" y="87.85" text-anchor="middle" class="f-ink" font-weight="bold">11</text>
-<rect x="428.10" y="24.00" width="80.95" height="228.00" class="f-g" fill-opacity="0.2"/>
-<text x="469.00" y="141.85" text-anchor="middle" class="f-ink" font-weight="bold">21</text>
-<text x="546.00" y="201.85" text-anchor="start" class="f-b" font-weight="bold">on three or more boxes</text>
-<text x="546.00" y="141.85" text-anchor="start" class="f-e" font-weight="bold">on two boxes</text>
-<text x="546.00" y="81.85" text-anchor="start" class="f-sub">inside one box</text>
+<rect x="188.20" y="154.29" width="79.98" height="97.71" class="f-b" fill-opacity="0.4"/>
+<text x="228.00" y="206.85" text-anchor="middle" class="f-ink" font-weight="bold">9</text>
+<rect x="188.20" y="143.43" width="79.98" height="10.86" class="f-e" fill-opacity="0.4"/>
+<text x="228.00" y="152.85" text-anchor="middle" class="f-ink" font-weight="bold">1</text>
+<rect x="188.20" y="24.00" width="79.98" height="119.43" class="f-g" fill-opacity="0.2"/>
+<text x="228.00" y="87.85" text-anchor="middle" class="f-ink" font-weight="bold">11</text>
+<rect x="305.82" y="186.86" width="79.98" height="65.14" class="f-b" fill-opacity="0.4"/>
+<text x="346.00" y="222.85" text-anchor="middle" class="f-ink" font-weight="bold">6</text>
+<rect x="305.82" y="143.43" width="79.98" height="43.43" class="f-e" fill-opacity="0.4"/>
+<text x="346.00" y="168.85" text-anchor="middle" class="f-ink" font-weight="bold">4</text>
+<rect x="305.82" y="24.00" width="79.98" height="119.43" class="f-g" fill-opacity="0.2"/>
+<text x="346.00" y="87.85" text-anchor="middle" class="f-ink" font-weight="bold">11</text>
+<rect x="423.44" y="24.00" width="79.98" height="228.00" class="f-g" fill-opacity="0.2"/>
+<text x="463.00" y="141.85" text-anchor="middle" class="f-ink" font-weight="bold">21</text>
+<text x="540.00" y="201.85" text-anchor="start" class="f-b" font-weight="bold">on three or more boxes</text>
+<text x="540.00" y="141.85" text-anchor="start" class="f-e" font-weight="bold">on two boxes</text>
+<text x="540.00" y="81.85" text-anchor="start" class="f-sub">inside one box</text>
 </svg>

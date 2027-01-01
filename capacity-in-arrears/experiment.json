@@ -11,6 +11,12 @@
   "specimen": {"kubernetes": "v1.34.0", "keda": "2.19", "dead_time_s": 90},
   "python": ">=3.10",
   "dependencies": [],
+  "simulation_tests": [
+    "test_backlog.DeployedLoop.test_boundary_lies_between_a_hunting_and_a_settled_delay",
+    "test_backlog.IdealLoop.test_boundary_function_is_the_reciprocal_of_the_critical_gain",
+    "test_model.RequestLevel.test_deterministic_for_a_seed"
+  ],
+  "criteria": 14,
   "release": {
     "tag": "capacity-in-arrears-v1.0",
     "doi": "10.5281/zenodo.25669023",

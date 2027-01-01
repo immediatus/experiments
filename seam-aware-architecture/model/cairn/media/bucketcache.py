@@ -47,6 +47,8 @@ HITS = 'thanos_store_bucket_cache_operation_hits_total'
 
 
 def cache_key(op: str, bucket_id: str, name: str, *extra: str) -> str:
+    """The cache key of operation `op` on object `name` of the bucket `bucket_id`, with `extra` parts (a lock, a
+    subrange, the recursive flag of a listing); a long name is hashed."""
     if len(name) > _HASH_ABOVE:
         digest = hashlib.blake2b(name.encode(), digest_size=32).digest()
         name = base64.urlsafe_b64encode(digest).rstrip(b'=').decode('ascii')
@@ -273,7 +275,7 @@ class CachingBucket:
             limit *= 2
         tasks = [self.rt.spawn(self.bucket.get_range(name, s, e - s), 'cache-fetch') for s, e in missing]
         failed: BaseException | None = None
-        for (s, e), task in zip(missing, tasks):
+        for (s, e), task in zip(missing, tasks, strict=True):
             try:
                 data = await task
             except BaseException as err:  # noqa: BLE001 - errgroup: wait for every fetch, return the first error
@@ -388,20 +390,24 @@ _CHUNK_FILE = re.compile(r'^.*/chunks/\d+$')
 
 
 def is_meta_file(name: str) -> bool:
+    """Whether `name` is a block's meta.json, a deletion mark or a tenant deletion mark."""
     return name.endswith(('/meta.json', '/deletion-mark.json', '/markers/tenant-deletion-mark.json'))
 
 
 def is_block_index_file(name: str) -> bool:
+    """Whether `name` is a block's index file."""
     parts = name.split('/')
     return len(parts) >= 2 and parts[-1] == 'index' and bool(_BLOCK_ID.match(parts[-2]))
 
 
 def is_chunk_file(name: str) -> bool:
+    """Whether `name` is one of a block's chunks segment files."""
     return bool(_CHUNK_FILE.match(name))
 
 
 def configure_metadata(cfg: CachingBucketConfig, cache: Any, ttls: dict | None = None) -> CachingBucketConfig:
-    """`configureMetadataCaching`: metafiles, block-index attributes, the bucket index and three listings."""
+    """`configureMetadataCaching`: in `cfg`, metafiles, block-index attributes, the bucket index and three listings go
+    to `cache`, with the default TTLs or those in `ttls`."""
     t = dict(METADATA_TTLS, **(ttls or {}))
     cfg.cache_exists('metafile', cache, is_meta_file, t['metafile_exists'], t['metafile_doesnt_exist'])
     cfg.cache_get('metafile', cache, is_meta_file, MiB, t['metafile_content'], t['metafile_exists'],

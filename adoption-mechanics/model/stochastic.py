@@ -7,6 +7,10 @@ error rate e, the chance of acting against the better-supported side when it lea
 members know that actions are noisy and update the public belief by the exact likelihood of each action, so every
 action carries some information. As e falls to zero the rule becomes the deterministic model of Proposition 2.
 Members treat signals as independent, as in the running case, even when they share a factor.
+
+Shared parameters:
+- `precision`: q, the chance a member's private signal is right, in (0.5, 1)
+- `lam`: lambda, the logit sensitivity of choice (logit_rate gives it for an error rate)
 """
 import math
 import random
@@ -101,7 +105,8 @@ def logit_blind(n: int, precision: float, error: float, trials: int, seed: int, 
                 verdict: float | None = None) -> dict:
     """A blind vote of n members choosing by logit at the given error rate, each seeing only their own signal and,
     with `verdict`, a shared verdict of that accuracy heard first. Returns the share of votes whose majority is
-    wrong (a tie counts one half); signals as in logit_runs, trials drawn from seed."""
+    wrong (a tie counts one half); signals share one latent factor at correlation rho as in logit_runs, trials drawn
+    from seed."""
     rng = random.Random(seed)
     lam = logit_rate(error, precision)
     majority = 0.0

@@ -107,8 +107,6 @@ class Shards(unittest.TestCase):
         self.assertEqual(shard_overlap(6, 6), [0, 0, 0, 0, 0, 0, 1.0])
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class SimulatedShards(unittest.TestCase):
@@ -169,3 +167,7 @@ class ActivationTime(unittest.TestCase):
     def test_a_lead_shorter_than_the_reload_period_is_refused(self):
         with self.assertRaises(ValueError):
             switch_moments(31, period=10.0, lead=9.0, clock_spread=0.010, seed=1)
+
+
+if __name__ == '__main__':
+    unittest.main()

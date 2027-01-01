@@ -88,6 +88,34 @@ class BoundedCountTest(unittest.TestCase):
         c.t = 130.0  # no heartbeat has succeeded since time 0
         self.assertEqual(b.count(), 6)
 
+    def test_a_drop_armed_before_a_stall_holds_again_after_it(self):
+        c, v, b = counter(6)
+        v.healthy_instances_count = 4
+        c.t, v.stats['heartbeats'] = 10.0, 2
+        self.assertEqual(b.count(), 6)  # the drop is armed at 10
+        c.t = 100.0  # no heartbeat since 10: failed closed
+        self.assertEqual(b.count(), 6)
+        c.t, v.stats['heartbeats'] = 200.0, 3  # heartbeats resume, still showing 4
+        self.assertEqual(b.count(), 6)
+        c.t, v.stats['heartbeats'] = 319.0, 4
+        self.assertEqual(b.count(), 6)
+        c.t, v.stats['heartbeats'] = 321.0, 5
+        self.assertEqual(b.count(), 4)
+
+    def test_a_count_lowered_before_a_stall_returns_to_the_replicas_after_it(self):
+        c, v, b = counter(6)
+        v.healthy_instances_count = 4
+        c.t, v.stats['heartbeats'] = 10.0, 2
+        b.count()
+        c.t, v.stats['heartbeats'] = 140.0, 3
+        self.assertEqual(b.count(), 4)  # the drop applied after its hold
+        c.t = 250.0  # no heartbeat since 140: failed closed
+        self.assertEqual(b.count(), 6)
+        c.t, v.stats['heartbeats'] = 300.0, 4  # heartbeats resume, still showing 4
+        self.assertEqual(b.count(), 6)
+        c.t, v.stats['heartbeats'] = 421.0, 5
+        self.assertEqual(b.count(), 4)
+
 
 class DistributorTest(unittest.TestCase):
     def test_without_the_option_a_crashed_peer_stops_counting_after_its_timeout(self):
@@ -114,8 +142,12 @@ class DistributorTest(unittest.TestCase):
 
     def test_an_unknown_membership_is_refused(self):
         c = Cluster([20.0], membership='quorum')
-        with self.assertRaises(Exception):
-            c.run(40)
+        c.w.run(until=40)
+        c.w.end()
+        [(task, error)] = c.w.errors  # the distributor refuses at start, and nothing else fails
+        self.assertEqual(task, 'd0/main')
+        self.assertIsInstance(error, ValueError)
+        self.assertIn("'quorum'", str(error))
 
     @staticmethod
     def _crash(c, name, at):
@@ -125,8 +157,6 @@ class DistributorTest(unittest.TestCase):
         c.client.spawn(crash(), 'crash')
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class PartitionTest(unittest.TestCase):
@@ -165,3 +195,7 @@ class PartitionTest(unittest.TestCase):
         r = self.seen_rejoin
         self.assertEqual({c['after_seen'] for c in r['counts'].values()}, {3})
         self.assertAlmostEqual(r['after_admitted'] / r['before_admitted'], 1.0, delta=0.15)
+
+
+if __name__ == '__main__':
+    unittest.main()

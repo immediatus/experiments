@@ -10,6 +10,11 @@ attempts per call at each hop, (1 - f^a) / (1 - f) for a failure probability f, 
                                    hop retries only while its retries stay within beta times its calls
   simulate_chain(p, attempts, requests, seed, budget)  seeded requests through the chain, with an optional budget
       share per hop: the mean attempts at the last hop per request, its standard error, and the share that succeeded
+
+Shared parameters:
+- `p`: the probability that one attempt at the last hop fails
+- `attempts`: the most attempts each hop makes, from the top hop down
+- `seed`: the seed of the run or of its random draws
 """
 from __future__ import annotations
 
@@ -28,7 +33,7 @@ def expected_attempts(p: float, attempts: list[int]) -> float:
 
 
 def budget_bound(beta: float, hops: int) -> float:
-    """Attempts at the last hop per request with a retry budget of share beta at every hop."""
+    """Attempts at the last hop per request with a retry budget of share `beta` at each of `hops`."""
     return (1 + beta) ** hops
 
 
@@ -60,6 +65,6 @@ def simulate_chain(p: float, attempts: list[int], requests: int, seed: int, budg
         before = bottom[0]
         wins += call(0)
         per.append(bottom[0] - before)
-    mean = sum(per) / requests
-    var = sum((x - mean) ** 2 for x in per) / (requests - 1)
+    mean = sum(per) / requests  # integer sum
+    var = math.fsum((x - mean) ** 2 for x in per) / (requests - 1)
     return {'mean': mean, 'se': math.sqrt(var / requests), 'success': wins / requests}

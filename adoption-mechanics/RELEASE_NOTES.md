@@ -5,6 +5,22 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
+## v1.3 (2026-12-27)
+
+A new version of the same record under the same concept DOI, from an engineering review of the code. No result moved:
+`python3 reproduce.py --check` prints "identical" against the `expected/results.txt` of v1.2, and every figure is
+unchanged.
+
+- **Float sums.** Every floating-point sum uses `math.fsum`: the hull search of `model/actuator.py` and three sums of
+  `sections/post1.py`. Every integer sum is marked as one, as CONVENTIONS.md asks and `tools/conventions.py` checks.
+- **Docstrings.** Every public model function's docstring names each of its parameters; `model/pipeline.py`,
+  `model/stochastic.py` and `model/writeback.py` list their shared parameters once.
+- **Proper tests and simulation tests.** `experiment.json` lists the 10 simulation tests of 324.
+  `python3 reproduce.py --tests` runs the other 314, as continuous integration does, and `--simulation` runs the 10.
+- **Fetch scripts.** They read their command line through the repository's `tools/cli.py` before any download, so
+  `--help` or a mistyped `--check` no longer starts one (`tests/test_data.py` checks it with the network cut), and
+  an `--out` into a folder that does not exist is created.
+
 ## v1.2 (2026-12-26)
 
 A new version of the same record under the same concept DOI. It corrects what v1.1 says about its numbers and keeps every claim of the series. No number moved:

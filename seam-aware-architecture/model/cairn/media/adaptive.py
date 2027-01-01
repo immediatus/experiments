@@ -1,7 +1,9 @@
 """Envoy's adaptive concurrency limit (the gradient controller), as a client-side limit on one copy's requests.
 
-Read from Envoy's source (`source/extensions/filters/http/adaptive_concurrency/controller/gradient_controller.cc`,
-main branch, read 2026-12-25) and its filter documentation:
+Read from Envoy's source (`source/extensions/filters/http/adaptive_concurrency/controller/gradient_controller.cc`
+at commit b12dbfaae98b, the main branch's file when read on 2026-12-25) and its filter documentation. With the
+optional `min_concurrency_limit` unset, the floor and the limit held during a minRTT window are both
+`min_concurrency`, which is the case modeled:
 - **Admission.** A request is forwarded while the requests outstanding are fewer than the limit, and blocked
   otherwise; the filter answers a blocked request with a local 503.
 - **Sample windows.** Each window (`concurrency_update_interval`) the latency samples are reduced to one quantile
@@ -19,8 +21,9 @@ for every window that holds a sample. A completed request is released with its s
 a cancelled one is released with None and is no sample.
 
 **Share (ruling M10-c of the M10 design note).** With `share` m above 1 the copy is one of m that pool one policy without a coordinator: it
-runs the update on the pool's limit, its own times m, and holds one m-th of the result, so the pool probes with
-the headroom of one controller. A per-copy policy is share 1. The share is the configured number of copies.
+runs the update on the pool's limit and admits the whole part of one m-th of it, so the pool probes with the headroom
+of one controller and its copies together never admit more than its limit. A per-copy policy is share 1, where the
+pool's limit is the copy's. The share is the configured number of copies.
 """
 from __future__ import annotations
 
@@ -31,7 +34,7 @@ GRADIENT_MIN, GRADIENT_MAX = 0.5, 2.0
 
 
 def quantile(values: list[float], q: float) -> float:
-    """Linear interpolation between the closest ranks."""
+    """The `q` quantile of `values`, by linear interpolation between the closest ranks."""
     s = sorted(values)
     pos = q * (len(s) - 1)
     lo = int(pos)
@@ -49,12 +52,12 @@ class Gradient:
         self.window, self.interval, self.requests, self.jitter = window, min_rtt_interval, min_rtt_requests, jitter
         self.share = share
         self.rng = rt.rng('adaptive')
-        self.own = float(floor)
+        self.pool = floor * share  # the pool's limit, an integer as Envoy keeps it
         self.outstanding = 0
         self.samples: list[float] = []
         self.min_rtt: float | None = None
         self.pinned = True
-        self.restore = float(floor)
+        self.restore = self.pool
         self.epoch = rt.monotonic()
         self.window_end = self.epoch + window
         self.next_min_rtt = math.inf
@@ -63,11 +66,10 @@ class Gradient:
         return self.interval * (1.0 + self.jitter * self.rng.random())
 
     def _update(self, sample_rtt: float) -> None:
-        pool = self.own * self.share
-        raw = self.min_rtt * (1.0 + self.buffer) / sample_rtt
-        limit = pool * max(GRADIENT_MIN, min(GRADIENT_MAX, raw))
-        pool = max(self.floor * self.share, min(self.ceiling * self.share, int(limit + math.sqrt(limit))))
-        self.own = pool / self.share
+        # Envoy divides in doubles: an instant round trip gives an infinite gradient, which the clamp makes 2
+        raw = self.min_rtt * (1.0 + self.buffer) / sample_rtt if sample_rtt > 0 else math.inf
+        limit = self.pool * max(GRADIENT_MIN, min(GRADIENT_MAX, raw))
+        self.pool = max(self.floor * self.share, min(self.ceiling * self.share, int(limit + math.sqrt(limit))))
 
     def _roll(self) -> None:
         now = self.rt.monotonic()
@@ -79,13 +81,15 @@ class Gradient:
                 self.samples.clear()
             self.window_end = now + self.window
         if now >= self.next_min_rtt:
-            self.pinned, self.restore = True, self.own
+            self.pinned, self.restore = True, self.pool
             self.samples.clear()
             self.epoch = now
 
-    def limit(self) -> float:
+    def limit(self) -> int:
+        """The requests this copy may have outstanding now: the floor while a minimum-RTT window is open, otherwise
+        the whole part of its share of the pool's limit."""
         self._roll()
-        return float(self.floor) if self.pinned else self.own
+        return self.floor if self.pinned else self.pool // self.share
 
     def try_acquire(self) -> bool:
         if self.outstanding < self.limit():
@@ -108,7 +112,7 @@ class Gradient:
         if self.pinned and len(self.samples) >= self.requests:
             self.min_rtt = quantile(self.samples, self.q)
             self.samples.clear()
-            self.pinned, self.own = False, self.restore
+            self.pinned, self.pool = False, self.restore
             now = self.rt.monotonic()
             self.window_end = now + self.window
             self.next_min_rtt = now + self._jittered()

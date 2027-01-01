@@ -26,8 +26,9 @@ import sys
 import tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..', 'model')]
-from fetching import get_bytes, options  # noqa: E402
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'model'), os.path.join(HERE, '..', '..', 'tools')]
+from cli import options, write_text  # noqa: E402
+from fetching import get_bytes  # noqa: E402
 from measure import cluster_bootstrap, pareto_fit, surges  # noqa: E402
 
 OUT = os.path.join(HERE, 'function_surges.json')
@@ -100,9 +101,7 @@ def main(argv: list[str]) -> int:
         same = stored == json.loads(json.dumps(data))
         print('identical' if same else 'differs')
         return 0 if same else 1
-    with open(out, 'w', encoding='utf-8') as f:
-        json.dump(data, f, separators=(',', ':'), sort_keys=True)
-        f.write('\n')
+    write_text(out, json.dumps(data, separators=(',', ':'), sort_keys=True) + '\n')
     print(f'wrote {out}: {len(data["apps"])} applications with surges')
     return 0
 

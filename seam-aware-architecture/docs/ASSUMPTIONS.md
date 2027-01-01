@@ -1,6 +1,9 @@
-# Assumptions of Part 1 (what an arrow carries)
+# Assumptions
 
 Each row: what the model assumes, where the input comes from, and what changes if it is wrong.
+
+## Part 1: what an arrow carries
+
 Propositions 1 and 2, the regions of the arity plane, the movement of a medium under a coarser drawing and the
 trap condition hold for any incidence and need no data; the rows below concern the measurements and the checks.
 
@@ -23,9 +26,8 @@ trap condition hold for any incidence and need no data; the rows below concern t
 | The order seam has two copies and one clean-up, five steps in all (T9) | Model choice from AWS's public summary of the October 2025 DynamoDB disruption | More copies or more clean-ups add interleavings that T9 does not enumerate |
 | The applied plan and the plans the clean-up deletes are one medium, and Route53 is its reader | Inference from AWS's public summary, stated in the post as the post's own reading | The reading of the incident changes; the enumeration of T9 does not |
 
-# Assumptions of Part 2 (the third configuration)
+## Part 2: the third configuration
 
-Each row: what the model assumes, where the input comes from, and what changes if it is wrong.
 Definitions 5 and 6 and Proposition 3 hold for any medium whose condition can be written over the values of its
 parties, and Proposition 4 under the switching law its first row states; the rows below concern the census, the
 migrations and the runs.
@@ -41,9 +43,8 @@ migrations and the runs.
 | Every copy of both parties switches at an independent moment, uniform over one period T, and data in the medium lives for a fixed time (Proposition 4, T18) | Model choice; the law of independent timers, as in Part 1's view skew | A rollout that restarts copies in a fixed order or batches narrows the spread; correlated restarts shorten the window, and a lifetime that varies needs its distribution in place of l |
 | The census entries are independent draws of the builders' practice, so binomial and Poisson intervals apply (T20) | Model choice | Entries written together in one release are correlated; the intervals are then too narrow, and the variance over mean of 1.56 shows some bunching |
 
-# Assumptions of Part 3 (a latent common cause)
+## Part 3: a latent common cause
 
-Each row: what the model assumes, where the input comes from, and what changes if it is wrong.
 Definition 7, Proposition 5, Definition 8, Proposition 6 and Definition 9 hold for any medium and any set of
 observed symptoms; the rows below concern the instruments, the faults, the rankers and the worked probe.
 
@@ -51,19 +52,18 @@ observed symptoms; the rows below concern the instruments, the faults, the ranke
 |---|---|---|
 | The instruments read only what a production system exports: spans, the deployment configuration and the placement of processes on hosts (T13) | Model choice, ruling M9-b of the [M9 design note](m9-design-note.md); a test runs each instrument with the calls and the tap emptied | An instrument that also reads logs or metrics of a medium's client draws more of the register |
 | Mimir's trace profile keeps client and server spans between components and Kafka producer and consumer spans, and drops bucket, Consul, memberlist, overrides and memcached spans (T13) | Read from Mimir 3.2.7's source, ruling M9-c | A release that adds spans for a medium adds it to the service graph; F15 tests the profile on a running deployment |
-| The eBPF profile sees calls over HTTP/S, gRPC, Kafka and Memcached and not memberlist or file rereads (T13) | The protocol list of OpenTelemetry eBPF Instrumentation 1.x, ruling M9-d | A later version that parses memberlist adds the gossip cluster; F16 tests the list |
+| The eBPF profile sees calls over HTTP/S, gRPC, Kafka and Memcached and not memberlist or file rereads (T13) | The protocol list of OpenTelemetry eBPF Instrumentation 1.x, ruling M9-d | A later version that parses memberlist adds the gossip cluster; F16 tests the list. Research tracers that correlate spans in the kernel across threads and services (Nahida, arXiv:2311.09032; CrossTrace, arXiv:2508.11342) join calls more completely and still record calls, so a medium reached without a call stays off their graph as well |
 | Mimir's half of T13 applies the two profiles to T1's measured incidence, medium by medium, with no deployment running | Model choice, ruling M9-f | A running deployment with sampled traces draws at most what the computed profile draws |
 | Every span is kept (T13, T14) | Model choice | Sampling removes edges and nodes; the coverage printed is an upper bound for a sampled system |
 | One fault per medium kind of v6 and one inside a component, at hour 14 in steady state, five seeds each, each level an Estimate (T14) | Model choice, rulings M9-h and M9-l | Other levels change how many seeds detect a fault, and a fault before the store path is reached leaves the bucket unseen |
-| A component's anomaly is the larger z-score of the 99th-percentile duration and the failed count of the spans it serves and sends, in 10-second windows, against the 10 minutes before the fault (T14) | Model choice, ruling M9-g: what a RED dashboard holds | Other anomaly measures can rank parties differently; the register's rule uses the same measure, so the comparison stands |
+| A component's anomaly is the larger z-score of the 99th-percentile duration and the failed count of the spans it serves and sends, in 10-second windows, against the 10 minutes before the fault (T14) | Model choice, ruling M9-g: what a RED dashboard holds | Other anomaly measures can rank parties differently; the register's rule uses the same measure, so the comparison stands. Detection is sensitive to the measure: a baseline of the hour before crossed the threshold in 3 of 5 quiet controls, and a three-window persistence rule removed the slow bucket's detections in 4 seeds of 5 and the cut-off cache's and the CPU hog's in all (M9-g) |
 | The node rankers are a random walk on the trace graph toward the components the anomalous ones call (restart 0.15) and a ranking by magnitude (T14) | The MonitorRank and MicroRank family, ruling M9-i | Rankers that use logs or causal discovery can pick other parties; F18 asks for the implementations Fang and nine coauthors' re-evaluation releases |
 | A cause's reach is read from the realised incidence: a medium reaches its parties and a component itself; calls between components add no reach (T17) | Model choice; Proposition 6 leaves the effect of calls open | Calls that carry a fault's effect to the callers change some reaches and can split a class; the count of classes is then a lower bound |
 | The probed medium is an M/M/1 queue with service rate 1, its condition a cap of 10 on mean delay, and the probe a square wave of period 400 (T21) | Model choice; the steady-state bias formula holds for any probe long enough to settle | Other service laws change the noise and the levels; the bias formula and the turn before the knee need only a delay that rises without bound at saturation |
 | Each anomaly is a linear sum of independent standard normal drivers: the medium's state with share s, the party's measured load with share 0.3 and its own noise; an episode draws the medium's state afresh (T23) | Model choice; the case the Fisher z test is built for, as Kalisch and Bühlmann state it | Nonlinear effects or heavy-tailed noise need another test, and the counts are not claimed for it; episodes that repeat one state of the medium add less than one episode each |
 
-# Assumptions of Part 4 (every control is a party)
+## Part 4: every control is a party
 
-Each row: what the model assumes, where the input comes from, and what changes if it is wrong.
 Definitions 10 to 12 and Propositions 7 to 9 hold for any medium with a service rate, any membership view and any
 chain of retries; the rows below concern the query path, the split and the worked figures.
 
@@ -78,3 +78,4 @@ chain of retries; the rows below concern the query path, the split and the worke
 | The connection limit, the failover and the webhook throttle of GitHub's March 2022 outages are each a party of the shared database, with a sensing path through it and an action on it | Inference from GitHub's public report, stated in the post as the post's own reading | The reading of the incident changes; Definition 10, the propositions and T15 and T16 do not |
 | Each cell is an M/M/n queue staffed to one target probability of waiting, the split even, arrivals independent across cells (T19) | Model choice; the square-root rule is Halfin and Whitt's heavy-traffic limit | Correlated peaks across cells lower the price of splitting; mixed work raises it, and the lognormal runs show the waits growing in small cells |
 | Each attempt at the last hop fails independently with one probability, and every hop retries only on failure, with no backoff in the count (T22) | Model choice; the closed form of Proposition 9 needs only independence | Failures that rise with load make p depend on the attempts, which is the feedback the post describes; the budget bound holds for any failure law |
+| A retry budget is the bare share: a hop retries only while its retries stay within a tenth of the calls it received, with no floor and no window (T22) | Model choice; Proposition 9's item 2 is stated for the share | Deployed budgets add a floor for quiet clients (Envoy's `min_retry_concurrency`, 3 by default, and Linkerd's `minRetriesPerSecond`) and count over a window or a token bucket (gRPC). Above the traffic at which the share exceeds the floor the bound holds; below it the floor sets the most retries |

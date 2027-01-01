@@ -14,7 +14,8 @@ import unittest
 
 import run
 
-EXPECTED = open(os.path.join(HERE, '..', 'tla', 'expected.txt'), encoding='utf-8').read().splitlines()
+with open(os.path.join(HERE, '..', 'tla', 'expected.txt'), encoding='utf-8') as _f:
+    EXPECTED = _f.read().splitlines()
 
 
 class Verdicts(unittest.TestCase):

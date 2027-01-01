@@ -23,7 +23,8 @@ errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
 ## Check it yourself
 
 ```bash
-python3 adoption-mechanics/reproduce.py --check            # prints "identical"
+python3 adoption-mechanics/reproduce.py --check            # the proper tests, then every number: prints "identical"
+python3 adoption-mechanics/reproduce.py --simulation       # the simulation tests: the model's Monte Carlo runs
 python3 adoption-mechanics/reproduce.py --figures --check  # prints "figures identical"
 ```
 
@@ -69,7 +70,7 @@ describes counts as a replication, refutations included.
 | Path | What it holds |
 |---|---|
 | [`model/`](model/) | The member model's stages, standard library only; [the index](model/README.md) links every module |
-| [`tests/`](tests/) | Unit tests of every model function and of the telemetry kit, run by `reproduce.py --check`; [the index](tests/README.md) links every test file |
+| [`tests/`](tests/) | Unit tests of every model function and of the telemetry kit, run by `reproduce.py --check`, but the simulation tests `experiment.json` lists, run by `reproduce.py --simulation`; [the index](tests/README.md) links every test file |
 | [`sections/`](sections/) | Sections T1 to T65, listed in [`docs/SECTIONS.md`](docs/SECTIONS.md); [the index](sections/README.md) gives each module's sections |
 | [`expected/results.txt`](expected/results.txt) | The frozen output every claim is checked against |
 | [`figures/`](figures/) | The fourteen figures, drawn from the frozen output by [`figspec.py`](figures/figspec.py): thirteen in the posts, and the region of all 81 combinations of instruments in the Part 3 companion |

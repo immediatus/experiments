@@ -25,8 +25,9 @@ import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..', 'model')]
+sys.path[:0] = [os.path.join(HERE, '..', 'model'), os.path.join(HERE, '..', '..', 'tools')]
 
+from cli import options, write_text
 from correlation import aligned, build_record
 
 BUCKET = 'https://storage.googleapis.com/crfm-helm-public'
@@ -87,10 +88,9 @@ def main(argv: list[str]) -> int:
     'lite' (MMLU, the default), 'gpqa' or 'mmlu_pro', then optionally --out PATH to write elsewhere, or --check to
     write to a temporary file and compare it with the stored one. Only counts are stored, as build_record writes
     them. Returns the exit status: 1 when --check finds a difference."""
-    args = [a for a in argv if not a.startswith('--')]
-    check = '--check' in argv
-    out = argv[argv.index('--out') + 1] if '--out' in argv else (args[1] if len(args) > 1 else None)
-    src = SOURCES[args[0] if args else 'lite']
+    opts = options(argv, __doc__, flags=('--check',), values=('--out',), choices=tuple(SOURCES))
+    check, out = opts['--check'], opts['--out']
+    src = SOURCES[opts['choice'] or 'lite']
     stored = os.path.join(HERE, src['out'])
     if check:
         out = os.path.join(tempfile.mkdtemp(), src['out'])
@@ -114,8 +114,7 @@ def main(argv: list[str]) -> int:
                           % (', '.join(src['subjects']), BUCKET), 'unstated: only counts are stored', aligned(errors),
                           strata=STRATA)
     out = out or stored
-    with open(out, 'w', encoding='utf-8') as f:
-        json.dump(record, f, separators=(',', ':'), sort_keys=True)
+    write_text(out, json.dumps(record, separators=(',', ':'), sort_keys=True))
     print('wrote %s: %d models, %d questions' % (out, len(record['models']), record['items']))
     if not check:
         return 0

@@ -102,5 +102,35 @@ class RealFaults(unittest.TestCase):
         self.assertLess(abs(self.a.wall() - time.time()), 5.0)
 
 
+
+class Run(unittest.TestCase):
+    """A real-mode run lasts until its condition holds, `seconds` at most: a test waits for its work, not a guess."""
+
+    def test_a_run_ends_once_its_condition_holds(self):
+        with tempfile.TemporaryDirectory(prefix='cairn-run-') as base:
+            cluster = RealCluster(base, seed=1)
+            a, done = cluster.node('a'), []
+
+            async def work():
+                await a.sleep(0.1)
+                done.append(True)
+            cluster.spawn(a, work(), 'work')
+            start = time.monotonic()
+            held = cluster.run(30.0, until=lambda: done)
+            cluster.close()
+            self.assertTrue(held and done)
+            self.assertLess(time.monotonic() - start, 5.0)
+
+    def test_a_run_whose_condition_never_holds_lasts_its_seconds(self):
+        with tempfile.TemporaryDirectory(prefix='cairn-run-') as base:
+            cluster = RealCluster(base, seed=1)
+            cluster.node('a')
+            start = time.monotonic()
+            held = cluster.run(0.3, until=lambda: False)
+            cluster.close()
+            self.assertFalse(held)
+            self.assertGreaterEqual(time.monotonic() - start, 0.3)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -39,6 +39,15 @@ evaluation, automated downscale, shuffle sharding. Steps 10 to 12 (autoscaling, 
 Everything else is v5's: the overrides file, the start order, readiness, rollouts, and clients that come once every pod
 is ready. Mimir's pods start from second 5, so no ingester registers as a partition owner in wall second 0, where
 dskit's merge would read its timestamp as missing.
+
+Shared parameters:
+- `cfg`: the version's configuration document, as `load` returns it
+- `world`: the simulation World the nodes run in
+- `rt`: the node's runtime, simulated or real
+- `name`: the node's name, a key of `cfg['nodes']`
+- `d`: the running Deployment, as `deploy_sim` returns it
+- `v5cfg`: v5's configuration document, the base v6 is derived from
+- `per_zone`: the ingesters in each of the three zones
 """
 from __future__ import annotations
 
@@ -92,6 +101,7 @@ SWITCHES = {
 
 
 def load(path: str = CONFIG) -> dict:
+    """The configuration document at `path`, by default the JSON file beside this module."""
     return v5.load(path)
 
 
@@ -102,6 +112,7 @@ def assignment(cfg: dict) -> dict[int, list[str]]:
 
 
 def leaders(cfg: dict) -> dict[int, str]:
+    """The broker that leads each partition, from `assignment`."""
     return {p: replicas[0] for p, replicas in assignment(cfg).items()}
 
 
@@ -380,11 +391,34 @@ def _step(d: Deployment, step: str) -> Iterator[None]:
         raise ValueError('unknown migration step %r' % step)
 
 
+# The roles real mode starts, those test_v6's real-mode test deploys: the write path through the log and a strong
+# read. The ruler's query path, the caches, the compactor and the store-gateways, and gossip rings, run in the
+# simulation only.
+REAL_ROLES = ('consensus', 'log-broker', 'bucket', 'ingester', 'distributor', 'querier')
+
+
+def real_problems(cfg: dict) -> list[str]:
+    """What keeps the configuration `cfg` from starting whole on the real runtime, empty when nothing does."""
+    problems = []
+    outside = sorted({node['role'] for node in cfg['nodes'].values()} - set(REAL_ROLES))
+    if outside:
+        problems.append('roles %s run in the simulation only' % ', '.join(outside))
+    if cfg['rings']['store'] != 'consul':
+        problems.append('rings on %s are gossip, which runs in the simulation only; real mode keeps them on Consul'
+                        % cfg['rings']['store'])
+    if cfg['nodes'].get(cfg['kv'], {}).get('role') != 'consensus':
+        problems.append('no consensus node named %r for the rings and partitions' % cfg['kv'])
+    return problems
+
+
 def start(rt: Any, name: str, cfg: dict) -> Any:
-    """Any node of a v6 configuration on either runtime, outside the pod model: rings and partitions on `cfg['kv']`
-    (real mode). The simulation's processes build their components in `Process._component`, over gossip."""
+    """A node of a v6 configuration on the real runtime, outside the pod model: rings and partitions on `cfg['kv']`.
+    Only REAL_ROLES start; the simulation's processes build their components in `Process._component`, over gossip."""
     node = cfg['nodes'][name]
     role, params = node['role'], dict(node.get('params', {}))
+    if role not in REAL_ROLES:
+        raise ValueError('role %r of node %s runs in the simulation only; real mode starts %s'
+                         % (role, name, ', '.join(REAL_ROLES)))
     lead, kv, ring = leaders(cfg), cfg['kv'], cfg['ring_key']
 
     def partitions() -> PartitionRingWatcher:

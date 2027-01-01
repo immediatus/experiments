@@ -1,13 +1,15 @@
 # tests/
 
-Every test of the experiment, run by `python3 reproduce.py --check` before it compares the sections with the frozen
-results, and by `python3 -m unittest discover -s tests` on their own: each model function against properties it
-must have and against its closed forms, the measured records against their source, and the telemetry kit.
+Every test of the experiment: each model function against properties it must have and against its closed forms,
+the measured records against their source, and the telemetry kit. `python3 reproduce.py --check` runs the proper
+tests before it compares the sections with the frozen results, and `--tests` runs them alone. The simulation tests
+that `experiment.json` lists run the model for a second or more, and `python3 reproduce.py --simulation` runs them.
+`python3 -m unittest discover -s tests` runs every test.
 
 | File | What it checks |
 |---|---|
 | [`test_actuator.py`](test_actuator.py) | Checks the actuator stage. |
-| [`test_attention.py`](test_attention.py) | Checks the attention budget of Part 3 (Proposition 10): a member who buys information at a cost per nat answers with the precision rational inattention gives, stops attending once the room is as sure as their own attention could make them, and loses precision when a fixed attention is spread over more questions; with social loafing, a panel has a best size. |
+| [`test_attention.py`](test_attention.py) | Checks the attention budget of Part 4 (Proposition 10): a member who buys information at a cost per nat answers with the precision rational inattention gives, stops attending once the room is as sure as their own attention could make them, and loses precision when a fixed attention is spread over more questions; with social loafing, a panel has a best size. |
 | [`test_calibration.py`](test_calibration.py) | Calibration against peer review: reviewer reliability to precision, committee disagreement, shared error. |
 | [`test_career.py`](test_career.py) | Checks the career plane: the directions the literature fixes for whether a member voices a signal against the consensus. |
 | [`test_cascades.py`](test_cascades.py) | Checks the aggregation stage's cascades: with binary signals of bounded precision, a public lead of two locks every later member into the herd whatever their own signal, and a member who values revealing their signal to later members (the observed-player effect) needs a longer lead, which lowers the share of runs that end in a wrong cascade. |
@@ -16,12 +18,12 @@ must have and against its closed forms, the measured records against their sourc
 | [`test_data.py`](test_data.py) | Checks that the stored data can be traced and refetched: every file in data/ is listed in the manifest with the hash it has, its source, its terms and the commands that rebuild and check it; the sections can be pointed at a refetched copy; the HELM fetcher keeps to the releases the stored files came from; and the IETF check compares ballots as the stored rows record them. |
 | [`test_energy.py`](test_energy.py) | Checks the human energy budget of a review: Part 1's meeting, where every pair of opinion holders on a piece settles its disagreement (a mesh, quadratic in the holders), against the unrouted Residual Protocol, where only departures from the machines' reference are settled (a star, linear in the departures), and against the machine heard first, which spends no human energy and decides by the reference alone. |
 | [`test_hybrid.py`](test_hybrid.py) | Checks the surprisingly-popular rule (Prelec, Seung and McCoy 2017) in mixed panels. |
-| [`test_iesg.py`](test_iesg.py) | Checks Part 1's measurement on the IESG's public ballots: the rules that turn the Datatracker's events into rows, that the stored record holds derived facts only and is internally consistent, and that the growth exponent of a power law is read back exactly. |
+| [`test_iesg.py`](test_iesg.py) | Checks Part 4's measurement on the IESG's public ballots: the rules that turn the Datatracker's events into rows, that the stored record holds derived facts only and is internally consistent, and that the growth exponent of a power law is read back exactly. |
 | [`test_instruments.py`](test_instruments.py) | Checks the instruments of Part 3: a model's recall of a fact by its position in a long document, a review read in overlapping parts, the fit of that recall to measured curves, a review whose groups pool their evidence blind instead of carrying conclusions, a review that hears a two-sided debate, a single advocate or a critic before it votes, and shared inputs from one source, whose errors move together and stop at the floor of Proposition 1. |
 | [`test_irt.py`](test_irt.py) | The item-response null: what the within-difficulty estimator reports when models share nothing but difficulty. |
 | [`test_patience.py`](test_patience.py) | Checks the two clocks a review can run against: a hard deadline and patience that runs out at a random, memoryless moment. |
 | [`test_pipeline.py`](test_pipeline.py) | Checks the composed pipeline: adoption is a product of stage survivals, so raising any stage is worth nothing while another stage is at zero; information relayed through layers falls as candor^(2 layers); groups holding separate state reach different verdicts; and an early silence composes with cascades into a loss neither causes alone. |
-| [`test_rfcs.py`](test_rfcs.py) | Checks the Rust RFC record (Part 1's second public record of engineering design review): the rules that turn the repository's issues into rows, and that the stored rows hold derived facts only. |
+| [`test_rfcs.py`](test_rfcs.py) | Checks the Rust RFC record (Part 4's second public record of engineering design review): the rules that turn the repository's issues into rows, and that the stored rows hold derived facts only. |
 | [`test_sensors.py`](test_sensors.py) | Checks the sensors stage: the majority-vote error floor of a large correlated panel against simulation, its limits at rho 0 and 1, the tie rule for even panels, the exact majority error of a finite panel by integration over the shared factor, and the effective number of independent opinions. |
 | [`test_stochastic.py`](test_stochastic.py) | Checks the stochastic members of Part 1 (Proposition 2 (ii)): members who choose by logit, quantal response with an error rate at a margin of one signal, and a public belief updated by the exact likelihood of each noisy action. |
 | [`test_strategic.py`](test_strategic.py) | Checks strategic voting at unanimous gates (Part 1): common-value approvers with binary signals under unanimity, voting sincerely, in the symmetric equilibrium of Feddersen and Pesendorfer, and by logit (quantal response). |

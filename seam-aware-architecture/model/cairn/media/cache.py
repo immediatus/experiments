@@ -72,7 +72,8 @@ HOT, WARM, COLD = 'hot', 'warm', 'cold'
 
 
 def slab_sizes(factor: float = 1.25, chunk_size: int = 48) -> list[int]:
-    """Chunk sizes of the slab classes, as `slabs_init` computes them."""
+    """Chunk sizes of the slab classes, as `slabs_init` computes them from the growth `factor` and the smallest
+    `chunk_size`."""
     sizes = []
     size = HEADER + chunk_size
     while len(sizes) + 1 < MAX_CLASSES - 1:
@@ -87,7 +88,7 @@ def slab_sizes(factor: float = 1.25, chunk_size: int = 48) -> list[int]:
 
 
 def item_size(key: str, nbytes: int) -> int:
-    """The bytes an item takes: header, CAS, the key and its terminator, the value and its "\\r\\n"."""
+    """The bytes an item takes: header, CAS, `key` and its terminator, the `nbytes` of value and its "\r\n"."""
     return HEADER + CAS + len(key.encode('utf-8')) + 1 + nbytes + 2
 
 
@@ -125,7 +126,7 @@ class _Class:
         self.seen_pages = 0
 
     def free(self) -> int:
-        return sum(p.free for p in self.pages)
+        return sum(p.free for p in self.pages)  # integer sum
 
 
 class CacheServer:
@@ -185,14 +186,14 @@ class CacheServer:
         oldest = youngest = None
         oldest_age, youngest_age = 0.0, math.inf
         for i, cls in enumerate(self.classes):
-            dirty = sum(s[1] for s in cls.window)
+            dirty = sum(s[1] for s in cls.window)  # integer sum
             if cls.free() > cls.perslab * MIN_PAGES_FOR_RECLAIM and at_limit and dirty == 0:
                 self._move_page(i, None)
                 return True
-            age = sum(s[2] for s in cls.window) / WINDOW
+            age = sum(s[2] for s in cls.window) / WINDOW  # integer sum
             if age > oldest_age and len(cls.pages) > MIN_PAGES_FOR_SOURCE:
                 oldest, oldest_age = i, age
-            evicted_seen = sum(s[0] for s in cls.window)
+            evicted_seen = sum(s[0] for s in cls.window)  # integer sum
             if age < youngest_age and evicted_seen > WINDOW / 2:
                 youngest, youngest_age = i, age
         if youngest is not None and oldest is not None and youngest != oldest \
@@ -307,7 +308,7 @@ class CacheServer:
         cls.bytes[seg] += item.size
 
     def _juggle(self, cls: _Class) -> None:
-        total = sum(cls.bytes.values())
+        total = sum(cls.bytes.values())  # integer sum
         while cls.lru[HOT] and cls.bytes[HOT] > total * HOT_PCT / 100:
             item = self.items[next(iter(cls.lru[HOT]))]
             if item.active:
@@ -442,20 +443,20 @@ class CacheServer:
         out = {k: self.counts[k] for k in ('hits', 'misses', 'evictions', 'expired', 'reclaimed',
                                            'slabs_moved', 'outofmemory', 'too_large', 'requests')}
         out['items'] = len(self.items)
-        out['bytes'] = sum(item.size for item in self.items.values())
+        out['bytes'] = sum(item.size for item in self.items.values())  # integer sum
         out['pages'] = self.malloced
         return out
 
     def check(self) -> None:
         """Assert the accounting is consistent (for tests)."""
         for i, cls in enumerate(self.classes):
-            assert sum(len(p.items) + p.free for p in cls.pages) == len(cls.pages) * cls.perslab, i
+            assert sum(len(p.items) + p.free for p in cls.pages) == len(cls.pages) * cls.perslab, i  # integer sum
             for seg in (HOT, WARM, COLD):
-                assert cls.bytes[seg] == sum(self.items[k].size for k in cls.lru[seg]), (i, seg)
+                assert cls.bytes[seg] == sum(self.items[k].size for k in cls.lru[seg]), (i, seg)  # integer sum
         held = collections.Counter(k for cls in self.classes for p in cls.pages for k in p.items)
         assert held == collections.Counter({k: len(it.pages) for k, it in self.items.items()})
-        assert sum(len(c.pages) for c in self.classes) + self.pool <= self.malloced + len(self.classes)
-        assert self.bytes == sum(it.size for it in self.items.values())
+        assert sum(len(c.pages) for c in self.classes) + self.pool <= self.malloced + len(self.classes)  # integer sum
+        assert self.bytes == sum(it.size for it in self.items.values())  # integer sum
 
     # --- RPC ----------------------------------------------------------------------------------
 
@@ -497,8 +498,8 @@ MAX_TTL = 30 * 24 * 3600  # dskit maxTTL: memcached reads a longer expiry as a U
 
 
 def ttl_seconds(ttl: float) -> int | None:
-    """dskit `toSeconds`: whole seconds, truncated. None (ErrInvalidTTL) for a TTL over 30 days, or a
-    non-zero TTL under one second, which would truncate to memcached's 0, "never expire"."""
+    """dskit `toSeconds`: `ttl` in whole seconds, truncated. None (ErrInvalidTTL) for a TTL over 30 days, or a non-zero
+    TTL under one second, which would truncate to memcached's 0, "never expire"."""
     if ttl > MAX_TTL:
         return None
     secs = int(ttl)
@@ -518,7 +519,7 @@ def key_hash(key: str) -> int:
 
 
 def jump_hash(key: int, buckets: int) -> int:
-    """Jump consistent hash (Lamport and Veach, 2014)."""
+    """Jump consistent hash (Lamport and Veach, 2014): the bucket of `key` among `buckets`."""
     b, j = -1, 0
     while j < buckets:
         b = j
@@ -528,7 +529,7 @@ def jump_hash(key: int, buckets: int) -> int:
 
 
 def natural_key(name: str) -> list:
-    """Sort key that orders digit runs by value, so `cache-10` follows `cache-9`."""
+    """Sort key for `name` that orders digit runs by value, so `cache-10` follows `cache-9`."""
     return [(0, int(part), '') if part.isdigit() else (1, 0, part) for part in re.split(r'(\d+)', name)]
 
 

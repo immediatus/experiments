@@ -15,6 +15,7 @@
 Run: python3 -m unittest discover -s tests -p test_compactor.py
 """
 import json
+import types
 import unittest
 import zlib
 
@@ -413,24 +414,31 @@ class RingTest(unittest.TestCase):
 
     def test_it_works_once_it_sees_itself_active_in_its_ring(self):
         e = self.env()
-        began, work = [], e.c._work
+        began, work, reads = [], e.c._work, []
+
+        class Late:  # its view of the ring comes through its own watch, which may be behind its registration
+            def __init__(self, client):
+                self.client = client
+
+            def __getattr__(self, name):
+                return getattr(self.client, name)
+
+            @property
+            def ring(self):
+                reads.append(e.w.now())
+                return self.client.ring if len(reads) > 3 else types.SimpleNamespace(desc={'ingesters': {}})
+        e.c.ring = Late(e.c.ring)
 
         def watch():
-            began.append(e.c.ring.ring.desc['ingesters'].get('compactor', {}).get('state'))
+            began.append((e.c.ring.client.ring.desc['ingesters'].get('compactor', {}).get('state'), len(reads)))
             work()
         e.c._work = watch
-        running, asked = e.c.running, []
-
-        def late():  # its view of the ring comes through its own watch, which may be behind its registration
-            asked.append(e.w.now())
-            return len(asked) > 3 and running()
-        e.c.running = late
         e.w.run(until=60)
         me = e.observer.ring.instance('compactor')
         self.assertEqual((me['state'], len(me['tokens'])), (ACTIVE, 512))
-        self.assertEqual((began, len(asked)), ([ACTIVE], 4))
+        self.assertEqual(began, [(ACTIVE, 4)])
         self.assertEqual(e.c.stats['runs'], 1)
-        self.assertTrue(running())
+        self.assertTrue(e.c.running())
 
     def test_without_its_ring_it_does_not_start_and_tries_again(self):
         e = self.env(consul=False)

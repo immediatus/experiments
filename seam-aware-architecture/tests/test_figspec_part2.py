@@ -31,8 +31,9 @@ class Lookback(unittest.TestCase):
     def test_reads_every_arm_with_its_missing_samples_hour_by_hour(self):
         rows = lookback_rows(TEXT)
         self.assertEqual(len(rows), 8)
-        acked, missing = rows['store_after_raised']
-        self.assertEqual(acked, 23500)
+        arm = rows['store_after_raised']
+        acked, missing = arm['acked'], arm['missing']
+        self.assertEqual((acked, arm['failed'], arm['left']), (23500, '-', False))
         self.assertEqual(missing[13], 5399)
         self.assertEqual(missing[17], 23500)
         self.assertEqual(sorted(missing), list(range(10, 27)))

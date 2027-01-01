@@ -105,8 +105,8 @@ one alone misses touches the other records (T1, T2).
 
 - The Mimir release and deployment: the pins in [`data/pins.py`](../data/pins.py) and the fetchers
   `fetch_mimir.py` and `fetch_readwrite.py` (run with `--check` to compare against the stored facts).
-- The Cairn versions, the run length and the workload: `model/cairn/` and `T2_HOURS` and `T2_END_OFFSET_S` in `reproduce.py`.
-- The trap: copies, rate per copy, attempts, timeout, backlog and seeds (`T5_*` in `reproduce.py`).
+- The Cairn versions, the run length and the workload: `model/cairn/` and `T2_HOURS` and `T2_END_OFFSET_S` in `sections/part1.py`.
+- The trap: copies, rate per copy, attempts, timeout, backlog and seeds (`T5_*` in `sections/part1.py`).
 - The view window: period, copies, lead, clock spread, edits and arrangements (`T6_*`).
 - Shuffle sharding: instances and shard size (`T7_SHARDS`).
 - The bulkhead: tenant rates and seeds (`T8_RATES`, `T8_SEEDS`).

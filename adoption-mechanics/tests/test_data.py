@@ -5,12 +5,16 @@ ballots as the stored rows record them.
 
 Run: python3 -m unittest discover -s tests
 """
+import contextlib
 import glob
 import hashlib
+import importlib
+import io
 import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', 'data')
@@ -80,6 +84,23 @@ class Compare(unittest.TestCase):
         stored = [{'year': 2010, 'objections': 1}, {'year': 2011, 'objections': 0}]
         fresh = [{'year': 2010, 'objections': 2}, {'year': 2011, 'objections': 0}, {'year': 2026, 'objections': 3}]
         self.assertEqual(compare_rows(stored, fresh, 2024), (1, 1, 1))
+
+
+class CommandLine(unittest.TestCase):
+    """Each fetch script reads its command line before it opens a connection: --help prints its usage and exits 0,
+    and an option it does not document exits 2, so a mistyped --check never starts a download."""
+
+    def test_no_fetch_script_downloads_on_help_or_a_mistyped_option(self):
+        def no_network(*args, **kwargs):
+            raise AssertionError('a download started')
+        for name in ('fetch_helm', 'fetch_ietf', 'fetch_rust_rfcs'):
+            module = importlib.import_module(name)
+            for argv, code in ((['--help'], 0), (['--chekc'], 2), (['--out'], 2)):
+                with self.subTest(script=name, argv=argv), mock.patch('urllib.request.urlopen', no_network), \
+                        contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), \
+                        self.assertRaises(SystemExit) as stop:
+                    module.main(argv)
+                self.assertEqual(stop.exception.code, code)
 
 
 if __name__ == '__main__':

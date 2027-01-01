@@ -89,8 +89,8 @@ def run(mult, signal='cpu', dead=90, window=30, limit=1.0, target=50, n0=10,
              base=base, per_pod=per_pod_target)
     for t in range(horizon):
         lam = base * mult(t)
-        serving = sum(g[2] for g in groups if g[0] <= t)
-        total = sum(g[2] for g in groups)
+        serving = sum(g[2] for g in groups if g[0] <= t)  # integer sum
+        total = sum(g[2] for g in groups)  # integer sum
         # eta < 1: a saturated pod (work is queued) serves only eta of its nominal rate
         # while still burning its full CPU limit (thrash, context switching, memory pressure).
         eff = RATE * (eta if (backlog > 1e-6 or zombie_work > 1e-6) else 1.0)
@@ -154,7 +154,7 @@ def run(mult, signal='cpu', dead=90, window=30, limit=1.0, target=50, n0=10,
         o['pod_s'] += total
         hist.append(((cap - left) / eff / serving * 1000.0, ingress, lam))
         if t % SYNC == 0:
-            ready = sum(g[2] for g in groups if g[1] <= t)
+            ready = sum(g[2] for g in groups if g[1] <= t)  # integer sum
             n = len(hist)
             if signal == 'cpu':
                 desired, _ = resource_replicas(total, [math.fsum(h[0] for h in hist) / n] * ready,
@@ -180,7 +180,7 @@ def run(mult, signal='cpu', dead=90, window=30, limit=1.0, target=50, n0=10,
             o['peak'] = max(o['peak'], new)
             if trace is not None:
                 trace.append((t, new, ready, round(backlog + zombie_work)))
-        o['final'] = sum(g[2] for g in groups)
+        o['final'] = sum(g[2] for g in groups)  # integer sum
     return o
 
 

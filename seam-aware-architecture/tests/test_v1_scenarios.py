@@ -1,7 +1,8 @@
 """Cairn v1's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
-mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
+mechanism, and each test records the measured values (`findings.ScenarioCase`; stop rule: a scenario
+that runs is done).
 
 Run: python3 -m unittest discover -s tests -p test_v1_scenarios.py
 """
@@ -11,8 +12,8 @@ import unittest
 import model_path  # noqa: F401
 from cairn.rt.sim import World
 from cairn.versions import v1
+from findings import ScenarioCase
 
-FINDINGS: dict[str, dict] = {}
 MB = 2 ** 20
 
 
@@ -54,7 +55,7 @@ def query_all(w, nodes, at):
     return lost, sum(n * len(ts) for n, ts in out['acked'].values())  # integer sum
 
 
-class Scenarios(unittest.TestCase):
+class Scenarios(ScenarioCase):
     def test_series_churn_exhausts_ingester_memory_and_writes_lose_quorum(self):
         """GitLab production#20782 (28 Oct 2025): "OOM kill on multiple ingesters due to high numbers of
         in-memory series", then a "lack of quorum". The incident's root cause is unconfirmed; the model
@@ -79,10 +80,10 @@ class Scenarios(unittest.TestCase):
         retries = nodes['writer1'].stats['retries'] - retries_before
         self.assertGreater(retries, 0)  # writes answered 5xx: no quorum
         failed_reads = sum(sum(nodes[r].stats['failed'].values()) for r in ('reader1', 'reader2'))
-        FINDINGS['churn'] = {'ingesters_oom_killed': len(killed), 'oom_kills': len(w.ooms),
+        self.record('churn', {'ingesters_oom_killed': len(killed), 'oom_kills': len(w.ooms),
                              'first_oom_after_rollout_s': round(first - 1200, 1),
                              'second_oom_after_first_s': round(two - first, 1),
-                             'writer_retries_in_30_min': retries, 'failed_reads_in_30_min': failed_reads}
+                             'writer_retries_in_30_min': retries, 'failed_reads_in_30_min': failed_reads})
 
     def test_reads_fail_cluster_wide_once_two_ingesters_are_unhealthy(self):
         """The read-path arithmetic behind "all queries and alerting to fail" (GitLab production#20782):
@@ -105,8 +106,8 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(ok_after, ok_mid)  # not one read succeeded in ten minutes
         self.assertGreater(failed, 30)
         sent_mid = nodes['writer1'].stats['sent_samples']
-        FINDINGS['reads'] = {'reads_failed_in_10_min': failed, 'reads_ok_in_10_min': ok_after - ok_mid,
-                             'writer_retries': nodes['writer1'].stats['retries'], 'writer_sent_by_end': sent_mid}
+        self.record('reads', {'reads_failed_in_10_min': failed, 'reads_ok_in_10_min': ok_after - ok_mid,
+                             'writer_retries': nodes['writer1'].stats['retries'], 'writer_sent_by_end': sent_mid})
 
     def test_one_host_loss_loses_no_acknowledged_sample(self):
         """RF 3 with a write quorum of 2: an acknowledged sample is in at least two ingesters' WALs, and in
@@ -124,8 +125,8 @@ class Scenarios(unittest.TestCase):
         lost, acked = query_all(w, nodes, at=1200)
         self.assertGreater(acked, 0)
         self.assertEqual(lost, {})
-        FINDINGS['one_host'] = {'acked_samples': acked, 'lost_samples': 0,
-                                'ing3_torn_bytes': nodes['ing3'].stats['torn_bytes']}
+        self.record('one_host', {'acked_samples': acked, 'lost_samples': 0,
+                                'ing3_torn_bytes': nodes['ing3'].stats['torn_bytes']})
 
     def test_two_host_losses_inside_the_unsynced_window_lose_samples(self):
         """A finding, from the WAL's durability (Prometheus hands each record to the OS and fsyncs a segment
@@ -152,13 +153,8 @@ class Scenarios(unittest.TestCase):
         stamps = [t for _, ts in lost.values() for t in ts]
         self.assertGreaterEqual(min(stamps), 600 * 1000 - 30_000)  # only from the window around the restart
         self.assertLessEqual(max(stamps), 615 * 1000)
-        FINDINGS['two_hosts'] = {'acked_samples': acked, 'lost_samples': lost_samples, 'series_hit': len(lost),
-                                 'window_s': [min(stamps) / 1000, max(stamps) / 1000]}
-
-    @classmethod
-    def tearDownClass(cls):
-        if FINDINGS:
-            print('\nFINDINGS ' + json.dumps(FINDINGS, sort_keys=True))
+        self.record('two_hosts', {'acked_samples': acked, 'lost_samples': lost_samples, 'series_hit': len(lost),
+                                 'window_s': [min(stamps) / 1000, max(stamps) / 1000]})
 
 
 if __name__ == '__main__':

@@ -30,8 +30,8 @@ as a Poisson process at `churn_per_h` per hour, and `rollout(fraction)` replaces
 A replaced stripe gets a new `pod` label, so its series are new series to the ingesters.
 
 Labels follow a scrape target's: `{__name__, instance, pod}`, sorted by name. A stripe differs from its
-neighbours in `instance`, in the middle, and pods are named as Kubernetes names them, `cairn-` and five
-random characters from its alphabet. This matters because the token is FNV-1, which xors the last byte in
+neighbours in `instance`, in the middle, and pods are named `tally-` followed by five random characters
+from Kubernetes's alphabet (matching `_pod_name`). This matters because the token is FNV-1, which xors the last byte in
 last: label sets that differ only in their final characters land side by side on the ring, so a varying
 label at the end would pile a tenant onto a few replica sets, which real targets do not.
 """
@@ -55,13 +55,14 @@ class Tenant:
 
 
 def pareto(rng: Any, alpha: float) -> float:
-    """One Pareto draw with minimum 1: the single heavy-tail transform every caller uses."""
+    """One Pareto draw from `rng` with minimum 1 and tail index `alpha`: the single heavy-tail transform every caller
+    uses."""
     return rng.paretovariate(alpha)
 
 
 def tenants(rng: Any, n: int, total_series: int, alpha: float, churn_per_h: float = 0.0) -> list[Tenant]:
-    """n tenants whose sizes are Pareto(alpha) draws scaled to sum to total_series, each at least 1
-    (largest-remainder rounding)."""
+    """`n` tenants whose sizes are Pareto(`alpha`) draws from `rng` scaled to sum to `total_series`, each at least 1
+    (largest-remainder rounding), each stripe replaced at `churn_per_h` per hour."""
     raw = [pareto(rng, alpha) for _ in range(n)]
     scale = (total_series - n) / math.fsum(raw)
     shares = [r * scale for r in raw]
@@ -74,8 +75,8 @@ def tenants(rng: Any, n: int, total_series: int, alpha: float, churn_per_h: floa
 
 
 def endpoints(targets: list[str] | Callable[[], list[str]]) -> list[str]:
-    """The processes a new connection may go to: a fixed list, or a function that gives those behind a Kubernetes
-    Service now. With none behind it, kube-proxy refuses the connection."""
+    """The processes a new connection may go to, from `targets`: a fixed list, or a function that gives those behind a
+    Kubernetes Service now. With none behind it, kube-proxy refuses the connection."""
     names = targets() if callable(targets) else targets
     if not names:
         raise RpcUnavailable('connection refused: the service has no endpoints')

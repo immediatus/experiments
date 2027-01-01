@@ -27,8 +27,9 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..', 'model')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'model'), os.path.join(HERE, '..', '..', 'tools')]
 
+from cli import write_text  # noqa: E402
 from incidence.changelog import census, flags_named, limit_flags, parse, prefix_medium  # noqa: E402
 from incidence.modules import parse_deps, parse_module_names, ruler_deps  # noqa: E402
 from incidence.workloads import EVAL_LOCAL, WRITES_LOCAL, WRITES_REMOTE, parse_manifest  # noqa: E402
@@ -99,6 +100,16 @@ def dump(obj: dict) -> str:
     return json.dumps(obj, indent=1, sort_keys=True) + '\n'
 
 
+def stale(files: dict[str, dict]) -> list[str]:
+    """The names, of the files a rebuild produced, whose stored copy in data/ differs from that rebuild."""
+    bad = []
+    for name, obj in files.items():
+        with open(os.path.join(HERE, name), encoding='utf-8') as f:
+            if f.read() != dump(obj):
+                bad.append(name)
+    return bad
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--repo')
@@ -121,14 +132,11 @@ def main(argv: list[str]) -> int:
             return 1 if failures else 0
         files = build(repo)
         if a.check:
-            bad = [n for n, obj in files.items()
-                   if open(os.path.join(HERE, n), encoding='utf-8').read() != dump(obj)]
+            bad = stale(files)
             print('\n'.join(f'{n}: differs from a rebuild' for n in bad) or 'stored files match a rebuild')
             return 1 if bad else 0
         for name, obj in files.items():
-            with open(os.path.join(a.out, name), 'w', encoding='utf-8') as f:
-                f.write(dump(obj))
-            print('wrote', os.path.join(a.out, name))
+            print('wrote', write_text(os.path.join(a.out, name), dump(obj)))
     return 0
 
 

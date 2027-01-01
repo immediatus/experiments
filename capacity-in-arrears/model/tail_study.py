@@ -13,7 +13,7 @@ def q(v, p):
 
 
 def tail_index(v, frac=0.1):
-    """Hill estimator on the top `frac` of the sample (at least 5 points); nan if undefined."""
+    """Hill estimator of the tail index of the sample v on its top `frac` (at least 5 points); nan if undefined."""
     v = sorted(v, reverse=True)
     k = max(5, int(frac * len(v)))
     x = v[k]

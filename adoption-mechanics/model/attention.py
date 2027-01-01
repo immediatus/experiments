@@ -85,8 +85,9 @@ def ri_choice(public: float, cost: float) -> tuple[float, float]:
 
 
 def inattentive_sequence(n: int, cost: float, rng: random.Random, state: int = 1) -> list[float]:
-    """The public log-odds for + after each of n rationally inattentive members answers in turn (ri_choice), the true
-    state `state`, each later member updating on the exact likelihood of the earlier answers; drawn from rng."""
+    """The public log-odds for + after each of n rationally inattentive members answers in turn (ri_choice), with
+    information costing `cost` per nat and the true state `state`, each later member updating on the exact
+    likelihood of the earlier answers; drawn from rng."""
     x, out = 0.0, []
     for _ in range(n):
         plus, minus = ri_choice(x, cost)

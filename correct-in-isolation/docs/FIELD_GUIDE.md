@@ -72,4 +72,4 @@ From [Every Pair Passes](https://e-mindset.space/blog/correct-in-isolation-part6
 
 **What to fix first.** The seams that bind at steady state fail every day the cluster runs. On a cluster built from defaults those are the order seam, and the signal seam wherever the two autoscalers share a metric. The seams that need an event fail on the day of the event.
 
-**What published data shows.** In clusters of 320 charts drawn from the census, a check of pairs leaves 0.993 of the stranded charts unflagged; the smallest interaction that strands an unflagged chart involves 3 charts.
+**What published data shows.** In clusters of 320 charts drawn from the census, a check of pairs leaves 0.993 (sampled; 99.4% in closed form) of the stranded charts unflagged; the smallest interaction that strands an unflagged chart involves 3 charts.

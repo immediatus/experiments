@@ -87,7 +87,7 @@ async def main(a):
         for s in range(int(a.duration) + 1):
             f.write('%d,%s\n' % (s, ','.join(str(int(x)) for x in stats.get(s, [0] * 6))))
     last_bad = max([s for s, r in stats.items() if r[3] or r[4]] or [-1])
-    tot = [sum(r[i] for r in stats.values()) for i in range(6)]
+    tot = [sum(r[i] for r in stats.values()) for i in range(6)]  # integer sum
     print('first=%d attempts=%d ok=%d timeouts=%d rejects=%d given_up=%d last_timeout_or_reject_at=%ds' % (*tot, last_bad))
 
 if __name__ == '__main__':

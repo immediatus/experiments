@@ -13,6 +13,8 @@ import ast
 import os
 import sys
 
+import cli
+
 FLOOR = (3, 10)
 
 
@@ -33,9 +35,21 @@ def incompatible(folder: str) -> list[tuple[str, str]]:
     return problems
 
 
-if __name__ == '__main__':
-    found = incompatible(sys.argv[1] if len(sys.argv) > 1 else '.')
+def main(argv: list[str]) -> int:
+    """Reports the files under the folder in argv (the current one by default) that fail to parse at the floor; 1
+    when any does, 2 on a bad command line."""
+    code = cli.screen(argv, __doc__)
+    if code is not None:
+        return code
+    if len(argv) > 1:
+        print(cli.usage(__doc__), file=sys.stderr)
+        return 2
+    found = incompatible(argv[0] if argv else '.')
     for path, error in found:
         print('%s: %s' % (path, error))
     print('%d files fail to parse at Python %d.%d' % ((len(found),) + FLOOR) if found else 'all files parse at Python %d.%d' % FLOOR)
-    sys.exit(1 if found else 0)
+    return 1 if found else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

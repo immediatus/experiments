@@ -47,6 +47,24 @@ class SvgTest(unittest.TestCase):
         self.assertIn('#8ab4f8', out)
         self.assertIn('class="f-bg"', out)
 
+    def test_an_axis_without_a_range_is_refused_by_name(self):
+        for axis, bad in (('X', dict(lo=1, hi=1, ticks=[], title='x')), ('Y', dict(lo=0.5, hi=0.5, ticks=[], title='y')),
+                          ('X', dict(lo=0, hi=10, log=True, ticks=[], title='x')),
+                          ('Y', dict(lo=10, hi=-1, log=True, ticks=[], title='y'))):
+            with self.subTest(axis=axis, bad=bad), self.assertRaises(ValueError) as err:
+                svg.render(spec(**{axis: bad}))
+            self.assertIn(axis, str(err.exception))
+
+    def test_a_band_or_line_without_points_is_refused_by_name(self):
+        for t in ('band', 'line'):
+            with self.subTest(t=t), self.assertRaises(ValueError) as err:
+                svg.render(spec(els=[dict(t=t, pts=[], c='b')]))
+            self.assertIn(t, str(err.exception))
+
+    def test_a_reversed_axis_is_drawn(self):
+        reversed_x = dict(lo=100, hi=1, log=True, ticks=[[1, '1'], [100, '100']], title='x')
+        ET.fromstring(svg.render(spec(X=reversed_x)))
+
     def test_deterministic(self):
         self.assertEqual(svg.render(spec()), svg.render(spec()))
 
@@ -78,6 +96,14 @@ class SvgTest(unittest.TestCase):
         bad.spec['els'].append(dict(t='arrow'))
         with self.assertRaises(ValueError):
             svg.render(bad)
+
+    def test_right_axis_range_and_bool_marker_radius_are_refused(self):
+        for r_bad in (dict(lo=1, hi=1, ticks=[], title='r'), dict(lo=0, hi=5, log=True, ticks=[], title='r')):
+            with self.assertRaises(ValueError) as err:
+                svg.render(spec(R=r_bad))
+            self.assertIn('R', str(err.exception))
+        with self.assertRaises(ValueError):
+            svg.render(spec(els=[dict(t='line', pts=[[1, 0.2], [10, 0.5]], c='b', mk=True)]))
 
 
 if __name__ == '__main__':

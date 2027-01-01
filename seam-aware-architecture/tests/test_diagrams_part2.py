@@ -12,7 +12,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..', 'figures')]
 
-from diagrams import DIAGRAMS, ENGINE, MIGRATIONS, PART2, block  # noqa: E402
+from diagrams import CROSSING, DIAGRAMS, ENGINE, MIGRATIONS, SLOTS, block, engine  # noqa: E402
 
 CORNERS = ('oo', 'no', 'on', 'nn')  # (first party, second party): old or new
 
@@ -69,12 +69,20 @@ class Migrations(unittest.TestCase):
         self.assertIn('n.off', html)
         self.assertNotIn('n.off', ENGINE)
         for name in DIAGRAMS:
-            if name in PART2:
+            if name in CROSSING:
                 self.assertIn('n.off', block(name), name)
             else:
                 self.assertIn(ENGINE, block(name), name)
         script = html.split('<script>')[1].split('</script>')[0]
         self.assertNotIn('\n\n', script)
+
+    def test_both_engines_come_from_one_template_with_named_slots(self):
+        # each slot holds Part 1's code or Part 2's crossing, so the two engines differ only where a slot says
+        self.assertEqual(engine(crossing=False), ENGINE)
+        self.assertEqual(sorted(SLOTS), ['legend_off', 'legend_stroke', 'node_cross', 'node_stroke'])
+        for crossing in (False, True):
+            self.assertNotIn('@@', engine(crossing=crossing))
+        self.assertEqual(engine(crossing=True).count('off'), sum(crossed.count('off') for _, crossed in SLOTS.values()))
 
 
 class Decouple(unittest.TestCase):

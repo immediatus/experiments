@@ -104,7 +104,7 @@ components that touch it can name it; and a test matrix with a cell for each con
 
 ## What you can vary
 
-- The instruments: the drawings scored and their profiles (`T13_DRAWINGS` in `reproduce.py`, and
+- The instruments: the drawings scored and their profiles (`T13_DRAWINGS` in `sections/part3.py`, and
   `model/incidence/instruments.py`), the run length and the shifted reader (`T13_HOURS`, `T13_END_OFFSET_S`).
 - The faults: which faults, the seeds, the hour of injection and the shifted reader (`T14_FAULTS`, `T14_SEEDS`,
   `T14_AT`, `T14_OFFSET`), and each fault's level in `model/cairn/scenario/faults.py`.

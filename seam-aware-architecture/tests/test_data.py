@@ -14,9 +14,11 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', 'data')
-sys.path[:0] = [os.path.join(HERE, '..', 'model'), DATA]
+sys.path[:0] = [os.path.join(HERE, '..', 'model'), DATA, os.path.join(HERE, '..', '..', 'tools')]
 
+import cli  # noqa: E402
 import fetch_mimir  # noqa: E402
+import fetch_readwrite  # noqa: E402
 from datafiles import ENV, path  # noqa: E402
 from incidence.mimir import realise  # noqa: E402
 
@@ -62,8 +64,24 @@ class Folder(unittest.TestCase):
         self.assertEqual(path('x.json', {ENV: '/tmp/fresh'}), os.path.join('/tmp/fresh', 'x.json'))
 
 
+class Out(unittest.TestCase):
+    """--out names a folder that need not exist yet: each fetcher writes through the repository's write_text, which
+    creates it before writing (tools/tests/test_cli.py)."""
+
+    def test_each_fetcher_writes_through_write_text(self):
+        for fetcher in (fetch_mimir, fetch_readwrite):
+            with self.subTest(fetcher=fetcher.__name__):
+                self.assertIs(fetcher.write_text, cli.write_text)
+
+
 class Pins(unittest.TestCase):
     """The fetcher and the stored files name one release, one commit and one manifest."""
+
+    def test_the_check_names_only_the_stored_files_a_rebuild_changes(self):
+        files = {n: stored(n) for n in ('mimir_modules.json', 'mimir_workloads.json')}
+        self.assertEqual(fetch_mimir.stale(files), [])
+        files['mimir_modules.json'] = dict(files['mimir_modules.json'], tag='v0.0.0')
+        self.assertEqual(fetch_mimir.stale(files), ['mimir_modules.json'])
 
     def test_the_stored_files_record_the_fetchers_pin(self):
         for name in ('mimir_modules.json', 'mimir_workloads.json', 'mimir_roles.json'):

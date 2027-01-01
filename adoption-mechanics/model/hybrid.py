@@ -28,15 +28,18 @@ _N = NormalDist()
 
 
 def surprisingly_popular(votes: list[int], predictions: list[float]) -> int:
-    """1 if the share of votes for 1 exceeds the mean predicted share, else 0 (a tie keeps 0, the status quo)."""
-    share = sum(votes) / len(votes)
+    """1 if the share of votes for 1 exceeds the mean of the members' `predictions` of that share, else 0 (a tie
+    keeps 0, the status quo)."""
+    share = sum(votes) / len(votes)  # integer sum
     return 1 if share > math.fsum(predictions) / len(predictions) else 0
 
 
 def panel_run(n_people: int, n_agents: int, people_private: float, agent_rho: float, agent_predicts_crowd: bool,
               trials: int, seed: int, agent_error: float = 0.7, truth: int = 1,
               agent_info: float = 0.0) -> dict[str, float]:
-    """Probability that each rule picks the successor (answer 1) when the true answer is `truth`: the panel's
+    """Probability that each rule picks the successor (answer 1) when the true answer is `truth`, over `trials`
+    panels of n_people people (each informed with probability people_private) and n_agents agents drawn from `seed`;
+    agent_predicts_crowd says whether agents predict the incumbent world's share or one half. The rules: the panel's
     majority (a tie keeps the incumbent), the surprisingly-popular rule, and a static threshold at the share the
     incumbent world predicts (no predictions asked), and the majority of the people alone (a tie keeps the incumbent);
     'people_threshold' and 'people_midpoint' judge the people alone by the panel's threshold and midpoint rules, each
@@ -89,13 +92,13 @@ def panel_run(n_people: int, n_agents: int, people_private: float, agent_rho: fl
                 preds.append((v + n_people * person_yes(0) + (n_agents - 1) * other_given[v]) / n)
             else:
                 preds.append(0.5)
-        share = sum(votes) / n
-        ppl += n_people > 0 and 2 * sum(votes[:n_people]) > n_people
+        share = sum(votes) / n  # integer sum
+        ppl += n_people > 0 and 2 * sum(votes[:n_people]) > n_people  # integer sum
         if n_people:
-            own = sum(votes[:n_people]) / n_people
+            own = sum(votes[:n_people]) / n_people  # integer sum
             ppl_thr += own > ppl0
             ppl_mid_n += own > ppl_mid
-        maj += 2 * sum(votes) > n
+        maj += 2 * sum(votes) > n  # integer sum
         sp += surprisingly_popular(votes, preds) == 1
         thr += share > world0
         mid += share > midpoint
@@ -153,7 +156,8 @@ def dilution_limit(agent_yes: float, rho: float, people_ratio: float, informed: 
 def dilution_bound(agent_yes: float, rho: float, people_ratio: float, informed: float, rule: str = 'world0') -> float:
     """An upper bound on A+ - A- from dilution_limit, by the mean value theorem with the normal density at most
     1/sqrt(2 pi): sqrt((1 - rho) / (2 pi rho)) (Phi^-1(agent_yes) - Phi^-1(c_+)), with c_+ = agent_yes - people_ratio
-    * informed, and 1 when c_+ <= 0. It shrinks as rho grows and as the informed people's weight falls."""
+    * informed, and 1 when c_+ <= 0, for the threshold `rule` of dilution_limit ('world0' or 'midpoint'). It
+    shrinks as rho grows and as the informed people's weight falls."""
     _limit_check(agent_yes, rho, people_ratio, informed)
     c_plus, c_minus = _cuts(agent_yes, people_ratio, informed, rule)
     if c_plus <= 0.0 or c_minus >= 1.0:

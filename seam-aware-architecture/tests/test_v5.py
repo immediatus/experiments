@@ -62,7 +62,7 @@ class ConfigTest(unittest.TestCase):
         for name in names(four, 'querier') + names(four, 'store-gateway') + names(four, 'ruler') + names(four, 'query-frontend'):
             self.assertEqual(five['nodes'][name], four['nodes'][name])  # a replica is configured as in v4
         self.assertEqual(sorted(five['rules']), sorted(five['tenants']))
-        self.assertIs(supervisor.VERSIONS[5], v5)
+        self.assertNotIn(5, supervisor.VERSIONS)  # gossip rings and the pod model: the simulation only
 
     def test_each_tenant_has_its_classs_limits_and_an_extra_small_one_has_none_of_its_own(self):
         cfg, classes, seen = v5.load(), tenant_classes(), set()

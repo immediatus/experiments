@@ -197,7 +197,7 @@ def review_statistics(reviews: list[dict]) -> dict:
     blind = [(v['verdict'], r['reference']['verdict']) for r in after for v in r['verdicts'] if v.get('phase', 'blind') == 'blind']
     flawed = [r for r in reviews if r.get('flaw')]
     in_list = sum(r['flaw'] in (r.get('listed') or []) for r in flawed)
-    added = sum(r['flaw'] in (r.get('added') or []) and r['flaw'] not in (r.get('listed') or []) for r in flawed)
+    added = sum(r['flaw'] in (r.get('added') or []) and r['flaw'] not in (r.get('listed') or []) for r in flawed)  # integer sum
     clock = clock_statistics(reviews)
     spent = [r for r in reviews if 'budget_minutes' in r or r.get('settlements')]
     minutes = [math.fsum(s['minutes'] for s in r.get('settlements') or []) for r in spent]
@@ -212,7 +212,7 @@ def review_statistics(reviews: list[dict]) -> dict:
         'departure_rate': _rate(sum(a != b for a, b in blind), len(blind)),
         'clock': clock,
         'residual': {'flaws': len(flawed), 'in_list': in_list, 'added_by_holders': added, 'missed': len(flawed) - in_list - added},
-        'attention': {'reviews': len(spent), 'settlements': sum(len(r.get('settlements') or []) for r in spent),
+        'attention': {'reviews': len(spent), 'settlements': sum(len(r.get('settlements') or []) for r in spent),  # integer sum
                       'minutes': _whole(math.fsum(minutes)),
                       'budget_minutes': _whole(math.fsum(r.get('budget_minutes', 0) for r in spent)),
                       'over_budget': sum(m > r['budget_minutes'] for m, r in zip(minutes, spent) if 'budget_minutes' in r)},
@@ -224,7 +224,7 @@ DEADLINE = [0.5 * i for i in range(1, 121)]          # window in mean settlement
 
 
 def clock_statistics(reviews: list[dict]) -> dict:
-    """F7 on records that state how many disagreements a decision raised and whether it ended in a verdict or
+    """F23 on records that state how many disagreements a decision raised and whether it ended in a verdict or
     stalled: decisions by that count, and, given two counts or more, the two laws of Part 4's Proposition 8 fitted
     by maximum likelihood as Part 4 fits the IESG's ballots: a constant share kept per disagreement, the law of
     memoryless patience and of disagreements fatal one by one, and a hard deadline, in mean settlement times."""

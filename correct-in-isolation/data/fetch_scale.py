@@ -21,9 +21,9 @@ import time
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', 'tools')]
+from cli import options, write_text  # noqa: E402
 from fetching import get_json as get  # noqa: E402
-from fetching import options  # noqa: E402
 
 OUT = os.path.join(HERE, 'scale_lists.json')
 LIST = 'https://storage.googleapis.com/storage/v1/b/kubernetes-ci-logs/o'
@@ -111,9 +111,7 @@ def main(argv: list[str]) -> int:
         print('identical' if same else 'differs')
         return 0 if same else 1
     data = build()
-    with open(out, 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=1, sort_keys=True)
-        f.write('\n')
+    write_text(out, json.dumps(data, indent=1, sort_keys=True) + '\n')
     print('wrote %s: %d runs' % (out, len(data['runs'])))
     return 0
 

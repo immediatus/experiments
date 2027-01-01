@@ -38,24 +38,30 @@ def _blake(raw: bytes) -> bytes:
 
 
 def postings_key(tenant: str, block: str, name: str, value: str) -> str:
+    """The cache key of the postings of label `name`=`value` in `block` of `tenant`; a label longer than 32 bytes is
+    hashed."""
     label = ('%s:%s' % (name, value)).encode()
     return 'P2:%s:%s:%s' % (tenant, block, _b64(label if len(label) <= 32 else _blake(label)))
 
 
 def series_key(tenant: str, block: str, ref: int) -> str:
+    """The cache key of series `ref` in `block` of `tenant`."""
     return 'S:%s:%s:%d' % (tenant, block, ref)
 
 
 def matchers_key(matchers: dict) -> str:
+    """The canonical text of `matchers`, sorted by name, that expanded-postings keys hash."""
     return ''.join('%s=%s\0' % (name, value) for name, value in sorted(matchers.items()))
 
 
 def expanded_postings_key(tenant: str, block: str, mkey: str, strategy: str = STRATEGY) -> str:
+    """The cache key of the expanded postings of the matchers text `mkey` in `block` of `tenant`, under the postings
+    `strategy`."""
     return 'E2:%s:%s:%s:%s' % (tenant, block, _b64(_blake(mkey.encode())), strategy)
 
 
 def block_ttl(min_t: int, max_t: int) -> float:
-    """`BlockTTL`, from a block's time range in milliseconds."""
+    """`BlockTTL`, from a block's time range [`min_t`, `max_t`] in milliseconds."""
     hours = max(1, math.ceil((max_t - min_t) / 3600000))
     return float(hours * 3600) if hours < 24 else DEFAULT_TTL
 

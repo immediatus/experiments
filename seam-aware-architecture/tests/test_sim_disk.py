@@ -213,8 +213,6 @@ class DiskTest(unittest.TestCase):
         self.assertNotEqual(seen[0][1], first)
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 class Ext4Writeback(unittest.TestCase):
     """Linux and ext4 defaults, with the flusher and the journal both ticking at whole multiples of 5 s."""
@@ -317,3 +315,7 @@ class Ext4Writeback(unittest.TestCase):
             w.node(n)
         phases = {w.disk_phase(n) for n in ('a', 'b', 'c')}
         self.assertEqual(len(phases), 3)
+
+
+if __name__ == '__main__':
+    unittest.main()

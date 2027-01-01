@@ -92,6 +92,21 @@ class Projection(unittest.TestCase):
         w.run(until=200)
         self.assertFalse(w.disks['a'].exists(PATH))
 
+    def test_a_pod_mounted_again_before_its_next_sync_keeps_one_sync_loop(self):
+        w, cm = world()
+        w.node('a')
+        synced = []
+        project = cm._project
+        cm._project = lambda node: (synced.append(w.now()), project(node))
+        cm.mount('a')
+        w.run(until=10)
+        cm.unmount('a')
+        cm.mount('a')  # the first loop's next sync is still pending
+        w.run(until=610)
+        syncs = [t for t in synced if t > 10]
+        self.assertTrue(all(b - a >= 60.0 for a, b in zip(syncs, syncs[1:])), syncs)
+        self.assertLessEqual(len(syncs), 10, syncs)
+
 
 class Reload(unittest.TestCase):
     def test_each_process_applies_a_change_at_its_own_ticker_phase(self):

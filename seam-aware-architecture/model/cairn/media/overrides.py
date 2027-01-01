@@ -39,7 +39,8 @@ class ConfigMap:
     def __init__(self, world: Any, name: str, content: dict, path: str = PATH):
         self.world, self.name, self.path = world, name, path
         self.version, self.data = 1, _encode(content)
-        self._mounts: set[str] = set()
+        self._mounts: dict[str, int] = {}  # each mounted node and the generation of its sync loop
+        self._generation = 0
 
     def publish(self, content: dict) -> int:
         """Replace the document; returns its new version. No pod sees it before its next sync."""
@@ -54,19 +55,21 @@ class ConfigMap:
         Mounting again, as a pod started anew on its host does, refreshes the file and keeps the sync's phase."""
         self._project(node)
         if node not in self._mounts:
-            self._mounts.add(node)
-            self._arm(node, self.world.nodes[node].rng('kubelet.sync'))
+            self._generation += 1
+            self._mounts[node] = self._generation
+            self._arm(node, self._generation, self.world.nodes[node].rng('kubelet.sync'))
 
     def unmount(self, node: str) -> None:
         """The pod is deleted for good: its volume is no longer kept in step."""
-        self._mounts.discard(node)
+        self._mounts.pop(node, None)
 
-    def _arm(self, node: str, draw: Any) -> None:
+    def _arm(self, node: str, generation: int, draw: Any) -> None:
+        """Schedule the next sync of one mount; a sync left from an earlier mount of the same node stops there."""
         def sync() -> None:
-            if node not in self._mounts:
+            if self._mounts.get(node) != generation:
                 return
             self._project(node)
-            self._arm(node, draw)
+            self._arm(node, generation, draw)
         self.world.after(SYNC_FREQUENCY * (1.0 + SYNC_JITTER * draw.random()), sync)
 
     def _project(self, node: str) -> None:
@@ -182,7 +185,7 @@ def tenant_classes(scale: float = 1e-3) -> dict[str, dict[str, float]]:
 
 
 def assign_class(active_series: int, classes: dict[str, dict[str, float]]) -> str:
-    """The smallest class of which the tenant's active series fill at most the jsonnet's utilization."""
+    """The smallest of `classes` that a tenant's `active_series` fill to at most the jsonnet's utilization."""
     for name, limits in classes.items():
         if active_series <= UTILIZATION * limits['series']:
             return name

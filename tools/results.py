@@ -11,7 +11,7 @@ to the next header, are its rows:
     read(path) -> {name: block}     blocks in file order, each with its header line
     rows(block) -> [row, ...]       the rows after the header, stripped, blank lines dropped
     cells(row) -> [cell, ...]       the row split on '|', each cell stripped
-    number(text) -> float           the number in a cell, ignoring units and thousands commas
+    number(text) -> float           the first number in a cell, ignoring units and thousands commas
 """
 from __future__ import annotations
 
@@ -43,7 +43,13 @@ def cells(row: str) -> list[str]:
     return [c.strip() for c in row.split('|')]
 
 
+NUMBER = re.compile(r'[-+]?\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?')
+
+
 def number(text: str) -> float:
-    """The number in a cell such as '345 s', '3.17x' or '1,836': everything but digits, the
-    decimal point, an exponent and a sign is dropped."""
-    return float(re.sub(r'[^0-9.eE+-]', '', text))
+    """The first number in a cell such as '345 s', '3.17x', '-0.5', '1.5e-4 s' or '1,836': its sign, digits, thousands
+    commas, decimal part and exponent; the unit around it is ignored. ValueError when the cell holds no number."""
+    m = NUMBER.search(text)
+    if not m:
+        raise ValueError('no number in %r' % text)
+    return float(m.group().replace(',', ''))

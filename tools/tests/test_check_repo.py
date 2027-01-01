@@ -1,6 +1,8 @@
 """check_repo catches each departure from the repository's standard."""
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -47,6 +49,17 @@ def _problems(change=None, **meta):
         return check_repo.check(d)
 
 
+def _git_with_draft(track_draft):
+    """A git checkout of the compliant repository plus a second experiment, 'draft', that neither README lists;
+    git tracks everything but the draft, or the draft too."""
+    def change(d):
+        shutil.copytree(os.path.join(d, 'series'), os.path.join(d, 'draft'))
+        _edit('draft/experiment.json', '"series"', '"draft"')(d)
+        subprocess.run(['git', 'init', '-q', d], check=True)
+        subprocess.run(['git', 'add', '--', '.' if track_draft else ':!draft'], cwd=d, check=True)
+    return change
+
+
 def _edit(rel, old, new):
     def change(d):
         path = os.path.join(d, rel)
@@ -57,6 +70,8 @@ def _edit(rel, old, new):
     return change
 
 
+ZENODO = {'description': '<p>The series.</p>', 'creators': [{'name': 'Doe, Jane', 'orcid': '0000-0002-1825-0097'}],
+          'keywords': ['testing'], 'license': 'Apache-2.0', 'record_id': 42}
 RELEASE = {'tag': 'series-v1.0', 'doi': '10.5281/zenodo.2', 'concept_doi': '10.5281/zenodo.1'}
 
 
@@ -70,6 +85,15 @@ def _released(d):
         f.write('| Series | `series-v1.0` | 10.5281/zenodo.2 |\n')
     _write(os.path.join(d, 'CITATION.cff'), 'identifiers:\n  - value: 10.5281/zenodo.1\n  - value: 10.5281/zenodo.2\n')
     return d
+
+
+SIM_TEST = 'import unittest\n\n\nclass Deploy(unittest.TestCase):\n    def test_long(self):\n        pass\n'
+
+
+def _edit_new(rel, text):
+    def change(d):
+        _write(os.path.join(d, rel), text)
+    return change
 
 
 def _release_problems(change):
@@ -123,6 +147,23 @@ class CheckRepoTest(unittest.TestCase):
         self.assertTrue(any('does not list T2' in p for p in found))
         self.assertTrue(any('lists T3' in p for p in found))
 
+    def test_a_section_listed_twice_fails(self):
+        found = _problems(_edit('series/docs/SECTIONS.md', '| T2 | second |\n', '| T2 | second |\n| T2 | again |\n'))
+        self.assertTrue(any('lists T2 twice' in p for p in found), found)
+
+    def test_a_complete_zenodo_block_passes(self):
+        self.assertEqual(_problems(zenodo=ZENODO), [])
+
+    def test_a_zenodo_block_must_be_complete_and_well_typed(self):
+        for change, needle in (({'description': ''}, 'description'), ({'creators': []}, 'creators'),
+                               ({'creators': [{'orcid': '0000-0002-1825-0097'}]}, 'creator 1'),
+                               ({'creators': [{'name': 'Doe, Jane', 'orcid': '1234'}]}, 'ORCID'),
+                               ({'keywords': 'a, b'}, 'keywords'), ({'license': 7}, 'license'),
+                               ({'record_id': '42'}, 'record_id')):
+            with self.subTest(change=change):
+                found = _problems(zenodo=dict(ZENODO, **change))
+                self.assertTrue(any('zenodo' in p and needle in p for p in found), found)
+
     def test_falsification_needs_a_reporting_section(self):
         self.assertTrue(any('Reporting a run' in p for p in _problems(_edit('series/docs/FALSIFICATION.md', '## Reporting a run', '## Other'))))
 
@@ -144,6 +185,35 @@ class CheckRepoTest(unittest.TestCase):
     def test_changelog_needs_a_heading(self):
         self.assertTrue(any('CHANGELOG' in p for p in _problems(_edit('CHANGELOG.md', '### series', '### other'))))
 
+    def test_a_draft_series_git_does_not_track_needs_no_repository_entry(self):
+        found = _problems(_git_with_draft(track_draft=False))
+        self.assertFalse(any('draft' in p for p in found), found)
+
+    def test_a_series_git_tracks_still_needs_its_repository_entry(self):
+        found = _problems(_git_with_draft(track_draft=True))
+        self.assertTrue(any('experiment folder draft/' in p for p in found), found)
+        self.assertTrue(any('"### draft"' in p for p in found), found)
+
+
+    def test_simulation_tests_name_test_files(self):
+        problems = _problems(simulation_tests=['test_missing'])
+        self.assertTrue(any('simulation_tests' in p and 'test_missing' in p for p in problems))
+
+    def test_the_readme_row_counts_what_the_experiment_has(self):
+        row = '| [Series](%s) | [`series/`](series/) | the model; one part, %s |\n'
+        fine = _edit('README.md', '| [Series](%s) | [`series/`](series/) |\n' % POST, row % (POST, '2 sections and 0 figures'))
+        self.assertEqual(_problems(fine), [])
+        wrong = _edit('README.md', '| [Series](%s) | [`series/`](series/) |\n' % POST, row % (POST, '3 result sections'))
+        self.assertTrue(any('3 sections' in p and '2' in p for p in _problems(wrong)), _problems(wrong))
+
+    def test_listed_simulation_tests_that_exist_pass(self):
+        self.assertEqual(_problems(_edit_new('series/tests/test_deploy.py', SIM_TEST), simulation_tests=['test_deploy']), [])
+        self.assertEqual(_problems(_edit_new('series/tests/test_deploy.py', SIM_TEST),
+                                   simulation_tests=['test_deploy.Deploy.test_long']), [])
+
+    def test_a_listed_test_must_exist_in_its_file(self):
+        problems = _problems(_edit_new('series/tests/test_deploy.py', SIM_TEST), simulation_tests=['test_deploy.Deploy.test_gone'])
+        self.assertTrue(any('test_deploy.Deploy.test_gone' in p for p in problems))
 
     def test_recorded_release_passes(self):
         self.assertEqual(_release_problems(lambda d: None), [])
@@ -174,6 +244,12 @@ class CheckRepoTest(unittest.TestCase):
     def test_repository_readme_must_cite_the_release(self):
         problems = _release_problems(_edit('README.md', '| `series-v1.0` | 10.5281/zenodo.2 |', '| `series-v0.9` | 10.5281/zenodo.0 |'))
         self.assertTrue(any(p.startswith('README.md') and 'series-v1.0' in p for p in problems))
+
+    def test_a_doi_is_not_found_inside_a_longer_one(self):
+        problems = _release_problems(_edit('CITATION.cff', '  - value: 10.5281/zenodo.1\n', '  - value: 10.5281/zenodo.10\n'))
+        self.assertIn('CITATION.cff does not carry 10.5281/zenodo.1, the concept doi of series-v1.0', problems)
+        problems = _release_problems(_edit('series/README.md', 'concept DOI 10.5281/zenodo.1', 'concept DOI 10.5281/zenodo.12'))
+        self.assertTrue(any('series: README.md' in p and '10.5281/zenodo.1' in p for p in problems), problems)
 
     def test_citation_must_carry_both_dois(self):
         problems = _release_problems(_edit('CITATION.cff', '  - value: 10.5281/zenodo.2\n', ''))

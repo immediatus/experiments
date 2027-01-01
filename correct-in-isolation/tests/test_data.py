@@ -7,6 +7,7 @@ Run: python3 -m unittest discover -s tests
 """
 import glob
 import hashlib
+import importlib
 import json
 import os
 import shutil
@@ -16,11 +17,12 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', 'data')
-sys.path[:0] = [os.path.join(HERE, '..', 'model'), DATA]
+sys.path[:0] = [os.path.join(HERE, '..', 'model'), DATA, os.path.join(HERE, '..', '..', 'tools')]
 
+import cli
 from datafiles import ENV, path
 from fetch_charts import HELM_VERSION, KUBE_VERSION
-from fetching import download, get_bytes, get_json, options
+from fetching import download, get_bytes, get_json
 from measure import pareto_fit
 
 with open(os.path.join(DATA, 'manifest.json'), encoding='utf-8') as f:
@@ -103,28 +105,22 @@ class Fetching(unittest.TestCase):
 
 
 class Options(unittest.TestCase):
-    """A fetch script accepts only the options it documents, so a mistyped option never starts a download."""
+    """Each fetch script reads its command line and writes its output through the repository's cli module, whose
+    tests (tools/tests/test_cli.py) pin both: a mistyped option never starts a download, and an --out into a new
+    folder creates it."""
 
-    def test_known_options_are_read(self):
-        got = options(['--check', '--out', 'x.json'], 'usage', flags=('--check',), values=('--out',))
-        self.assertEqual(got, {'--check': True, '--out': 'x.json'})
-        self.assertEqual(options([], 'usage', flags=('--check',), values=('--out',)), {'--check': False, '--out': None})
-
-    def test_help_prints_the_usage_and_stops(self):
-        with self.assertRaises(SystemExit) as stop:
-            options(['--help'], 'usage', flags=('--check',))
-        self.assertEqual(stop.exception.code, 0)
-
-    def test_an_unknown_option_or_a_missing_value_stops_before_any_work(self):
-        for argv in (['--chekc'], ['extra'], ['--out']):
-            with self.subTest(argv=argv), self.assertRaises(SystemExit) as stop:
-                options(argv, 'usage', flags=('--check',), values=('--out',))
-            self.assertEqual(stop.exception.code, 2)
+    def test_every_fetcher_uses_the_shared_command_line_and_writer(self):
+        for name in ('fetch_charts', 'fetch_functions', 'fetch_scale', 'fetch_vm'):
+            with self.subTest(fetcher=name):
+                module = importlib.import_module(name)
+                self.assertIs(module.options, cli.options)
+                self.assertIs(module.write_text, cli.write_text)
 
 
 class SurgeGrid(unittest.TestCase):
     """The grid's row at the stored baseline and floor is the same estimate as the fit on the stored surge sizes,
-    so one configuration never shows two exponents."""
+    so one configuration never shows two exponents. The first test refits all 681,081 stored sizes, a few seconds:
+    the grid is a stored artifact, and only a refit on the whole data shows it agrees with the model."""
 
     def test_baseline_grid_row_equals_the_fit_on_stored_sizes(self):
         with open(os.path.join(DATA, 'function_surges.json'), encoding='utf-8') as f:

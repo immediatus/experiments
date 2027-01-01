@@ -72,7 +72,8 @@ def fit_recall(xs: list[float], ys: list[float], width: float = 0.1) -> tuple[fl
     """The base, depth, primacy and recency weights of position_recall at a full fill that fit measured use ys at
     relative positions xs best in least squares. The weights run over a grid of step 0.05 in [0, 1]; for each pair,
     base and depth are the least-squares line through the shape, held to [0, 1] and [0, 1.5]. Returns (base, depth,
-    primacy, recency, root-mean-square error of the clipped curve)."""
+    primacy, recency, root-mean-square error of the clipped curve). `width` is the width of the primacy and recency
+    bumps, as in position_recall."""
     best = None
     n = len(xs)
     for pi in range(21):

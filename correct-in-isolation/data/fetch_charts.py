@@ -40,9 +40,10 @@ except ImportError:
     yaml = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, '..', 'model')]
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'model'), os.path.join(HERE, '..', '..', 'tools')]
 from census import admits_pod_create  # noqa: E402
-from fetching import get_bytes, get_json, options  # noqa: E402
+from cli import options, write_text  # noqa: E402
+from fetching import get_bytes, get_json  # noqa: E402
 
 OUT = os.path.join(HERE, 'chart_census.json')
 API = 'https://artifacthub.io/api/v1'
@@ -296,15 +297,11 @@ def main(argv: list[str]) -> int:
         pinned = [{k: c[k] for k in ('repo', 'name', 'stars', 'version')} for c in stored['charts'] if c.get('version')]
         fresh = {key_of(c): c for c in build(len(pinned), pinned)['charts']}
         data = dict(stored, charts=[fresh.get(key_of(c), c) if c.get('version') else c for c in stored['charts']])
-        with open(out, 'w', encoding='utf-8') as f:
-            json.dump(data, f, indent=1, sort_keys=True)
-            f.write('\n')
+        write_text(out, json.dumps(data, indent=1, sort_keys=True) + '\n')
         print(f'rebuilt {out} at the pinned versions: {len(data["charts"])} charts')
         return 0
     data = build(top)
-    with open(out, 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=1, sort_keys=True)
-        f.write('\n')
+    write_text(out, json.dumps(data, indent=1, sort_keys=True) + '\n')
     print(f'wrote {out}: {len(data["charts"])} charts')
     return 0
 

@@ -16,14 +16,17 @@ C, NEED = 10.0, 200
 
 
 def hunts(delay, dead, window, **kw):
-    """Run the deployed loop at a standing delay of `delay` seconds; True if it hunts, with the run's result."""
+    """Run the deployed loop of backlog_sim.run at a standing delay of `delay` seconds, with `dead` seconds from
+    ordering a pod until it consumes and a downscale window of `window` seconds; kw passes through to the run.
+    Returns (True if it hunts, the run's result)."""
     o = run(round(delay * C), lam0=NEED * C / 4, lam1=NEED * C, c=C, dead=dead, window=window,
             horizon=72000, step_at=600, n_max=NEED * 10, **kw)
     return (o['n_hi'] - o['n_lo']) > 0.3 * NEED, o
 
 
 def boundary(dead, window, lo=2.0, hi=600.0):
-    """Smallest standing delay T/c, to within 2 s, at which the deployed loop does not hunt, by bisection."""
+    """Smallest standing delay T/c in seconds, to within 2 s, at which the deployed loop with dead time `dead` and
+    downscale window `window` (both seconds) does not hunt, by bisection between `lo` and `hi` seconds."""
     while hi - lo > 2.0:
         mid = (lo + hi) / 2
         if hunts(mid, dead, window)[0]:

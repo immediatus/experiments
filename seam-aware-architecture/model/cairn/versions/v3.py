@@ -6,6 +6,12 @@ query-schedulers (`qs1`, `qs2`) and three results-cache memcacheds (`results-cac
 `memcached-frontend`: 3 replicas, `-m 1024 -I 25m`). Queriers pull work from both schedulers
 (`schedulers`), and readers query the frontends, which reach the schedulers by a static list.
 Every role v2 has is started by v2's `start`.
+
+Shared parameters:
+- `cfg`: the version's configuration document, as `load` returns it
+- `world`: the simulation World the nodes run in
+- `rt`: the node's runtime, simulated or real
+- `name`: the node's name, a key of `cfg['nodes']`
 """
 from __future__ import annotations
 
@@ -24,11 +30,13 @@ ORDER = ('consensus', 'bucket', 'results-cache', 'ingester', 'distributor', 'com
 
 
 def load(path: str = CONFIG) -> dict:
+    """The configuration document at `path`, by default the JSON file beside this module."""
     with open(path, encoding='utf-8') as f:
         return json.load(f)
 
 
 def start(rt: Any, name: str, cfg: dict) -> Any:
+    """Start node `name` of `cfg` on the runtime `rt` and return its component."""
     node = cfg['nodes'][name]
     role, params = node['role'], dict(node.get('params', {}))
     if role == 'results-cache':

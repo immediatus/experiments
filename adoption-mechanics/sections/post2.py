@@ -315,7 +315,7 @@ def t21():
         rows.sort(key=lambda r: r[0])
         q = len(rows) // 5
         for name, seg in (('weakest', rows[:q]), ('middle', rows[2 * q:3 * q]), ('strongest', rows[4 * q:])):
-            hardest = sum(r[4][0][3] for r in seg) / sum(sum(cell[3] for cell in r[4]) for r in seg)
+            hardest = sum(r[4][0][3] for r in seg) / sum(sum(cell[3] for cell in r[4]) for r in seg)  # integer sum
             print('  %s | %s | all %.2f | without hardest tenth %.2f | without hardest fifth %.2f | hardest tenth\'s share '
                   '%.2f' % (label, name, median(r[1] for r in seg), median(r[2] for r in seg), median(r[3] for r in seg),
                             hardest))
@@ -393,7 +393,7 @@ def t24():
                 c = count[(lo, hi)]
                 c[0] += 1
                 c[1] += k < 0
-                c[2] += sum(signals) <= 0
+                c[2] += sum(signals) <= 0  # integer sum
     for (lo, hi), (n, seq, blind) in count.items():
         print('  z %.3f to %.3f | %.4f | %.4f | %.4f' % (lo, hi, n / 100000, seq / n, blind / n))
 

@@ -26,8 +26,9 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from fetching import download, options  # noqa: E402
+sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', 'tools')]
+from cli import options, write_text  # noqa: E402
+from fetching import download  # noqa: E402
 
 OUT = os.path.join(HERE, 'vm_cpu_ratios.json')
 BASE = 'https://github.com/Azure/AzurePublicDataset/releases/download/dataset-v2/'
@@ -52,14 +53,14 @@ def percentile(s: list[float], p: float) -> float:
 def build(work: str) -> dict:
     """For every machine that runs the whole first day, its category and percentiles of its readings over that day."""
     full, cat = {}, {}
-    with gzip.open(fetch(TABLE, work), 'rt') as f:
+    with gzip.open(fetch(TABLE, work), 'rt', encoding='utf-8') as f:
         for line in f:
             p = line.rstrip().split(',')
             if int(p[3]) <= 0 and int(p[4]) >= DAY:
                 full[p[0]] = array.array('d')
                 cat[p[0]] = p[8][0]
     for name in READINGS:
-        with gzip.open(fetch(name, work), 'rt') as f:
+        with gzip.open(fetch(name, work), 'rt', encoding='utf-8') as f:
             for line in f:
                 t, _, rest = line.partition(',')
                 if int(t) >= DAY:
@@ -95,9 +96,7 @@ def main(argv: list[str]) -> int:
             same = json.load(f) == json.loads(json.dumps(data))
         print('identical' if same else 'differs')
         return 0 if same else 1
-    with open(out, 'w', encoding='utf-8') as f:
-        json.dump(data, f, separators=(',', ':'))
-        f.write('\n')
+    write_text(out, json.dumps(data, separators=(',', ':')) + '\n')
     print(f'wrote {out}: {len(data["machines"])} machines')
     return 0
 

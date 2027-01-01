@@ -64,13 +64,14 @@ import hashlib
 import json
 from typing import Any
 
+from cairn.components import CRASH_LOOP_BACKOFF
 from cairn.components.distributor import Distributor
 from cairn.components.querier import Querier
 from cairn.media.bucket import BucketClient, BucketError, NotFound
 from cairn.media.bucketcache import CachingBucket, CachingBucketConfig
 from cairn.media.cache import CacheClient
 from cairn.media.kv import Backoff, ConsensusClient
-from cairn.media.ring import ACTIVE, IGNORE_UNHEALTHY, JOINING, EmptyRing, Lifecycler, Op, RingClient, TooFewReplicas
+from cairn.media.ring import ACTIVE, IGNORE_UNHEALTHY, JOINING, EmptyRing, Lifecycler, Op, RingClient, TooFewReplicas, wait_instance_state
 from cairn.media.sync import Gate, Ticker, wait_for
 from cairn.rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
 from cairn.series import HttpError, http_status
@@ -102,7 +103,6 @@ S3_ATTEMPTS = 10                     # minio-go's MaxRetry
 SYNC_BACKOFF = (3.0, 15.0, 3)        # syncBackoffConfig: min, max, attempts
 LOAD_CONCURRENCY = 10                # rulestore/bucketclient loadConcurrency
 PERIODIC_SYNC_JITTER = 0.1           # rulerPeriodicSyncJitter
-CRASH_LOOP_BACKOFF = (10.0, 300.0)
 RULE_EVAL = Op((ACTIVE,), lambda s: s != ACTIVE)                                # RuleEvalRingOp
 RULE_SYNC = Op((JOINING, ACTIVE), lambda s: s != ACTIVE and s != JOINING)       # RuleSyncRingOp
 FAILURES = (BucketError, RpcError, RpcTimeout, RpcUnavailable, HttpError)
@@ -117,18 +117,20 @@ def token_for_group(tenant: str, namespace: str, name: str) -> int:
 
 
 def group_file(tenant: str, namespace: str) -> str:
+    """The rule file a group of `tenant` in `namespace` belongs to, as Prometheus names it."""
     return '%s/%s' % (tenant, namespace)
 
 
 def group_offset(tenant: str, namespace: str, name: str, interval: float) -> float:
-    """Group.EvalTimestamp's offset: the hash of the labels {file, name}, modulo the interval, in seconds.
-    Prometheus hashes with xxHash-64; the model uses BLAKE2b-64 of the same bytes."""
+    """Group.EvalTimestamp's offset for group `name` in `namespace` of `tenant`: the hash of the labels {file, name},
+    modulo `interval`, in seconds. Prometheus hashes with xxHash-64; the model uses BLAKE2b-64 of the same bytes."""
     raw = b'file\xff%s\xffname\xff%s\xff' % (group_file(tenant, namespace).encode(), name.encode())
     h = int.from_bytes(hashlib.blake2b(raw, digest_size=8).digest(), 'big')
     return (h % int(round(interval * 1e9))) / 1e9
 
 
 def rule_group_key(tenant: str, namespace: str, name: str) -> str:
+    """The bucket key of the rule group `name` of `tenant` in `namespace`, both base64url-encoded."""
     enc = base64.urlsafe_b64encode
     return '%s%s/%s/%s' % (RULES_PREFIX, tenant, enc(namespace.encode()).decode(), enc(name.encode()).decode())
 
@@ -157,7 +159,8 @@ def strong_rules(rules: list[dict]) -> list[bool]:
 
 
 def operator_controllable(e: Exception) -> bool:
-    """rulerErrorClassifier.IsOperatorControllable: a 4xx other than 429 is the user's, the rest the operator's."""
+    """rulerErrorClassifier.IsOperatorControllable for `e`: a 4xx other than 429 is the user's, the rest the
+    operator's."""
     return not (isinstance(e, HttpError) and 400 <= e.status < 500 and e.status != 429)
 
 
@@ -218,7 +221,7 @@ class _Group:
         start = rt.monotonic()
         try:
             self.ruler.evaluations.append((*self.key, ts))
-            for rule, strong in zip(self.spec['rules'], self.strong):
+            for rule, strong in zip(self.spec['rules'], self.strong, strict=True):
                 await self.ruler.evaluate(self, rule, ts, strong)
         finally:
             self.evaluating = False
@@ -303,7 +306,7 @@ class Ruler:
                 register_state=JOINING, auto_forget_periods=self.p['auto_forget_periods'])
             await self.lifecycler.registered.wait()
             if self.lifecycler.error is None:
-                await self._wait_state(JOINING)
+                await wait_instance_state(self.rt, self.ring, self.id, JOINING)
                 if await self._initial_sync():
                     break
                 await self.lifecycler.stop()
@@ -311,18 +314,8 @@ class Ruler:
             await self.rt.sleep(backoff)
             backoff = min(2 * backoff, CRASH_LOOP_BACKOFF[1])
         await self.lifecycler.change_state(ACTIVE)
-        await self._wait_state(ACTIVE)
+        await wait_instance_state(self.rt, self.ring, self.id, ACTIVE)
         await self._run()
-
-    async def _wait_state(self, state: str) -> None:
-        """ring.WaitInstanceState: poll the ring client, backing off from 100 ms to 1 s."""
-        wait = 0.1
-        while True:
-            inst = self.ring.ring.desc['ingesters'].get(self.id)
-            if inst is not None and inst['state'] == state:
-                return
-            await self.rt.sleep(wait)
-            wait = min(2 * wait, 1.0)
 
     async def _initial_sync(self) -> bool:
         lo, hi, attempts = SYNC_BACKOFF
@@ -580,7 +573,7 @@ class Ruler:
                 out = await self._remote_query(req)
             else:
                 out = await self.querier.query(self.rt.name, req)
-            count = sum(n for _, n, _ in out['series'])  # each series returned has a sample in the window
+            count = sum(n for _, n, _ in out['series'])  # integer sum; each series returned has a sample in the window
             if count:
                 await self.distributor.push(self.rt.name, {'tenant': tenant, 'series': [
                     {'labels': [['__name__', rule['record']]], 'n': 1, 't': t_ms}]})

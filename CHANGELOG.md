@@ -7,8 +7,24 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
 
 ### Repository
 
-- Shared checks: `tools/check_all.py` runs every check of every experiment, locally and in continuous
-  integration, with each reproduction under two hash seeds; `tools/lint.py` runs ruff with the pinned rules
+- A series folder still being drafted beside the others, untracked by git, needs no repository entry:
+  `tools/check_repo.py` asks the README row and the CHANGELOG heading only of experiments git tracks (every
+  experiment outside a git checkout), and the post coverage test in `tools/tests/test_series_posts.py` counts
+  the same series.
+- Code review (2026-12-29), no result moved: `tools/svg.py` validates the right Y axis (`'R'`) and rejects
+  boolean or non-positive line marker radii; `tools/check_docs.py` preserves trailing empty pipe cells, parses
+  escaped pipes in `coverage()`, and matches the blog host boundary rather than URL prefixes; `tools/lint.py`
+  reports nested-function imports once and honors `# noqa: PLC0415` and `# noqa: PLC2701`; `tools/check_all.py`
+  refuses a trailing `--tag` without a value; `tools/coverage.py` exits 2 on a non-numeric `--floor`;
+  `tools/post_sync.py` reads `<canvas>` attributes in any order and tolerates partial release blocks;
+  `seam-aware-architecture` draws numeric `mk=3` markers in `commons.svg` (replacing `r="True"`), aligns its post
+  script, moves `__main__` blocks to EOF across eight test files, and updates `README.md`, `workload.py`,
+  `querier.py`, `store_gateway.py`, and `data/README.md`; `capacity-in-arrears` adds a `threading.Lock` to
+  `cluster/meter.py`, closes HTTP responses cleanly, and writes UTC timestamps in `cluster/run_suite.py`; and
+  stale Part, Proposition, and Falsification references are aligned in `adoption-mechanics` and
+  `correct-in-isolation` alongside `encoding='utf-8'` in `fetch_vm.py`.
+- Shared checks: `tools/check_all.py` runs every check of every experiment, with each reproduction under two hash
+  seeds; `tools/lint.py` runs ruff with the pinned rules
   (pycodestyle, pyflakes, sorted imports, imports at module top, no import of another module's private name,
   explicit file encodings) and a standard-library fallback; `tools/coverage.py` measures model coverage;
   `tools/check_docs.py` checks every document against the code and the results, and checks a claim that cites a
@@ -24,15 +40,65 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
 - Measured inputs carry a manifest (`data/manifest.json`): source, retrieval date, terms, SHA-256, and the
   commands that rebuild them and check a refetch; fetchers pin their source's release and take `--check` and
   `--out`, and sections can be rerun on a refetched copy.
-- Each series is archived on its own: a release tag runs the checks and the byte-for-byte reproduction of that
-  series (`check_all.py --full --only <slug>`), and only when they pass `.github/workflows/zenodo.yml`, which packs the series
-  folder with only the shared tools it imports (`tools/zenodo_release.py`, tested), reruns the series inside the
-  archive, and publishes it as a version of that series' Zenodo record; the metadata lives in each
-  `experiment.json`, and each release's notes in its series' `RELEASE_NOTES.md`, which become the Zenodo
-  version's notes (no notes, no release). `CITATION.cff` carries each series' concept DOI and the DOI of its latest
-  release, and the README lists them for each finished series: Adoption Mechanics is
-  [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863). Only the first release, adoption-mechanics-v1.0,
-  went through Zenodo's GitHub integration, as an archive of the whole repository.
+- Continuous integration validates the code and runs no simulation (2026-12-27). Each experiment's tests split into
+  proper tests, which check a function or a mechanism on a constructed input, and simulation tests, which run the
+  model (a simulation, an ensemble or a model checker) for a second or more, listed as `simulation_tests` in its
+  `experiment.json` by file, class or single test: Adoption Mechanics 10 of 324, Capacity in Arrears 3 of 36,
+  Correct in Isolation 36 of 480, Seam-Aware Architecture 53 entries covering 163 of 1,484. The harness gives every
+  `reproduce.py` two modes, `--tests` and `--simulation`, the second running the simulation tests; continuous
+  integration runs the first on every push, pull request and tag, and the simulation tests and the byte-for-byte
+  reproduction run on a workstation before a release tag is pushed (`check_all.py --full --only <slug>`). The
+  weekly and per-tag reproduction jobs and `check_all.py --list` are gone, since the seam experiment's simulations
+  run for hours, past what a hosted runner allows. `reproduce.py --check` gates its comparison on the proper tests,
+  so a full run executes each test once. `tools/check_repo.py` checks that every listed simulation test exists.
+  Each experiment's README and test index say which mode runs what, and Correct in Isolation's test of a fetch
+  script's option errors now captures and checks the messages it used to print into the run. No result of any
+  experiment changed: the three released experiments reproduce byte for byte under the new harness.
+- The shared tools were reviewed and their defects fixed, each with a test that failed first (2026-12-27).
+  `results.number` reads a number whatever unit word follows it, so '345 sec' no longer fails. `coverage.py`
+  measures the packages inside `model/` and the bodies of except and case clauses, stops when a test fails, and can
+  measure a second experiment in the same process. `check_docs.py` checks criteria numbered per part (P1-F1, as
+  Capacity in Arrears numbers them), whose manifest now declares its 14. `check_repo.py` checks the sections,
+  figures and criteria each README row states, which caught the seam row's stale counts, and no longer finds a DOI
+  inside a longer one. `check_all.py` takes its options in any order. The release tool skips P, .NET and TLC build
+  output when it packs a folder outside a git checkout, names the `record_id` it asks for, lists `--simulation`
+  among the commands that reproduce a release, and answers `--is-release-tag`, which the checks workflow now asks
+  before it archives, so a tag such as `alpha-v1.0-rc1` is checked and never archived. The workflows pass the tag
+  to the shell through the environment, hand the archive job only the two Zenodo tokens, and archive on the Python
+  of `.python-version`. The harness loads each experiment's `figspec.py` under a name of its own, and `svg.py`
+  refuses an axis with an empty range by name. Lint adds ruff's SIM115, an `open()` outside a with statement, to
+  the rules and to the standard-library fallback, after the six files that leaked were fixed. Adoption Mechanics'
+  fetch scripts read their command line through `tools/cli.py` before any download, so `--help` or a mistyped
+  `--check` no longer starts one. The seam experiment's `test_v3_metrics` is listed whole as a simulation test,
+  since its tests share one 21-minute run.
+- The code rules are checked by the repository and the review's remaining findings are fixed (2026-12-27), each
+  with a test that failed first. `tools/conventions.py` checks CONVENTIONS.md §3 in every experiment, and
+  `check_all.py` runs it per experiment: `math.fsum` for each float sum and `# integer sum` on an integer one, no
+  `__main__` block in `model/`, and a docstring naming every parameter of a public model function. All four
+  experiments keep them; in the three released ones no frozen number moved. `check_docs.py` reads a claimed number
+  with its sign and exponent, a minus counting as a sign only where it starts a number, rounds decimally to the
+  digits shown, reads both ends of a printed range such as `0.83..0.97`, skips `$$` display math, keeps an escaped
+  pipe inside its cell, and reads each claims table on its own header. `check_repo.py` refuses a section listed
+  twice in SECTIONS.md and an incomplete `zenodo` block. The release tool counts a module as shadowing a tool only
+  when it is importable at the top level, finds `from tools import ...`, quotes the strings of CITATION.cff, and
+  refuses to publish outside a git checkout. The lint fallback checks `io.open` and the `Path` text methods, reads
+  every form of `noqa`, no longer counts an assignment as a use, and exits 2 on a path that does not exist.
+  `svg.py` refuses a band or a line without points. Every tool answers `--help` with its usage and refuses an
+  unknown option with exit 2 before any work (`cli.screen`), and every fetch script writes through
+  `cli.write_text`, which creates the folder `--out` names; Correct in Isolation's fetch scripts dropped their own
+  copy of the option reader, so three archives now carry `tools/cli.py`. The workflows pin each action to a commit,
+  `requirements-dev.txt` pins ruff by hash and CI installs it in hash-checking mode, and the development container
+  pins its base image by digest and the .NET SDK by its published SHA-512 and carries ruff itself. Every code folder
+  of every experiment has an index that links each of its files, checked by a `test_code_map.py` in all four.
+  CONVENTIONS.md documents the manifest's optional `criteria`, `zenodo` and `release` keys.
+- Each series is archived on its own: a release tag runs the fast checks of that series, and only when they pass
+  `.github/workflows/zenodo.yml`, which packs the series folder with only the shared tools it imports
+  (`tools/zenodo_release.py`, tested), reruns the series inside the archive, and publishes it as a version of that
+  series' Zenodo record; the metadata lives in each `experiment.json`, and each release's notes in its series'
+  `RELEASE_NOTES.md`, which become the Zenodo version's notes (no notes, no release). `CITATION.cff` carries each
+  series' concept DOI and the DOI of its latest release, and the README lists them for each finished series:
+  Adoption Mechanics is [10.5281/zenodo.24702863](https://doi.org/10.5281/zenodo.24702863). Only the first release,
+  adoption-mechanics-v1.0, went through Zenodo's GitHub integration, as an archive of the whole repository.
 - Releases refuse to publish twice: before creating anything, `tools/zenodo_release.py` lists the account's
   depositions and stops if the version is already there, published or as a draft, or if the series has a record but
   no `record_id`. It was added after `correct-in-isolation-v1.0` was published twice, as records 24805569 and
@@ -45,8 +111,8 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   figure exactly as its experiment builds it, and runs only in the blog's checkout, so no release archive packs
   it.
 - The repository's own documents match what runs (2026-12-25): the README and CONVENTIONS.md say the full
-  reproduction runs on Python 3.14 under hash seeds 0 and 1, as the checks workflow does, where they named 3.10
-  and 3.14. CONVENTIONS.md lists `RELEASE_NOTES.md` among the files an experiment's top level may hold and
+  reproduction runs on one Python version under hash seeds 0 and 1, where they named 3.10 and 3.14; since
+  2026-12-27 it runs on a workstation, not in the checks workflow (above). CONVENTIONS.md lists `RELEASE_NOTES.md` among the files an experiment's top level may hold and
   `diagrams/` among its folders, as `tools/check_repo.py` and the seam experiment already had them, and the tools
   table of the README names every tool.
 - A new release is cited everywhere or the checks fail (2026-12-25): `tools/check_repo.py` requires a released
@@ -57,25 +123,114 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
 
 ### seam-aware-architecture
 
-- The experiment behind *Seam-Aware Architecture* (in development; Parts 1 to 4, December 2026 and January
-  2027): the typed incidence of Grafana Mimir 3.2.7's rendered ingest-storage deployment from its released
-  source, with pinned fetchers and a data manifest, and of Cairn v1 to v6, an original metrics backend run in a
-  deterministic simulation, each set against its frozen diagrams; the projection, masked media and coarser grains;
-  register coverage; closed forms of the inside of a medium checked against seeded simulations; the census of
-  Mimir's default changes from 2.0.0 to 3.2.7 with a hand classification, its rubric and a second, mechanical
-  reading; the copied lookback and the cost of heavy reads under ingest storage; instruments that read only what a
-  production system exports, scored against the register, and three rankers under one fault per medium kind; an
-  adaptive limit per copy, pooled and held by the queue's owner, and a limit divided over a membership view with
-  the bounded count of v6-SA; the window of a simultaneous change, exact and against seeded draws; exact
-  intervals for the census and a bootstrap interval for its second reading; Mimir's causes grouped by reach, with
-  the most a rule on symptoms can name; a probe of a single-server medium at 14 amplitudes; the splitting frontier
-  staffed exactly by Erlang C and checked with seeded queues; and nested retries, exact and simulated, with and
-  without a budget per hop. 23 sections, the posts' 21 charts, each also written to `figures/`, and their diagrams, generated by
+- The experiment behind *Seam-Aware Architecture* (in development; Parts 1 to 4, December 2026 and January 2027):
+  the typed incidence of Grafana Mimir 3.2.7's rendered ingest-storage deployment from its released source, with
+  pinned fetchers and a data manifest, and of Cairn v1 to v6, an original metrics backend run in a deterministic
+  simulation, each set against its frozen diagrams; the projection, masked media and coarser grains; register
+  coverage; closed forms of the inside of a medium checked against seeded simulations; the census of Mimir's
+  default changes from 2.0.0 to 3.2.7 with a hand classification, its rubric and a second, mechanical reading; the
+  copied lookback and the cost of heavy reads under ingest storage; instruments that read only what a production
+  system exports, scored against the register, and three rankers under one fault per medium kind; an adaptive limit
+  per copy, pooled and held by the queue's owner, and a limit divided over a membership view with the bounded count
+  of v6-SA; the window of a simultaneous change, exact and against seeded draws; exact intervals for the census and
+  a bootstrap interval for its second reading; Mimir's causes grouped by reach, with the most a rule on symptoms
+  can name; a probe of a single-server medium at 14 amplitudes; the splitting frontier staffed exactly by Erlang C
+  and checked with seeded queues; and nested retries, exact and simulated, with and without a budget per hop. 23
+  sections, the posts' 21 charts, each also written to `figures/`, and their diagrams, generated by
   `figures/figspec.py` and `figures/diagrams.py`, a companion page per part, a design note per Cairn version and
   for the instruments and the controls (M9, M10), the claim map, 24 falsification criteria, assumptions and the
-  sources of every part in the order of each post's references. SOURCES.md quotes the query-frontend passage
-  Part 1 uses, checked on the Mimir 3.2.x page, and gives authors' initials as Crossref lists them. It also lists the works a post names in its text without a number, since each part keeps ten references.
-- The specimen, called Tally until 2026-12-26, is named Cairn: Tally is the name of an established Go metrics library. Its package is `model/cairn`. The workload's metric name and pod prefix and the rule groups of the v4 to v6 configurations keep the working name, because those strings enter the series and ruler tokens and renaming them would move every frozen result.
+  sources of every part in the order of each post's references. SOURCES.md quotes the query-frontend passage Part 1
+  uses, checked on the Mimir 3.2.x page, and gives authors' initials as Crossref lists them. It also lists the
+  works a post names in its text without a number, since each part keeps ten references. A NOTICE names each
+  project whose behavior Cairn re-implements, its licence and the modules that follow it; no code of theirs is
+  copied. Sections T11 and T12, both whole v6 deployments, are checked on their frozen output
+  (`tests/test_v6_sections.py`), so the scenario tests no longer run them a second time.
+- Engineering review (2026-12-27). The simulation runtime is split by what it models: `rt/sim.py` keeps the kernel,
+  tasks, transports and the runtime, and the host's clocks, CPU, network conditions and disk sit in `rt/clock.py`,
+  `rt/cpu.py`, `rt/net.py` and `rt/disk.py`. Both runtimes implement one `Runtime` protocol (`rt/api.py`), which a
+  test checks method by method, and the rpc keyword the simulation alone took is internal. T11 records nothing it
+  does not read and T12 only from minute 10 on (`Recorder.since`), with the same output. The producer measures each
+  record once, the crash-loop backoff, the wait for a ring state and the role predicates are each written once, the
+  scenario tests share one report class, `figspec.py` owns the parsers of T11 and T12 that the section tests use,
+  and the two diagram engines come from one template. Real mode starts v1 and v6, the versions a test deploys whole
+  on the real runtime, and refuses the others by name. Each code folder has an index, the fetch scripts create the
+  folder `--out` names, and the real-mode tests end when their result is in instead of after a fixed time.
+- The specimen, called Tally until 2026-12-26, is named Cairn: Tally is the name of an established Go metrics
+  library. Its package is `model/cairn`. The workload's metric name and pod prefix and the rule groups of the v4 to
+  v6 configurations keep the working name, because those strings enter the series and ruler tokens and renaming
+  them would move every frozen result.
+- Series review (2026-12-30); no result moved. The Part 3 loop diagram's caption says Cloudflare's report records
+  most of its loop, with the timeout that closes it argued, not reported. Proposition 9's statement in the Part 4
+  page and in `docs/CLAIMS.md` uses the chain's product G, h hops and a budget share psi, the symbols of the post.
+  The compactor handover gives the index's age as the compactor left. `docs/SOURCES.md` records the figures of four
+  papers checked in their sources: Tang 2023, Tang 2015, Sun 2020 and Fang 2026. Proposition 8 is restated as the
+  price of a divided limit: its impossibility, the N-fold over-admission and the 1/N remedy are credited to Raghavan
+  et al. (SIGCOMM 2007), now Part 4's reference 6, and the claim is the frontier between them, on which the bounded
+  count lies. The Mimir issue joins the Mimir release as reference 5. No section or number changed.
+- Code review (2026-12-30). The bounded membership count resets to the configured replicas while it fails closed,
+  so a drop seen after a heartbeat stall waits the whole hold again; before, a drop armed before the stall could
+  apply at the first heartbeat after it. A ConfigMap mount carries a generation, so a sync left from an earlier
+  mount of the same node stops. Both have a test that failed first. The sections move from `reproduce.py` into
+  `sections/part1.py` to `part4.py`, as in the other experiments; the copied lookback builds its acknowledged list
+  once, and the small topology's docstring states the order it keeps. The design-note findings that the 2026-12-27
+  runtime split had moved are updated from a fresh run of every scenario, shown independent of the hash seed: the
+  v5 primary switch (64.5 to 89 s, median 77) and, in v6, the strong-read waits, the dual write, the handover and
+  the brokers' loss, with the matching sentences of Part 2 and `docs/CLAIMS.md`. No section or number of `expected/results.txt` changed.
+- The scenario findings are frozen (2026-12-31). Each scenario's measured values sit in `expected/findings.json`,
+  and `record` fails a run whose value differs or was never frozen, naming where; `python3 tests/findings.py LOG`
+  refreezes from a run's log. `tests/test_quoted_findings.py`, a proper test, computes every number the series
+  quotes from a scenario out of the frozen file and finds it as written in the post's passage, its claims row and
+  the design note. It found two quotes the run no longer supported: the v6 migration's "least and median run"
+  (ten runs have no median run; the sentence now gives 10,000 to 10,200 samples, all that the run had
+  acknowledged) and the v5 recovery median, 65 s, not 70 s.
+- Second review (2026-12-31). Two numbers the posts quote are now printed: T3 gives the fewest party sets without
+  the runtime overrides (4, of 291 cliques) and T10 the stated conditions on a shared medium's inside (2 of 6).
+  These are the only two lines of `expected/results.txt` that changed. The Envoy controller is pinned to commit
+  b12dbfaae98b, the main branch's file when it was read; with `min_concurrency_limit` unset it holds the floor the
+  model uses. In `docs/CLAIMS.md` the window of Proposition 4 runs to the later of the readers' last switch and the
+  old data's end, FCI's adjacency tests are named as what T23 applies, the fluid delay is set beside the measured
+  mean, and Proposition 9's budget bound is a bound on the average over the requests a budget counts.
+  `docs/FALSIFICATION.md` names the Cairn runs behind F13 (the v6 handover) and F14 (the v5 smaller shard) beside
+  the source read, and the v6 design note no longer says its findings are still to come.
+- Third review (2026-12-31). Two model defects were fixed, each with a test that failed first. Copies of the
+  gradient controller that pool one limit now share an integer pool and each admits its whole share of it, so
+  eight copies over a pool of 18 admit at most 16 (they admitted up to 20 before), and a window of instant round
+  trips doubles the limit as Envoy's clamp does instead of dividing by zero. Only T15's three pooled rows moved,
+  by at most 0.014 s in the median (eight copies: 0.636 s, was 0.645). The log producer now checks a partition's
+  backoff after it takes a send slot, so a batch that waited for the slot while another batch to the same
+  partition failed waits out the backoff behind it, and both go out in the order they were taken. The
+  discipline test lists the incidence instrument it checks and fails when that file is missing, and a test pins
+  that CPU steal never takes a whole host. Scenario medians of an even count are now the mean of the two middle
+  values, so 89 medians in `expected/findings.json` moved (v3 to v6), and the producer's fix moved one more value,
+  one v6 dual-write run's retries from 27 to 28. The v4 design note's rule-group medians, the v6 note's strong-read
+  waits and Part 2's chained-group range now quote the true medians, and `tests/test_quoted_findings.py` also checks
+  the v4 rule-group spans. `docs/FALSIFICATION.md`
+  states for F2, F8, F9, F12, F13, F14, F17, F18, F20 and F21 which runs carry them and under which conditions
+  they apply, `docs/ASSUMPTIONS.md` records the anomaly detector's sensitivity, the call-recording limit of
+  recent eBPF tracers and the floor that deployed retry budgets add to a bare share, and `docs/SOURCES.md` lists
+  Envoy's circuit breaker reference and the four works Part 1 names in its text.
+
+### correct-in-isolation
+
+- Engineering review (2026-12-27), for v1.2; no result moved. The Kolmogorov-Smirnov distance of the tail fit
+  evaluates the fitted law once per distinct size, at both ends of each run of equal sizes, which gives the same
+  distance to the bit and halves the time of the refit on the 681,081 stored surge sizes. The convention checks moved
+  to `tools/conventions.py`, the fetch scripts use the repository's `tools/cli.py`, the cluster kit and three tests close
+  the files they open, ASSUMPTIONS.md has one title, and the README names the proper and simulation tests.
+
+### adoption-mechanics
+
+- Engineering review (2026-12-27), for v1.3; no result moved. Every float sum uses `math.fsum`
+  (`model/actuator.py` and three sums of `sections/post1.py`) and every integer sum is marked; every public model
+  function's docstring names its parameters; the fetch scripts read their command line before any download and
+  create the folder `--out` names; the README names the proper and simulation tests.
+
+### capacity-in-arrears
+
+- Engineering review (2026-12-27), for v1.1; no result moved. The cluster kit's demand meter sums its floats with
+  `math.fsum` and every integer sum is marked; every public model function's docstring names its parameters; each
+  code folder (model, tests, figures, cluster) has an index, checked by `tests/test_code_map.py`; the README names the
+  proper and simulation tests.
 
 ## capacity-in-arrears-v1.0 (2026-12-26)
 

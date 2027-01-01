@@ -586,8 +586,18 @@ class RealCluster:
             rt.spawn(coro, name)
         self.loop.run_until_complete(start())
 
-    def run(self, seconds: float) -> None:
-        self.loop.run_until_complete(asyncio.sleep(seconds))
+    def run(self, seconds: float, until: Callable[[], Any] | None = None) -> bool:
+        """Run the nodes for `seconds` of wall time, or until `until()` holds, checked every 10 ms. Returns whether it
+        held; without a condition, False after the full `seconds`."""
+        async def wait() -> bool:
+            end = self.loop.time() + seconds
+            while until is None or not until():
+                left = end - self.loop.time()
+                if left <= 0:
+                    return False
+                await asyncio.sleep(left if until is None else min(0.01, left))
+            return True
+        return self.loop.run_until_complete(wait())
 
     def end(self) -> None:
         """Every failure no task has retrieved becomes an error. asyncio marks a task's exception as

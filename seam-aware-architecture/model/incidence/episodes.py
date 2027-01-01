@@ -14,6 +14,12 @@ skeletons use (Kalisch and Buhlmann 2007, Section 2.2.2, Formula 3): reject when
 sqrt(n - |k| - 3) |atanh r| > z_{1 - alpha/2}. Under Fisher's approximation, atanh r is normal with mean atanh rho
 and variance 1 / (n - |k| - 3), which gives the power and the episodes needed in closed form. The marginal test
 sees the smallest correlation, so its count is a floor for keeping the edge.
+
+Shared parameters:
+- `share`: s, the medium's share of each anomaly's variance
+- `load`: g, each party's measured load's share of its anomaly's variance
+- `alpha`: the level of each independence test
+- `seed`: the seed of the run or of its random draws
 """
 import math
 import random
@@ -51,8 +57,8 @@ def model_correlations(share: float, load: float) -> dict:
 
 
 def partial_correlation(r: dict, i: str, j: str, given: tuple) -> float:
-    """Partial correlation of i and j given `given`, by the recursion on the last conditioning variable, from a
-    map of pairwise correlations keyed by either order."""
+    """Partial correlation of `i` and `j` given `given`, by the recursion on the last conditioning variable, from
+    `r`, a map of pairwise correlations keyed by either order."""
     if not given:
         return r[(i, j)] if (i, j) in r else r[(j, i)]
     *rest, h = given
@@ -64,7 +70,7 @@ def partial_correlation(r: dict, i: str, j: str, given: tuple) -> float:
 
 
 def draw_episodes(rng: random.Random, share: float, load: float, n: int) -> list:
-    """`n` seeded episodes of the linear model, each the tuple (a_i, a_j, l_i, l_j)."""
+    """`n` episodes of the linear model drawn from `rng`, each the tuple (a_i, a_j, l_i, l_j)."""
     ws, wl, we = math.sqrt(share), math.sqrt(load), math.sqrt(1 - share - load)
     rows = []
     for _ in range(n):
@@ -74,7 +80,8 @@ def draw_episodes(rng: random.Random, share: float, load: float, n: int) -> list
 
 
 def correlations(rows: list) -> dict:
-    """Sample correlation of every pair of the four variables, each centered on its sample mean."""
+    """Sample correlation of every pair of the four variables over the episodes `rows`, each centered on its sample
+    mean."""
     n = len(rows)
     sums = [0.0] * 4
     cross = [[0.0] * 4 for _ in range(4)]

@@ -3,61 +3,61 @@
 <desc>Matrix chart. Each column is one cause, grouped into 8 classes. Each row is a component, and a filled cell means the cause acts on that component's anomaly. Within a class every column is identical. Class 1, reach alertmanager: alerts-bucket, alertmanager itself, alertmanagers/alertmanager. Class 2, reach ruler: rules-bucket, ruler itself, rulers/ring. Class 3, reach store-gateway: memcached, memcached-index-queries, store-gateway itself. Class 4, reach compactor: compactor itself, compactor. Class 5, reach distributor: distributor itself, prom_ha/, distributor. Class 6, reach querier: querier itself, collectors/querier. Class 7, reach ruler-querier: ruler-querier itself, ruler-querier/querier. Class 8, reach distributor, ingester, querier, ruler, ruler-querier: ingester-partitions, partition-ingesters/ring.</desc>
 <style>.f-ink{fill:#333}.s-ink{stroke:#333}.f-sub{fill:#555}.s-sub{stroke:#555}.f-grid{fill:#d6d6d6}.s-grid{stroke:#d6d6d6}.f-a{fill:#b71c1c}.s-a{stroke:#b71c1c}.f-b{fill:#1565c0}.s-b{stroke:#1565c0}.f-c{fill:#2e7d32}.s-c{stroke:#2e7d32}.f-d{fill:#e65100}.s-d{stroke:#e65100}.f-e{fill:#6a1b9a}.s-e{stroke:#6a1b9a}.f-g{fill:#777}.s-g{stroke:#777}.f-bg{fill:#fff}.s-bg{stroke:#fff}@media (prefers-color-scheme: dark){.f-ink{fill:#ddd}.s-ink{stroke:#ddd}.f-sub{fill:#aaa}.s-sub{stroke:#aaa}.f-grid{fill:#444}.s-grid{stroke:#444}.f-a{fill:#ef9a9a}.s-a{stroke:#ef9a9a}.f-b{fill:#8ab4f8}.s-b{stroke:#8ab4f8}.f-c{fill:#81c784}.s-c{stroke:#81c784}.f-d{fill:#ffcc80}.s-d{stroke:#ffcc80}.f-e{fill:#ce93d8}.s-e{stroke:#ce93d8}.f-g{fill:#bbb}.s-g{stroke:#bbb}.f-bg{fill:#1e1e1e}.s-bg{stroke:#1e1e1e}}</style>
 <rect x="0" y="0" width="700" height="360" class="f-bg"/>
-<path d="M84.00 67.50 H692.00" class="s-grid" fill="none"/>
-<text x="79.00" y="71.85" text-anchor="end" class="f-sub">alertmanager</text>
-<path d="M84.00 94.50 H692.00" class="s-grid" fill="none"/>
-<text x="79.00" y="97.85" text-anchor="end" class="f-sub">compactor</text>
-<path d="M84.00 120.50 H692.00" class="s-grid" fill="none"/>
-<text x="79.00" y="123.85" text-anchor="end" class="f-sub">distributor</text>
-<path d="M84.00 147.50 H692.00" class="s-grid" fill="none"/>
-<text x="79.00" y="151.85" text-anchor="end" class="f-sub">ingester</text>
-<path d="M84.00 173.50 H692.00" class="s-grid" fill="none"/>
-<text x="79.00" y="177.85" text-anchor="end" class="f-sub">querier</text>
-<path d="M84.00 200.50 H692.00" class="s-grid" fill="none"/>
-<text x="79.00" y="203.85" text-anchor="end" class="f-sub">ruler</text>
-<path d="M84.00 226.50 H692.00" class="s-grid" fill="none"/>
-<text x="79.00" y="229.85" text-anchor="end" class="f-sub">ruler-querier</text>
-<path d="M84.00 253.50 H692.00" class="s-grid" fill="none"/>
-<text x="79.00" y="257.85" text-anchor="end" class="f-sub">store-gateway</text>
-<path d="M84.00 330.50 H692.00" class="s-sub" fill="none"/>
-<text x="84.00" y="12.80" text-anchor="start" class="f-ink">components whose anomaly it moves</text>
+<path d="M96.00 67.50 H692.00" class="s-grid" fill="none"/>
+<text x="91.00" y="71.85" text-anchor="end" class="f-sub">alertmanager</text>
+<path d="M96.00 94.50 H692.00" class="s-grid" fill="none"/>
+<text x="91.00" y="97.85" text-anchor="end" class="f-sub">compactor</text>
+<path d="M96.00 120.50 H692.00" class="s-grid" fill="none"/>
+<text x="91.00" y="123.85" text-anchor="end" class="f-sub">distributor</text>
+<path d="M96.00 147.50 H692.00" class="s-grid" fill="none"/>
+<text x="91.00" y="151.85" text-anchor="end" class="f-sub">ingester</text>
+<path d="M96.00 173.50 H692.00" class="s-grid" fill="none"/>
+<text x="91.00" y="177.85" text-anchor="end" class="f-sub">querier</text>
+<path d="M96.00 200.50 H692.00" class="s-grid" fill="none"/>
+<text x="91.00" y="203.85" text-anchor="end" class="f-sub">ruler</text>
+<path d="M96.00 226.50 H692.00" class="s-grid" fill="none"/>
+<text x="91.00" y="229.85" text-anchor="end" class="f-sub">ruler-querier</text>
+<path d="M96.00 253.50 H692.00" class="s-grid" fill="none"/>
+<text x="91.00" y="257.85" text-anchor="end" class="f-sub">store-gateway</text>
+<path d="M96.00 330.50 H692.00" class="s-sub" fill="none"/>
+<text x="96.00" y="12.80" text-anchor="start" class="f-ink">components whose anomaly it moves</text>
 <text x="692.00" y="355.80" text-anchor="end" class="f-ink">causes, grouped by class</text>
-<rect x="88.99" y="57.08" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="111.68" y="57.08" width="17.24" height="20.18" class="f-e" fill-opacity="0.9"/>
-<rect x="134.36" y="57.08" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="175.20" y="189.82" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="197.89" y="189.82" width="17.24" height="20.18" class="f-e" fill-opacity="0.9"/>
-<rect x="220.57" y="189.82" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="261.41" y="242.92" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="284.10" y="242.92" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="306.78" y="242.92" width="17.24" height="20.18" class="f-e" fill-opacity="0.9"/>
-<rect x="347.62" y="83.63" width="17.24" height="20.18" class="f-e" fill-opacity="0.9"/>
-<rect x="370.30" y="83.63" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="411.14" y="110.18" width="17.24" height="20.18" class="f-e" fill-opacity="0.9"/>
-<rect x="433.83" y="110.18" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="456.51" y="110.18" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="497.35" y="163.27" width="17.24" height="20.18" class="f-e" fill-opacity="0.9"/>
-<rect x="520.04" y="163.27" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="560.87" y="216.37" width="17.24" height="20.18" class="f-e" fill-opacity="0.9"/>
-<rect x="583.56" y="216.37" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="624.39" y="110.18" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="624.39" y="136.73" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="624.39" y="163.27" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="624.39" y="189.82" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="624.39" y="216.37" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="647.08" y="110.18" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="647.08" y="136.73" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="647.08" y="163.27" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="647.08" y="189.82" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<rect x="647.08" y="216.37" width="17.24" height="20.18" class="f-b" fill-opacity="0.9"/>
-<text x="120.00" y="292.85" text-anchor="middle" class="f-ink">alertmanager</text>
-<text x="207.00" y="313.85" text-anchor="middle" class="f-ink">ruler</text>
-<text x="293.00" y="292.85" text-anchor="middle" class="f-ink">store-gateway</text>
-<text x="368.00" y="313.85" text-anchor="middle" class="f-ink">compactor</text>
-<text x="442.00" y="292.85" text-anchor="middle" class="f-ink">distributor</text>
-<text x="517.00" y="313.85" text-anchor="middle" class="f-ink">querier</text>
-<text x="581.00" y="292.85" text-anchor="middle" class="f-ink">ruler-querier</text>
-<text x="644.00" y="313.85" text-anchor="middle" class="f-ink">partition ring</text>
-<text x="86.00" y="45.85" text-anchor="start" class="f-b" font-weight="bold">a medium</text>
-<text x="219.00" y="45.85" text-anchor="start" class="f-e" font-weight="bold">a component's own fault</text>
+<rect x="100.89" y="57.08" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="123.13" y="57.08" width="16.90" height="20.18" class="f-e" fill-opacity="0.9"/>
+<rect x="145.37" y="57.08" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="185.40" y="189.82" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="207.64" y="189.82" width="16.90" height="20.18" class="f-e" fill-opacity="0.9"/>
+<rect x="229.88" y="189.82" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="269.91" y="242.92" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="292.15" y="242.92" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="314.39" y="242.92" width="16.90" height="20.18" class="f-e" fill-opacity="0.9"/>
+<rect x="354.41" y="83.63" width="16.90" height="20.18" class="f-e" fill-opacity="0.9"/>
+<rect x="376.65" y="83.63" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="416.68" y="110.18" width="16.90" height="20.18" class="f-e" fill-opacity="0.9"/>
+<rect x="438.92" y="110.18" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="461.16" y="110.18" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="501.19" y="163.27" width="16.90" height="20.18" class="f-e" fill-opacity="0.9"/>
+<rect x="523.43" y="163.27" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="563.46" y="216.37" width="16.90" height="20.18" class="f-e" fill-opacity="0.9"/>
+<rect x="585.70" y="216.37" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="625.73" y="110.18" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="625.73" y="136.73" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="625.73" y="163.27" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="625.73" y="189.82" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="625.73" y="216.37" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="647.97" y="110.18" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="647.97" y="136.73" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="647.97" y="163.27" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="647.97" y="189.82" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<rect x="647.97" y="216.37" width="16.90" height="20.18" class="f-b" fill-opacity="0.9"/>
+<text x="132.00" y="292.85" text-anchor="middle" class="f-ink">alertmanager</text>
+<text x="216.00" y="313.85" text-anchor="middle" class="f-ink">ruler</text>
+<text x="301.00" y="292.85" text-anchor="middle" class="f-ink">store-gateway</text>
+<text x="374.00" y="313.85" text-anchor="middle" class="f-ink">compactor</text>
+<text x="447.00" y="292.85" text-anchor="middle" class="f-ink">distributor</text>
+<text x="521.00" y="313.85" text-anchor="middle" class="f-ink">querier</text>
+<text x="583.00" y="292.85" text-anchor="middle" class="f-ink">ruler-querier</text>
+<text x="645.00" y="313.85" text-anchor="middle" class="f-ink">partition ring</text>
+<text x="98.00" y="45.85" text-anchor="start" class="f-b" font-weight="bold">a medium</text>
+<text x="228.00" y="45.85" text-anchor="start" class="f-e" font-weight="bold">a component's own fault</text>
 </svg>

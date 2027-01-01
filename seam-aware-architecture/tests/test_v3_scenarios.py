@@ -1,7 +1,8 @@
 """Cairn v3's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
-mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
+mechanism, and each test records the measured values (`findings.ScenarioCase`; stop rule: a scenario
+that runs is done).
 
 Two harnesses. `Fleet` runs the query path only: real query-frontends, query-schedulers, results caches and
 querier workers on 5-core hosts (the jsonnet's GOMAXPROCS for a querier), with the data path replaced by
@@ -26,8 +27,8 @@ from cairn.rt.sim import World
 from cairn.series import HttpError, http_status
 from cairn.versions import v2, v3
 from cairn.workload import pareto
+from findings import ScenarioCase, stats
 
-FINDINGS: dict[str, dict] = {}
 H = 3600 * 1000
 DAY = 24 * H
 CPU_PER_SAMPLE = 1e-7
@@ -193,7 +194,7 @@ def deployment(version_module, seed=1, series=40, panels=None):
     return w, cfg, version_module.deploy_sim(w, cfg)
 
 
-class ScenarioTest(unittest.TestCase):
+class ScenarioTest(ScenarioCase):
     def test_a_heavy_tenant_under_processor_sharing_and_under_the_fair_queue(self):
         """Source: the query-scheduler's design (Cortex 1.6, 2020) and DESIGN.md: per-tenant queues served in
         turn so one tenant cannot starve the others; the querier's chunk limit, 2e6 per query and enforced on
@@ -228,14 +229,14 @@ class ScenarioTest(unittest.TestCase):
                     row['queue_wait_p99_s'] = {u: pct(v, 0.99) for u, v in sorted(waits.items())}
                 by_seed.append(row)
             out['v%d' % version] = by_seed
-        p99 = {v: sorted(r['dashboard_p99_s'] for r in out[v]) for v in out}
-        out['summary'] = {v: {'dashboard_p99_s_median': p99[v][len(p99[v]) // 2], 'dashboard_p99_s_min': p99[v][0],
-                              'dashboard_p99_s_max': p99[v][-1],
+        p99 = {v: stats([r['dashboard_p99_s'] for r in out[v]]) for v in out}
+        out['summary'] = {v: {'dashboard_p99_s_median': p99[v]['median'], 'dashboard_p99_s_min': p99[v]['min'],
+                              'dashboard_p99_s_max': p99[v]['max'],
                               'heavy': {o: sum(r['heavy'].get(o, 0) for r in out[v])
                                         for o in sorted({o for r in out[v] for o in r['heavy']})}}
                           for v in ('v2', 'v3')}
         out['caller_timeout_s'] = GRAFANA_TIMEOUT
-        FINDINGS['heavy_tenant'] = out
+        self.record('heavy_tenant', out)
         for two, three in zip(out['v2'], out['v3']):
             # v2: a whole 7-day query of at least 20000 / 3 series fetches past the chunk limit, so none runs
             self.assertEqual(two['heavy'].get('ok', 0), 0)
@@ -283,7 +284,7 @@ class ScenarioTest(unittest.TestCase):
         out['background_bucket_requests_per_30s'] = round((sum(
             m[4] for m in w.recorder.metrics if m[2] == 'bucket_requests' and m[3].get('op') in ('get', 'head', 'list'))
             - base) / 120.0, 2)
-        FINDINGS['repeated_dashboards_per_refresh'] = out
+        self.record('repeated_dashboards_per_refresh', out)
         self.assertEqual(out['v2']['panel_queries'], 8)
         self.assertEqual(out['v3']['panel_queries'], 8)
         self.assertLess(out['v3']['store_gateway_requests'], out['v2']['store_gateway_requests'])
@@ -335,7 +336,7 @@ class ScenarioTest(unittest.TestCase):
                 missing_by_hour.append((hours, None if n is None else acked - n))
             out[name] = {'acked_in_window': acked, 'missing_after_heal_by_hours': missing_by_hour,
                          'writer_retries': nodes['writer1'].stats.get('retries'), 'distributors': len(dists)}
-        FINDINGS['late_samples'] = out
+        self.record('late_samples', out)
         self.assertEqual([m for _, m in out['v2']['missing_after_heal_by_hours']], [0, 0, 0, 0])
         self.assertTrue(all(m > 0 for _, m in out['v3']['missing_after_heal_by_hours']))
 
@@ -368,8 +369,8 @@ class ScenarioTest(unittest.TestCase):
                          'rejected_splits': f.frontends['qf1'].stats['rejected']})
             if failed and first is None:
                 first = panels
-        FINDINGS['dashboard_width'] = {'rows': rows, 'first_panels_with_429': first,
-                                       'querier_worker_slots': 16, 'max_query_parallelism': 14}
+        self.record('dashboard_width', {'rows': rows, 'first_panels_with_429': first,
+                                       'querier_worker_slots': 16, 'max_query_parallelism': 14})
         self.assertIsNotNone(first)
         self.assertEqual(rows[0]['failed_panels'], 0)
 
@@ -403,11 +404,11 @@ class ScenarioTest(unittest.TestCase):
             row['freed'] = [round(t0, 3) for t0, o, _ in changed if o == 'timeout']
             row['changed'] = len(changed)
             rows.append(row)
-        FINDINGS['scheduler_crash'] = {
+        self.record('scheduler_crash', {
             'caller_timeout_s': GRAFANA_TIMEOUT, 'crash_at_s': 600.0, 'by_seed': rows,
             'seeds_with_queued': sum(1 for r in rows if sum(r['queued_at_crash'].values())),
             'stranded': sum(len(r['stranded']) for r in rows), 'freed': sum(len(r['freed']) for r in rows),
-            'dashboard_failed': {arm: sum(r[arm + '_dashboard_failed'] for r in rows) for arm in ('control', 'crash')}}
+            'dashboard_failed': {arm: sum(r[arm + '_dashboard_failed'] for r in rows) for arm in ('control', 'crash')}})
         self.assertTrue(any(r['stranded'] for r in rows))
         for r in rows:
             if not sum(r['queued_at_crash'].values()):
@@ -415,11 +416,6 @@ class ScenarioTest(unittest.TestCase):
             for t0 in r['stranded']:  # only a query still waiting at the crash can be stranded
                 self.assertGreaterEqual(t0, 600.0 - GRAFANA_TIMEOUT)
             self.assertEqual(len(r['freed']) + len(r['stranded']), r['changed'])  # a change is one or the other
-
-    @classmethod
-    def tearDownClass(cls):
-        if FINDINGS:
-            print('\nFINDINGS ' + json.dumps(FINDINGS, sort_keys=True))
 
 
 if __name__ == '__main__':

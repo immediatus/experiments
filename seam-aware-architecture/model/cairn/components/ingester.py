@@ -761,14 +761,14 @@ class Ingester:
                 reason = 'sample-out-of-order'
             elif s is not None and e['t'] == s.last_t:
                 continue
-            elif s is None and db.num_series + sum(x[1] for x in new) + e['n'] > self.series_limit(db.tenant):
+            elif s is None and db.num_series + sum(x[1] for x in new) + e['n'] > self.series_limit(db.tenant):  # integer sum
                 reason = 'per_user_series_limit'
             if reason:
                 db.discarded[reason] = db.discarded.get(reason, 0) + e['n']
                 first_error = first_error or reason
                 continue
             if s is None:
-                s = pending[key] = _Series(e['labels'], e['n'], db.next_ref + sum(x[1] for x in new), NO_SAMPLE)
+                s = pending[key] = _Series(e['labels'], e['n'], db.next_ref + sum(x[1] for x in new), NO_SAMPLE)  # integer sum
                 new.append([e['labels'], e['n'], s.ref])
                 series_bytes += series_record_bytes(e['labels'], e['n']) - 1
             s.last_t = e['t']

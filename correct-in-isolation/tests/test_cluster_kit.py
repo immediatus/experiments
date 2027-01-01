@@ -68,7 +68,7 @@ class StoredRuns(unittest.TestCase):
         with open(os.path.join(HERE, '..', 'cluster', 'recorded', name), encoding='utf-8') as f:
             return json.load(f)
 
-    def test_order_run_matches_propositions_28_and_30(self):
+    def test_order_run_matches_propositions_27_and_29(self):
         cases = {c['case']: c for c in self.load('order.json')['cases']}
         self.assertEqual(cases['reader first, runs once']['stamped'], ['app'])
         self.assertEqual(cases['reader first, opted in']['stamped'], ['app', 'sidecar'])
@@ -76,7 +76,7 @@ class StoredRuns(unittest.TestCase):
         self.assertEqual(cases['selected reader first, opted in']['stamped'], [])
         self.assertEqual(cases['enabler first, reader runs once']['stamped'], ['app'])
 
-    def test_cycle_run_matches_proposition_23(self):
+    def test_cycle_run_matches_proposition_22(self):
         cases = {c['case']: c for c in self.load('cycle.json')['cases']}
         for name in ('application alone', 'application with injector a', 'application with injector b',
                      'all three, injector b excludes injector a'):

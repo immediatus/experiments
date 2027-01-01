@@ -9,6 +9,8 @@ import zipfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import zenodo_release as zr  # noqa: E402
 
+TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
 
 def _write(path, text=''):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -66,11 +68,53 @@ class Dependencies(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(zr.tool_dependencies(_repo(d), 'beta'), ['lint.py'])
 
+    def test_a_module_inside_a_package_does_not_shadow_a_tool(self):
+        with tempfile.TemporaryDirectory() as d:
+            _repo(d)
+            _write(os.path.join(d, 'beta', 'model', 'pkg', '__init__.py'), '')
+            _write(os.path.join(d, 'beta', 'model', 'pkg', 'lint.py'), '')  # imported as pkg.lint, never as lint
+            self.assertEqual(zr.tool_dependencies(d, 'beta'), ['lint.py'])
+
+    def test_a_package_the_folder_defines_shadows_the_tool(self):
+        with tempfile.TemporaryDirectory() as d:
+            _repo(d)
+            _write(os.path.join(d, 'beta', 'model', 'lint', '__init__.py'), '')
+            self.assertEqual(zr.tool_dependencies(d, 'beta'), [])
+
+    def test_a_tool_imported_from_the_tools_package_is_found(self):
+        with tempfile.TemporaryDirectory() as d:
+            _repo(d)
+            _write(os.path.join(d, 'beta', 'reproduce.py'), 'from tools import lint, svg\n')
+            self.assertEqual(zr.tool_dependencies(d, 'beta'), ['lint.py', 'svg.py'])
+
+
+class OutsideGit(unittest.TestCase):
+
+    def test_a_publish_outside_a_git_checkout_is_refused_before_anything_is_built(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+            with self.assertRaises(SystemExit) as caught:
+                zr.main(['alpha-v1.0', '--repo', _repo(d), '--out', out])
+            self.assertIn('not a git checkout', str(caught.exception))
+            self.assertEqual(os.listdir(out), [])
+
+
+class Citation(unittest.TestCase):
+
+    def test_names_with_yaml_syntax_are_quoted(self):
+        meta = {'title': 'T', 'blog': 'https://example.org',
+                'zenodo': {'creators': [{'name': "O'Neil: #1, Ann"}, {'name': 'Plain "Team" - x'}], 'license': 'MIT'}}
+        text = zr._citation(meta, 'alpha', '1.0')
+        self.assertIn('  - family-names: "O\'Neil: #1"\n    given-names: "Ann"\n', text)
+        self.assertIn('  - name: "Plain \\"Team\\" - x"\n', text)
+        self.assertIn('license: "MIT"\n', text)
+
 
 class Archive(unittest.TestCase):
 
     def test_the_archive_holds_the_folder_its_tools_and_nothing_else(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+            for build in ('p/PGenerated/x.cs', 'p/PCheckerOutput/BugFinding/t.txt', 'p/obj/a.dll', 'tla/states/s.st'):
+                _write(os.path.join(d, 'alpha', build), 'build output')
             path = zr.build_archive(_repo(d), 'alpha', '1.0', out, files=None)
             with zipfile.ZipFile(path) as z:
                 names = set(z.namelist())
@@ -80,6 +124,7 @@ class Archive(unittest.TestCase):
                          'tools/results.py', 'tools/helper.py', 'LICENSE', 'README.md', 'CITATION.cff'):
                 self.assertIn(root + want, names)
             self.assertFalse([n for n in names if 'beta' in n or '__pycache__' in n or n.endswith('lint.py')])
+            self.assertFalse([n for n in names if 'build output' in n or '/p/' in n or '/tla/' in n], names)
 
     def test_the_citation_carries_each_creators_orcid(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
@@ -91,8 +136,8 @@ class Archive(unittest.TestCase):
             _write(meta_path, json.dumps(meta))
             with zipfile.ZipFile(zr.build_archive(repo, 'alpha', '1.0', out, files=None)) as z:
                 cff = z.read('alpha-v1.0/CITATION.cff').decode('utf-8')
-            self.assertIn('  - family-names: Doe\n    given-names: Jane\n    orcid: "https://orcid.org/0009-0000-3281-2191"\n', cff)
-            self.assertIn('  - family-names: Roe\n    given-names: Rick\nlicense:', cff)
+            self.assertIn('  - family-names: "Doe"\n    given-names: "Jane"\n    orcid: "https://orcid.org/0009-0000-3281-2191"\n', cff)
+            self.assertIn('  - family-names: "Roe"\n    given-names: "Rick"\nlicense:', cff)
 
     def test_a_tracked_file_list_limits_the_folder(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
@@ -166,6 +211,7 @@ class ReleaseNotes(unittest.TestCase):
     def test_every_release_carries_the_commands_that_reproduce_it(self):
         block = zr.reproduce_block('alpha', '1.1', 'https://github.com/x/experiments')
         for want in ('unzip alpha-v1.1.zip', 'cd alpha-v1.1', 'python3 alpha/reproduce.py --check',
+                     'python3 alpha/reproduce.py --simulation',
                      'python3 alpha/reproduce.py --figures --check', 'PYTHONHASHSEED=1',
                      'git clone https://github.com/x/experiments', 'git checkout alpha-v1.1'):
             self.assertIn(want, block)
@@ -199,6 +245,29 @@ class Verify(unittest.TestCase):
         self.assertEqual([line for line in seen if 'running' in line],
                          ['tests: running inside the unpacked archive', 'figures: running inside the unpacked archive'])
         self.assertTrue(seen[1].startswith('tests: passed in '))
+
+    def test_simulation_tests_run_only_in_the_full_check(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+            repo = _repo(d)
+            with open(os.path.join(repo, 'alpha', 'experiment.json'), encoding='utf-8') as f:
+                meta = json.load(f)
+            _write(os.path.join(repo, 'alpha', 'experiment.json'), json.dumps(dict(meta, simulation_tests=['test_deploy'])))
+            _write(os.path.join(repo, 'alpha', 'tests', 'test_ok.py'),
+                   'import unittest\n\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n')
+            _write(os.path.join(repo, 'alpha', 'tests', 'test_deploy.py'),
+                   'import unittest\n\n\nclass T(unittest.TestCase):\n    def test_deploy(self):\n        self.fail()\n')
+            with open(os.path.join(TOOLS, 'harness.py'), encoding='utf-8') as f:
+                _write(os.path.join(repo, 'tools', 'harness.py'), f.read())
+            _write(os.path.join(repo, 'alpha', 'reproduce.py'),
+                   'import os\nimport sys\n\nHERE = os.path.dirname(os.path.abspath(__file__))\n'
+                   'sys.path.insert(0, os.path.join(HERE, "..", "tools"))\n\nimport harness\n\n'
+                   'sys.exit(harness.main(sys.argv[1:], HERE, harness.collect(globals())))\n')
+            path = zr.build_archive(repo, 'alpha', '1.0', out)
+            seen = []
+            zr.verify_archive(path, 'alpha', report=seen.append)
+            self.assertFalse([line for line in seen if line.startswith('simulation tests')])
+            with self.assertRaisesRegex(RuntimeError, 'simulation tests'):
+                zr.verify_archive(path, 'alpha', full=True, report=seen.append)
 
 
 class CommandLine(unittest.TestCase):
@@ -298,7 +367,7 @@ class Publish(unittest.TestCase):
         self.assertEqual(out['doi'], '10.5072/zenodo.9')
 
     def _published(self, title, version, dep_id, state='done'):
-        return {'id': dep_id, 'state': state, 'doi': '10.5072/zenodo.%d' % dep_id,
+        return {'id': dep_id, 'record_id': dep_id + 100, 'state': state, 'doi': '10.5072/zenodo.%d' % dep_id,
                 'metadata': {'title': title, 'version': version}}
 
     def test_a_version_already_on_zenodo_is_not_published_again(self):
@@ -325,7 +394,7 @@ class Publish(unittest.TestCase):
             with self.assertRaises(RuntimeError) as err:
                 zr.Zenodo('https://z.test', 'token', t).publish(
                     self._zip(d), {'title': 'A', 'version': 'alpha-v1.1'}, record_id=None)
-            self.assertIn('record_id', str(err.exception))
+            self.assertIn('"record_id": 121', str(err.exception))
             self.assertEqual([c[0] for c in t.calls], ['GET'])
 
     def test_other_series_and_earlier_versions_do_not_stop_a_new_version(self):

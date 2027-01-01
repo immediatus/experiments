@@ -23,8 +23,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 import model_path  # noqa: F401
+from cairn.media import log as log_module
 from cairn.media.log import Consumer, LogBroker, ProduceFailed, Producer
 from cairn.rt.real import RealCluster
 from cairn.rt.sim import World
@@ -124,6 +126,22 @@ class Produce(unittest.TestCase):
         e.go(e.dist, two())
         e.run(2)
         self.assertEqual(sum(1 for c in e.w.recorder.calls if c[3] == 'log_produce'), 1)
+
+    def test_the_producer_measures_each_record_once(self):
+        values = ['v%d' % i for i in range(50)]
+        seen, real = [], json.dumps
+
+        def counting(obj, *args, **kwargs):
+            if isinstance(obj, str) and obj in values:
+                seen.append(obj)
+            return real(obj, *args, **kwargs)
+        e = Env()
+        e.producer.batch_max_bytes = 20  # a few records a batch, so the packing loop runs
+        with unittest.mock.patch.object(log_module.json, 'dumps', counting):
+            e.produce(0, values)
+            e.run(5)
+        self.assertEqual(e.out, list(range(50)))
+        self.assertEqual(sorted(seen), sorted(values))
 
     def test_an_acknowledged_write_waits_for_the_followers(self):
         # acks=all: the answer comes after both followers have fetched the record
@@ -246,6 +264,38 @@ class Retry(unittest.TestCase):
         self.assertEqual(set(failed), {'old', 'young'})
         self.assertAlmostEqual(failed['old'], 15.05, delta=0.01)
         self.assertEqual(failed['young'], failed['old'])
+
+    def test_a_batch_waiting_for_a_slot_when_another_fails_waits_the_backoff_behind_it(self):
+        # 20 requests wait at the leader for b2's acknowledgement and a 21st batch waits for a slot; the leader
+        # crashes, the 20 fail and go back to the head of the partition's buffer with a backoff, and the 21st,
+        # which got the first freed slot, must go out after them and not before the backoff
+        e = Env()
+        e.run(3)
+        e.w.crash('b2')
+
+        async def write(i):
+            await e.dist.sleep(0.06 * i)
+            try:
+                await e.producer.produce(0, i)
+            except ProduceFailed:
+                pass
+        for i in range(21):
+            e.go(e.dist, write(i))
+        e.run(5)
+        e.w.crash('b0')
+        crashed = e.w.now()
+        e.restart('b0')
+        e.restart('b2')
+        e.run(40)
+        after = [c[0] for c in e.w.recorder.calls if c[3] == 'log_produce' and c[0] > crashed]
+        self.assertTrue(after)
+        self.assertGreaterEqual(min(after) - crashed, 0.8 * 0.25, after)
+        got = e.read_all(0)
+        e.run(50)
+        values = [v for _, v, _ in got]
+        # the 20 were in the leader's log when it crashed and are written again (idempotence is off); the retries
+        # keep the order the records were written in, the batch that waited for a slot last
+        self.assertEqual(values, list(range(20)) + list(range(21)))
 
     def test_at_most_twenty_produce_requests_are_in_flight_to_a_broker(self):
         # b2 is down and still in sync, so every request waits at the leader; the 21st waits for a slot
@@ -819,7 +869,7 @@ class RealMode(unittest.TestCase):
                 await c.start()
                 out.append([v for _, v, _ in await c.poll()])
             cluster.spawn(dist, run(), 'run')
-            cluster.run(2.0)
+            cluster.run(30.0, until=lambda: len(out) == 2)
             cluster.close()
             self.assertEqual(cluster.errors, [])
             self.assertEqual(out, [0, ['real']])

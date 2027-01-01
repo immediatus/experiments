@@ -31,18 +31,24 @@ def within(ratio, tol=TOLERANCE):
 
 
 def utilization_ratio(usages_milli, requests_milli, target_pct):
-    """GetResourceUtilizationRatio, including its integer truncation. Upstream sums integer
-    millicores; the fluid model passes mean usages as floats, so the sum is math.fsum, exactly
-    rounded on every Python version."""
-    util = int(math.fsum(usages_milli) * 100 // sum(requests_milli))
+    """GetResourceUtilizationRatio, including its integer truncation: the pods' usages_milli over their
+    requests_milli (both millicores, one entry per pod) against the target utilization target_pct in percent.
+    Returns (utilization over target, utilization in whole percent). Upstream sums integer millicores; the fluid
+    model passes mean usages as floats, so that sum is math.fsum, exactly rounded on every Python version, and the
+    requests stay integers."""
+    util = int(math.fsum(usages_milli) * 100 // sum(requests_milli))  # integer sum
     return util / target_pct, util
 
 
 def resource_replicas(current, ready_usage, n_unready, request_milli, target_pct, tol=TOLERANCE):
     """GetResourceReplicas for pods with equal requests and no missing metrics.
 
-    ready_usage: list of per-pod CPU usage (millicores) for pods the HPA counts as ready.
-    n_unready:   pods that are Pending, or not yet ready in the HPA's sense.
+    current:       the replicas the workload runs now, returned unchanged inside the tolerance.
+    ready_usage:   list of per-pod CPU usage (millicores) for pods the HPA counts as ready.
+    n_unready:     pods that are Pending, or not yet ready in the HPA's sense.
+    request_milli: each pod's CPU request in millicores.
+    target_pct:    the target utilization in percent.
+    tol:           the tolerance band, 0.1 by default.
     Returns (replicas, observed utilization %).
     """
     n_ready = len(ready_usage)

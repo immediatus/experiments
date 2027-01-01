@@ -5,6 +5,12 @@ the workload: tenants, the writers that push them and the readers that query the
 builds one node's component on a runtime, simulated or real; `deploy_sim` builds them all in a World, and
 the supervisor starts one process per node in real mode. Every parameter not given takes its component's
 default, which carries its Mimir flag name; an unknown role or parameter is refused.
+
+Shared parameters:
+- `cfg`: the version's configuration document, as `load` returns it
+- `world`: the simulation World the nodes run in
+- `rt`: the node's runtime, simulated or real
+- `name`: the node's name, a key of `cfg['nodes']`
 """
 from __future__ import annotations
 
@@ -24,11 +30,13 @@ ORDER = ('consensus', 'bucket', 'ingester', 'distributor', 'querier', 'writer', 
 
 
 def load(path: str = CONFIG) -> dict:
+    """The configuration document at `path`, by default the JSON file beside this module."""
     with open(path, encoding='utf-8') as f:
         return json.load(f)
 
 
 def start(rt: Any, name: str, cfg: dict) -> Any:
+    """Start node `name` of `cfg` on the runtime `rt` and return its component."""
     node = cfg['nodes'][name]
     role, params = node['role'], dict(node.get('params', {}))
     if role == 'consensus':
@@ -56,7 +64,9 @@ def deploy_sim(world: Any, cfg: dict) -> dict[str, Any]:
 
 
 def deploy(world: Any, cfg: dict, starter: Any, order: tuple[str, ...]) -> dict[str, Any]:
-    """deploy_sim for any version: its `start` and its role order."""
+    """deploy_sim for any version: its `start` and its role order.
+
+    `starter` is that version's `start`, and `order` lists its roles in the order they start."""
     unknown = sorted(n for n, node in cfg['nodes'].items() if node['role'] not in order)
     if unknown:
         raise ValueError('unknown role %r for node %s' % (cfg['nodes'][unknown[0]]['role'], unknown[0]))

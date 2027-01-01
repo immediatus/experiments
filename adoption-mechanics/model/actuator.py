@@ -38,7 +38,8 @@ def _hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
 
 
 def in_hull(point: tuple[float, float], points: list[tuple[float, float]], eps: float = 1e-12) -> bool:
-    """Whether `point` lies in the closed convex hull of `points` (one point, a segment, or a polygon)."""
+    """Whether `point` lies in the closed convex hull of `points` (one point, a segment, or a polygon), within the
+    absolute tolerance `eps` on coordinates and cross products."""
     hull = _hull(points)
     if len(hull) == 1:
         return abs(point[0] - hull[0][0]) <= eps and abs(point[1] - hull[0][1]) <= eps
@@ -79,7 +80,8 @@ def nearest_in_hull(point: tuple[float, ...], points: list[tuple[float, ...]],
                     eps: float = 1e-10) -> tuple[float, tuple[float, ...]]:
     """The squared distance from `point` to the convex hull of `points`, in any dimension, and the nearest point of
     the hull. Exact for a few points: the nearest point lies in the relative interior of a face spanned by affinely
-    independent points, so every such subset is projected onto in turn and the closest feasible projection kept."""
+    independent points, so every such subset is projected onto in turn and the closest feasible projection kept. A
+    projection is feasible when its affine weights are at least -eps and sum to at most 1 + eps."""
     d = len(point)
     best = (math.inf, point)
     for r in range(1, min(len(points), d + 1) + 1):
@@ -87,22 +89,23 @@ def nearest_in_hull(point: tuple[float, ...], points: list[tuple[float, ...]],
             p0 = sub[0]
             cols = [[pj[k] - p0[k] for k in range(d)] for pj in sub[1:]]
             if cols:
-                g = [[sum(a * b for a, b in zip(ci, cj)) for cj in cols] for ci in cols]
-                rhs = [sum(a * (point[k] - p0[k]) for k, a in enumerate(ci)) for ci in cols]
+                g = [[math.fsum(a * b for a, b in zip(ci, cj)) for cj in cols] for ci in cols]
+                rhs = [math.fsum(a * (point[k] - p0[k]) for k, a in enumerate(ci)) for ci in cols]
                 w = _solve(g, rhs)
-                if w is None or min(w) < -eps or sum(w) > 1 + eps:
+                if w is None or min(w) < -eps or math.fsum(w) > 1 + eps:
                     continue
             else:
                 w = []
-            near = tuple(p0[k] + sum(wj * cj[k] for wj, cj in zip(w, cols)) for k in range(d))
-            dist = sum((a - b) ** 2 for a, b in zip(point, near))
+            near = tuple(p0[k] + math.fsum(wj * cj[k] for wj, cj in zip(w, cols)) for k in range(d))
+            dist = math.fsum((a - b) ** 2 for a, b in zip(point, near))
             if dist < best[0]:
                 best = (dist, near)
     return best
 
 
 def in_hull_nd(point: tuple[float, ...], points: list[tuple[float, ...]], eps: float = 1e-10) -> bool:
-    """Whether `point` lies in the closed convex hull of `points`, in any dimension."""
+    """Whether `point` lies in the closed convex hull of `points`, in any dimension: its distance to the hull is at
+    most `eps` times the largest coordinate in play (at least 1)."""
     scale = max([abs(x) for p in points for x in p] + [abs(x) for x in point] + [1.0])
     return nearest_in_hull(point, points)[0] <= (eps * scale) ** 2
 
@@ -126,7 +129,8 @@ def package_gain(sqs: list[tuple[float, float]],
     """The largest gain every gate can share from one package, and that package: moving the joint status quo to its
     nearest point in the hull of the joint ideal points gives every gate at least the squared distance, and no
     package gives every gate more (by minimax, max over u of min over i of 2u.(Z_i - S) - |u|^2 equals the squared
-    distance from S to the hull). Zero, and the status quo itself, when the joint status quo is in the hull."""
+    distance from S to the hull). Zero, and the status quo itself, when the joint status quo is in the hull. `sqs`
+    holds the status quo of each issue and `ideals_by_issue[j][i]` is gate i's ideal point on issue j."""
     sq, gates = _joint(sqs, ideals_by_issue)
     dist, near = nearest_in_hull(sq, gates)
     if in_hull_nd(sq, gates):
@@ -141,7 +145,7 @@ def setter_proposal(sq: tuple[float, float], ideals: list[tuple[float, float]], 
     intersection of the disks around each ideal point through the status quo; the point is the projection of the
     setter's ideal onto it, by Dykstra's alternating projections, which converge to the exact projection. No change
     beats the result for every gate, so it lies in the closed convex hull of the ideal points and ends all further
-    change."""
+    change. The projections stop after `sweeps` rounds or once a round moves the point by less than `tol`."""
     radii = [math.hypot(sq[0] - z[0], sq[1] - z[1]) for z in ideals]
     return _project(ideals[setter], ideals, radii, sweeps, tol)
 
@@ -170,8 +174,10 @@ def amend_to_win_set(design: tuple[float, float], sq: tuple[float, float], ideal
                      margin: float = 1e-9, sweeps: int = 20000, tol: float = 1e-13) -> tuple[float, float]:
     """The change nearest `design` that every gate strictly prefers to the status quo: the design itself when it
     already passes, otherwise its projection onto the win-set with each disk shrunk by a relative `margin`, so
-    that every preference is strict. The cost of the amendment is the distance it moves the design. Raises
-    ValueError when the status quo lies in the hull of the ideal points and no change passes."""
+    that every preference is strict. `sq` is the status quo and `ideals` the gates' ideal points; the projection
+    runs as in setter_proposal, for at most `sweeps` rounds to the tolerance `tol`. The cost of the amendment is the
+    distance it moves the design. Raises ValueError when the status quo lies in the hull of the ideal points and no
+    change passes."""
     if not win_set_nonempty(sq, ideals):
         raise ValueError('the status quo lies in the hull of the ideal points: no change passes every gate')
     radii = [math.hypot(sq[0] - z[0], sq[1] - z[1]) for z in ideals]
@@ -192,8 +198,9 @@ def hysteresis_band(c_switch: float, loss_aversion: float, sigma: float, discoun
                     grid: int = 161, span: float = 6.0, tol: float = 1e-9, loss_on: str = 'flow') -> tuple[float, float]:
     """The abandon and adopt thresholds (low, high) of merit advantage, in the units of sigma's walk. Inputs:
     sunk switching cost, loss-aversion weight >= 1, per-period step deviation, discount factor in (0, 1), grid
-    size and half-width `span` in units of sigma. Thresholds are the interpolated zeros of each decision
-    margin, so a zero cost gives a zero band exactly. loss_on says where loss aversion applies: 'flow' weights the
+    size and half-width `span` in units of sigma. The value iteration stops when a sweep changes no value by more
+    than `tol`. Thresholds are the interpolated zeros of each decision margin, so a zero cost gives a zero band
+    exactly. loss_on says where loss aversion applies: 'flow' weights the
     periods in which the successor trails the incumbent; 'switch' weights the sunk cost of leaving the status
     quo (status-quo bias), so adopting costs loss_aversion * c_switch and abandoning costs c_switch."""
     if loss_on not in ('flow', 'switch'):
@@ -235,7 +242,7 @@ def hysteresis_band(c_switch: float, loss_aversion: float, sigma: float, discoun
 
 
 def band_exponent(costs: list[float], **kw) -> float:
-    """Least-squares slope of ln(band width) against ln(cost) over `costs`; keyword arguments go to
+    """Least-squares slope of ln(band width) against ln(cost) over `costs`; the keyword arguments kw go to
     hysteresis_band. Reported by the sections, not assumed."""
     pts = []
     for c in costs:

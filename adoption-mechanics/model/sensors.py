@@ -32,11 +32,12 @@ def latent_votes(n: int, p: float, rho: float, rng: random.Random, shared: float
 
 def majority_error(n: int, p: float, rho: float, trials: int, seed: int) -> float:
     """Share of trials in which the panel's majority is wrong. A tie (exactly half wrong, for even n) counts
-    as an error: the panel reaches no correct verdict. Inputs as latent_votes; trials draws from seed."""
+    as an error: the panel reaches no correct verdict. n, p (each member's error probability) and rho (their latent
+    correlation) are as in latent_votes; trials draws from seed."""
     rng = random.Random(seed)
     wrong = 0
     for _ in range(trials):
-        if 2 * sum(latent_votes(n, p, rho, rng)) >= n:
+        if 2 * sum(latent_votes(n, p, rho, rng)) >= n:  # integer sum
             wrong += 1
     return wrong / trials
 
@@ -62,8 +63,9 @@ def exact_majority_error(n: int, p: float, rho: float, steps: int = 4000) -> flo
 
 
 def error_count_distribution(n: int, p: float, rho: float, steps: int = 4000) -> list[float]:
-    """The probability that exactly j of n members err, j = 0..n, under the one-factor model of
-    exact_majority_error, by the same midpoint rule over the shared factor."""
+    """The probability that exactly j of n members err, j = 0..n, each with error probability p and latent
+    correlation rho under the one-factor model of exact_majority_error, by the same midpoint rule over the shared
+    factor with `steps` points."""
     if rho <= 0.0:
         return [math.comb(n, j) * p ** j * (1.0 - p) ** (n - j) for j in range(n + 1)]
     tau, a, b, h = _N.inv_cdf(p), math.sqrt(rho), math.sqrt(1.0 - rho), 16.0 / steps

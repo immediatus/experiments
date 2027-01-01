@@ -15,8 +15,13 @@ defaults to 0), so `rejoin` sets the interval for the arms that heal.
 
     divided_run(membership, seed, at, duration) -> {'rate', 'before_admitted', 'held_admitted', 'cut_admitted',
         'cut_predicted', 'after_admitted', 'counts', 'offered'}
+
+Shared parameters:
+- `seed`: the seed of the run
 """
 from __future__ import annotations
+
+import math
 
 from cairn.rt.sim import World
 from cairn.scenario.faults import gossip_cut
@@ -47,13 +52,16 @@ def divided_config(membership: str, floor: float = 0.5, hold: float = 120.0, rej
 
 
 def _rate(metrics: list, name: str, start: float, end: float, nodes: set[str] | None = None) -> float:
-    total = sum(m[4] for m in metrics if m[2] == name and m[3].get('user') == TENANT and start <= m[0] < end
+    total = math.fsum(m[4] for m in metrics if m[2] == name and m[3].get('user') == TENANT and start <= m[0] < end
                 and (nodes is None or m[1] in nodes))
     return total / (end - start)
 
 
 def divided_run(membership: str, seed: int, at: float = 900.0, duration: float = 600.0, floor: float = 0.5,
                 hold: float = 120.0, rejoin: float = 0.0) -> dict:
+    """One seeded run of the scenario with the distributors' `membership` count (`floor` and `hold` for the bounded
+    one): the lone distributor cut off at `at` for `duration` seconds, memberlist rejoining every `rejoin` seconds
+    (0: never). Returns the rates and counts of the module docstring."""
     cfg = divided_config(membership, floor, hold, rejoin)
     dists = sorted(n for n, node in cfg['nodes'].items() if node['role'] == 'distributor')
     world = World(seed=seed)
@@ -74,7 +82,7 @@ def divided_run(membership: str, seed: int, at: float = 900.0, duration: float =
     got = 'cortex_distributor_received_samples_total'
     cut = (at + 240.0, at + duration)
     offered = {n: _rate(m, 'cortex_distributor_samples_in_total', *cut, nodes={n}) for n in dists}
-    predicted = sum(min(offered[n], counts[n]['limit']) for n in dists)
+    predicted = math.fsum(min(offered[n], counts[n]['limit']) for n in dists)
     return {'rate': RATE, 'membership': membership, 'rejoin': rejoin, 'seed': seed, 'counts': counts, 'offered': offered,
             'before_admitted': _rate(m, got, at - 300.0, at), 'held_admitted': _rate(m, got, at + 100.0, at + 180.0),
             'cut_admitted': _rate(m, got, *cut), 'cut_predicted': predicted,

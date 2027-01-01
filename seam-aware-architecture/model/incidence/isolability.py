@@ -19,7 +19,8 @@ from incidence.rca import register_rule
 
 
 def reach_classes(media: dict[str, set[str]], components: set[str]) -> list[list[str]]:
-    """The causes grouped by reach: media by their party sets, each component's own fault by itself alone."""
+    """The causes grouped by reach: `media` (medium -> its parties) by their party sets, and the own fault of each
+    of `components` by itself alone."""
     reach: dict[frozenset, list[str]] = {}
     for m in sorted(media):
         if media[m]:
@@ -30,8 +31,8 @@ def reach_classes(media: dict[str, set[str]], components: set[str]) -> list[list
 
 
 def best_share(classes: list[list[str]]) -> tuple[int, int]:
-    """One cause per class at most, out of all the causes."""
-    return len(classes), sum(map(len, classes))
+    """Of the cause `classes`, one cause per class at most, out of all the causes."""
+    return len(classes), sum(map(len, classes))  # integer sum
 
 
 def mean_rule_check(register: dict[str, list[str]], a: dict[str, float]) -> dict:

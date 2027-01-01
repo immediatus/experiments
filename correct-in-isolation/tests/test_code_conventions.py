@@ -1,7 +1,6 @@
-"""Checks the code rules of the repository's CONVENTIONS.md that a linter cannot see: every public model function's
-docstring names its parameters, or its module's list of shared parameters does; a builtin sum only counts or adds
-integers, every other sum being math.fsum; each random draw the model uses is written once; and the index of
-sections in reproduce.py lists exactly the sections each part defines.
+"""Checks the code rules of this experiment that neither a linter nor tools/conventions.py sees: each random draw the
+model uses is written once, and the index of sections in reproduce.py lists exactly the sections each part defines.
+tools/conventions.py checks the rules every experiment shares (sums, docstrings, no __main__ in model/).
 
 Run: python3 -m unittest discover -s tests
 """
@@ -29,55 +28,12 @@ def code_files(folders=CODE):
     return out
 
 
-def shared_parameters(doc):
-    """The names a module docstring defines under its 'Shared parameters' heading: one '- name' entry per line."""
-    if 'Shared parameters' not in doc:
-        return set()
-    block = doc.split('Shared parameters', 1)[1]
-    return set(re.findall(r'^- `?(\w+)`?', block, re.M))
-
-
 def expand(ranges):
     """Section numbers from text such as 'T1 to T5, T19, T22 to T24'."""
     out = set()
     for a, b in re.findall(r'T(\d+)(?: to T(\d+))?', ranges):
         out |= set(range(int(a), int(b or a) + 1))
     return out
-
-
-class Docstrings(unittest.TestCase):
-    """Every public model function names each parameter in its docstring or in its module's shared parameters."""
-
-    def test_model_docstrings_name_their_parameters(self):
-        for path in code_files(('model',)):
-            tree = ast.parse(read(path))
-            shared = shared_parameters(ast.get_docstring(tree) or '')
-            for node in tree.body:
-                if not isinstance(node, ast.FunctionDef) or node.name.startswith('_'):
-                    continue
-                doc = ast.get_docstring(node) or ''
-                params = [a.arg for a in node.args.args + node.args.kwonlyargs]
-                missing = [p for p in params if p not in shared and not re.search(r'\b%s\b' % p, doc)]
-                with self.subTest(function='%s:%s' % (path, node.name)):
-                    self.assertEqual(missing, [])
-
-
-class Sums(unittest.TestCase):
-    """A builtin sum counts (a generator of 1 or of a comparison) or carries the comment '# integer sum'."""
-
-    def test_floating_sums_use_fsum(self):
-        for path in code_files():
-            text = read(path)
-            lines = text.split('\n')
-            for node in ast.walk(ast.parse(text)):
-                if not (isinstance(node, ast.Call) and getattr(node.func, 'id', None) == 'sum'):
-                    continue
-                arg = node.args[0]
-                counts = isinstance(arg, ast.GeneratorExp) and (
-                    (isinstance(arg.elt, ast.Constant) and arg.elt.value == 1) or isinstance(arg.elt, ast.Compare))
-                marked = any('# integer sum' in lines[i - 1] for i in range(node.lineno, node.end_lineno + 1))
-                with self.subTest(call='%s:%d' % (path, node.lineno)):
-                    self.assertTrue(counts or marked)
 
 
 class Draws(unittest.TestCase):

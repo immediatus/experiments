@@ -24,6 +24,7 @@ from cairn.versions import v1
 from hashseeds import under_hash_seeds
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model')
+ENTRY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'realmode', 'supervise.py')
 
 RUN = '''
 import sys
@@ -109,9 +110,8 @@ class RealTest(unittest.TestCase):
             path = os.path.join(base, 'v1.json')
             with open(path, 'w', encoding='utf-8') as f:
                 json.dump(cfg, f)
-            env = dict(os.environ, PYTHONPATH=MODEL)
-            sup = subprocess.Popen([sys.executable, '-m', 'cairn.supervisor', path, os.path.join(base, 'run')],
-                                   env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            sup = subprocess.Popen([sys.executable, ENTRY, path, os.path.join(base, 'run')],
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:
                 ready = os.path.join(base, 'run', '_ready', 'ALL')
                 deadline = time.monotonic() + 30

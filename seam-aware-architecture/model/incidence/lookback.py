@@ -5,11 +5,15 @@ arm per group of the seven settings the condition spans, raised from 13 to 25 ho
   ARMS: arm -> (queriers' settings, ingesters' settings, hours from INACTIVE to the scale-down)
   SETTINGS: the seven settings, as the arms name them (the downscale delay is the third item of an arm)
   copied_13h((seed, arm)) -> per hour, the acknowledged samples of the audited hour a querier did not return
+
+Shared parameters:
+- `w`: the World of the run
 """
 from __future__ import annotations
 
 import collections
 import json
+from typing import Any
 
 from cairn.media.partition_ring import INACTIVE
 from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
@@ -19,12 +23,21 @@ from cairn.versions import role_names, v6
 from incidence.score import small_topology
 
 
-def until_done(w, done):
+def until_done(w: World, done: Any) -> None:
+    """Run the world in steps of 5 s until the event `done` is set."""
     while not done.is_set():
         w.run(until=w.now() + 5)
 
 
-def forget(w):
+def quiet_world(seed: int) -> World:
+    """A World seeded with `seed` that keeps only calls and touches: the long scenarios read answers and the writers'
+    acknowledgements, never the recorder's spans, metrics or keys, and turning those off changes nothing in a run."""
+    w = World(seed=seed)
+    w.recorder.detail = False
+    return w
+
+
+def forget(w: World) -> None:
     """Drop what the world has recorded so far, for the long scenarios, which read only answers and the writers'
     acknowledgements (nothing in the model reads the recorder); bounds their memory."""
     for rows in (w.recorder.calls, w.recorder.spans, w.recorder.metrics, w.recorder.keys):
@@ -55,13 +68,14 @@ SETTINGS = ('query_ingesters_within', 'query_store_after', 'ingesters_lookback',
             'downscale_delay', 'retention', 'close_idle_tsdb_timeout')
 
 
-def copied_13h(args):
+def copied_13h(args: tuple[int, str]) -> dict:
     """Partition 3 is scaled down an hour into the run (INACTIVE; its ingesters prepared and removed after the arm's
     downscale delay) while queriers and ingesters run with the arm's settings (`ARMS`; by default lookback 13 h,
     store-after 12 h, retention 13 h, partition deletion 13 h). Every hour from 10 h after the downscale a querier
     is asked for the hour before it. Real time constants throughout (blocks of 2 h, store-gateway syncs of 15 minutes), because
     scaling some of them and not others would make losses of its own. Returns, per hour, the acknowledged samples of
-    that hour a querier did not return."""
+    that hour a querier did not return.
+    `args` is (seed, arm), one arm of T11."""
     seed, arm = args
     cfg = small_topology(v6.load(), tenants=1)
     for n in role_names(cfg, 'reader'):
@@ -73,7 +87,7 @@ def copied_13h(args):
         cfg['nodes'][n]['params'] = dict(cfg['nodes'][n].get('params', {}), **queriers)
     for n in role_names(cfg, 'ingester'):
         cfg['nodes'][n]['params'] = dict(cfg['nodes'][n].get('params', {}), **ingesters)
-    w = World(seed=seed)
+    w = quiet_world(seed)
     d = v6.deploy_sim(w, cfg)
     t = sorted(cfg['tenants'])[0]
     writer = role_names(cfg, 'writer')[0]
@@ -82,6 +96,7 @@ def copied_13h(args):
     lc = d['ingester-zone-a-3'].partition_lifecycler
     w.nodes['ingester-zone-a-3'].spawn(lc.set_state(INACTIVE), 'downscale')
     asker, querier, missing, failed = w.node('auditor'), role_names(cfg, 'querier')[0], {}, {}
+    acked: list[tuple[str, int]] | None = None
     for hour in range(10, 27):
         for k in range(int(w.now() // H), hour + 1):
             w.run(until=min(H + hour * H, (k + 1) * H))
@@ -91,7 +106,7 @@ def copied_13h(args):
             until_done(w, d.sequence(d.scale_down(['ingester-zone-%s-3' % z for z in 'abc'])))
         answer = []
 
-        async def ask():
+        async def ask() -> None:
             try:
                 answer.append(await asker.rpc(querier, 'query', {'tenant': t, 'matchers': {},
                                                                  'start': down - 3_600_000, 'end': down}, 120.0))
@@ -105,7 +120,8 @@ def copied_13h(args):
         got = collections.defaultdict(set)
         for labels, _, ts in answer[0]['series']:
             got[json.dumps(labels, separators=(',', ':'))].update(ts)
-        acked = [(k, ts) for k, (_, tss) in d[writer].acked.items() for ts in tss if down - 3_600_000 <= ts <= down]
+        if acked is None:  # built once, ten hours on, when every sample stamped before the downscale is acknowledged
+            acked = [(k, ts) for k, (_, tss) in d[writer].acked.items() for ts in tss if down - 3_600_000 <= ts <= down]
         missing[hour] = sum(1 for k, ts in acked if ts not in got.get(k, ()))
     out = {'seed': seed, 'arm': arm, 'acked_in_hour': len(acked), 'missing_by_hour_after_downscale': missing,
            'failed_by_hour': failed,

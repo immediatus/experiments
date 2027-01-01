@@ -5,7 +5,7 @@ piece with chance min(0.95, share_whole * pieces ** steepness). Settling one dis
 exponential time of mean mean_settle, one at a time, and the review must settle all of them within `window`
 (settle_in_time). Human energy is the number of settlements, and the owner-time they take.
 
-Three ways to run the review:
+Five ways to run the review:
 
 - 'meeting', Part 1's mesh: every pair of holders of a piece settles its disagreement, h(h - 1)/2 settlements for h
   holders, and every holder's objection is a veto. This reproduces Part 1's triviality exactly.
@@ -109,11 +109,14 @@ def review_energy(pieces: int, protocol: str, better: bool, reviewers: int = 15,
                   catch: float = 0.4, verify: float = 0.9, machine_catch: float = 0.0, route: int | None = None,
                   lists: float = 1.0, adds: float = 0.0, law: str = 'deadline') -> dict[str, float]:
     """The review of a better design (better True) or a worse one with one flawed piece, under `protocol`
-    ('meeting', 'dispute', 'residual', 'machine' or 'protocol'). Returns exact values: 'adopted', the chance the review decides in time and
+    ('meeting', 'dispute', 'residual', 'machine' or 'protocol'). As in the module notes, the design has `pieces`
+    pieces and each of `reviewers` holds an opinion on a piece with chance min(0.95, share_whole * pieces **
+    steepness); a holder of a fine piece accepts it with chance `accept`, and the machines see the flaw with chance
+    `machine_catch`. Returns exact values: 'adopted', the chance the review decides in time and
     accepts every piece; 'in_time', the chance it settles every disagreement within the window; 'settlements', the
     expected number of settlements, the human energy; 'weeks', the owner-time they take, settlements * mean_settle.
     Defaults are Part 1's triviality constants, Part 2's informed share (catch) and Part 3's verified share (verify).
-    route, lists and adds shape 'protocol' (route also routes 'meeting' and 'residual'): see the module notes. The
+    route, lists and adds shape 'protocol' (route also routes 'meeting', 'dispute' and 'residual'): see the module notes. The
     window is a hard deadline when law is 'deadline' and memoryless patience of that mean when law is 'patience'
     (Proposition 8)."""
     if law not in ('deadline', 'patience'):

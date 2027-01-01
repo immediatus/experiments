@@ -82,7 +82,7 @@ def _tokens_up_to(last: int) -> tuple[tuple[int, ...], ...]:
     out = [first]
     token_queues = [[[-_distance(first[k - 1], t), -t, t, first[k - 1]] for k, t in enumerate(first)]]
     heapq.heapify(token_queues[0])
-    owners = [[-float(sum(-e[0] for e in token_queues[0])), 0]]   # [-ownership, -id]
+    owners = [[-float(sum(-e[0] for e in token_queues[0])), 0]]   # integer sum; [-ownership, -id]
     for i in range(1, last + 1):
         target = UINT32 / (i + 1)
         owned, mine, ignored, queue = 0.0, [], [], []
@@ -113,7 +113,7 @@ def _tokens_up_to(last: int) -> tuple[tuple[int, ...], ...]:
 
 
 def spread_minimizing_tokens(partition: int, zone: int = 0, count: int = TOKENS_PER_PARTITION) -> list[int]:
-    """The tokens of `partition`, sorted (see the module docstring). Partitions use zone 0."""
+    """The `count` tokens of `partition` in `zone`, sorted (see the module docstring). Partitions use zone 0."""
     if zone != 0 or count != TOKENS_PER_PARTITION:
         raise ValueError('partitions use zone 0 and 512 tokens')
     return list(_tokens_up_to(partition)[partition])

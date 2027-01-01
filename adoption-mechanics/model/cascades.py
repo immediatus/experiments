@@ -51,14 +51,16 @@ def sequence(signals: list[int], precision: float, probe_weight: float = 0.0,
 def public_lead(signals: list[int], precision: float, probe_weight: float = 0.0,
                 probe_against: float | None = None) -> int:
     """The net count of signals the sequence of `sequence` reveals: it stops changing once the members lock in,
-    and its sign is the verdict the sequence has settled on (0 when it has settled on none). Inputs as sequence."""
+    and its sign is the verdict the sequence has settled on (0 when it has settled on none). signals, precision,
+    probe_weight and probe_against are as in sequence."""
     return _herd(signals, precision, probe_weight, probe_against)[1]
 
 
 def cascade_share(n: int, precision: float, probe_weight: float, trials: int, seed: int,
                   rho: float = 0.0) -> float:
-    """Share of runs of n members, with the true state +1, in which the last member is locked into the wrong
-    action (-1): the run has ended in a wrong cascade. Signals are drawn from `seed`. With rho > 0 the signals
+    """Share of `trials` runs of n members, with the true state +1, in which the last member is locked into the
+    wrong action (-1): the run has ended in a wrong cascade. Members weigh their own signal by probe_weight as in
+    sequence. Signals are drawn from `seed`. With rho > 0 the signals
     are correlated peers: each run draws one shared factor, and a member's signal is wrong when its latent
     score sqrt(rho) g + sqrt(1 - rho) e falls below Phi^-1(1 - precision). Members still treat the signals as
     independent, as in the classic model."""

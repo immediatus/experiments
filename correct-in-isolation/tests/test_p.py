@@ -20,7 +20,8 @@ from formulas import fresh_rejections_to_pass
 spec = importlib.util.spec_from_file_location('p_run', os.path.join(HERE, '..', 'p', 'run.py'))
 p_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(p_run)
-EXPECTED = open(os.path.join(HERE, '..', 'p', 'expected.txt'), encoding='utf-8').read().splitlines()
+with open(os.path.join(HERE, '..', 'p', 'expected.txt'), encoding='utf-8') as _f:
+    EXPECTED = _f.read().splitlines()
 
 
 def fewest_on_grid(raised, steps=40, wait_limit=15.0, retention=300.0, init=0.8, cap=30.0, reset=120.0):

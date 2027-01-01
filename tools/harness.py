@@ -9,7 +9,9 @@ printing a header line that starts with its name (T1, T2, ...) and then its rows
 where HERE is the experiment folder. The harness then provides:
 
     reproduce.py [T1 T2 ...]          print sections, all of them when none is named
-    reproduce.py --check              run tests/, then compare every section with expected/results.txt
+    reproduce.py --tests              run the proper tests of tests/: all but the simulation tests experiment.json lists
+    reproduce.py --simulation         run those simulation tests
+    reproduce.py --check              run the proper tests, then compare every section with expected/results.txt
     reproduce.py --figures            draw figures/<name>.svg from expected/results.txt
     reproduce.py --figures --check    compare the drawings with figures/
 
@@ -19,8 +21,10 @@ svg.Figure; an experiment without that file has no figures.
 from __future__ import annotations
 
 import contextlib
-import importlib
+import hashlib
+import importlib.util
 import io
+import json
 import os
 import re
 import sys
@@ -32,7 +36,8 @@ import svg
 Sections = dict[str, Callable[[], None]]
 
 USAGE = ('usage: reproduce.py [T1 T2 ...]   print sections (all when none are named)\n'
-         '       reproduce.py --check        run the tests, then every section against expected/results.txt\n'
+         '       reproduce.py --check        run the proper tests, then every section against expected/results.txt\n'
+         '       reproduce.py --tests | --simulation   run the proper tests, or the simulation tests\n'
          '       reproduce.py --figures [--check]   draw the SVG figures, or compare them with figures/')
 
 
@@ -44,11 +49,44 @@ def collect(namespace: dict) -> Sections:
     return {'T%d' % n: fn for n, fn in sorted(found)}
 
 
-def run_tests(here: str) -> None:
-    """Run the experiment's tests/; exit if any fails, since numbers from a model that fails its
-    own tests prove nothing."""
+def simulation_tests(here: str) -> list[str]:
+    """The ``simulation_tests`` the experiment's experiment.json lists: test files (``test_x``) or single tests
+    (``test_x.Class.test_y``) that run the model, a simulation, an ensemble or a model checker, for a second or
+    more. Continuous integration leaves them out; the full run executes them."""
+    manifest = os.path.join(here, 'experiment.json')
+    if not os.path.isfile(manifest):
+        return []
+    with open(manifest, encoding='utf-8') as f:
+        return list(json.load(f).get('simulation_tests', []))
+
+
+def _flatten(suite: unittest.TestSuite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from _flatten(item)
+        else:
+            yield item
+
+
+def suites(here: str) -> tuple[unittest.TestSuite, unittest.TestSuite]:
+    """The experiment's tests in two suites: the proper tests, which check its mechanisms on constructed inputs, and
+    the simulation tests its experiment.json lists. A test belongs to the second when its id is a listed entry or
+    lies under one."""
     tests = os.path.join(here, 'tests')
-    suite = unittest.defaultTestLoader.discover(tests, top_level_dir=tests)
+    listed = simulation_tests(here)
+    proper, simulations = unittest.TestSuite(), unittest.TestSuite()
+    for test in _flatten(unittest.TestLoader().discover(tests, top_level_dir=tests)):
+        name = test.id()
+        is_simulation = any(name == e or name.startswith(e + '.') for e in listed)
+        (simulations if is_simulation else proper).addTest(test)
+    return proper, simulations
+
+
+def run_tests(here: str, simulation: bool = False) -> None:
+    """Run the experiment's proper tests, or with ``simulation`` its simulation tests; exit if any fails, since
+    numbers from a model that fails its own tests prove nothing. The comparison of ``--check`` gates on the proper
+    tests; the simulation tests run as a step of their own (tools/check_all.py --full)."""
+    suite = suites(here)[1 if simulation else 0]
     report = io.StringIO()
     result = unittest.TextTestRunner(stream=report, verbosity=1).run(suite)
     if not result.wasSuccessful():
@@ -91,7 +129,13 @@ def figure_specs(here: str) -> list[svg.Figure]:
         return []
     if folder not in sys.path:
         sys.path.insert(0, folder)
-    return importlib.import_module('figspec').figures(os.path.join(here, 'expected', 'results.txt'))
+    # loaded from its file under a name of its own, so a second experiment in the same process gets its own figspec
+    name = 'figspec_' + hashlib.sha256(folder.encode('utf-8')).hexdigest()[:12]
+    spec = importlib.util.spec_from_file_location(name, os.path.join(folder, 'figspec.py'))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module.figures(os.path.join(here, 'expected', 'results.txt'))
 
 
 def figures(here: str, compare: bool = False) -> None:
@@ -128,6 +172,9 @@ def main(argv: list[str], here: str, sections: Sections) -> int:
         return 0
     if argv == ['--check']:
         check(here, sections)
+        return 0
+    if argv in (['--tests'], ['--simulation']):
+        run_tests(here, simulation=argv == ['--simulation'])
         return 0
     if any(a.startswith('-') for a in argv):
         sys.stderr.write(USAGE + '\n')

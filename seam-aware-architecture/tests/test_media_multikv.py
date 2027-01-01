@@ -278,7 +278,7 @@ class RealMode(unittest.TestCase):
         with tempfile.TemporaryDirectory() as base:
             cluster = RealCluster(base, seed=1)
             srv, a = cluster.node('consul'), cluster.node('a')
-            out, seen = [], []
+            out, seen, done = [], [], []
 
             async def serve():
                 ConsensusServer(srv, election_timeout=0.05)
@@ -295,8 +295,9 @@ class RealMode(unittest.TestCase):
                 kv.apply({'primary': 'consul'})
                 out.append(await kv.get('k'))
                 await a.sleep(0.2)
+                done.append(True)
             cluster.spawn(a, run(), 'run')
-            cluster.run(1.5)
+            cluster.run(30.0, until=lambda: done)
             cluster.close()
             self.assertEqual(cluster.errors, [])
             self.assertEqual(out, [{'x': 1}])

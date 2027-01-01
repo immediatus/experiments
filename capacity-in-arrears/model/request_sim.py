@@ -13,7 +13,8 @@ from collections import deque
 
 def simulate(rho, R, seed, c=20, mu=5.0, k=10.0, D=300.0, timeout=10.0, start=60.0, horizon=20000.0):
     """One run of c servers of rate mu at utilization rho, with a k-fold spike from `start`
-    lasting D seconds and R retries after a `timeout`. Deterministic for a given seed.
+    lasting D seconds and R retries after a `timeout`, simulated until `horizon` seconds. Deterministic for a given
+    seed.
 
     Returns (time of the last timeout after the spike, or None if there was none; number of
     timeouts in the whole run).

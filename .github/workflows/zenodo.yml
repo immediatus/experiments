@@ -2,9 +2,11 @@ name: zenodo
 
 # Archives one series on Zenodo: the series folder, the shared tools it imports, and nothing else
 # (tools/zenodo_release.py). It runs after the checks: the checks workflow calls it once a release tag
-# <slug>-v<major>.<minor> has passed every check and its series' byte-for-byte reproduction. It can
-# also be run by hand. The archive is unpacked and the series' tests and figure check rerun inside it
-# before anything is uploaded, which proves nothing the series needs was left out.
+# <slug>-v<major>.<minor> has passed the fast checks and lint. The simulation tests and the byte-for-byte
+# reproduction are run on a workstation before the tag is pushed (python3 tools/check_all.py --full --only
+# <slug>). It can also be run by hand. The archive is unpacked and the series' tests, less its simulation
+# tests, and its figure check rerun inside it before anything is uploaded, which proves nothing the series
+# needs was left out.
 #
 # Setup, once:
 #   - repository secret ZENODO_TOKEN (zenodo.org, scope deposit:write and deposit:actions), and
@@ -27,6 +29,12 @@ on:
       target:
         type: string
         default: sandbox
+    # Only the two tokens the upload needs are passed in, never every secret of the repository.
+    secrets:
+      ZENODO_TOKEN:
+        required: false
+      ZENODO_SANDBOX_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       tag:
@@ -52,15 +60,15 @@ jobs:
       TAG: ${{ inputs.tag }}
       TARGET: ${{ inputs.target }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: refs/tags/${{ inputs.tag }}
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
-          python-version: "3.12"
+          python-version-file: .python-version
       - name: Build the archive and rerun the series' tests and figures inside it
         run: python tools/zenodo_release.py "$TAG" --build-only --out dist
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: ${{ inputs.tag }}
           path: dist/*.zip

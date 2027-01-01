@@ -8,6 +8,10 @@ medium its host holds, and on the KV server each key is a medium of its own (a r
 incidence comes from the method (`METHOD_ROLES`). A call shows a read or a write and never that the caller acts
 on what it read, so control is not measured here. Workload drivers (writers, readers, the rules loader) are
 outside actors: their incidences are kept apart and they are not parties.
+
+Shared parameters:
+- `cfg`: a Cairn version's configuration document
+- `end_offset_s`: seconds before now that the time-shifted panel's window ends (`coverage_config`)
 """
 from __future__ import annotations
 
@@ -16,7 +20,18 @@ import json
 
 from cairn.rt.sim import World
 
-ACTORS = frozenset({'writer', 'reader', 'rules-loader'})
+ACTORS = frozenset({'writer', 'reader', 'rules-loader'})  # the workload's drivers: outside the system
+MEDIA_SERVERS = frozenset({'bucket', 'log-broker', 'consensus'})  # with every '-cache' role: a medium's servers
+
+
+def media_server(role: str) -> bool:
+    """Whether `role` is the server of a medium: a bucket, a log broker, the consensus store or a cache."""
+    return role in MEDIA_SERVERS or role.endswith('-cache')
+
+
+def component(role: str | None) -> bool:
+    """Whether `role` is a component of the system: neither an outside actor nor a medium's server."""
+    return role is not None and role not in ACTORS and not media_server(role)
 
 # (medium kind, method) -> [(role, sub-role)]; '' is a plain incidence.
 METHOD_ROLES: dict[tuple[str, str], list[tuple[str, str]]] = {
@@ -82,15 +97,12 @@ def incidence_from_run(calls: list[tuple], keys: list[tuple], roles: dict[str, s
     return {'incidence': inc, 'actor_incidence': actors, 'counts': counts, 'interfaces': interfaces}
 
 
-SERVERS = frozenset({'consensus', 'bucket'})
-
-
 def replicas(cfg: dict) -> dict[str, int]:
     """Copies r_c per component role: nodes of each role, leaving out media servers and outside actors."""
     out: dict[str, int] = {}
     for node in cfg['nodes'].values():
         role = node['role']
-        if role in ACTORS or role in SERVERS or role.endswith('-cache'):
+        if not component(role):
             continue
         out[role] = out.get(role, 0) + 1
     return out

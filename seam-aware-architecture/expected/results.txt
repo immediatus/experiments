@@ -121,6 +121,7 @@ T2 Cairn v1 to v4 measured against their frozen diagrams: 28 h runs, second read
 T3 Mimir 3.2.7 in arrows alone and at coarser grains: 12 components, 49 of 66 pairs joined; 11 media of two or more components, 10 distinct party sets
   party sets that draw these arrows: fewest 3 (covering cliques), most 1019 (cliques of two or more)
   systems of groups that draw these arrows: at least 2^1016, fewer than 2^1019; without the runtime overrides, 41 arrows: at least 2^285, fewer than 2^291
+  without the runtime overrides, party sets that draw these arrows: fewest 4, most 291
     overrides:/etc/mimir/overrides.yaml |P|=10 arrows 45 of its own 8 
     gossip:gossip-ring                 |P|=8  arrows 28 of its own 0   masked
     bucket:blocks-bucket               |P|=5  arrows 10 of its own 0   masked
@@ -297,7 +298,7 @@ T9 order seam: interleavings of two check-then-write copies and a clean-up; thos
 T10 Mimir default changes 2.0.0 to 3.2.7 (binary and jsonnet): 165 entries; a shared medium's inside 75 (drawing unchanged 62, changed 13); interface 28, component 46, tooling 16
   by medium: bucket 14, cache 10, gossip 13, kv 1, overrides 14, queue 7, ring 7, substrate 7, topic 2
   by release (entries/media): 2.0.0 41/22 2.1.0 3/0 2.2.0 7/5 2.3.0 7/5 2.4.0 5/3 2.5.0 2/1 2.6.0 3/1 2.7.1 4/2 2.8.0 2/0 2.9.0 8/6 2.10.0 2/0 2.11.0 10/3 2.12.0 18/4 2.13.0 4/1 2.14.0 11/1 2.15.0 1/1 2.16.0 4/2 2.17.0 7/3 3.0.0 6/4 3.1.0 9/6 3.2.0 10/5 3.2.5 1/0
-  stated rollout orders 2; stated cross-component conditions 6
+  stated rollout orders 2; stated cross-component conditions 6, on a shared medium's inside 2
   prefix rule against the reading: 104 entries name a flag; agreement 0.79, kappa 0.57; same medium 25 of 32
 T11 the copied lookback: v6 small topology, partition 3 INACTIVE 1 h into the run, the hour before it asked of a querier every hour from 10 h to 26 h after; seed 1, one run per arm
   defaults             acked 23500; missing at hours 10 to 26: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0; failed -; partition left no
@@ -410,9 +411,9 @@ T15 one shared queue under four policies: 16 workers, mean service 0.2 s, offere
   copy   k=4 answered/s 76.9 [76.2, 77.7] median s 0.417 [0.366, 0.456] mean s 0.474 [0.413, 0.518] not answered 0.36 [0.35, 0.37]
   copy   k=8 answered/s 78.5 [78.2, 79.1] median s 0.682 [0.581, 0.804] mean s 0.745 [0.655, 0.868] not answered 0.35 [0.34, 0.35]
   pooled k=1 answered/s 53.9 [51.4, 55.5] median s 0.305 [0.276, 0.349] mean s 0.353 [0.329, 0.396] not answered 0.55 [0.54, 0.57]
-  pooled k=2 answered/s 69.3 [68.0, 70.9] median s 0.296 [0.279, 0.322] mean s 0.349 [0.333, 0.378] not answered 0.42 [0.41, 0.43]
-  pooled k=4 answered/s 76.8 [75.8, 77.5] median s 0.367 [0.317, 0.396] mean s 0.426 [0.368, 0.471] not answered 0.36 [0.35, 0.37]
-  pooled k=8 answered/s 78.5 [78.2, 79.1] median s 0.645 [0.514, 0.863] mean s 0.701 [0.583, 0.903] not answered 0.35 [0.34, 0.35]
+  pooled k=2 answered/s 68.5 [66.6, 70.4] median s 0.282 [0.267, 0.305] mean s 0.334 [0.318, 0.357] not answered 0.43 [0.42, 0.44]
+  pooled k=4 answered/s 76.7 [76.2, 77.7] median s 0.362 [0.311, 0.403] mean s 0.413 [0.358, 0.449] not answered 0.36 [0.35, 0.37]
+  pooled k=8 answered/s 78.5 [78.2, 79.1] median s 0.636 [0.463, 0.810] mean s 0.698 [0.525, 0.864] not answered 0.35 [0.34, 0.35]
   owner  k=1 answered/s 72.2 [72.0, 72.8] median s 0.144 [0.143, 0.145] mean s 0.205 [0.203, 0.206] not answered 0.40 [0.39, 0.40]
   owner  k=2 answered/s 72.2 [72.0, 72.8] median s 0.144 [0.143, 0.145] mean s 0.205 [0.203, 0.206] not answered 0.40 [0.39, 0.40]
   owner  k=4 answered/s 72.2 [72.0, 72.8] median s 0.144 [0.143, 0.145] mean s 0.205 [0.203, 0.206] not answered 0.40 [0.39, 0.40]

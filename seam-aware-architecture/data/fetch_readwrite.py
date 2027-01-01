@@ -19,8 +19,9 @@ import sys
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..', 'model')]
+sys.path[:0] = [os.path.join(HERE, '..', 'model'), os.path.join(HERE, '..', '..', 'tools')]
 
+from cli import write_text  # noqa: E402
 from incidence.modules import parse_groups  # noqa: E402
 
 TAG = 'mimir-2.17.0'
@@ -66,8 +67,7 @@ def main(argv: list[str]) -> int:
             same = f.read() == text
         print('stored file matches a rebuild' if same else f'{NAME}: differs from a rebuild')
         return 0 if same else 1
-    with open(os.path.join(a.out, NAME), 'w', encoding='utf-8') as f:
-        f.write(text)
+    print('wrote', write_text(os.path.join(a.out, NAME), text))
     return 0
 
 

@@ -84,7 +84,9 @@ def unclaimed(figures, posts, hand_drawn=()) -> list:
     return ['%s: %s' % (day, cid) for day, text in posts.items() for cid in CANVAS.findall(text) if cid not in ids]
 
 
-CANVAS_HEIGHT = re.compile(r'<canvas id="([^"]+)"[^>]*?style="[^"]*?height:(\d+)px')
+CANVAS_TAG = re.compile(r'<canvas\b([^>]*)>')
+CANVAS_ID = re.compile(r'\bid="([^"]+)"')
+STYLE_HEIGHT = re.compile(r'\bstyle="[^"]*?\bheight:(\d+)px')
 
 
 def heights(figures, posts) -> list:
@@ -92,8 +94,16 @@ def heights(figures, posts) -> list:
     the one its specification draws. The script draws ``h`` pixels into the box, so a box of another height
     stretches the drawing. A canvas with no fixed height is sized by its script and passes."""
     tall = {f.spec.get('id'): f.spec.get('h') for f in figures}
-    return [(day, cid, int(px), tall[cid]) for day, text in posts.items() for cid, px in CANVAS_HEIGHT.findall(text)
-            if cid in tall and tall[cid] is not None and int(px) != tall[cid]]
+    out = []
+    for day, text in posts.items():
+        for attrs in CANVAS_TAG.findall(text):
+            m_id = CANVAS_ID.search(attrs)
+            m_h = STYLE_HEIGHT.search(attrs)
+            if m_id and m_h:
+                cid, px = m_id.group(1), int(m_h.group(1))
+                if cid in tall and tall[cid] is not None and px != tall[cid]:
+                    out.append((day, cid, px, tall[cid]))
+    return out
 
 
 ZENODO = re.compile(r'10\.5281/zenodo\.\d+')
@@ -103,6 +113,6 @@ def stale_dois(release: dict | None, posts: dict) -> list:
     """Zenodo DOIs in a series' posts that are neither the version DOI nor the concept DOI its experiment.json
     records, as (post, DOI) pairs in post order. A new release recorded in the manifest and missed in a post shows
     up here; a series with no release may cite no Zenodo record at all."""
-    allowed = {release['doi'], release['concept_doi']} if release else set()
+    allowed = {release[k] for k in ('doi', 'concept_doi') if release and release.get(k)}
     return [(name, doi) for name in sorted(posts) for doi in dict.fromkeys(ZENODO.findall(posts[name]))
             if doi not in allowed]

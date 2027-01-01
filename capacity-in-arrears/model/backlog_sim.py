@@ -54,8 +54,8 @@ def run(T, lam0=50.0, lam1=200.0, c=10.0, dead=90, window=300, horizon=14400, st
             if t % 60 == 0:
                 factor = math.exp(rng.gauss(-noise * noise / 2, noise))
             lam = max(0.0, rng.gauss(lam * factor, math.sqrt(lam * factor)))
-        ready = sum(g[1] for g in groups if g[0] <= t)
-        total = sum(g[1] for g in groups)
+        ready = sum(g[1] for g in groups if g[0] <= t)  # integer sum
+        total = sum(g[1] for g in groups)  # integer sum
         if rebalance and last_ready is not None and ready != last_ready:
             paused_until = t + rebalance
         last_ready = ready
@@ -85,5 +85,5 @@ def run(T, lam0=50.0, lam1=200.0, c=10.0, dead=90, window=300, horizon=14400, st
     srt = sorted(ns)
     peak = max(h[0] for h in hist[step_at:])
     return dict(n_lo=min(ns), n_hi=max(ns), l_lo=min(ls), l_hi=max(ls), peak=peak,
-                p05=srt[len(srt) // 20], p95=srt[-len(srt) // 20], mean=sum(ns) / len(ns),
+                p05=srt[len(srt) // 20], p95=srt[-len(srt) // 20], mean=sum(ns) / len(ns),  # integer sum
                 need=math.ceil(lam1 / c), flips=sum(1 for a, b in zip(ns, ns[1:]) if a != b))

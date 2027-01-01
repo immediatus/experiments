@@ -7,7 +7,9 @@ WINDOW seconds (default 30, the averaging window of the loop model).
 Environment: PORT (default 8081), WINDOW (default 30).
 """
 import json
+import math
 import os
+import threading
 import time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,12 +18,15 @@ from urllib.parse import parse_qs, urlparse
 PORT = int(os.environ.get('PORT', '8081'))
 WINDOW = float(os.environ.get('WINDOW', '30'))
 reports = deque()                                   # (time, first, all)
+lock = threading.Lock()
 
 
 def rates(now):
-    while reports and reports[0][0] < now - WINDOW:
-        reports.popleft()
-    return {'first': sum(r[1] for r in reports) / WINDOW, 'ingress': sum(r[2] for r in reports) / WINDOW}
+    with lock:
+        while reports and reports[0][0] < now - WINDOW:
+            reports.popleft()
+        snapshot = list(reports)
+    return {'first': math.fsum(r[1] for r in snapshot) / WINDOW, 'ingress': math.fsum(r[2] for r in snapshot) / WINDOW}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -29,7 +34,8 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == '/report':
             q = parse_qs(u.query)
-            reports.append((time.monotonic(), float(q.get('first', ['0'])[0]), float(q.get('all', ['0'])[0])))
+            with lock:
+                reports.append((time.monotonic(), float(q.get('first', ['0'])[0]), float(q.get('all', ['0'])[0])))
             body = b'ok'
         elif u.path == '/metrics':
             body = json.dumps(rates(time.monotonic())).encode()

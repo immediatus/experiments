@@ -1,8 +1,10 @@
 """Cairn's realised incidence from a run's recorded calls: media by server and key, roles by method."""
+import ast
 import os
 import unittest
 
 import model_path  # noqa: F401
+from incidence import cairn
 from incidence.cairn import DIAGRAM_NAMES, coverage_config, incidence_from_run, replicas
 from incidence.mermaid import read_flowchart
 
@@ -80,8 +82,6 @@ class FromRun(unittest.TestCase):
             incidence_from_run([(1.0, 'q1', 'consul', 'kv_get')], [], ROLES)
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class Versions(unittest.TestCase):
@@ -129,3 +129,30 @@ class Section(unittest.TestCase):
             self.assertRegex(parties, r'ingester:[^ ]*w\(put\)')
             if i >= 2:  # deletes come after the 12 h deletion delay that follows the first 12 h compaction
                 self.assertRegex(parties, r'compactor:[^ ]*w\(delete,put\)')
+
+
+class Roles(unittest.TestCase):
+    """Who is an outside actor, a media server or a component is written once, in incidence.cairn."""
+
+    def test_components_are_neither_actors_nor_media_servers(self):
+        self.assertEqual([r for r in ('ingester', 'querier', 'writer', 'reader', 'rules-loader', 'bucket', 'log-broker',
+                                      'consensus', 'metadata-cache', None) if cairn.component(r)], ['ingester', 'querier'])
+        self.assertEqual([r for r in ('bucket', 'log-broker', 'consensus', 'metadata-cache', 'ingester')
+                          if cairn.media_server(r)], ['bucket', 'log-broker', 'consensus', 'metadata-cache'])
+
+    def test_no_other_module_defines_them(self):
+        folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model', 'incidence')
+        found = []
+        for name in sorted(os.listdir(folder)):
+            if name.endswith('.py') and name != 'cairn.py':
+                with open(os.path.join(folder, name), encoding='utf-8') as f:
+                    tree = ast.parse(f.read())
+                found += ['%s:%s' % (name, n.name) for n in tree.body if isinstance(n, ast.FunctionDef)
+                          and n.name in ('_server', '_servers', '_component', 'component', 'media_server')]
+                found += ['%s:%s' % (name, t.id) for n in tree.body if isinstance(n, ast.Assign)
+                          for t in n.targets if isinstance(t, ast.Name) and t.id in ('ACTORS', 'SERVERS')]
+        self.assertEqual(found, [])
+
+
+if __name__ == '__main__':
+    unittest.main()

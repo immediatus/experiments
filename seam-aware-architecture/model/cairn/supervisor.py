@@ -1,9 +1,11 @@
 """Real mode: one OS process per node of a version's configuration, on loopback ports.
 
-    python3 -m cairn.supervisor CONFIG BASE
+The command line is realmode/supervise.py, outside model/:
+
+    python3 realmode/supervise.py CONFIG BASE
 
 The supervisor reserves one loopback port per node, writes the address book to BASE/addresses.json,
-starts every node as `python3 -m cairn.supervisor --node NAME CONFIG BASE`, and marks BASE/_ready/ALL once
+starts every node as `python3 realmode/supervise.py --node NAME CONFIG BASE`, and marks BASE/_ready/ALL once
 each has written BASE/_ready/NAME (its server listens and its component is built). Each node keeps its
 directory and telemetry under BASE. SIGTERM stops every node (an ingester first leaves its ring) and
 exits 0 if they all stopped cleanly. Real mode exists for artifacts, never for numbers: no restart
@@ -21,13 +23,27 @@ import sys
 import time
 
 from .rt.real import RealRuntime, Telemetry
-from .versions import v1, v2, v3, v4, v5
+from .versions import v1, v6
 
-VERSIONS = {1: v1, 2: v2, 3: v3, 4: v4, 5: v5}
+# Every version real mode deploys, each by a test (test_v1 deploys v1 whole; test_v6 deploys the part of v6 its
+# REAL_ROLES name, and a v6 configuration that asks for more is refused). v2 to v4 have a start(), the building block
+# v6's start reuses, but no test deploys them whole in real mode; v5's rings are gossip, which no real-mode test covers,
+# and its pods are the simulation's pod model. They run in the simulation only.
+VERSIONS = {1: v1, 6: v6}
+USAGE = 'usage: python3 realmode/supervise.py CONFIG BASE   (each node: --node NAME CONFIG BASE)'
 
 
-def _version(cfg: dict):
-    return VERSIONS[cfg['version']]
+def real_version(cfg: dict):
+    """The version module that starts the nodes of the configuration `cfg` on the real runtime; ValueError for a
+    version that runs in the simulation only, or a configuration with parts that do."""
+    if cfg['version'] not in VERSIONS:
+        raise ValueError('version %s runs in the simulation only; real mode starts versions %s'
+                         % (cfg['version'], ', '.join(map(str, sorted(VERSIONS)))))
+    version = VERSIONS[cfg['version']]
+    problems = version.real_problems(cfg) if hasattr(version, 'real_problems') else []
+    if problems:
+        raise ValueError('version %s cannot start whole in real mode: %s' % (cfg['version'], '; '.join(problems)))
+    return version
 
 
 def _reserve_ports(names: list[str]) -> dict[str, list]:
@@ -53,12 +69,19 @@ def _write(path: str, data: str) -> None:
     os.replace(tmp, path)
 
 
-def supervise(config_path: str, base: str) -> int:
-    """Run every node of the configuration at `config_path` as its own process under `base`, as the module describes.
-    Returns 0 when stopped by a signal with every node exiting cleanly, 1 when a node exits on its own or any exit
-    is unclean."""
+def node_command(entry: str, name: str, config_path: str, base: str) -> list[str]:
+    """The command that starts node `name` of the configuration at `config_path` under `base`, through the script
+    `entry` (realmode/supervise.py) on this Python."""
+    return [sys.executable, entry, '--node', name, config_path, base]
+
+
+def supervise(config_path: str, base: str, entry: str) -> int:
+    """Run every node of the configuration at `config_path` as its own process under `base`, as the module describes,
+    each started through the script `entry`. Returns 0 when stopped by a signal with every node exiting cleanly, 1
+    when a node exits on its own or any exit is unclean."""
     with open(config_path, encoding='utf-8') as f:
         cfg = json.load(f)
+    real_version(cfg)
     os.makedirs(os.path.join(base, '_ready'), exist_ok=True)
     os.makedirs(os.path.join(base, '_pids'), exist_ok=True)
     names = sorted(cfg['nodes'])
@@ -66,8 +89,7 @@ def supervise(config_path: str, base: str) -> int:
     stop = []
     signal.signal(signal.SIGTERM, lambda *_: stop.append(True))
     signal.signal(signal.SIGINT, lambda *_: stop.append(True))
-    children = {name: subprocess.Popen([sys.executable, '-m', 'cairn.supervisor', '--node', name, config_path, base])
-                for name in names}
+    children = {name: subprocess.Popen(node_command(entry, name, config_path, base)) for name in names}
     announced = False
     while not stop:
         if not announced and all(os.path.exists(os.path.join(base, '_ready', n)) for n in names):
@@ -92,8 +114,9 @@ def supervise(config_path: str, base: str) -> int:
 
 
 def run_node(name: str, config_path: str, base: str) -> int:
-    """The process of one node: start its runtime on the reserved port, build its component, mark it ready and run
-    until SIGTERM or SIGINT; an ingester then leaves its ring, given 10 seconds."""
+    """The process of node `name` of the configuration at `config_path`, its files under `base`: start its runtime on
+    the reserved port, build its component, mark it ready and run until SIGTERM or SIGINT; an ingester then leaves its
+    ring, given 10 seconds."""
     with open(config_path, encoding='utf-8') as f:
         cfg = json.load(f)
     with open(os.path.join(base, 'addresses.json'), encoding='utf-8') as f:
@@ -103,7 +126,7 @@ def run_node(name: str, config_path: str, base: str) -> int:
     async def main() -> None:
         rt = RealRuntime(name, node.get('zone', 'z0'), base, cfg.get('seed', 1), book, Telemetry(base))
         await rt.start(book[name][1])
-        component = _version(cfg).start(rt, name, cfg)
+        component = real_version(cfg).start(rt, name, cfg)
         _write(os.path.join(base, '_pids', name), str(os.getpid()))
         _write(os.path.join(base, '_ready', name), '')
         done = asyncio.Event()
@@ -122,8 +145,17 @@ def run_node(name: str, config_path: str, base: str) -> int:
     return 0
 
 
-if __name__ == '__main__':
-    args = sys.argv[1:]
-    if args[:1] == ['--node']:
-        sys.exit(run_node(args[1], args[2], args[3]))
-    sys.exit(supervise(args[0], args[1]))
+def main(argv: list[str], entry: str) -> int:
+    """The command line `argv` of the script `entry`: `CONFIG BASE` supervises a deployment, `--node NAME CONFIG BASE`
+    runs one node of it. Anything else prints the usage and returns 2, as does a version that runs in the simulation
+    only."""
+    if len(argv) == 4 and argv[0] == '--node':
+        return run_node(argv[1], argv[2], argv[3])
+    if len(argv) == 2 and not any(a.startswith('-') for a in argv):
+        try:
+            return supervise(argv[0], argv[1], entry)
+        except ValueError as e:
+            print(e, file=sys.stderr)
+            return 2
+    print(USAGE, file=sys.stderr)
+    return 2

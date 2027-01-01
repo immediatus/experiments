@@ -2,6 +2,9 @@
 
 Each target (`-target=querier`) runs its module and every module that module depends on. The dependency map is a
 Go map literal; the ruler's entry is a variable whose contents depend on whether rules are evaluated remotely.
+
+Shared parameters:
+- `go_src`: the Go source of Mimir's modules.go at the pin
 """
 from __future__ import annotations
 
@@ -44,7 +47,8 @@ def parse_deps(go_src: str) -> dict[str, list[str]]:
 
 def ruler_deps(go_src: str, conditions: dict[str, bool]) -> list[str]:
     """The ruler's dependencies. Each `if <condition> { addRulerDep(...) }` block adds its modules when the caller
-    says its condition holds. A condition the caller does not decide is a KeyError, so a new one cannot pass unseen."""
+    says its condition holds. A condition the caller does not decide is a KeyError, so a new one cannot pass unseen.
+    `conditions` decides each condition by name."""
     names = parse_module_names(go_src)
     base = re.search(r'rulerDeps := \[\]string\{([^}]*)\}', go_src).group(1)
     out = [names[d] for d in _IDENT.findall(base)]
@@ -62,7 +66,7 @@ def ruler_deps(go_src: str, conditions: dict[str, bool]) -> list[str]:
 
 
 def closure(deps: dict[str, list[str]], target: str) -> set[str]:
-    """The target and every module it depends on, transitively."""
+    """The `target` and every module it depends on in `deps`, transitively."""
     seen, stack = set(), [target]
     while stack:
         mod = stack.pop()

@@ -22,7 +22,8 @@ _N = NormalDist()
 
 
 def pair_counts(a: list[bool], b: list[bool]) -> tuple[int, int, int, int]:
-    """(n11, n10, n01, n00) over two equal-length lists of correctness indicators (True = correct)."""
+    """(n11, n10, n01, n00) over the equal-length lists a and b of two models' correctness indicators (True =
+    correct): n11 counts items both got right, n10 those only a got right."""
     if len(a) != len(b):
         raise ValueError('the two models must be scored on the same items')
     n11 = sum(1 for x, y in zip(a, b) if x and y)
@@ -46,8 +47,8 @@ def bivariate_normal_cdf(h: float, k: float, r: float, steps: int = 400) -> floa
 
 
 def tetrachoric_from_counts(n11: int, n10: int, n01: int, n00: int, cap: float = 0.999) -> float:
-    """The latent correlation of two models' errors from their pair counts, by bisection on rho in
-    [-cap, cap]. Needs every margin nonzero."""
+    """The latent correlation of two models' errors from their pair counts n11, n10, n01 and n00 (as pair_counts
+    returns them), by bisection on rho in [-cap, cap]. Needs every margin nonzero."""
     n = n11 + n10 + n01 + n00
     err_a, err_b, both = (n01 + n00) / n, (n10 + n00) / n, n00 / n
     if not (0.0 < err_a < 1.0 and 0.0 < err_b < 1.0):
@@ -85,14 +86,16 @@ def phi_bounds(p_i: float, p_j: float) -> tuple[float, float]:
 
 
 def aligned(errors: dict[str, dict[str, bool]]) -> dict[str, list[bool]]:
-    """Each model's correctness indicators over the items every model answered, in sorted item order."""
+    """Each model's correctness indicators over the items every model answered, in sorted item order, from
+    `errors`, which maps each model to {item: right}."""
     shared = set.intersection(*(set(v) for v in errors.values())) if errors else set()
     items = sorted(shared)
     return {m: [errors[m][i] for i in items] for m in errors}
 
 
 def build_record(source: str, licence: str, errors_by_model: dict[str, list[bool]], strata: tuple = ()) -> dict:
-    """The stored summary: per model its accuracy and item count, per pair its four counts. No item text, no
+    """The stored summary of errors_by_model (each model's aligned correctness indicators), under the record's
+    `source` and `licence`: per model its accuracy and item count, per pair its four counts. No item text, no
     answers, no per-item vectors. With strata, a tuple of group counts such as (5, 10), it also stores per pair
     the four counts within each group of items of similar difficulty, for each group count, so that dependence
     can be measured with difficulty held nearly fixed. Difficulty is the share of the other models, all but the
@@ -100,7 +103,7 @@ def build_record(source: str, licence: str, errors_by_model: dict[str, list[bool
     equal size."""
     names = sorted(errors_by_model)
     n = len(errors_by_model[names[0]]) if names else 0
-    models = {m: {'accuracy': sum(v) / len(v), 'n': len(v)} for m, v in errors_by_model.items()}
+    models = {m: {'accuracy': sum(v) / len(v), 'n': len(v)} for m, v in errors_by_model.items()}  # integer sum
     pairs = {}
     for i, a in enumerate(names):
         for b in names[i + 1:]:
@@ -109,7 +112,7 @@ def build_record(source: str, licence: str, errors_by_model: dict[str, list[bool
     record = {'source': source, 'licence': licence, 'items': n, 'models': models, 'pairs': pairs}
     groups = [g for g in strata if g > 0]
     if groups and len(names) >= 3:
-        right = [sum(errors_by_model[m][j] for m in names) for j in range(n)]
+        right = [sum(errors_by_model[m][j] for m in names) for j in range(n)]  # integer sum
         by_pair = {}
         for i, a in enumerate(names):
             va = errors_by_model[a]
@@ -150,6 +153,6 @@ def mantel_haenszel(cells: list[list[int]]) -> tuple[float, float]:
 
 
 def load_counts(path: str) -> dict:
-    """The stored record written by build_record (data/model_errors.json), read as UTF-8."""
+    """The stored record written by build_record (data/model_errors.json), read as UTF-8 from `path`."""
     with open(path, encoding='utf-8') as f:
         return json.load(f)

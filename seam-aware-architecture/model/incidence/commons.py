@@ -18,6 +18,9 @@ Policies:
 - `none`: neither, Mimir's default.
 
     commons_run(policy, k, seed, ...) -> {'offered', 'answered', 'latencies', 'refused', 'blocked', 'gave_up', 'workers'}
+
+Shared parameters:
+- `seed`: the seed of the run
 """
 from __future__ import annotations
 
@@ -74,6 +77,10 @@ def _pool(w: World, workers: int, service: float) -> dict:
 def commons_run(policy: str, k: int, seed: int, *, duration: float = 600.0, workers: int = WORKERS,
                 service: float = SERVICE, load: float = LOAD, deadline: float = DEADLINE,
                 warmup: float = WARMUP, owner_capacity: int | None = None) -> dict:
+    """One seeded run of the shared queue under `policy` (POLICIES) with `k` frontend copies: `workers` querier
+    workers of mean `service` seconds at offered `load`, clients that give up after `deadline`, measured after
+    `warmup` for `duration` seconds; `owner_capacity` replaces the workers as the owner's cap. Returns the counts
+    and latencies of the module docstring."""
     if policy not in POLICIES:
         raise ValueError('policy must be one of %r, got %r' % (POLICIES, policy))
     w = World(seed=seed)
@@ -125,5 +132,5 @@ def commons_run(policy: str, k: int, seed: int, *, duration: float = 600.0, work
     c.spawn(clients(), 'commons.clients')
     w.run(until=duration + deadline + 1.0)
     out['measured'] = duration - warmup
-    out['adaptive_blocked'] = sum(f.stats.get('adaptive_blocked', 0) for f in frontends)
+    out['adaptive_blocked'] = sum(f.stats.get('adaptive_blocked', 0) for f in frontends)  # integer sum
     return out

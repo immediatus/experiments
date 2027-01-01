@@ -35,6 +35,10 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..', '..', 'tools')]
+
+from cli import options, write_text
+
 BASE = 'https://datatracker.ietf.org'
 OUT = os.path.join(HERE, 'ietf_iesg_ballots.json')
 CLEARED = ('yes', 'noobj', 'abstain', 'recuse')
@@ -123,14 +127,15 @@ def compare_rows(stored: list[dict], fresh: list[dict], last_year: int) -> tuple
                 out[json.dumps(r, sort_keys=True)] += 1
         return out
     a, b = bag(stored), bag(fresh)
-    both = sum(min(n, b.get(k, 0)) for k, n in a.items())
-    return both, sum(a.values()) - both, sum(b.values()) - both
+    both = sum(min(n, b.get(k, 0)) for k, n in a.items())  # integer sum
+    return both, sum(a.values()) - both, sum(b.values()) - both  # integer sum
 
 
 def main(argv: list[str]) -> int:
     """Fetch the three resources and write the stored record; --out PATH writes elsewhere, and --check compares the
     ballots up to 2024 with the stored record instead of writing it. Returns the exit status: 1 when --check finds a
     difference."""
+    opts = options(argv, __doc__, flags=('--check',), values=('--out',))
     ballots = pull('/api/v1/doc/ballotdocevent/?format=json&limit=1000', ('id', 'ballot_type', 'doc', 'time', 'type'))
     approvals = pull('/api/v1/doc/docevent/?format=json&limit=1000&type=iesg_approved', ('doc', 'time'))
     positions = pull('/api/v1/doc/ballotpositiondocevent/?format=json&limit=1000', ('ballot', 'balloter', 'pos', 'time'))
@@ -140,14 +145,13 @@ def main(argv: list[str]) -> int:
                        'derived facts only: no person, no document name, no comment text',
               'retrieved': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
               'rows': ballot_rows(ballots, approvals, positions)}
-    if '--check' in argv:
+    if opts['--check']:
         with open(OUT, encoding='utf-8') as f:
             both, gone, new = compare_rows(json.load(f)['rows'], record['rows'], 2024)
         print('ballots up to 2024: %d agree, %d only in the stored record, %d only in the refetch' % (both, gone, new))
         return 0 if gone == new == 0 else 1
-    out = argv[argv.index('--out') + 1] if '--out' in argv else OUT
-    with open(out, 'w', encoding='utf-8') as f:
-        json.dump(record, f, separators=(',', ':'), sort_keys=True)
+    out = opts['--out'] or OUT
+    write_text(out, json.dumps(record, separators=(',', ':'), sort_keys=True))
     print('wrote %s: %d ballots' % (out, len(record['rows'])))
     return 0
 

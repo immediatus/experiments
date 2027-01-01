@@ -1,7 +1,6 @@
-"""HTTP and the command line for the fetch scripts: one generic user agent, retries with backoff, the waits a server
-asks for, and options read strictly so that a mistyped option never starts a download.
+"""HTTP for the fetch scripts: one generic user agent, retries with backoff and the waits a server asks for. The
+command line and the output file are the repository's (tools/cli.py: options, write_text).
 
-    options(argv, usage, ...)   the documented options, or exit with the usage
     get_bytes(url)              the body, retrying transient failures
     get_json(url)               the body parsed as JSON
     download(url, path)         stream a large file to path, unless it is already there
@@ -14,7 +13,6 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import sys
 import time
 import urllib.error
 import urllib.request
@@ -66,28 +64,3 @@ def download(url: str, path: str, timeout: float = 600) -> str:
             if os.path.exists(path + '.part'):
                 os.remove(path + '.part')
     return path
-
-
-def options(argv: list[str], usage: str, flags: tuple[str, ...] = (), values: tuple[str, ...] = ()) -> dict:
-    """The options of a fetch script's command line argv: each flag in `flags` as True or False, each option in
-    `values` as the argument that follows it or None. -h or --help prints `usage` (the script's docstring) and exits
-    0; anything else, or an option in `values` with no argument after it, prints `usage` and exits 2, before any
-    download starts."""
-    if '-h' in argv or '--help' in argv:
-        print(usage)
-        sys.exit(0)
-    got: dict = {f: False for f in flags}
-    got.update({v: None for v in values})
-    i = 0
-    while i < len(argv):
-        a = argv[i]
-        if a in flags:
-            got[a] = True
-        elif a in values and i + 1 < len(argv):
-            got[a] = argv[i + 1]
-            i += 1
-        else:
-            print('unknown or incomplete option %r\n\n%s' % (a, usage), file=sys.stderr)
-            sys.exit(2)
-        i += 1
-    return got

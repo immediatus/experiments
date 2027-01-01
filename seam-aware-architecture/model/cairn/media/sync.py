@@ -9,8 +9,8 @@ from cairn.rt.api import Cancelled
 
 
 async def wait_for(rt: Any, ev: Any, timeout: float) -> bool:
-    """Wait until `ev` is set or `timeout` seconds pass; True if it was set first. A timeout sets the
-    event, so callers use a fresh event per wait."""
+    """Wait on `rt` until `ev` is set or `timeout` seconds pass; True if it was set first. A timeout sets the event, so
+    callers use a fresh event per wait."""
     if ev.is_set():
         return True
     if timeout <= 0:

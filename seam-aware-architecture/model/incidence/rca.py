@@ -21,6 +21,15 @@
       (empty lists when none does), and whether each ranker's first pick names the fault's target: a party of the
       faulty medium for the node rankers, the medium itself for the register rule. The register is the run's truth,
       its media with two or more processes among their parties.
+
+Shared parameters:
+- `a`: component role -> its anomaly, as `anomalies` returns it
+- `seed`: the seed of the run
+- `at`: the moment the fault starts, in seconds
+- `duration`: how long the fault lasts, by default 300 s for the log and 600 s otherwise
+- `end_offset`: seconds before now that the coverage panel's window ends (`coverage_config`); None keeps the
+  small topology's readers as they are
+- `baseline`: the seconds before the fault that the z-scores are measured against
 """
 from __future__ import annotations
 
@@ -35,7 +44,7 @@ from cairn.rt.sim import World
 from cairn.scenario.faults import FAULTS, inject
 from cairn.versions import v6
 
-from incidence.cairn import coverage_config
+from incidence.cairn import component, coverage_config
 from incidence.instruments import trace_drawing
 from incidence.score import small_topology
 from incidence.truth import incidences, truth
@@ -45,12 +54,6 @@ WINDOW, BASELINE = 10.0, 600.0
 LEAD = 1.0  # the base stops this long before the fault, so that every fault is scheduled ahead of the clock
 RESTART, BACK, ITERATIONS = 0.15, 0.1, 200
 GOSSIP_METHODS = frozenset({'ml_packet', 'ml_pushpull'})
-ACTORS = frozenset({'writer', 'reader', 'rules-loader'})
-
-
-def _component(role: str | None) -> bool:
-    return (role is not None and role not in ACTORS and role not in ('bucket', 'log-broker', 'consensus')
-            and not role.endswith('-cache'))
 
 
 def _p99(xs: list[float]) -> float:
@@ -63,20 +66,22 @@ def _z(before: list[float], after: list[float], floor: Callable[[float], float])
     either side has no window or none rises."""
     if not before or not after:
         return 0.0
-    mean = sum(before) / len(before)
-    spread = max(math.sqrt(sum((x - mean) ** 2 for x in before) / len(before)), floor(mean))
+    mean = math.fsum(before) / len(before)
+    spread = max(math.sqrt(math.fsum((x - mean) ** 2 for x in before) / len(before)), floor(mean))
     return max(0.0, max((x - mean) / spread for x in after))
 
 
 def anomalies(spans: list[dict], roles: dict[str, str], fault_at: float, fault_end: float,
               baseline: float = BASELINE) -> dict[str, float]:
+    """Each component's anomaly from `spans`, given `roles` (node -> role), for the fault from `fault_at` to
+    `fault_end` (see the module docstring)."""
     start = fault_at - baseline
     n = math.ceil((fault_end - start) / WINDOW)
     cut = round(baseline / WINDOW)
     durations: dict[str, list[list[float]]] = {}
     failures: dict[str, list[int]] = {}
-    for r in set(roles.values()):
-        if _component(r):
+    for r in sorted(set(roles.values())):
+        if component(r):
             durations[r], failures[r] = [[] for _ in range(n)], [0] * n
     for s in spans:
         r = roles.get(s['node'])
@@ -97,6 +102,7 @@ def anomalies(spans: list[dict], roles: dict[str, str], fault_at: float, fault_e
 
 
 def random_walk(drawing: dict, a: dict[str, float]) -> list[str]:
+    """The components of the trace graph `drawing` ranked by the walker's stationary share."""
     ids = sorted(n['id'] for n in drawing['nodes'])
     eps = 1e-6
     score = {i: max(0.0, a.get(i, 0.0)) + eps for i in ids}
@@ -111,9 +117,9 @@ def random_walk(drawing: dict, a: dict[str, float]) -> list[str]:
         for v in callers[u]:
             w[v] = w.get(v, 0.0) + BACK * score[v]
         w[u] = w.get(u, 0.0) + max(0.0, score[u] - max((score[v] for v in callees[u]), default=0.0))
-        total = sum(w.values())
+        total = math.fsum(w.values())
         moves[u] = {v: x / total for v, x in w.items()} if total > 0 else {u: 1.0}
-    total = sum(score.values())
+    total = math.fsum(score.values())
     restart = {i: score[i] / total for i in ids}
     pi = dict(restart)
     for _ in range(ITERATIONS):
@@ -126,13 +132,16 @@ def random_walk(drawing: dict, a: dict[str, float]) -> list[str]:
 
 
 def magnitude(a: dict[str, float]) -> list[str]:
+    """The components ranked by anomaly, ties by name."""
     return sorted(a, key=lambda r: (-a[r], r))
 
 
 def register_rule(register: dict[str, list[str]], a: dict[str, float]) -> list[str]:
+    """The media of `register` (medium -> its parties) ranked by the mean anomaly of their parties, then by how many
+    of them pass THRESHOLD, then by name."""
     def key(m: str) -> tuple:
         xs = [a.get(p, 0.0) for p in register[m]]
-        return (-sum(xs) / len(xs), -sum(x >= THRESHOLD for x in xs), m)
+        return (-math.fsum(xs) / len(xs), -sum(x >= THRESHOLD for x in xs), m)
     return sorted((m for m in register if register[m]), key=key)
 
 
@@ -166,7 +175,7 @@ def _fault(base: tuple, fault: str, at: float, duration: float, seed: int, basel
     rec = world.recorder
     world.run(until=at + duration)
     t = truth(incs | incidences(rec.calls, rec.touches, roles), roles)
-    register = {m: sorted(v['parties']) for m, v in t.items() if sum(p['copies'] for p in v['parties'].values()) >= 2}
+    register = {m: sorted(v['parties']) for m, v in t.items() if sum(p['copies'] for p in v['parties'].values()) >= 2}  # integer sum
     a = anomalies(rec.spans, roles, at, at + duration, baseline)
     detected = max(a.values(), default=0.0) >= THRESHOLD
     out = {'fault': fault, 'seed': seed, 'target': target, 'anomalies': a, 'detected': detected, 'register': register,
@@ -189,16 +198,21 @@ def _duration(fault: str, duration: float | None) -> float:
 
 def fault_run(fault: str, seed: int, at: float = 4800.0, duration: float | None = None,
               end_offset: float | None = None, baseline: float = BASELINE) -> dict:
-    """One fault on its own run: the base to just before the fault, then the fault injected and run to its end."""
+    """One fault on its own run: the base to just before the fault, then the fault injected and run to its end.
+
+    `fault` is one of the faults of `inject`."""
     return _fault(_base(seed, at, end_offset, baseline), fault, at, _duration(fault, duration), seed, baseline)
 
 
 def fault_runs(seed: int, faults: tuple[str, ...], at: float = 4800.0, duration: float | None = None,
                end_offset: float | None = None, baseline: float = BASELINE) -> list[dict]:
     """Every fault from one base (Ruling M9-l): the base runs once, then each fault runs in a child forked from it,
-    one at a time, so that a long base is paid once per seed. A child equals the straight run of its fault. The heap
+    one at a time, so that a long base is paid once per seed. One at a time because the seeds already run in parallel,
+    one process each: children forked together would compete for the same cores and hold a world each. A child equals
+    the straight run of its fault. The heap
     is frozen while children run, so that their collector does not copy every inherited page, and a child's error
-    comes back with its traceback."""
+    comes back with its traceback.
+    Each of `faults` gives one result, in order."""
     base = _base(seed, at, end_offset, baseline)
     out = []
     gc.freeze()

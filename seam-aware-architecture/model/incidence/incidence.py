@@ -26,7 +26,8 @@ def normalise(value: str) -> str:
 
 
 def medium_id(row: dict, component: str, args: dict[str, str]) -> str | None:
-    """`kind:identity` for the row as configured on the component, or None when a required part is absent."""
+    """`kind:identity` for the role-table `row` as configured on `component` by its flags `args`, or None when a
+    required part is absent."""
     parts = []
     for part in row['identity']:
         if part.get('self'):
@@ -44,8 +45,9 @@ def medium_id(row: dict, component: str, args: dict[str, str]) -> str | None:
 
 def incidence(components: dict[str, dict], closures: dict[str, set[str]], roles: list[dict],
               dropped: list | None = None) -> dict[tuple[str, str], dict[str, set[str]]]:
-    """(component, medium) -> {role: {subroles}}, where '' marks a row with no sub-role. `dropped` collects rows whose
-    module is in the closure but whose connecting flag is absent."""
+    """(component, medium) -> {role: {subroles}} of the rendered `components`, from each one's module `closures` and
+    the role table `roles`, where '' marks a row with no sub-role. `dropped` collects rows whose module is in the
+    closure but whose connecting flag is absent."""
     out: dict[tuple[str, str], dict[str, set[str]]] = {}
     for name in sorted(components):
         comp = components[name]
@@ -70,12 +72,3 @@ def incidence(components: dict[str, dict], closures: dict[str, set[str]], roles:
                 continue
             out.setdefault((name, mid), {}).setdefault(r['role'], set()).add(r.get('subrole') or '')
     return out
-
-
-def arity(inc: dict[tuple[str, str], dict], replicas: dict[str, int]) -> dict[str, dict]:
-    """Per medium: logical arity |P_m|, instance arity n_m = sum of r_c over parties, and the sorted parties."""
-    parties: dict[str, set[str]] = {}
-    for comp, med in inc:
-        parties.setdefault(med, set()).add(comp)
-    return {m: {'logical': len(p), 'instance': sum(replicas[c] for c in p), 'parties': sorted(p)}
-            for m, p in sorted(parties.items())}

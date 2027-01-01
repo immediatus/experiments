@@ -7,11 +7,11 @@ import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, '..', '..', 'tools')]
+sys.path[:0] = [os.path.join(HERE, '..')]
 
 import model_path  # noqa: F401
 from incidence.isolability import best_share, mean_rule_check, reach_classes  # noqa: E402
-from reproduce import t14_register_lines  # noqa: E402
+from sections.part3 import t14_register_lines  # noqa: E402
 
 
 class ReachClasses(unittest.TestCase):

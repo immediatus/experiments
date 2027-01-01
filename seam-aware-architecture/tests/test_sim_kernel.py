@@ -165,8 +165,6 @@ class KernelTest(unittest.TestCase):
         self.assertEqual(self.world.errors, [])
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class EventTest(unittest.TestCase):
@@ -249,3 +247,7 @@ class KillTest(unittest.TestCase):
             run()
             gc.collect()
         self.assertEqual([str(w.message) for w in caught if issubclass(w.category, RuntimeWarning)], [])
+
+
+if __name__ == '__main__':
+    unittest.main()

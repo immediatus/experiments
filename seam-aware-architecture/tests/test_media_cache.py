@@ -463,7 +463,7 @@ class RealMode(unittest.TestCase):
                 await q.sleep(0.3)
                 out.append(await client.get_multi(keys + ['absent']))
             cluster.spawn(q, run(), 'run')
-            cluster.run(1.0)
+            cluster.run(30.0, until=lambda: out)
             cluster.close()
             self.assertEqual(cluster.errors, [])
             self.assertEqual(out, [{k: k.encode() for k in keys}])

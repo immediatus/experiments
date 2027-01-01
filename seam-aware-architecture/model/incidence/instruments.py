@@ -20,21 +20,23 @@ processes on hosts. None takes the recorded calls or the tap (tests/test_instrum
                              flags name (the jsonnet's per-component arguments, transcribed below).
   placement_drawing(hosts, roles)  a node per host that runs two or more processes, joined to their components.
   merge(drawings)            one drawing with every node and edge of the given ones (a run read an hour at a time).
+
+Shared parameters:
+- `spans`: the spans a run recorded
+- `roles`: node name -> its component role
+- `profile`: the trace profile, 'mimir' or 'ebpf' (see above)
 """
 from __future__ import annotations
 
 from cairn.media.overrides import PATH as RUNTIME_CONFIG
 from cairn.versions import v5, v6
 
-ACTORS = frozenset({'writer', 'reader', 'rules-loader'})
+from incidence.cairn import ACTORS, media_server
+
 QUEUES = frozenset({'query-scheduler', 'ruler-query-scheduler'})
 GOSSIP_METHODS = frozenset({'ml_packet', 'ml_pushpull'})
 PRODUCE, CONSUME = 'log_produce', 'log_fetch'
 TOPIC = 'topic:ingest'
-
-
-def _server(role: str) -> bool:
-    return role in ('bucket', 'log-broker', 'consensus') or role.endswith('-cache')
 
 
 class _Builder:
@@ -68,6 +70,7 @@ class _Builder:
 
 
 def trace_drawing(spans: list[dict], roles: dict[str, str], profile: str) -> dict:
+    """The service graph a trace backend draws from `spans` under `profile`."""
     if profile not in ('mimir', 'ebpf'):
         raise ValueError('unknown profile %r' % profile)
     closed = [s for s in spans if s.get('end') is not None and s['kind'] in ('client', 'server')]
@@ -80,11 +83,11 @@ def trace_drawing(spans: list[dict], roles: dict[str, str], profile: str) -> dic
             continue
         src, dst, method = s['node'], s['attrs'].get('peer'), s['name']
         src_role, dst_role = roles.get(src), roles.get(dst)
-        if src_role is None or dst_role is None or src_role in ACTORS or dst_role in ACTORS or _server(src_role):
+        if src_role is None or dst_role is None or src_role in ACTORS or dst_role in ACTORS or media_server(src_role):
             continue
         if method in GOSSIP_METHODS:
             continue  # memberlist: no spans in Mimir, a transport eBPF instrumentation does not parse
-        if not _server(dst_role):
+        if not media_server(dst_role):
             if (dst, src, method) in served:
                 b.edge(b.component(src_role), b.component(dst_role))
             continue
@@ -116,6 +119,7 @@ CACHE_PARAMS = ('index_cache', 'chunks_cache', 'metadata_cache', 'rule_storage_c
 
 
 def config_drawing(cfg: dict) -> dict:
+    """What the deployment configuration `cfg` draws: each component joined to the media its flags name."""
     b = _Builder()
     role_of = {n: node['role'] for n, node in cfg['nodes'].items()}
     present = set(role_of.values())
@@ -153,6 +157,7 @@ def config_drawing(cfg: dict) -> dict:
 
 
 def placement_drawing(hosts: dict[str, str], roles: dict[str, str]) -> dict:
+    """What placement draws: processes that share a host, from `hosts` (process -> host), joined through it."""
     b = _Builder()
     by_host: dict[str, set[str]] = {}
     for proc, host in hosts.items():
@@ -166,6 +171,7 @@ def placement_drawing(hosts: dict[str, str], roles: dict[str, str]) -> dict:
 
 
 def merge(drawings: list[dict]) -> dict:
+    """The union of `drawings`, nodes by id."""
     b = _Builder()
     for d in drawings:
         for n in d['nodes']:

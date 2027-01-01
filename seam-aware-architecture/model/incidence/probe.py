@@ -14,6 +14,13 @@ halves. The slope it implies, that difference over u, estimates the local slope 
       implied slope, its root mean squared error against the local slope, the mean rise, and the risk, the share of
       on halves whose mean delay exceeded `limit`, and the share of probes detected, whose rise exceeds two
       standard errors of its cycles
+
+Shared parameters:
+- `rho0`: the medium's utilization without the probe
+- `u`: the probe's added load during the on half
+- `period`: the probe's period, in units of mean service
+- `cycles`: the periods measured
+- `seed`: the seed of the run or of its random draws
 """
 from __future__ import annotations
 
@@ -72,18 +79,20 @@ def run_square_wave(rho0: float, u: float, period: float, cycles: int, seed: int
 
 
 def probe_runs(rho0: float, u: float, period: float, cycles: int, limit: float, runs: int, seed: int) -> dict:
-    """Replicated probes; run i uses seed * 100003 + i."""
+    """Replicated probes; run i uses seed * 100003 + i.
+
+    There are `runs` probes, and `limit` is the delay above which an on half counts toward the risk."""
     true = slope(rho0)
     slopes, rises, over, halves, detected = [], [], 0, 0, 0
     for i in range(runs):
         run = run_square_wave(rho0, u, period, cycles, seed * 100003 + i)
         diffs = [c['on'] - c['off'] for c in run]
-        rise = sum(diffs) / len(run)
-        sd = math.sqrt(sum((d - rise) ** 2 for d in diffs) / (len(run) - 1))
+        rise = math.fsum(diffs) / len(run)
+        sd = math.sqrt(math.fsum((d - rise) ** 2 for d in diffs) / (len(run) - 1))
         detected += rise > 2 * sd / math.sqrt(len(run))
         rises.append(rise)
         slopes.append(rise / u)
         over += sum(c['on'] > limit for c in run)
         halves += len(run)
-    return {'mean_slope': sum(slopes) / runs, 'rmse': math.sqrt(sum((s - true) ** 2 for s in slopes) / runs),
-            'risk': over / halves, 'mean_rise': sum(rises) / runs, 'detected': detected / runs}
+    return {'mean_slope': math.fsum(slopes) / runs, 'rmse': math.sqrt(math.fsum((s - true) ** 2 for s in slopes) / runs),
+            'risk': over / halves, 'mean_rise': math.fsum(rises) / runs, 'detected': detected / runs}

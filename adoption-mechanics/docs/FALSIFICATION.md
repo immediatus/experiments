@@ -120,8 +120,7 @@ The people alone and the panel are judged by the same rule. In large panels pool
 at the share expected when the successor is worse, adoption of a worse design does not fall as more of the people
 hold the fact (Proposition 5); by a midpoint threshold it falls, and the gap still shrinks as the agents' correlation
 grows. Refuted if blind-spotted agents improve on the people alone, informative agents fail to once
-they move with the fact by more than the predicted amount, or adoption of a worse design in a large panel with the worse-world threshold
-panel falls as more of the people hold the fact. Ground truth and null: the local fact verified after the decision; the null is the people's own majority.
+they move with the fact by more than the predicted amount, or adoption of a worse design in a large panel pooled by the worse-world threshold falls as more of the people hold the fact. Ground truth and null: the local fact verified after the decision; the null is the people's own majority.
 
 **F14. A debate heard first captures the panel.** People and agents: panels that hear a two-sided debate between
 models before voting, and panels that hear it after voting, on questions with known answers, with the debate's own

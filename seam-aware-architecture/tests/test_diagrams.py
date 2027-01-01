@@ -334,8 +334,6 @@ class Blocks(unittest.TestCase):
             self.assertNotIn('<p>', script)
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 def _elements(p):
@@ -440,3 +438,7 @@ class Descriptions(unittest.TestCase):
                  6: 'Six panels', 7: 'Seven panels', 8: 'Eight panels'}
         for name, d in DIAGRAMS.items():
             self.assertTrue(d['aria'].startswith(words[len(d['panels'])]), name)
+
+
+if __name__ == '__main__':
+    unittest.main()

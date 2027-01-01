@@ -18,6 +18,7 @@ Run: python3 -m unittest discover -s tests
 """
 import hashlib
 import random
+import types
 import unittest
 
 import model_path  # noqa: F401
@@ -40,6 +41,7 @@ from cairn.media.ring import (
     RingCodec,
     TooFewReplicas,
     shuffle_shard_seed,
+    wait_instance_state,
 )
 from cairn.rt.sim import World
 
@@ -538,3 +540,22 @@ class TombstoneTest(unittest.TestCase):
         w.run(until=400)
         self.assertEqual(w.errors, [])
         self.assertEqual(out, [['y'], ['x', 'y']])
+
+
+class WaitInstanceState(unittest.TestCase):
+    """dskit's ring.WaitInstanceState, which every component that joins a ring waits on."""
+
+    def test_it_polls_the_view_backing_off_from_100_ms_to_1_s(self):
+        w = World(seed=1)
+        rt = w.node('c')
+        view = types.SimpleNamespace(ring=types.SimpleNamespace(desc={'ingesters': {}}))
+        done = []
+
+        async def waiter():
+            await wait_instance_state(rt, view, 'c', ACTIVE)
+            done.append(round(rt.monotonic(), 6))
+        rt.spawn(waiter(), 'wait')
+        w.at(0.5, lambda: view.ring.desc['ingesters'].__setitem__('c', {'state': JOINING}))
+        w.at(1.0, lambda: view.ring.desc['ingesters'].__setitem__('c', {'state': ACTIVE}))
+        w.run(until=10.0)
+        self.assertEqual(done, [1.5])  # checks at 0, 0.1, 0.3, 0.7, 1.5: the first after ACTIVE

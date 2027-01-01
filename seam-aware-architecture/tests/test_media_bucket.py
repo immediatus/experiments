@@ -515,7 +515,7 @@ class RealMode(unittest.TestCase):
                 await client.delete('t/a')
                 out.append(await _resolve(client.get('t/a')))
             cluster.spawn(c, run(), 'run')
-            cluster.run(1.0)
+            cluster.run(30.0, until=lambda: len(out) == 4)
             cluster.close()
             self.assertEqual(cluster.errors, [])
             self.assertEqual(out, ['PreconditionFailed', b'one', ['t/a'], 'NotFound'])

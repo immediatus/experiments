@@ -89,8 +89,9 @@ class Audit(unittest.TestCase):
     def test_command_line(self):
         with tempfile.TemporaryDirectory() as d:
             c, s = os.path.join(d, 'c.json'), os.path.join(d, 'd.json')
-            json.dump(CLUSTER, open(c, 'w', encoding='utf-8'))
-            json.dump(DESCRIPTION, open(s, 'w', encoding='utf-8'))
+            for path, doc in ((c, CLUSTER), (s, DESCRIPTION)):
+                with open(path, 'w', encoding='utf-8') as f:
+                    json.dump(doc, f)
             out = subprocess.run([sys.executable, os.path.join(HERE, '..', 'audit', 'seam_audit.py'), c, '--description', s],
                                  capture_output=True, text=True, check=True).stdout
         self.assertIn('assumption', out)

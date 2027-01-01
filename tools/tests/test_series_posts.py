@@ -18,6 +18,7 @@ import unittest
 TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 REPO = os.path.join(TOOLS, '..')
 sys.path.insert(0, TOOLS)
+import check_repo  # noqa: E402
 import post_sync  # noqa: E402
 import results  # noqa: E402
 from svg import Figure  # noqa: E402
@@ -49,7 +50,9 @@ print(json.dumps(out))
 
 
 def slugs():
-    return [d for d in sorted(os.listdir(REPO)) if os.path.isfile(os.path.join(REPO, d, 'experiment.json'))]
+    """The series in the repository; a series still being drafted beside them, untracked by git, is left out."""
+    found = [d for d in sorted(os.listdir(REPO)) if os.path.isfile(os.path.join(REPO, d, 'experiment.json'))]
+    return check_repo.tracked(REPO, found)
 
 
 def build(slug):

@@ -1,4 +1,4 @@
-"""Checks Part 1's measurement on the IESG's public ballots: the rules that turn the Datatracker's events into
+"""Checks Part 4's measurement on the IESG's public ballots: the rules that turn the Datatracker's events into
 rows, that the stored record holds derived facts only and is internally consistent, and that the growth exponent of
 a power law is read back exactly.
 

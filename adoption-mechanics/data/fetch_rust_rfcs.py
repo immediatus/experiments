@@ -32,6 +32,10 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..', '..', 'tools')]
+
+from cli import options, write_text
+
 OUT = os.path.join(HERE, 'rust_rfcs.json')
 FIRST = 'https://api.github.com/repos/rust-lang/rfcs/issues?state=all&per_page=100&direction=asc'
 SKIP = ('not-rfc', 'april-1st')
@@ -101,24 +105,24 @@ def compare_rows(stored: list[dict], fresh: list[dict], last_year: int) -> tuple
                 out[json.dumps(r, sort_keys=True)] += 1
         return out
     a, b = bag(stored), bag(fresh)
-    both = sum(min(n, b.get(k, 0)) for k, n in a.items())
-    return both, sum(a.values()) - both, sum(b.values()) - both
+    both = sum(min(n, b.get(k, 0)) for k, n in a.items())  # integer sum
+    return both, sum(a.values()) - both, sum(b.values()) - both  # integer sum
 
 
 def main(argv: list[str]) -> int:
     """Fetch the repository and write the stored record; --out PATH writes elsewhere, and --check compares the
     proposals opened up to 2024 with the stored record. Returns 1 when --check finds a difference."""
+    opts = options(argv, __doc__, flags=('--check',), values=('--out',))
     record = {'source': 'GitHub REST API, issues of github.com/rust-lang/rfcs (state all), pull requests only',
               'terms': 'public repository; derived facts only: no number, title, text or person',
               'retrieved': datetime.now(timezone.utc).strftime('%Y-%m-%d'), 'rows': rfc_rows(pull())}
-    if '--check' in argv:
+    if opts['--check']:
         with open(OUT, encoding='utf-8') as f:
             both, gone, new = compare_rows(json.load(f)['rows'], record['rows'], 2024)
         print('proposals up to 2024: %d agree, %d only in the stored record, %d only in the refetch' % (both, gone, new))
         return 0 if gone == new == 0 else 1
-    out = argv[argv.index('--out') + 1] if '--out' in argv else OUT
-    with open(out, 'w', encoding='utf-8') as f:
-        json.dump(record, f, separators=(',', ':'), sort_keys=True)
+    out = opts['--out'] or OUT
+    write_text(out, json.dumps(record, separators=(',', ':'), sort_keys=True))
     print('wrote %s: %d proposals' % (out, len(record['rows'])))
     return 0
 

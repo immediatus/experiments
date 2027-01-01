@@ -19,7 +19,11 @@ from collections import deque
 
 
 def growth(a, w, dt=0.004, cycles_time=400.0, start=-1.0):
-    """Return the late/early amplitude ratio of x for x' = -a * min_1(max_w(x)), tau = 1."""
+    """The late/early amplitude ratio of x for x' = -a * min_1(max_w(x)), with time in dead times (tau = 1).
+
+    a is k tau and w the window in dead times. The loop is integrated by Euler steps of `dt` dead times for
+    `cycles_time` dead times from x(0) = `start`; the ratio compares the largest |x| of the last quarter with that
+    of the second. Returns inf on divergence and 0 when the second quarter has already decayed to nothing."""
     n_tau = max(1, round(1.0 / dt))
     n_w = round(w / dt)
     steps = int(cycles_time / dt)
@@ -59,7 +63,9 @@ def growth(a, w, dt=0.004, cycles_time=400.0, start=-1.0):
 
 
 def critical_a(w, lo=0.02, hi=8.0, iters=22, cycles_time=400.0):
-    """Largest a = k*tau with decaying perturbations, by bisection on the growth ratio."""
+    """Largest a = k*tau at which perturbations decay for the window w in dead times: a geometric bisection on
+    growth's ratio between `lo` and `hi`, for `iters` halvings, each run `cycles_time` dead times long. inf when even
+    a = hi decays."""
     if growth(hi, w, cycles_time=cycles_time) < 1.0:
         return float('inf')
     for _ in range(iters):
@@ -72,7 +78,8 @@ def critical_a(w, lo=0.02, hi=8.0, iters=22, cycles_time=400.0):
 
 
 def step_response(a, w, dt=0.002, steps=30000, n_tau=500):
-    """The loop after an upward step from rest, x(0) = -1, with tau = 1 (Proposition 5).
+    """The loop after an upward step from rest, x(0) = -1, with tau = 1 (Proposition 5), for gain a = k tau and
+    window w in dead times, integrated for `steps` Euler steps of `dt` dead times.
 
     Returns (largest overshoot of x above 0, number of steps at which the acting
     recommendation fell). Both are 0 when the loop rises monotonically and the window never

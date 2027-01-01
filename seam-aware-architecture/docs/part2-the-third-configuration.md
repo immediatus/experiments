@@ -66,7 +66,7 @@ window of a simultaneous change is computed exactly and checked against seeded d
 
 - **Measured and Estimate. Rings, to gossip.** Both mixed configurations fail, and Mimir's procedure passes
   through a third value, the multi store with mirroring. Ten runs of its six steps on v5 dropped no sample; the
-  processes disagreed about the primary store for 65 to 89 seconds ([v5 design note](v5-design-note.md)).
+  processes disagreed about the primary store for 64.5 to 89 seconds ([v5 design note](v5-design-note.md)).
 - **Measured and Estimate. Shuffle sharding.** One mixed configuration holds, so an order suffices, writers
   first, and the wait is the queriers' 13-hour lookback. Without the procedure, 71 of 90 queries came back short
   on v5; with it, none ([v5 design note](v5-design-note.md)).
@@ -115,7 +115,7 @@ mixed configurations fail, its order if one holds, and its wait with the setting
   [`mimir_changelog.json`](../data/mimir_changelog.json) (run with `--check`), and the hand classification and
   its rubric in [`mimir_defaults_review.json`](../data/mimir_defaults_review.json).
 - The copied lookback: the arms and settings in `model/incidence/lookback.py`, and the seed (`T11_SEED` in
-  `reproduce.py`).
+  `sections/part2.py`).
 - Decoupling: the seeds and reader counts (`T12_SEEDS`, `T12_READERS`), and the cores and costs per sample in
   `model/incidence/decoupling.py`.
 - The window: the copy counts, lifetimes and draws (`T18_EQUAL`, `T18_UNEQUAL`, `T18_LIFETIMES`, `T18_TRIALS`).

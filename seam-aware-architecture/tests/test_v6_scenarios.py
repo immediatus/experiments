@@ -1,8 +1,11 @@
 """Cairn v6's acceptance scenarios: each states its source and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
-mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
+mechanism, and each test records the measured values (`findings.ScenarioCase`; stop rule: a scenario
+that runs is done).
 Each runs the v6 deployment with fewer tenants and stateless replicas (test_v6.small) and says what else it changed.
+The copied lookback and the heavy queries are reproduce.py's sections T11 and T12; test_v6_sections checks them on
+the frozen output, so they are not run here a second time.
 
 Run one scenario per process: python3 -m unittest test_v6_scenarios.ScenarioTest.<name>
 """
@@ -15,14 +18,14 @@ import model_path  # noqa: F401
 from cairn.media.ring import READ_NO_EXTEND
 from cairn.rt.sim import World
 from cairn.versions import v5, v6
-from incidence.decoupling import calls, cpu_cluster, cpus, heavy_queries, metrics
-from incidence.lookback import ARMS, H, copied_13h, forget, until_done
+from findings import ScenarioCase
+from incidence.decoupling import calls, cpu_cluster, cpus, metrics
+from incidence.lookback import H, forget, until_done
 from test_v4_scenarios import over_seeds, stats
 from test_v6 import names, small
 from test_v6_migration import PER_ZONE
 from test_v6_migration import small as migration_cluster
 
-FINDINGS: dict[str, dict] = {}
 SEEDS = range(1, 11)
 WARM = 300.0  # every ingester has caught up and every rule group has run by then
 
@@ -396,15 +399,15 @@ def handover(args):
     return out
 
 
-class ScenarioTest(unittest.TestCase):
+class ScenarioTest(ScenarioCase):
     maxDiff = None
 
     def test_strong_reads_without_offsets_wait_for_the_next_lookup_at_every_ingester(self):
         runs = over_seeds(strong_reads, [(s, j, 900.0) for s in SEEDS for j in (False, True)])
-        FINDINGS['strong_reads_without_offsets'] = {'by_run': runs, 'summary': {
+        self.record('strong_reads_without_offsets', {'by_run': runs, 'summary': {
             'joined' if j else 'unjoined': {k: stats([r[k] for r in runs if r['joined'] == j])
                                            for k in ('missing_ratio', 'failures', 'lookups_per_ingester_s')}
-            for j in (False, True)}}
+            for j in (False, True)}})
         for r in runs:
             self.assertGreater(r['with_offset'] + r['without_offset'], 0, r)
             if r['joined']:
@@ -416,7 +419,7 @@ class ScenarioTest(unittest.TestCase):
 
     def test_a_restarted_ingester_serves_strong_reads_only_after_its_catch_up(self):
         runs = over_seeds(catch_up, [(s, o, 1200.0) for s in SEEDS[:3] for o in (0.0, 300.0)])
-        FINDINGS['catch_up'] = {'by_run': runs}
+        self.record('catch_up', {'by_run': runs})
         run = {(r['seed'], r['outage_s']): r for r in runs}
         for r in runs:
             self.assertIsNotNone(r['caught_up_after_s'], r)
@@ -431,9 +434,9 @@ class ScenarioTest(unittest.TestCase):
     def test_a_zone_rolled_while_another_is_down_fails_reads_only_without_a_third_zone(self):
         arms = [(z, b) for z in (3, 2) for b in ('zone', 'one')]
         runs = over_seeds(zone_roll, [(s, z, b) for s in SEEDS for z, b in arms])
-        FINDINGS['zone_roll'] = {'by_run': runs, 'summary': {'zones%d_%s' % arm: {
+        self.record('zone_roll', {'by_run': runs, 'summary': {'zones%d_%s' % arm: {
             'failed_per_tenant': stats([f for r in runs if (r['zones'], r['batch']) == arm for f in r['failed'].values()]),
-            'roll_s': stats([r['roll_s'] for r in runs if (r['zones'], r['batch']) == arm])} for arm in arms}}
+            'roll_s': stats([r['roll_s'] for r in runs if (r['zones'], r['batch']) == arm])} for arm in arms}})
         for r in runs:
             self.assertEqual(set(r['read_shard'].values()), {4}, r)  # every partition turned ACTIVE within the lookback
             if r['zones'] == 3:
@@ -443,11 +446,11 @@ class ScenarioTest(unittest.TestCase):
 
     def test_a_lost_follower_stalls_writes_until_dropped_and_the_backlog_meets_the_rate_limit(self):
         runs = over_seeds(brokers_lost, [(s,) for s in SEEDS])
-        FINDINGS['brokers_lost'] = {'by_run': runs, 'summary': {
+        self.record('brokers_lost', {'by_run': runs, 'summary': {
             'one_down_last_retry_after_s': stats([r['marks']['kafka-2 +300 s']['last_retry_after_s'] for r in runs]),
             'two_down_pending': stats([r['marks']['kafka-1 +300 s']['pending'] for r in runs]),
             'dropped_after_return': stats([r['marks']['back +300 s']['dropped_samples']
-                                           - r['marks']['kafka-1 +300 s']['dropped_samples'] for r in runs])}}
+                                           - r['marks']['kafka-1 +300 s']['dropped_samples'] for r in runs])}})
         for r in runs:
             m = r['marks']
             self.assertEqual(m['healthy']['dropped_samples'], 0, r)
@@ -462,9 +465,9 @@ class ScenarioTest(unittest.TestCase):
     def test_the_querier_switch_hides_what_the_log_never_had(self):
         arms = [(False, False), (True, True), (True, False)]
         runs = over_seeds(dual_write, [(s, o, i) for s in SEEDS for o, i in arms])
-        FINDINGS['dual_write'] = {'by_run': runs, 'summary': {'outage%s_ignore%s' % arm: {
+        self.record('dual_write', {'by_run': runs, 'summary': {'outage%s_ignore%s' % arm: {
             k: stats([r['missing'][k] for r in runs if (r['outage'], r['ignore']) == arm])
-            for k in ('before_dual_write', 'outage_window', 'other')} for arm in arms}}
+            for k in ('before_dual_write', 'outage_window', 'other')} for arm in arms}})
         for r in runs:
             # everything acknowledged before the dual write lives only in classic ingesters, which queriers no
             # longer ask, and the store is asked only for data older than 12 h
@@ -478,7 +481,7 @@ class ScenarioTest(unittest.TestCase):
     def test_a_partition_added_divides_the_series_limit_before_any_series_moves(self):
         arms = [(u, g) for u in (0.7, 0.9) for g in (False, True)]
         runs = over_seeds(partition_growth, [(s, u, g) for s in SEEDS[:3] for u, g in arms])
-        FINDINGS['partition_growth'] = {'by_run': runs}
+        self.record('partition_growth', {'by_run': runs})
         for r in runs:
             parts = 5 if r['grown'] else 4
             self.assertAlmostEqual(r['allowed'], r['limit'] / parts, delta=1, msg=r)
@@ -490,30 +493,9 @@ class ScenarioTest(unittest.TestCase):
                 self.assertGreater(r['refused_before_rollout'] + r['refused_after_rollout'], 0, r)
             self.assertEqual(r['writer_dropped'], 0, r)  # acknowledged when the log took it: no refusal reaches it
 
-    def test_the_ingesters_keep_less_than_the_queriers_ask_them_for(self):
-        runs = over_seeds(copied_13h, [(1, arm) for arm in ARMS])
-        FINDINGS['copied_13h'] = {'by_run': runs}
-        by = {r['arm']: r for r in runs}
-        for r in runs:
-            self.assertGreater(r['acked_in_hour'], 0, r)
-            self.assertFalse(r['partition_3_left'], r)  # deleted once INACTIVE for its delay and without owners
-        for arm in ('defaults', 'lookback_raised', 'all_raised'):
-            self.assertEqual(set(by[arm]['missing_by_hour_after_downscale'].values()), {0}, by[arm])
-        for arm in ('store_after_raised', 'copied', 'copied_and_retained', 'ingesters_raised',
-                    'all_but_idle_timeout'):  # asked of ingesters until 24 h, then of the store
-            missing = {int(h): n for h, n in by[arm]['missing_by_hour_after_downscale'].items()}
-            self.assertEqual({missing[h] for h in missing if h < 13 or h >= 24}, {0}, by[arm])
-            self.assertGreater(min(missing[h] for h in missing if 15 <= h <= 23), 0, by[arm])
-        # with the ingesters keeping everything, only the partition that stopped receiving samples is missing: the
-        # queriers stop asking it after their own retention (13 h), and without that its ingesters close its idle
-        # TSDB after -blocks-storage.tsdb.close-idle-tsdb-timeout (13 h)
-        for arm in ('copied_and_retained', 'ingesters_raised', 'all_but_idle_timeout'):
-            missing = by[arm]['missing_by_hour_after_downscale'].values()
-            self.assertLess(max(missing), by[arm]['acked_in_hour'], by[arm])
-
     def test_a_compactor_handover_over_the_stale_period_fails_store_reads(self):
         runs = over_seeds(handover, [(s, g) for s in SEEDS[:3] for g in (900.0, 4500.0)])
-        FINDINGS['handover'] = {'by_run': runs}
+        self.record('handover', {'by_run': runs})
         for r in runs:
             self.assertTrue(r['index_ages_at_stop_s'], r)  # an index to go stale
             if r['gap_s'] < 3600.0:
@@ -521,27 +503,6 @@ class ScenarioTest(unittest.TestCase):
             else:  # -blocks-storage.bucket-store.bucket-index.max-stale-period 1 h, plus the index's age at the stop
                 self.assertGreater(r['failed'], 0, r)
                 self.assertGreaterEqual(r['first_failure_after_s'], 3600 - max(r['index_ages_at_stop_s']), r)
-
-    def test_heavy_queries_slow_writes_only_where_writes_and_queries_share_the_ingesters(self):
-        runs = over_seeds(heavy_queries, [(seed, v, h) for seed in SEEDS[:5] for v in (5, 6) for h in (0, 32, 64)])
-        FINDINGS['heavy_queries'] = {'by_run': runs}
-        arm = collections.defaultdict(list)
-        for r in runs:
-            arm[r['version'], r['heavy']].append(r)
-            self.assertEqual(r['probe_failed'], 0, r)
-        for h in (0, 32, 64):  # a v6 write is acknowledged by the log: its latency does not see the ingesters
-            self.assertLess(max(r['push_p99_s'] for r in arm[6, h]), 0.05, arm[6, h])
-        run = {(r['seed'], r['version'], r['heavy']): r for r in runs}
-        for seed in SEEDS[:5]:
-            # v5: the same ingesters compute writes and queries, so queries slow the writes
-            self.assertGreater(run[seed, 5, 64]['push_p99_s'], 2 * run[seed, 5, 0]['push_p99_s'])
-            # v6: queries and consumption share them, so queries slow the consumption strong reads wait for
-            self.assertGreater(run[seed, 6, 64]['strong_wait_p99_s'], run[seed, 6, 0]['strong_wait_p99_s'])
-
-    @classmethod
-    def tearDownClass(cls):
-        if FINDINGS:
-            print('\nFINDINGS ' + json.dumps(FINDINGS, sort_keys=True))
 
 
 if __name__ == '__main__':

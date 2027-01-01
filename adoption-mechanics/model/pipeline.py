@@ -10,6 +10,16 @@ in the hull of the ideal points, actuator.win_set_nonempty) and an evidence test
 design's merit, plus the gate's own noise, must clear the adopt threshold of the hysteresis band.
 
 Every constant is a field of Committee, with the running case's values as defaults; sections sweep them.
+
+Shared parameters:
+- `c`: the Committee under review
+- `rng`: the seeded random.Random a single review draws from
+- `trials`: the number of reviews simulated
+- `seed`: the seed of the generator those reviews draw from, so a run is reproducible
+- `local`: the part of the members' latent correlation c.rho that is a factor of each group's own room (0: one
+  organization-wide factor only)
+- `carry`: the public lead, in signals per earlier group, with which a group starts after hearing the earlier
+  groups' conclusions (0: groups that do not hear each other)
 """
 import functools
 import math
@@ -26,7 +36,7 @@ _N = NormalDist()
 
 def adoption_probability(stages: dict[str, float]) -> float:
     """The probability of adoption under Definition 2's product form: the product of each stage's probability of
-    passing the design on, from a mapping of stage name to that probability in [0, 1]."""
+    passing the design on, from `stages`, a mapping of stage name to that probability in [0, 1]."""
     out = 1.0
     for v in stages.values():
         out *= v
@@ -34,7 +44,7 @@ def adoption_probability(stages: dict[str, float]) -> float:
 
 
 def log_odds_ledger(stages: dict[str, float]) -> dict[str, float]:
-    """Each stage's contribution to ln P(adopt): ln of its survival (minus infinity at zero)."""
+    """Each stage's contribution to ln P(adopt): ln of its survival in `stages` (minus infinity at zero)."""
     return {k: (math.log(v) if v > 0.0 else float('-inf')) for k, v in stages.items()}
 
 
@@ -80,7 +90,7 @@ def partition_divergence(groups: int, members: int, rho: float, trials: int, see
         for s in sizes:
             part = votes[start:start + s]
             start += s
-            verdicts.add(2 * sum(part) >= s)
+            verdicts.add(2 * sum(part) >= s)  # integer sum
         if len(verdicts) > 1:
             differ += 1
     return differ / trials
@@ -174,12 +184,12 @@ def verdict_margin(c: Committee, rng: random.Random) -> float:
         acts = [sequence([s], c.precision, c.probe_for, c.probe_against, lead=lead)[0] for s in signals]
     else:
         acts = signals
-    return (sum(acts) + after) / (len(acts) + abs(after))
+    return (sum(acts) + after) / (len(acts) + abs(after))  # integer sum
 
 
-def shared_lead(c: Committee, truth: int, rng: random.Random) -> float:
+def shared_lead(c: Committee, truth: int, rng: random.Random) -> tuple[float, float]:
     """The lead every member faces before acting, in signals (a single advocate's, plus a debate verdict's log-odds
-    toward the side it found for, right with probability c.debate), and the debate's input to the tally after the
+    toward the side it found for, right with probability c.debate about the true answer `truth`), and the debate's input to the tally after the
     members act (with c.debate_after, the verdict moves there instead). Draws from rng only when there is a debate."""
     lead, after = c.advocate_lead, 0.0
     if c.debate:
@@ -274,7 +284,7 @@ def group_review(c: Committee, groups: tuple, rng: random.Random, local: float =
             acts = [sequence([s], precision, c.probe_for, c.probe_against, lead=lead0)[0] for s in signals]
         else:
             acts = signals
-        tally = sum(acts)
+        tally = sum(acts)  # integer sum
         if details:
             lock, lead, step = None, lead0, math.log(precision / (1.0 - precision))
             for i, sg in enumerate(signals if c.cascades else []):
@@ -287,7 +297,7 @@ def group_review(c: Committee, groups: tuple, rng: random.Random, local: float =
         heard += (tally > 0) - (tally < 0)
         acts_all += acts
         per_group.append(tally)
-    out = (favor, (sum(acts_all) + after) / (len(acts_all) + abs(after)))
+    out = (favor, (sum(acts_all) + after) / (len(acts_all) + abs(after)))  # integer sum
     if details:
         return out + (info,)
     return out + (per_group,) if tallies else out
@@ -315,7 +325,7 @@ def pooled_review(c: Committee, groups: tuple, rng: random.Random, local: float 
             lead = _in_units(shared, c, precision)
             signals = [sequence([s], precision, c.probe_for, c.probe_against, lead=lead)[0] for s in signals]
         weight = 1.0 if weights == 'equal' else math.log(precision / (1.0 - precision))
-        total += weight * sum(signals)
+        total += weight * sum(signals)  # integer sum
         mass += weight * len(signals)
     if after:
         unit = math.log(c.precision / (1.0 - c.precision))
@@ -414,8 +424,8 @@ def bikeshed(pieces: int, trials: int, seed: int, reviewers: int = 15, share_who
     decides = accepted = both = 0.0
     for _ in range(trials):
         holders = [sum(rng.random() < share for _ in range(reviewers)) for _ in range(pieces)]
-        w = clock(sum(h * (h - 1) // 2 for h in holders))
-        a = accept ** sum(holders)
+        w = clock(sum(h * (h - 1) // 2 for h in holders))  # integer sum
+        a = accept ** sum(holders)  # integer sum
         decides += w
         accepted += a
         both += w * a
@@ -440,7 +450,8 @@ def late_gates(c: 'Committee', extra: int, spread: float, rng: random.Random) ->
 def veto_crowding(extra: int, trials: int, seed: int, spread: float = 0.5, c: Committee | None = None) -> tuple[float, float]:
     """What `extra` more groups with a veto do to the running case's spatial test: (share of draws in which the
     status quo lies in the hull of all the approvers' ideal points, share in which every approver prefers the
-    design to the status quo). The extra groups are placed by late_gates."""
+    design to the status quo). The extra groups are placed by late_gates with scatter `spread`, in the committee c
+    (the running case when None)."""
     c = c or Committee()
     sq, rng = c.status_quo, random.Random(seed)
     inside = passes = 0
@@ -548,14 +559,15 @@ BAR_SHIFTS = tuple(round(-0.60 + 0.05 * i, 2) for i in range(25))
 
 def bar_sweep(kw: dict, shifts=BAR_SHIFTS, trials: int = 10000, seed: int = 1) -> list[tuple[float, float, float]]:
     """A review judged at every gate bar: for each shift of the adoption bar, (shift, adoption of a better design,
-    adoption of a worse one), with the committee given by the keyword arguments `kw` and common random numbers."""
+    adoption of a worse one), for each bar shift in `shifts`, with the committee given by the keyword arguments
+    `kw` and common random numbers."""
     return [(sh, committee_run(Committee(threshold_shift=sh, **kw), trials, seed),
              committee_run(Committee(design_better=False, threshold_shift=sh, **kw), trials, seed)) for sh in shifts]
 
 
 def widest_gap(rows: list[tuple[float, float, float]]) -> tuple[float, float, float]:
-    """The row of a bar sweep at which adoption of a better design most exceeds adoption of a worse one: the review
-    at its own best bar."""
+    """The row of `rows`, a bar sweep, at which adoption of a better design most exceeds adoption of a worse one:
+    the review at its own best bar."""
     return max(rows, key=lambda r: r[1] - r[2])
 
 

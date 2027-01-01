@@ -23,21 +23,36 @@
   retry_queue(rates, A, seed)    a seeded queue with client timeouts and retries after a trigger has filled it with
                                  stale work; per tenant, the share of attempts served within their timeout over the
                                  last quarter of the run; FIFO over one queue, or round robin over a queue per tenant
+
+Shared parameters:
+- `rates`: each copy's first-attempt rate
+- `amplification`: A, the attempts each first attempt turns into while the medium is full
+- `capacity`: mu, the medium's service rate
+- `n`: the copies that reread the medium
+- `period`: T, the period of their reload timers, in seconds
+- `trials`: the seeded draws
+- `instances`: q, the instances tenants are sharded over
+- `shard`: s, the instances of one tenant's shard
+- `seed`: the seed of the run or of its random draws
 """
 from __future__ import annotations
 
 import heapq
 import itertools
+import math
 import random
 from collections import deque
 from math import comb
 
 
 def trapped(rates: list[float], amplification: float, capacity: float) -> bool:
-    return amplification * sum(rates) >= capacity
+    """Whether the medium stays full after a trigger: A * sum(rates) >= mu."""
+    return amplification * math.fsum(rates) >= capacity
 
 
 def trap_seam_size(rates: list[float], amplification: float, capacity: float) -> int | None:
+    """The fewest copies, largest first, whose amplified first attempts reach mu; None if all of them together do
+    not."""
     total = 0.0
     for k, rate in enumerate(sorted(rates, reverse=True), start=1):
         total += rate
@@ -47,14 +62,17 @@ def trap_seam_size(rates: list[float], amplification: float, capacity: float) ->
 
 
 def skew_window(n: int, period: float) -> float:
+    """The mean time n copies disagree after a change: T (n - 1) / (n + 1)."""
     return period * (n - 1) / (n + 1)
 
 
 def last_pickup(n: int, period: float) -> float:
+    """The mean moment the last copy has the change: T n / (n + 1)."""
     return period * n / (n + 1)
 
 
 def simulated_skew(n: int, period: float, trials: int, seed: int) -> float:
+    """The mean disagreement window from seeded draws, a check on `skew_window`."""
     rng = random.Random(seed)
     total = 0.0
     for _ in range(trials):
@@ -66,13 +84,15 @@ def simulated_skew(n: int, period: float, trials: int, seed: int) -> float:
 def phase_spread(n: int, period: float) -> float:
     """The standard deviation, over arrangements of n timer phases drawn evenly, of the mean disagreement window
     over edits at random times: the window's mean for one arrangement is T - sum(g^2) / T over the circular gaps g,
-    and the gaps of n uniform points are Dirichlet, so sum(g^2) has variance T^4 4(n-1) / ((n+1)^2 (n+2) (n+3))."""
+    and the gaps of n uniform points are Dirichlet, so sum(g^2) has variance T^4 4(n-1) / ((n+1)^2 (n+2) (n+3)).
+    T is `period`."""
     return period * (4 * (n - 1) / ((n + 1) ** 2 * (n + 2) * (n + 3))) ** 0.5
 
 
 def simulated_edit_means(n: int, period: float, edits: int, trials: int, seed: int) -> list[float]:
     """For each trial, one arrangement of n phases drawn evenly over the period and kept, as between restarts, and
-    `edits` changes at random times: the mean over the edits of the disagreement window."""
+    `edits` changes at random times: the mean over the edits of the disagreement window.
+    The arrangements are drawn `trials` times from `seed`."""
     rng = random.Random(seed)
     out = []
     for _ in range(trials):
@@ -87,20 +107,25 @@ def simulated_edit_means(n: int, period: float, edits: int, trials: int, seed: i
 
 
 def coverage(rows: list[dict]) -> dict:
+    """Per seam among the comparison `rows`, (parties joined to its node, parties), and the totals; a medium with no
+    node has none."""
     media = {}
     for r in rows:
         if r['seam']:
             media[r['medium']] = (len(r['parties_drawn']) if r['drawn'] == 'node' else 0, r['logical'])
-    return {'media': media, 'drawn': sum(d for d, _ in media.values()),
-            'parties': sum(p for _, p in media.values()), 'seams': len(media)}
+    return {'media': media, 'drawn': sum(d for d, _ in media.values()),  # integer sum
+            'parties': sum(p for _, p in media.values()), 'seams': len(media)}  # integer sum
 
 
 def shard_overlap(instances: int, shard: int) -> list[float]:
+    """The probability that two shards of s among q instances share exactly j of them, for j = 0..s
+    (hypergeometric)."""
     total = comb(instances, shard)
     return [comb(shard, j) * comb(instances - shard, shard - j) / total for j in range(shard + 1)]
 
 
 def simulated_shard_overlap(instances: int, shard: int, trials: int, seed: int) -> list[float]:
+    """The same probabilities from seeded draws of two shards, a check on `shard_overlap`."""
     rng = random.Random(seed)
     pool = range(instances)
     counts = [0] * (shard + 1)
@@ -113,8 +138,10 @@ OLD, NEW, MANY_OLDER = 1, 3, 2  # plan generations; the clean-up deletes plans a
 
 
 def order_outcomes(conditional: bool) -> tuple[int, int, int]:
-    """The record starts holding plan 0. Copy one checks, then writes plan OLD; copy two checks, then writes plan NEW,
-    then cleans up. Deleting the plan the record holds empties the endpoint (AWS's summary)."""
+    """The record starts holding plan 0. Copy one checks, then writes plan OLD; copy two checks, then writes plan
+    NEW, then cleans up. Deleting the plan the record holds empties the endpoint (AWS's summary). With
+    `conditional`, each write and the clean-up test the record itself, inside the step. Returns (orders, orders that
+    end empty, orders that end with the old plan)."""
     steps = {1: ['check', 'write'], 2: ['check', 'write', 'clean']}
     orders = empty = stale = 0
     for picks in itertools.combinations(range(5), 2):  # the positions of copy one's two steps
@@ -143,7 +170,9 @@ def retry_queue(rates: dict[str, float], attempts: int, seed: int, discipline: s
     """Service takes an exponential time of mean one, so the medium serves one attempt per unit while busy. Each tenant
     sends first attempts as a Poisson stream at its rate. An attempt not served within `timeout` fails and its client
     sends another, up to `attempts` in all; the failed attempt stays queued and is still served, which is the wasted
-    work that sustains a trap. At time zero a trigger has left `backlog` stale attempts queued."""
+    work that sustains a trap. At time zero a trigger has left `backlog` stale attempts queued.
+    Tenants and their first-attempt `rates` are given by name; `discipline` is 'fifo' over one queue or
+    'round-robin' over a queue per tenant, and the run lasts `horizon` units."""
     rng = random.Random(seed)
     tenants = sorted(rates)
     queues = {t: deque() for t in (tenants if discipline == 'round-robin' else ['all'])}
@@ -199,7 +228,8 @@ def retry_queue(rates: dict[str, float], attempts: int, seed: int, discipline: s
 def switch_moments(n: int, period: float, lead: float, clock_spread: float, seed: int) -> tuple[list[float], list[float]]:
     """Each copy picks the change up at a uniform moment of its reload period. Stamped with a moment `lead` seconds
     after the write, each copy switches when its own clock shows that moment, which happens at lead plus its clock's
-    error; the errors are uniform over clock_spread. A lead shorter than the period could reach a copy late."""
+    error; the errors are uniform over clock_spread. A lead shorter than the period could reach a copy late.
+    Returns the n moments under each scheme."""
     if lead < period:
         raise ValueError('the lead %.3f s is shorter than the reload period %.3f s' % (lead, period))
     rng = random.Random(seed)

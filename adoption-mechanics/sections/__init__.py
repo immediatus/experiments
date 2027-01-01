@@ -1,1 +1,1 @@
-"""The sections reproduce.py collects: post1 (T1 to T10) and post2 (T11 to T25)."""
+"""The sections reproduce.py collects, one module per post: post1 to post4 (T1 to T65)."""

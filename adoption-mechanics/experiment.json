@@ -30,6 +30,18 @@
   },
   "python": ">=3.10",
   "dependencies": [],
+  "simulation_tests": [
+    "test_actuator.Hysteresis.test_band_widens_with_cost",
+    "test_actuator.Hysteresis.test_band_zero_without_sunk_cost",
+    "test_actuator.Hysteresis.test_exponent_is_positive_and_below_one",
+    "test_actuator.LossOnSwitch.test_loss_on_switch_raises_adoption",
+    "test_hybrid.CommonModeDilution.test_matches_a_large_simulated_panel",
+    "test_sensors.Floor.test_floor_matches_simulation",
+    "test_stochastic.BlindAndCapture.test_capture_by_a_sharper_verdict_survives_noise_in_either_order",
+    "test_stochastic.Sequence.test_noise_makes_wrong_cascades_self_correct_slowly",
+    "test_stochastic.Sequence.test_without_noise_a_wrong_cascade_persists",
+    "test_telemetry.Panels.test_tiers_of_the_shipped_benchmark_match_part_2"
+  ],
   "criteria": 25,
   "release": {
     "tag": "adoption-mechanics-v1.2",

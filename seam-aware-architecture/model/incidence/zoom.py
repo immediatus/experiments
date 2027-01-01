@@ -16,6 +16,11 @@ copies of each party, and the logical and instance arity.
   an uncovered arrow over the maximal cliques that contain it, which is quick at the scale of one system
   (12 components).
 - `writers` counts, per medium, the components and the processes that write it.
+
+Shared parameters:
+- `media`: media in the form `incidence.compare.by_medium` returns
+- `vertices`: the components
+- `edges`: the arrows of a projection, each a pair of components
 """
 from __future__ import annotations
 
@@ -34,7 +39,8 @@ def region(logical: int, instance: int) -> str:
 
 
 def coarsen(media: dict[str, dict], group: dict[str, str]) -> dict[str, dict]:
-    """Each medium with its parties merged into boxes: the boxes it touches, their number and the copies it keeps."""
+    """Each medium with its parties merged into boxes by `group` (component -> box): the boxes it touches, their
+    number and the copies it keeps."""
     return {m: {'logical': len({group[c] for c in v['parties']}), 'instance': v['instance'],
                 'parties': sorted({group[c] for c in v['parties']})}
             for m, v in media.items()}
@@ -132,15 +138,15 @@ def read_back(media: dict[str, dict]) -> dict:
 def writers(media: dict[str, dict]) -> dict[str, dict[str, int]]:
     """Per medium: how many components write it and how many of their processes."""
     return {m: {'components': sum('write' in r for r in v['parties'].values()),
-                'processes': sum(v['copies'][c] for c, r in v['parties'].items() if 'write' in r)}
+                'processes': sum(v['copies'][c] for c, r in v['parties'].items() if 'write' in r)}  # integer sum
             for m, v in media.items()}
 
 
 def levels(components: dict[str, dict], groups: dict[str, list[str]]) -> dict[str, dict[str, str]]:
-    """Mimir's grains of drawing, as a box per component: microservices (each component its own box), targets (the
-    components that run one target merged, so the rule path's querier, frontend and scheduler join the query path's), the
-    read-write mode's three processes (each component in the group that runs its target), and monolithic (one box).
-    A target that no group runs is a KeyError."""
+    """Mimir's grains of drawing over `components`, as a box per component: microservices (each component its own
+    box), targets (the components that run one target merged, so the rule path's querier, frontend and scheduler
+    join the query path's), the read-write mode's three processes (each component in the group of `groups` that runs
+    its target), and monolithic (one box). A target that no group runs is a KeyError."""
     group_of = {t: g for g, targets in groups.items() for t in targets}
     return {'microservices': {c: c for c in components},
             'targets': {c: v['target'] for c, v in components.items()},

@@ -1,4 +1,4 @@
-"""The store-gateway: Mimir 3.2.7's pkg/storegateway, with its ring on the consensus store and no
+"""The store-gateway: Mimir 3.2.7's pkg/storegateway, with its ring on the kv store (consensus in v2-v4, gossip in v5-v6) and no
 dynamic replication.
 
 **Ring** (`gateway_ring.go`, dskit). It registers JOINING with 512 tokens (keeping its tokens if its entry
@@ -49,6 +49,7 @@ import zlib
 from typing import Any
 
 from cairn import blockfmt
+from cairn.components import CRASH_LOOP_BACKOFF
 from cairn.components.indexcache import IndexCache, block_ttl, matchers_key
 from cairn.media.bucket import BucketClient, BucketError, NotFound
 from cairn.media.bucketcache import SUBRANGE_SIZE, CachingBucket, CachingBucketConfig, configure_metadata, is_chunk_file
@@ -64,6 +65,7 @@ from cairn.media.ring import (
     Op,
     RingClient,
     TooFewReplicas,
+    wait_instance_state,
 )
 from cairn.media.sync import Ticker
 from cairn.rt.api import Cancelled, RpcError, RpcTimeout, RpcUnavailable
@@ -104,7 +106,6 @@ DEFAULTS: dict[str, Any] = {
 EST_SERIES_P99 = 512        # tsdb.EstimatedSeriesP99Size
 BYTES_PER_POSTING = 4       # tsdb.BytesPerPostingInAPostingList
 S3_ATTEMPTS = 10  # minio-go's MaxRetry
-CRASH_LOOP_BACKOFF = (10.0, 300.0)
 FAILURES = (BucketError, RpcError, RpcTimeout, RpcUnavailable)
 
 
@@ -113,7 +114,7 @@ class Unhealthy(Exception):
 
 
 def hash_block_id(uid: str) -> int:
-    """HashBlockID: mimirpb's 32-bit FNV-1 (multiply, then xor) over the ULID's 16 bytes."""
+    """HashBlockID: mimirpb's 32-bit FNV-1 (multiply, then xor) over the 16 bytes of the ULID `uid`."""
     h = 2166136261
     for b in bytes.fromhex(uid):
         h = (h * 16777619) % 2 ** 32 ^ b
@@ -121,7 +122,8 @@ def hash_block_id(uid: str) -> int:
 
 
 def tenant_ring(ring: RingClient, overrides: Any, tenant: str) -> Any:
-    """GetShuffleShardingSubring, shared by the store-gateway and the querier: the tenant's part of the ring."""
+    """GetShuffleShardingSubring, shared by the store-gateway and the querier: the part of `ring` that `tenant`'s shard
+    size in `overrides` gives it."""
     size = 0 if overrides is None else overrides.get(tenant, 'store_gateway_tenant_shard_size')
     return ring.shuffle_shard(tenant, size) if size > 0 else ring.ring
 
@@ -139,7 +141,8 @@ class _Block:
 
 
 def partition(ranges: list[tuple[int, int]], gap: int) -> list[tuple[int, int, list[int]]]:
-    """Mimir's gapBasedPartitioner over ranges sorted by start: (start, end, indices of the ranges)."""
+    """Mimir's gapBasedPartitioner over `ranges` sorted by start, joining ranges at most `gap` bytes apart: (start, end,
+    indices of the ranges)."""
     parts: list[tuple[int, int, list[int]]] = []
     for i, (start, end) in enumerate(ranges):
         if parts and parts[-1][1] + gap >= start:
@@ -210,7 +213,7 @@ class StoreGateway:
                 register_state=JOINING, auto_forget_periods=self.p['auto_forget_periods'])
             await self.lifecycler.registered.wait()
             if self.lifecycler.error is None:
-                await self._wait_state(JOINING)
+                await wait_instance_state(self.rt, self.ring, self.id, JOINING)
                 if await self._sync('initial'):
                     break
                 await self.lifecycler.stop()
@@ -218,18 +221,8 @@ class StoreGateway:
             await self.rt.sleep(backoff)
             backoff = min(2 * backoff, CRASH_LOOP_BACKOFF[1])
         await self.lifecycler.change_state(ACTIVE)
-        await self._wait_state(ACTIVE)
+        await wait_instance_state(self.rt, self.ring, self.id, ACTIVE)
         await self._run()
-
-    async def _wait_state(self, state: str) -> None:
-        """ring.WaitInstanceState: poll the ring client, backing off from 100 ms to 1 s."""
-        wait = 0.1
-        while True:
-            inst = self.ring.ring.desc['ingesters'].get(self.id)
-            if inst is not None and inst['state'] == state:
-                return
-            await self.rt.sleep(wait)
-            wait = min(2 * wait, 1.0)
 
     def _jittered(self, d: float) -> float:
         """util.DurationWithJitter(d, 0.2): d + U[-0.2 d, 0.2 d)."""
@@ -455,7 +448,7 @@ class StoreGateway:
         chunks = '%s/%s/chunks/000001' % (tenant, uid)
         records = await self._records(chunks, [(s, e) for s, e, _ in wanted], blockfmt.chunk)
         out: list[tuple[dict, list[dict]]] = [(entry, []) for entry in entries]
-        for (_, _, e), record in zip(wanted, records):
+        for (_, _, e), record in zip(wanted, records, strict=True):
             out[e][1].append(record)
         return out
 
@@ -482,7 +475,7 @@ class StoreGateway:
                     cached = json.loads(data)
                     return cached['refs'], cached['pending']
                 except (ValueError, KeyError, TypeError):
-                    pass
+                    pass  # corrupt cache entry: fall through to recompute from postings
         groups = [(pair, block.table.get(pair)) for pair in
                   ([tuple(m) for m in sorted(matchers.items())] or [blockfmt.ALL_POSTINGS])]
         if any(span is None for _, span in groups):
@@ -526,7 +519,7 @@ class StoreGateway:
         index = '%s/%s/index' % (tenant, uid)
         cached = await self.index_cache.fetch_postings(tenant, uid, [g[0] for g in groups]) if self.index_cache else {}
         missing = sorted({span for pair, span in groups if pair not in cached})
-        read = dict(zip(missing, await self._ranges(index, [(o, o + n) for o, n in missing]))) if missing else {}
+        read = dict(zip(missing, await self._ranges(index, [(o, o + n) for o, n in missing]), strict=True)) if missing else {}
         ttl = block_ttl(block.meta['min_time'], block.meta['max_time'])
         out = []
         for pair, span in groups:
@@ -547,7 +540,7 @@ class StoreGateway:
                           else ({}, list(refs)))
         found = dict(found)
         short: list[tuple[int, int]] = []
-        for ref, data in zip(missing, await self._ranges(index, [(r, r + blockfmt.MAX_SERIES_SIZE) for r in missing])):
+        for ref, data in zip(missing, await self._ranges(index, [(r, r + blockfmt.MAX_SERIES_SIZE) for r in missing]), strict=True):
             entry, length = blockfmt.series_entry(data)
             if entry is None:
                 if not length:
@@ -555,7 +548,7 @@ class StoreGateway:
                 short.append((ref, ref + length))
             else:
                 found[ref] = data[:length]
-        for (ref, _), data in zip(short, await self._ranges(index, short)):
+        for (ref, _), data in zip(short, await self._ranges(index, short), strict=True):
             found[ref] = data
         if self.index_cache is not None and missing:
             ttl = block_ttl(block.meta['min_time'], block.meta['max_time'])
@@ -575,7 +568,7 @@ class StoreGateway:
         tasks = [self.rt.spawn(self.bucket.get_range(key, s, e - s), 'get-range') for s, e, _ in parts]
         out: list[bytes] = [b''] * len(ranges)
         failed: BaseException | None = None
-        for (s, _, members), task in zip(parts, tasks):
+        for (s, _, members), task in zip(parts, tasks, strict=True):
             try:
                 data = await task
             except BaseException as e:  # noqa: BLE001 - await every part, then raise the first failure
@@ -590,7 +583,7 @@ class StoreGateway:
     async def _records(self, key: str, ranges: list[tuple[int, int]], parse: Any) -> list[dict]:
         """The record at the start of each range, refetched at its full length when the range cut it short."""
         out = []
-        for (start, _), data in zip(ranges, await self._ranges(key, ranges)):
+        for (start, _), data in zip(ranges, await self._ranges(key, ranges), strict=True):
             record, length = parse(data)
             if record is None and length:
                 record, _ = parse(await self.bucket.get_range(key, start, length))

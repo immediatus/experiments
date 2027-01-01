@@ -13,7 +13,18 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '
 import unittest
 
 from draws import pareto_draw
-from measure import band_rests, cluster_bootstrap, lognormal_compare, pareto_fit, pareto_gof, pareto_mle, rest_ratio_range, selector_matches, surges
+from measure import (
+    band_rests,
+    cluster_bootstrap,
+    ks_distance,
+    lognormal_compare,
+    pareto_fit,
+    pareto_gof,
+    pareto_mle,
+    rest_ratio_range,
+    selector_matches,
+    surges,
+)
 
 
 class Surges(unittest.TestCase):
@@ -55,6 +66,38 @@ class ParetoTail(unittest.TestCase):
         est = pareto_mle([k for g in groups for k in g], 2.0)
         self.assertLess(lo, est)
         self.assertGreater(hi, est)
+
+
+
+class _Counted(float):
+    """A cutoff that counts how often the law is evaluated at it."""
+    calls = 0
+
+    def __truediv__(self, other):
+        _Counted.calls += 1
+        return float(self) / other
+
+
+class KSDistance(unittest.TestCase):
+    """The KS distance of a tail with repeated sizes, from the two ends of each run of equal sizes."""
+
+    @staticmethod
+    def every_point(tail, xmin, a):
+        m = len(tail)
+        return max(abs((i + 1) / m - (1 - (xmin / k) ** a)) for i, k in enumerate(tail))
+
+    def test_it_equals_the_maximum_over_every_point_bit_for_bit(self):
+        rng = random.Random(7)
+        for _ in range(200):
+            tail = sorted(rng.choice([1.0, 2.0, 3.0, 5.0, 8.0, 13.0]) * rng.choice([1, 1, 1, 2]) for _ in range(rng.randint(1, 300)))
+            xmin, a = tail[0], rng.uniform(0.5, 3.0)
+            self.assertEqual(ks_distance(tail, xmin, a), self.every_point(tail, xmin, a))
+
+    def test_it_evaluates_the_law_once_per_distinct_size(self):
+        tail = [2.0] * 50_000 + [3.0] * 30_000 + [7.0] * 20_000
+        _Counted.calls = 0
+        ks_distance(tail, _Counted(2.0), 1.5)
+        self.assertEqual(_Counted.calls, 3)
 
 
 class TailTests(unittest.TestCase):

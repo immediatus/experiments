@@ -15,7 +15,7 @@ def sincere_unanimity(g: int, q: float) -> tuple[float, float]:
 def pivotal_posterior(g: int, q: float, signal: int, approve_good: float, approve_bad: float) -> float:
     """The chance the design is better for an approver holding `signal` (+1 good, -1 bad) given that the other g - 1
     approved, when an approver approves with probability approve_good on a good signal and approve_bad on a bad one;
-    even prior."""
+    signals have precision q and the prior is even."""
     plus = q * approve_good + (1.0 - q) * approve_bad
     minus = (1.0 - q) * approve_good + q * approve_bad
     own = q / (1.0 - q) if signal == 1 else (1.0 - q) / q
@@ -36,8 +36,9 @@ def strategic_unanimity(g: int, q: float) -> tuple[float, float, float]:
 
 
 def logit_unanimity(g: int, q: float, lam: float, steps: int = 20000) -> tuple[float, float, float, float]:
-    """The symmetric logit (quantal response) equilibrium: each approver approves with probability
-    sigma(lam (2 P - 1)), P the pivotal_posterior of their signal, found by damped iteration. Returns (the chance
+    """The symmetric logit (quantal response) equilibrium of g approvers with signals of precision q: each approves
+    with probability sigma(lam (2 P - 1)), P the pivotal_posterior of their signal, found by at most `steps` rounds of
+    damped iteration. Returns (the chance
     of approving on a good signal, on a bad one, the chance of adopting a better design, of adopting a worse one)."""
     good, bad = 0.9, 0.1
     for _ in range(steps):

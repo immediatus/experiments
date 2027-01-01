@@ -32,6 +32,13 @@ class Recorder:
         # spans, metrics and keys are kept only with detail on; calls and touches always (a warm-up that needs only
         # who touched what turns it off). Turning it off changes nothing about the run: span ids still advance.
         self.detail = True
+        # with detail on, a span that starts and a metric stamped before `since` (both on the node's wall clock) is
+        # not kept: exactly what a reader that filters on that wall time would drop, so a long warm-up costs no memory
+        self.since: float | None = None
+
+    def keeps(self, wall: float) -> bool:
+        """Whether a span starting, or a metric stamped, at the wall time `wall` is kept."""
+        return self.detail and (self.since is None or wall >= self.since)
 
     def touch(self, node: str, medium: str, role: str) -> None:
         """Note that `node` touched `medium` as `role` ('read' or 'write')."""

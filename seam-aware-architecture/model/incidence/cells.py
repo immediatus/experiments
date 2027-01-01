@@ -17,6 +17,15 @@ servers of one cell by beta * sqrt(A), with the probability of waiting `halfin_w
       driving both: the pooled ratio of mean waits, the lowest and highest ratio of a single seed, and the mean rise
       in the share that waited. The mean wait under lognormal service is a heavy-tailed estimate (its residual
       service moment E[S^3] is about 125 at CV 2), so one seed can land on either side of the pooled ratio.
+
+Shared parameters:
+- `A`: the offered load, in servers (arrival rate over a service time of mean 1)
+- `alpha`: the target probability that an arrival waits
+- `n`: the servers of one cell
+- `service`: the service time distribution, 'exp' or 'lognormal', both of mean 1
+- `customers`: the arrivals of one seeded run
+- `seeds`: the seeds of the runs, one run each
+- `seed`: the seed of the run or of its random draws
 """
 from __future__ import annotations
 
@@ -82,8 +91,8 @@ def simulated_wait(n: int, A: float, service: str, customers: int, seed: int) ->
             batches[(i - warm) // size] += start > t
             total_wait += start - t
     means = [b / size for b in batches]
-    p = sum(means) / BATCHES
-    var = sum((m - p) ** 2 for m in means) / (BATCHES - 1)
+    p = math.fsum(means) / BATCHES
+    var = math.fsum((m - p) ** 2 for m in means) / (BATCHES - 1)
     return {'wait': p, 'se': math.sqrt(var / BATCHES), 'mean_wait': total_wait / (size * BATCHES)}
 
 
@@ -93,6 +102,6 @@ def heavy_tail(n: int, A: float, customers: int, seeds: tuple[int, ...]) -> dict
         raise ValueError('need at least one seed')
     runs = [(simulated_wait(n, A, 'exp', customers, s), simulated_wait(n, A, 'lognormal', customers, s)) for s in seeds]
     ratios = [g['mean_wait'] / e['mean_wait'] for e, g in runs]
-    return {'ratio': sum(g['mean_wait'] for _, g in runs) / sum(e['mean_wait'] for e, _ in runs),
-            'low': min(ratios), 'high': max(ratios), 'rise': sum(g['wait'] - e['wait'] for e, g in runs) / len(runs),
+    return {'ratio': math.fsum(g['mean_wait'] for _, g in runs) / math.fsum(e['mean_wait'] for e, _ in runs),
+            'low': min(ratios), 'high': max(ratios), 'rise': math.fsum(g['wait'] - e['wait'] for e, g in runs) / len(runs),
             'seeds': len(runs)}

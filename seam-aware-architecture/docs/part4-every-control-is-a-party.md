@@ -38,24 +38,26 @@ T22).
   servers keeps it at one service time.
 - **Bound. Definition 11.** A divided limit: each copy enforces the limit over a count of members it computes from
   its own view; a count rule is local when that view and the configured count are all it uses.
-- **Bound. Proposition 8.** No count a copy computes from its own view admits exactly the limit after a
-  scale-down and at most the limit during a split, so every rule chooses where its error falls: a copy cut off
-  from its peers sees what a scale-down shows.
+- **Bound. Proposition 8.** A copy cut off from its peers sees what a scale-down shows, so every share of the
+  limit a local count admits after a scale-down is paid for in over-admission during a split. The count with a
+  floor fraction phi admits at most N/ceil(phi N) times the limit in any split and no local count beats it on
+  both errors: it lies on the frontier of divided limits. Raghavan et al. (SIGCOMM 2007) already stated the
+  impossibility, the N-fold over-admission and the 1/N remedy, the two ends of that frontier.
 - **Fit. Definition 12.** The splitting frontier: a split into cells trades the share of the load one cell's
   failure reaches against the spare capacity the cells need together.
 - **Bound. Proposition 9.** Hops that each make up to a_j attempts and retry on failure send the last hop
-  (1 - p^A)/(1 - p) attempts per request, A the product of the a_j: one hop allowed A attempts. A budget share beta
-  at every hop bounds it by (1 + beta)^k.
+  (1 - p^G)/(1 - p) attempts per request, G the product of the a_j: one hop allowed G attempts. A budget share psi
+  at every one of h hops bounds it by (1 + psi)^h.
 
 ## The shared queue
 
 - **Estimate. One controller and many.** One copy with Envoy's controller answers 53.9 queries per second at a
   median of 0.305 seconds, against 78.4 at 1.418 for Mimir's default. Eight copies answer 78.5 at 0.682 seconds,
-  and eight pooled copies reach 0.645 (T15, F20, F21).
+  and eight pooled copies reach 0.636 (T15, F20, F21).
 - **Estimate. The owner's cap.** A cap of 16 answers 72.2 per second at a median of 0.144 seconds at every number
   of copies; caps of 20, 24 and 32 trace the frontier to 78.4 per second at 0.331 seconds, and every client point
   sits away from it (T15).
-- **Fit. The check.** The fluid delay at Mimir's 116 outstanding requests, 1.45 seconds, against 1.418 measured;
+- **Fit. The check.** The fluid delay at Mimir's 116 outstanding requests, 1.45 seconds, against a measured mean of 1.456 (median 1.418);
   the median service time, 0.139 seconds, against 0.144 at the owner's cap (T15).
 
 ## The split
@@ -104,7 +106,7 @@ since copies of a client's control set the delay by their number.
 ## What you can vary
 
 - The shared queue: the policies, copies, seeds and caps (`T15_POLICIES`, `T15_COPIES`, `T15_SEEDS`, `T15_CAPS`
-  in `reproduce.py`), and the workers, floor, buffer, service time, load and deadline in
+  in `sections/part4.py`), and the workers, floor, buffer, service time, load and deadline in
   `model/incidence/commons.py`.
 - The split: the arms and seeds (`T16_ARMS`, `T16_SEEDS`), and the tenant's rate, burst and the distributor cut
   off in `model/incidence/divided.py`.

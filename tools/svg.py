@@ -58,6 +58,14 @@ def title(fig: Figure) -> str:
 def render(fig: Figure, width: int = 700) -> str:
     """A complete SVG document for one figure specification, drawn at the given width."""
     S = fig.spec
+    for name in ('X', 'Y', 'R'):
+        a = S.get(name)
+        if not a:
+            continue
+        if a['hi'] == a['lo']:  # a reversed axis, hi below lo, is drawn as given
+            raise ValueError('%s: axis %s runs from %r to %r, an empty range' % (fig.name, name, a['lo'], a['hi']))
+        if a.get('log') and min(a['lo'], a['hi']) <= 0:
+            raise ValueError('%s: logarithmic axis %s runs from %r to %r, not above 0' % (fig.name, name, a['lo'], a['hi']))
     W, H = width, S['h']
     L, R, T, B = S['ml'][1], S['mr'][1], S['mt'], S['mb']
     pw, ph = W - L - R, H - T - B
@@ -104,6 +112,8 @@ def render(fig: Figure, width: int = 700) -> str:
         k, c, t = e.get('ax', 'L'), e.get('c', 'ink'), e['t']
         c = c if c in LIGHT else 'ink'
         dash = DASH if e.get('dash') else ''
+        if t in ('band', 'line') and not e.get('pts'):
+            raise ValueError('%s: a %s without points draws nothing' % (fig.name, t))
         if t == 'hband':
             y0, y1 = Y(e['y0'], k), Y(e['y1'], k)
             out.append('<rect x="%s" y="%s" width="%s" height="%s" class="f-%s" fill-opacity="%s"/>' % (
@@ -128,12 +138,15 @@ def render(fig: Figure, width: int = 700) -> str:
         elif t == 'line':
             pts = [(X(p[0]), Y(p[1], k)) for p in e['pts']]
             out.append('<path d="%s" class="s-%s" fill="none" stroke-width="%s"%s/>' % (path(pts), c, e.get('w', 2), dash))
-            if e.get('mk'):
+            mk = e.get('mk')
+            if mk:
+                if isinstance(mk, bool) or not isinstance(mk, (int, float)) or mk <= 0:
+                    raise ValueError('%s: line marker radius %r must be a positive number' % (fig.name, mk))
                 for x, y in pts:
                     if e.get('open'):
-                        out.append('<circle cx="%s" cy="%s" r="%s" class="f-bg s-%s" stroke-width="1.5"/>' % (_f(x), _f(y), e['mk'], c))
+                        out.append('<circle cx="%s" cy="%s" r="%s" class="f-bg s-%s" stroke-width="1.5"/>' % (_f(x), _f(y), mk, c))
                     else:
-                        out.append('<circle cx="%s" cy="%s" r="%s" class="f-%s"/>' % (_f(x), _f(y), e['mk'], c))
+                        out.append('<circle cx="%s" cy="%s" r="%s" class="f-%s"/>' % (_f(x), _f(y), mk, c))
         elif t == 'pt':
             x, y, r = X(e['x']), Y(e['y'], k), e.get('r', 4)
             if e.get('open'):

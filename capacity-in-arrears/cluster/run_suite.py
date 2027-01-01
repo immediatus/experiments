@@ -165,8 +165,8 @@ def recovery(run):
 
 
 def lost_pct(run):
-    first = sum(r['first'] for r in run['load'])
-    return 100.0 * sum(r['given_up'] for r in run['load']) / first if first else 0.0
+    first = sum(r['first'] for r in run['load'])  # integer sum
+    return 100.0 * sum(r['given_up'] for r in run['load']) / first if first else 0.0  # integer sum
 
 
 def swing(run, need=20):
@@ -296,9 +296,9 @@ def judge_p3_f1(R):
     run = R['p3-steady']
     end = run['meta']['duration']
     tail = [r for r in run['load'] if r['t'] >= end - 3600]
-    ok = sum(r['ok'] for r in tail)
-    first = sum(r['first'] for r in tail)
-    timeouts = sum(r['timeouts'] for r in run['load'])
+    ok = sum(r['ok'] for r in tail)  # integer sum
+    first = sum(r['first'] for r in tail)  # integer sum
+    timeouts = sum(r['timeouts'] for r in run['load'])  # integer sum
     failed = first and ok < 0.5 * first
     return ('REFUTED' if failed else ('as predicted' if timeouts == 0 else 'not as predicted')), \
         '%d timeouts over %d s at 50%% utilization with no spike; last hour served %.0f%% of first attempts; predicted no timeouts' % (timeouts, end, 100.0 * ok / first if first else 0)
@@ -353,8 +353,8 @@ def judge_p4_f2(R):
 def judge_p4_f3(R):
     # The load generator cannot see work served for nobody. An admitted attempt that times out
     # was still queued, and the server finishes it later, so client timeouts count abandoned work.
-    t20 = sum(r['timeouts'] for r in R['p4-bound-20']['load'])
-    t5 = sum(r['timeouts'] for r in R['p4-bound-5']['load'])
+    t20 = sum(r['timeouts'] for r in R['p4-bound-20']['load'])  # integer sum
+    t5 = sum(r['timeouts'] for r in R['p4-bound-5']['load'])  # integer sum
     l20, l5 = lost_pct(R['p4-bound-20']), lost_pct(R['p4-bound-5'])
     return ('REFUTED' if t20 <= t5 else 'as predicted'), \
         'admitted attempts that timed out: 20 s bound %d, 5 s bound %d; lost %.1f%% and %.1f%% (predicted 7.5%% and 1.2%%, peaks %d and %d against 50 and 21)' % (
@@ -482,7 +482,7 @@ def run_one(c, name, node, duration=None):
     rec = None if c.dry else subprocess.Popen(rec_cmd)
     t_rec = time.time()
     meta = dict(run=name, namespace=ns, mode=spec['mode'], kit_args=spec['kit'], load_args=[], duration=duration or spec['duration'],
-                dead_time_assumed=DEAD, started=time.strftime('%Y-%m-%dT%H:%M:%S'))
+                dead_time_assumed=DEAD, started=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
     try:
         t_metric = wait_first_reading(c, hpa_csv)
         meta['first_metric_after'] = round(t_metric - t_rec, 1)
@@ -567,7 +567,7 @@ def run_criterion(c, name, node, rerun, duration=None):
     v, detail = verdict(name)
     print('  VERDICT %s: %s\n    %s' % (name, v, detail), flush=True)
     with open(os.path.join(RUNS_DIR, 'verdicts.txt'), 'a', encoding='utf-8') as f:
-        f.write('%s %s | %s | %s\n' % (time.strftime('%Y-%m-%dT%H:%M:%S'), name, v, detail))
+        f.write('%s %s | %s | %s\n' % (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), name, v, detail))
     return v
 
 
@@ -585,7 +585,7 @@ def main():
         for name, runs, _, title in CRITERIA:
             print('%-10s %s\n           runs: %s' % (name, title, ', '.join('%s (%d s)' % (r, RUNS[r]['duration']) for r in runs)))
         uniq = {r for _, runs, _, _ in CRITERIA for r in runs}
-        total = sum(RUNS[r]['duration'] + 300 for r in uniq)
+        total = sum(RUNS[r]['duration'] + 300 for r in uniq)  # integer sum
         print('\n%d distinct runs, about %.0f hours of cluster time including setup and teardown' % (len(uniq), total / 3600))
         return
     if a.cmd == 'verdict':

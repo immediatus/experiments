@@ -9,6 +9,14 @@ new b) from b's first switch until the last datum written under a's old value ex
   exposure_mean(a, b, T, ell)  the expected time some mixed configuration is live, exact
   both_mean(a, b, T)           the expected time both are live together, without a lifetime, exact
   simulated_window(a, b, T, ell, trials, seed)  the same means from seeded draws, with their standard errors
+
+Shared parameters:
+- `a`: the copies of party a, the writer
+- `b`: the copies of party b, the reader
+- `T`: the period the switch moments are drawn from
+- `ell`: the data's lifetime in the medium
+- `trials`: the seeded draws
+- `seed`: the seed of the run or of its random draws
 """
 from __future__ import annotations
 
@@ -65,7 +73,7 @@ def simulated_window(a: int, b: int, T: float, ell: float, trials: int, seed: in
         both.append(max(0.0, min(end_ab, end_ba) - max(min(sa), min(sb))))
     out = {}
     for key, xs in (('exposure', exp), ('both', both)):
-        mean = sum(xs) / trials
-        var = sum((x - mean) ** 2 for x in xs) / (trials - 1)
+        mean = math.fsum(xs) / trials
+        var = math.fsum((x - mean) ** 2 for x in xs) / (trials - 1)
         out[key], out[key + '_se'] = mean, math.sqrt(var / trials)
     return out

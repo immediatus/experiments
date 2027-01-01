@@ -141,8 +141,8 @@ class Criteria(unittest.TestCase):
 
 
 class Clock(unittest.TestCase):
-    """F7 on ordinary records: decisions that stalled without a verdict, against the disagreements they raised, read
-    with the two laws of Proposition 8 fitted as Part 1 fits the IESG's ballots."""
+    """F23 on ordinary records: decisions that stalled without a verdict, against the disagreements they raised, read
+    with the two laws of Proposition 8 fitted as Part 4 fits the IESG's ballots."""
 
     @staticmethod
     def timed(rid, k, ended):

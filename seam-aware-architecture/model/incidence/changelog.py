@@ -7,6 +7,12 @@ the mixin, the documentation and the test programs are outside the request path 
 `prefix_medium` is the mechanical half of the classification: it maps a flag to the kind of medium whose
 inside the flag sets, by the flag's prefix, using the media kinds of Part 1's role table. A per-tenant limit
 cannot be told by its prefix, so the caller passes the flags registered by Mimir's limits.
+
+Shared parameters:
+- `facts`: the census facts read mechanically from the CHANGELOG (data/mimir_changelog.json): per entry its id,
+  release, section, flags and prefix media
+- `review`: the hand reading of each entry (data/mimir_defaults_review.json), by entry id: the medium it sets,
+  whether the drawing changed, and the rollout order and cross-component condition it states
 """
 from __future__ import annotations
 
@@ -51,7 +57,7 @@ def parse(text: str) -> list[dict]:
 
 
 def census(entries: list[dict], upto: str) -> list[dict]:
-    """The census population, in CHANGELOG order."""
+    """The census population of `entries`, the parsed CHANGELOG, up to the release `upto`, in CHANGELOG order."""
     pin = _version(upto)
     return [e for e in entries
             if e['tag'] == 'CHANGE' and e['section'] in SECTIONS and _version(e['release'] or '') is not None
@@ -59,12 +65,13 @@ def census(entries: list[dict], upto: str) -> list[dict]:
 
 
 def flags_named(text: str) -> list[str]:
-    """The flags an entry names in backquotes, without values, in order."""
+    """The flags the entry `text` names in backquotes, without values, in order."""
     return _FLAG.findall(text)
 
 
 def prefix_medium(flag: str, limit_flags: frozenset[str]) -> str | None:
-    """The kind of medium whose inside `flag` sets, by its prefix; None for a component's own setting."""
+    """The kind of medium whose inside `flag` sets, by its prefix, a per-tenant limit being one of `limit_flags`;
+    None for a component's own setting."""
     if flag in limit_flags or flag.startswith('-runtime-config.'):
         return 'overrides'
     if _CACHE.search(flag):
@@ -89,7 +96,8 @@ _LIMIT_VAR = re.compile(r'\bf\.\w*Var\(&l\.\w+,\s*(?:"([^"]+)"|([A-Z]\w*))')
 
 
 def limit_flags(go: str) -> frozenset[str]:
-    """The flags registered on the per-tenant limits struct (`&l.`), with named constants resolved."""
+    """The flags registered on the per-tenant limits struct (`&l.`) in the Go source `go`, with named constants
+    resolved."""
     consts = dict(_CONST.findall(go))
     names = {literal or consts.get(ident, '') for literal, ident in _LIMIT_VAR.findall(go)}
     return frozenset('-' + n for n in names if n)
@@ -113,11 +121,11 @@ def tally(facts: dict, review: dict) -> dict:
     for _, r in media:
         by_medium[r['medium']] = by_medium.get(r['medium'], 0) + 1
     return {'entries': len(rows), 'media': len(media),
-            'inside_b_fixed': sum(not r['b_change'] for _, r in media),
-            'b_changed': sum(bool(r['b_change']) for _, r in media),
-            'order': sum(bool(r['order']) for _, r in rows), 'cond': sum(bool(r['cond']) for _, r in rows),
-            'cond_media': sum(bool(r['cond']) for _, r in media),
-            'cond_inherited': sum(bool(r['cond']) and not r['b_change'] for _, r in media),
+            'inside_b_fixed': sum(not r['b_change'] for _, r in media),  # integer sum
+            'b_changed': sum(bool(r['b_change']) for _, r in media),  # integer sum
+            'order': sum(bool(r['order']) for _, r in rows), 'cond': sum(bool(r['cond']) for _, r in rows),  # integer sum
+            'cond_media': sum(bool(r['cond']) for _, r in media),  # integer sum
+            'cond_inherited': sum(bool(r['cond']) and not r['b_change'] for _, r in media),  # integer sum
             'by_medium': dict(sorted(by_medium.items())), 'by_release': by_release,
             'by_other': {k: sum(r['medium'] == k for _, r in rows) for k in OTHER}}
 

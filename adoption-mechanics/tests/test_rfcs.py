@@ -1,4 +1,4 @@
-"""Checks the Rust RFC record (Part 1's second public record of engineering design review): the rules that turn the
+"""Checks the Rust RFC record (Part 4's second public record of engineering design review): the rules that turn the
 repository's issues into rows, and that the stored rows hold derived facts only.
 
 Run: python3 -m unittest discover -s tests

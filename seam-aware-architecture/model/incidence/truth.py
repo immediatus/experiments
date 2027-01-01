@@ -7,10 +7,13 @@ query-schedulers' queues. `touches`: what no call shows, a ring key read or writ
 or through the consensus client, and the runtime-config file each process rereads. Workload drivers are outside
 actors and media servers are the media themselves, so neither is a party. A party's copies are the processes of its
 role that touched the medium in the run.
+
+Shared parameters:
+- `roles`: node name -> its component role
 """
 from __future__ import annotations
 
-from incidence.cairn import ACTORS, METHOD_ROLES
+from incidence.cairn import ACTORS, METHOD_ROLES, media_server
 
 LOG_ROLES = {'log_produce': ('write',), 'log_fetch': ('read',), 'log_commit': ('write',),
              'log_committed': ('read',), 'log_offsets': ('read',)}
@@ -19,10 +22,6 @@ QUEUES = frozenset({'query-scheduler', 'ruler-query-scheduler'})
 SESSION = frozenset({'frontend_loop', 'ping', 'querier_shutdown'})
 TOPIC = 'topic:ingest'
 GOSSIP = 'gossip:memberlist'
-
-
-def _servers(role: str) -> bool:
-    return role in ('bucket', 'log-broker', 'consensus') or role.endswith('-cache')
 
 
 def _from_call(src_role: str, target: str, dst_role: str, method: str) -> list[tuple[str, str]]:
@@ -41,12 +40,13 @@ def _from_call(src_role: str, target: str, dst_role: str, method: str) -> list[t
 
 
 def incidences(calls: list[tuple], touches: set[tuple[str, str, str]] | list, roles: dict[str, str]) -> set[tuple[str, str, str]]:
-    """The set of (node, medium, role) a stretch of a run shows; stretches combine by union, so a long run can be read
-    an hour at a time. Calls to a consensus server are left to the tap, which names their key."""
+    """The set of (node, medium, role) a stretch of a run shows, from its `calls` and the tap's `touches`; stretches
+    combine by union, so a long run can be read an hour at a time. Calls to a consensus server are left to the tap,
+    which names their key."""
     out: set[tuple[str, str, str]] = set()
     for _, src, target, method in calls:
         src_role, dst_role = roles.get(src), roles.get(target)
-        if src_role is None or dst_role is None or src_role in ACTORS or _servers(src_role):
+        if src_role is None or dst_role is None or src_role in ACTORS or media_server(src_role):
             continue
         for medium, role in _from_call(src_role, target, dst_role, method):
             out.add((src, medium, role))
@@ -57,7 +57,8 @@ def incidences(calls: list[tuple], touches: set[tuple[str, str, str]] | list, ro
 
 
 def truth(incs: set[tuple[str, str, str]], roles: dict[str, str]) -> dict[str, dict]:
-    """medium -> {'parties': {component role: {'roles': set of 'read'/'write', 'copies': processes}}}."""
+    """medium -> {'parties': {component role: {'roles': set of 'read'/'write', 'copies': processes}}}, from the
+    incidences `incs`."""
     nodes: dict[tuple[str, str], set[str]] = {}
     kinds: dict[tuple[str, str], set[str]] = {}
     for node, medium, role in incs:

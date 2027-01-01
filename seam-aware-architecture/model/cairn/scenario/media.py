@@ -45,20 +45,21 @@ MEDIA_DRIVERS = (
 
 
 def register_media_drivers(world: Any) -> None:
+    """Register the media's exogenous drivers (MEDIA_DRIVERS) with `world`."""
     for driver in MEDIA_DRIVERS:
         world.drivers.register(driver)
 
 
 def bucket_host(world: Any, name: str = 's3', zone: str = 'z0') -> Any:
-    """A host for a BucketServer. The bucket's service time (bucket.latency, and the server's own
-    service-time model) already stands for the store's internal storage, so its host's disk device
-    costs nothing; a second charge would count the store's latency twice."""
+    """A host named `name` in `zone` of `world` for a BucketServer. The bucket's service time (bucket.latency, and the
+    server's own service-time model) already stands for the store's internal storage, so its host's disk device costs
+    nothing; a second charge would count the store's latency twice."""
     world.disk_profile(None, host=name)
     return world.node(name, zone)
 
 
 def bucket_options(world: Any, node: str) -> dict:
-    """Keyword arguments for a BucketServer on `node` at the current levels."""
+    """Keyword arguments for a BucketServer on `node`, at `world`'s current driver levels."""
     params = world.drivers.params('bucket.latency')
     if params is None:
         return {}
@@ -83,7 +84,7 @@ def bucket_options(world: Any, node: str) -> dict:
 
 
 def start_bucket_load(world: Any, server: Any, prefixes: list[str]) -> None:
-    """Start the neighbours' writes on `prefixes`, if the load driver is on."""
+    """Start the neighbours' writes on `prefixes` of `server`, if `world`'s load driver is on."""
     params = world.drivers.params('bucket.load')
     if params is None:
         return
@@ -108,6 +109,6 @@ def start_bucket_load(world: Any, server: Any, prefixes: list[str]) -> None:
 
 
 def bucket_capacity_margin(server: Any) -> float:
-    """Requests of capacity left on the tightest prefix and class, minus the one the next request needs."""
+    """Requests of capacity left on the tightest prefix and class of `server`, minus the one the next request needs."""
     tokens = server.tokens()
     return min(tokens.values()) - 1.0 if tokens else 1.0

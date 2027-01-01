@@ -1,4 +1,4 @@
-"""Checks the attention budget of Part 3 (Proposition 10): a member who buys information at a cost per nat answers
+"""Checks the attention budget of Part 4 (Proposition 10): a member who buys information at a cost per nat answers
 with the precision rational inattention gives, stops attending once the room is as sure as their own attention could
 make them, and loses precision when a fixed attention is spread over more questions; with social loafing, a panel
 has a best size.

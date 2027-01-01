@@ -1,7 +1,8 @@
 """Cairn v5's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
-mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
+mechanism, and each test records the measured values (`findings.ScenarioCase`; stop rule: a scenario
+that runs is done).
 Most run the v5 deployment itself with fewer replicas and tenants; each says what it changed.
 
 Run: python3 -m unittest discover -s tests -p test_v5_scenarios.py
@@ -19,9 +20,9 @@ from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
 from cairn.rt.sim import World
 from cairn.series import http_status
 from cairn.versions import v5
+from findings import ScenarioCase
 from test_v4_scenarios import over_seeds, stats
 
-FINDINGS: dict[str, dict] = {}
 SEEDS = range(1, 31)
 BEAT, TIMEOUT, RECHECK = 15.0, 60.0, 10.0  # ring heartbeat and timeout; a tenant bucket's reread of its limit
 MAX_BACKOFF = 5.0                          # Prometheus remote_write max_backoff
@@ -527,7 +528,7 @@ def before_the_count(args):
             'ingester_no_limit_s': whole['ing7'], 'ingester_ready_s': ready['ing7']}
 
 
-class ScenarioTest(unittest.TestCase):
+class ScenarioTest(ScenarioCase):
     maxDiff = None
 
     def test_every_heartbeat_is_a_write_the_one_store_orders(self):
@@ -536,7 +537,7 @@ class ScenarioTest(unittest.TestCase):
         arms = [(store, n, s) for n, seeds in ((12, 10), (48, 10), (192, 2)) for store in ('consul', 'memberlist')
                 for s in SEEDS[:seeds]]
         runs = over_seeds(ring_updates, arms[::-1])  # the longest first
-        FINDINGS['ring_updates'] = {'by_run': runs}
+        self.record('ring_updates', {'by_run': runs})
         for r in runs:
             self.assertGreaterEqual(r['due'], 0.9 * 4 * r['members'])
             if r['store'] == 'consul':
@@ -548,9 +549,9 @@ class ScenarioTest(unittest.TestCase):
         """Source: `-distributor.ingestion-rate-limit` is divided by the healthy distributors, counted at each one's
         own heartbeat. Model adds: what a tenant that offers twice its rate is admitted while the count is wrong."""
         runs = over_seeds(divided_limit, [(s, 1) for s in SEEDS] + [(s, 10) for s in SEEDS[:5]])
-        FINDINGS['divided_rate_limit'] = {'by_seed': runs, 'summary': {
+        self.record('divided_rate_limit', {'by_seed': runs, 'summary': {
             'x%d' % x: {k: stats([r[k] for r in runs if r['x'] == x]) for k in runs[0] if k not in ('seed', 'x')}
-            for x in (1, 10)}}
+            for x in (1, 10)}})
         for r in runs:
             self.assertAlmostEqual(r['before'], 1.0, delta=0.1)
             self.assertAlmostEqual(r['four'], 1.0, delta=0.1)
@@ -562,8 +563,8 @@ class ScenarioTest(unittest.TestCase):
         tenant well inside its limit loses when they are not."""
         shares = (0.25, 0.5, 0.75)
         runs = over_seeds(kept_connection, [(s, share, idle) for share in shares for idle in (120.0, 0.0) for s in SEEDS[:10]])
-        FINDINGS['kept_connection'] = {'%s_%s' % ('kept' if k else 'balanced', share): stats(
-            [r['lost'] for r in runs if r['kept'] == k and r['share'] == share]) for k in (True, False) for share in shares}
+        self.record('kept_connection', {'%s_%s' % ('kept' if k else 'balanced', share): stats(
+            [r['lost'] for r in runs if r['kept'] == k and r['share'] == share]) for k in (True, False) for share in shares})
         for r in runs:
             if r['kept'] and r['share'] > 1 / 3:
                 self.assertAlmostEqual(r['lost'], 1 - 1 / 3 / r['share'], delta=0.1)
@@ -575,9 +576,9 @@ class ScenarioTest(unittest.TestCase):
         adds: when retries of refused work exhaust the limit, and what the backlog meets when the outage ends."""
         arms = ((0.1, 1), (0.25, 1), (0.75, 1), (0.1, 100), (0.0075, 100))
         runs = over_seeds(retries_spend_the_rate, [(s, *arm) for arm in arms for s in SEEDS[:10]])
-        FINDINGS['retries_spend_the_rate'] = {'by_run': runs, 'summary': {
+        self.record('retries_spend_the_rate', {'by_run': runs, 'summary': {
             '%s_x%s' % arm: {k: stats([r[k] for r in runs if (r['part'], r['x']) == arm])
-                             for k in ('lost_during', 'lost_after', 'retries')} for arm in arms}}
+                             for k in ('lost_during', 'lost_after', 'retries')} for arm in arms}})
         for r in runs:
             if r['part'] == 0.75:  # 0.75 of the burst every 5 s is more than the rate
                 self.assertGreater(r['lost_during'], 0, r)
@@ -593,7 +594,7 @@ class ScenarioTest(unittest.TestCase):
         uses = (0.3, 0.45, 0.7)
         runs = over_seeds(ring_growth, [(s, 0.7, True, 10) for s in SEEDS[:3]] +
                           [(s, u, g, 1) for u in uses for g in (True, False) for s in SEEDS[:10]])
-        FINDINGS['ring_growth'] = {'by_run': runs}
+        self.record('ring_growth', {'by_run': runs})
         for r in runs:
             if r['grown'] and r['use'] == 0.7:
                 self.assertGreater(r['held'], r['allowed'])
@@ -607,9 +608,9 @@ class ScenarioTest(unittest.TestCase):
         rate of the queries, and what the other tenants see."""
         arms = [(shard, delay, every) for every in (30, 10) for shard, delay in ((0, 0.0), (10, 0.0), (10, 60.0))] + [(10, 0.0, 0)]
         runs = over_seeds(query_of_death, [(s, *arm) for arm in arms for s in SEEDS[:10]])
-        FINDINGS['query_of_death'] = {'by_run': runs, 'summary': {'shard%d_delay%d_every%d' % arm: {
+        self.record('query_of_death', {'by_run': runs, 'summary': {'shard%d_delay%d_every%d' % arm: {
             k: stats([r[k] for r in runs if (r['shard'], r['delay'], r['every']) == arm])
-            for k in ('crashes', 'queriers_crashed', 'first_minute', 'least_up', 'others_failed', 'others_over_1s')} for arm in arms}}
+            for k in ('crashes', 'queriers_crashed', 'first_minute', 'least_up', 'others_failed', 'others_over_1s')} for arm in arms}})
         for r in runs:
             if r['every'] == 0:
                 self.assertEqual((r['crashes'], r['others_failed']), (0, 0.0))
@@ -621,9 +622,9 @@ class ScenarioTest(unittest.TestCase):
         which of the other tenants wait. One sample stands for 1,000 in the CPU cost too."""
         arms = [(shard, rate) for rate in (10.0, 80.0, 160.0) for shard in (3, 6, 12)]
         runs = over_seeds(write_load, [(s, *arm) for arm in arms[::-1] for s in SEEDS[:5]])
-        FINDINGS['write_load'] = {'by_run': runs, 'summary': {'shard%d_rate%d' % arm: {
+        self.record('write_load', {'by_run': runs, 'summary': {'shard%d_rate%d' % arm: {
             k: stats([r[k] for r in runs if (r['shard'], r['rate']) == arm])
-            for k in ('others_hit', 'p99_median_s', 'noisy_p99_s', 'sharing_two_or_more')} for arm in arms}}
+            for k in ('others_hit', 'p99_median_s', 'noisy_p99_s', 'sharing_two_or_more')} for arm in arms}})
 
         def hit(shard, rate):
             return sum(r['others_hit'] for r in runs if (r['shard'], r['rate']) == (shard, rate))
@@ -634,7 +635,7 @@ class ScenarioTest(unittest.TestCase):
         """Source: Mimir's page gives four steps for a smaller shard, with a 13 h wait, because queriers cannot know the
         previous size. Model adds: how much is missing, and for how long, when the size alone is changed."""
         runs = over_seeds(shard_change, [(s, arm) for arm in CHANGES for s in SEEDS[:3]])
-        FINDINGS['shard_change'] = {'by_run': runs}
+        self.record('shard_change', {'by_run': runs})
         for r in runs:
             self.assertEqual((r['missing_before'], r['unseen'], r['dropped']), (0, 0, 0), r)
             self.assertEqual(r['queries_short'] > 0, r['arm'] == 'down', r)
@@ -643,8 +644,8 @@ class ScenarioTest(unittest.TestCase):
         """Source: Mimir's page "Migrate from Consul to memberlist KV store for hash rings without downtime". Model adds: how
         long the processes disagree about the primary store at each step, and what the tenants see."""
         runs = over_seeds(migration, [(s,) for s in SEEDS[:10]])
-        FINDINGS['migration'] = {'by_seed': runs, 'summary': {'step%d' % (k + 1): {
-            x: stats([r['steps'][k][x] for r in runs]) for x in runs[0]['steps'][k] if x != 'step'} for k in range(6)}}
+        self.record('migration', {'by_seed': runs, 'summary': {'step%d' % (k + 1): {
+            x: stats([r['steps'][k][x] for r in runs]) for x in runs[0]['steps'][k] if x != 'step'} for k in range(6)}})
         for r in runs:
             self.assertEqual([x['dropped'] for x in r['steps']], [0] * 6)
             self.assertEqual([x['mirror_writes'] > 0 for x in r['steps']], [False, True, True, True, False, False])
@@ -654,15 +655,10 @@ class ScenarioTest(unittest.TestCase):
         """Source: with a count of 0 the limit is not divided; the count is first taken at the first heartbeat. Model adds:
         whether the readiness probe's delay covers that time."""
         runs = over_seeds(before_the_count, [(s,) for s in SEEDS])
-        FINDINGS['before_the_count'] = {k: stats([r[k] for r in runs]) for k in runs[0] if k != 'seed'}
+        self.record('before_the_count', {k: stats([r[k] for r in runs]) for k in runs[0] if k != 'seed'})
         for r in runs:
             self.assertAlmostEqual(r['distributor_whole_rate_s'], BEAT, delta=1.0)
             self.assertGreater(r['distributor_serves_uncounted_s'], 0)  # the probe's 15 s began earlier than the heartbeat's
-
-    @classmethod
-    def tearDownClass(cls):
-        if FINDINGS:
-            print('\nFINDINGS ' + json.dumps(FINDINGS, sort_keys=True))
 
 
 if __name__ == '__main__':

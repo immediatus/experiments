@@ -218,7 +218,7 @@ class LogBroker:
         """Kafka's per-partition log gauges (LogEndOffset, Size) and the broker's count of led
         partitions with fewer in-sync replicas than replicas (UnderReplicatedPartitions)."""
         self.rt.metric('kafka_log_end_offset', r.leo, partition=r.partition)
-        self.rt.metric('kafka_log_size_bytes', sum(seg.bytes for seg in r.segments), partition=r.partition)
+        self.rt.metric('kafka_log_size_bytes', sum(seg.bytes for seg in r.segments), partition=r.partition)  # integer sum
 
     def _export_isr(self) -> None:
         under = sum(1 for r in self.parts.values() if r.leading and len(r.isr) < len(r.replicas))
@@ -528,10 +528,11 @@ class LogBroker:
 # --- clients ------------------------------------------------------------------------------------
 
 class _Pending:
-    __slots__ = ('value', 'ts', 'deadline', 'ev', 'offset', 'error')
+    __slots__ = ('value', 'size', 'ts', 'deadline', 'seq', 'ev', 'offset', 'error')
 
-    def __init__(self, rt: Any, value: Any, deadline: float):
-        self.value, self.ts, self.deadline = value, rt.wall(), deadline
+    def __init__(self, rt: Any, value: Any, size: int, deadline: float, seq: int):
+        self.value, self.size, self.ts, self.deadline = value, size, rt.wall(), deadline  # size: JSON bytes, measured once
+        self.seq = seq  # the order the producer took it in, which a retried record keeps
         self.ev = rt.event()
         self.offset: int | None = None
         self.error: str | None = None
@@ -559,6 +560,7 @@ class Producer:
         self.wake: dict[int, Signal] = {}   # cuts a partition's linger short (ProduceSync's unlinger)
         self.rng = rt.rng('franz-go')
         self.stats = {'requests': 0, 'retries': 0, 'failed': 0}
+        self.taken = 0  # records taken, which numbers them in order
 
     async def produce(self, partition: int, value: Any, deadline: float | None = None, unlinger: bool = False) -> int:
         """Write one record and return its offset. Mimir admits a write only if the bytes buffered and
@@ -575,7 +577,7 @@ class Producer:
             raise ProduceFailed('max buffered produce bytes reached (%d)' % self.max_buffered_bytes)
         self._buffer(size)
         try:
-            return await self._produce(partition, value, deadline, unlinger)
+            return await self._produce(partition, value, size, deadline, unlinger)
         finally:
             self._buffer(-size)
 
@@ -583,9 +585,10 @@ class Producer:
         self.buffered_bytes += delta
         self.rt.metric('writer_buffered_produce_bytes', self.buffered_bytes)
 
-    async def _produce(self, partition: int, value: Any, deadline: float | None, unlinger: bool) -> int:
+    async def _produce(self, partition: int, value: Any, size: int, deadline: float | None, unlinger: bool) -> int:
         until = self.rt.monotonic() + self.write_timeout
-        rec = _Pending(self.rt, value, until if deadline is None else min(until, deadline))
+        self.taken += 1
+        rec = _Pending(self.rt, value, size, until if deadline is None else min(until, deadline), self.taken)
         self.buffered.setdefault(partition, []).append(rec)
         if unlinger and partition in self.flushing:
             self.wake.setdefault(partition, Signal(self.rt)).notify()
@@ -622,12 +625,18 @@ class Producer:
                     continue
                 batch, size = [], 0
                 queue = self.buffered[partition]
-                while queue and (not batch or size + len(json.dumps(queue[0].value)) <= self.batch_max_bytes):
+                while queue and (not batch or size + queue[0].size <= self.batch_max_bytes):
                     rec = queue.pop(0)
                     batch.append(rec)
-                    size += len(json.dumps(rec.value))
+                    size += rec.size
                 gate = self.inflight[self.leaders[partition]]
                 await gate.acquire()
+                if self.retry_at.get(partition, 0.0) > self.rt.monotonic():
+                    # a request failed while this batch waited for a slot: the failed records went back to the head
+                    # of the buffer, and this batch goes back behind them and waits their backoff
+                    gate.release()
+                    self._requeue(partition, batch)
+                    continue
                 if self.rt.monotonic() >= batch[0].deadline:   # maybeFailErr before the batch is written
                     gate.release()
                     self._fail_all(partition, batch, 'record timeout or context done before the batch was sent')
@@ -664,8 +673,12 @@ class Producer:
         self.stats['retries'] += 1
         backoff = self._backoff(self.fails[partition])
         self.retry_at[partition] = now + backoff
-        self.buffered[partition] = batch + self.buffered.get(partition, [])
+        self._requeue(partition, batch)
         self._drain_after(partition, backoff)
+
+    def _requeue(self, partition: int, batch: list[_Pending]) -> None:
+        """Put records taken from the partition's buffer back into it, in the order the producer took them."""
+        self.buffered[partition] = sorted(batch + self.buffered.get(partition, []), key=lambda rec: rec.seq)
 
 
     def _fail_all(self, partition: int, batch: list[_Pending], error: str) -> None:

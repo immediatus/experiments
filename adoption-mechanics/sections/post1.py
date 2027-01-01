@@ -371,16 +371,16 @@ def _trapped_issue(rng, gates):
     convex combination of them with uniform (Dirichlet(1)) weights."""
     ideals = [(rng.gauss(0, 1), rng.gauss(0, 1)) for _ in range(gates)]
     w = [rng.expovariate(1.0) for _ in range(gates)]
-    t = sum(w)
-    sq = (sum(a * p[0] for a, p in zip(w, ideals)) / t, sum(a * p[1] for a, p in zip(w, ideals)) / t)
+    t = math.fsum(w)
+    sq = (math.fsum(a * p[0] for a, p in zip(w, ideals)) / t, math.fsum(a * p[1] for a, p in zip(w, ideals)) / t)
     return ideals, sq
 
 
 def _relative_gain(sqs, ideals_by_issue):
     gain, _ = package_gain(sqs, ideals_by_issue)
     gates = len(ideals_by_issue[0])
-    loss = sum(sum((s[k] - issue[i][k]) ** 2 for s, issue in zip(sqs, ideals_by_issue) for k in range(2))
-               for i in range(gates)) / gates
+    loss = math.fsum(math.fsum((s[k] - issue[i][k]) ** 2 for s, issue in zip(sqs, ideals_by_issue) for k in range(2))
+                     for i in range(gates)) / gates
     return gain, gain / loss
 
 

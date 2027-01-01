@@ -4,6 +4,10 @@
 `path(name)` (see datafiles.path) and returns every intermediate the T1 section prints: the logical components,
 their module closures (the ruler's following its own flags), the typed incidence, the rows dropped, the media with
 their arity, and the comparison with the drawings.
+
+Shared parameters:
+- `closures`: each component's module closure
+- `dropped`: the role-table rows dropped because their connecting flag is absent (`incidence`)
 """
 from __future__ import annotations
 
@@ -22,7 +26,8 @@ def _load(path: Callable[[str], str], name: str) -> dict:
 
 
 def realise(path: Callable[[str], str]) -> dict:
-    """Keys: components, closures, incidence, dropped, media, compare, orphaned, starved."""
+    """Mimir 3.2.7 realised from the pinned files, each read through `path` (file name -> its path). Keys:
+    components, closures, incidence, dropped, media, compare, orphaned, starved."""
     mods = _load(path, 'mimir_modules.json')
     comps = logical_components(_load(path, 'mimir_workloads.json')['workloads'])
     closures = {}
@@ -43,7 +48,8 @@ def realise(path: Callable[[str], str]) -> dict:
 def starved_ring_readers(entries: list[dict], closures: dict[str, set[str]],
                          dropped: list[dict]) -> list[tuple[str, str, list[str]]]:
     """Modules that read a ring no running copy of them can see: every component whose closure holds the reading
-    module dropped its read of that ring. Returns (reading module, ring, those components), in order."""
+    module dropped its read of that ring. Returns (reading module, ring, those components), in order.
+    `entries` are the ring rows of the role table."""
     out = []
     for e in entries:
         readers = sorted(c for c, mods in closures.items() if e['reader_module'] in mods)

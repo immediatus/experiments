@@ -607,6 +607,9 @@ class GossipNode:
 
     @staticmethod
     def _copy(value: Any) -> Any:
+        """The value as it crosses the codec: a fresh copy that shares nothing with the sender, with tuples turned
+        into lists and keys into strings, as a value encoded on the wire comes back. Not a clone: copy.deepcopy
+        would keep tuples and integer keys that no peer ever receives."""
         return json.loads(json.dumps(value))
 
     def _view(self, key: str) -> Any:

@@ -12,6 +12,12 @@ The configuration (`v4.json` beside this file) is v3's with:
   rules bucket at start. `mimirtool rules sync` would send them through the ruler's API, which the
   model leaves out; at start nothing is cached yet, so the rulers' first syncs read the same groups.
 Every role v3 has is started by v3's `start`.
+
+Shared parameters:
+- `cfg`: the version's configuration document, as `load` returns it
+- `world`: the simulation World the nodes run in
+- `rt`: the node's runtime, simulated or real
+- `name`: the node's name, a key of `cfg['nodes']`
 """
 from __future__ import annotations
 
@@ -32,6 +38,7 @@ ORDER = ('consensus', 'bucket', 'results-cache', *CACHE_ROLES, 'rules-loader', '
 
 
 def load(path: str = CONFIG) -> dict:
+    """The configuration document at `path`, by default the JSON file beside this module."""
     with open(path, encoding='utf-8') as f:
         return json.load(f)
 
@@ -61,6 +68,7 @@ class RulesLoader:
 
 
 def start(rt: Any, name: str, cfg: dict) -> Any:
+    """Start node `name` of `cfg` on the runtime `rt` and return its component."""
     node = cfg['nodes'][name]
     role, params = node['role'], dict(node.get('params', {}))
     if role in CACHE_ROLES:

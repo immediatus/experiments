@@ -127,8 +127,29 @@ class GradientTest(unittest.TestCase):
         self.assertEqual(g.limit(), 3)
         settle(g, c, [0.1] * 3, 0.5)
         c.t = 1.2
-        # the pool's limit is 4 * 3 = 12; 12 * 1.25 = 15; + sqrt(15) = 18.87, truncated to 18; the copy holds 18 / 4
-        self.assertAlmostEqual(g.limit(), 4.5)
+        # the pool's limit is 4 * 3 = 12; 12 * 1.25 = 15; + sqrt(15) = 18.87, truncated to 18; the copy holds the
+        # whole part of 18 / 4, since it admits whole requests
+        self.assertEqual(g.limit(), 4)
+
+    def test_the_copies_of_a_pool_together_admit_no_more_than_its_limit(self):
+        copies = []
+        for _ in range(4):
+            g, c = warm(share=4)
+            settle(g, c, [0.1] * 3, 0.5)
+            c.t = 1.2
+            copies.append(g)
+        admitted = 0
+        for g in copies:
+            while g.try_acquire():
+                admitted += 1
+        self.assertEqual(admitted, 16)  # four copies of 4 under the pool's 18
+
+    def test_a_window_of_instant_round_trips_doubles_the_limit_as_envoy_clamps_it(self):
+        g, c = warm()
+        settle(g, c, [0.0] * 3, 0.5)
+        c.t = 1.2
+        # the gradient is infinite and clamped to 2; 3 * 2 = 6; + sqrt(6) = 8.45, truncated
+        self.assertEqual(g.limit(), 8)
 
     def test_a_share_below_one_is_refused(self):
         with self.assertRaises(ValueError):

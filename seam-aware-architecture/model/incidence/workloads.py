@@ -18,7 +18,8 @@ WRITES_REMOTE = 't.Cfg.rulerRemoteWritesEnabled() && t.Cfg.shouldInitRulerStorag
 
 
 def parse_manifest(text: str) -> list[dict]:
-    """Every Deployment and StatefulSet: kind, name, replicas, target (None without one) and flags."""
+    """Every Deployment and StatefulSet of the rendered manifest `text`: kind, name, replicas, target (None without
+    one) and flags."""
     out = []
     for doc in re.split(r'^---\s*$', text, flags=re.M):
         kind = re.search(r'^kind: (\S+)', doc, re.M)
@@ -38,7 +39,8 @@ def parse_manifest(text: str) -> list[dict]:
 
 
 def logical_components(workloads: list[dict]) -> dict[str, dict]:
-    """Components by name: zones folded, replicas summed. Workloads without a target are media, not components."""
+    """Components by name from `workloads`: zones folded, replicas summed. Workloads without a target are media, not
+    components."""
     comps: dict[str, dict] = {}
     for w in workloads:
         if w['target'] is None:
@@ -56,7 +58,8 @@ def logical_components(workloads: list[dict]) -> dict[str, dict]:
 
 
 def ruler_conditions(args: dict[str, str], all_target: bool) -> dict[str, bool]:
-    """Truth of each condition on the ruler's dependencies, from its flags and their defaults at the pin."""
+    """Truth of each condition on the ruler's dependencies, from its flags `args` and their defaults at the pin;
+    `all_target` says whether it runs the All target."""
     write_enabled = args.get('-ruler.rule-evaluation-write-enabled', 'true') == 'true'
     distributor = args.get('-ruler.distributor.address', '')
     init_storage = not all_target or any(k.startswith('-ruler-storage.') for k in args)

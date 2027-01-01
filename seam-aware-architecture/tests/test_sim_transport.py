@@ -460,8 +460,6 @@ async def _empty():
     return {}
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class Connections(unittest.TestCase):
@@ -609,3 +607,7 @@ class WireEncoding(unittest.TestCase):
     def test_encode_rejects_a_payload_json_cannot_carry(self):
         with self.assertRaises(TypeError):
             Network.encode({'s': {1, 2}})
+
+
+if __name__ == '__main__':
+    unittest.main()

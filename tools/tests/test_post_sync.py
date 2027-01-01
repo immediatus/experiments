@@ -82,6 +82,10 @@ class Heights(unittest.TestCase):
     def test_a_canvas_with_no_fixed_height_is_left_to_its_script(self):
         self.assertEqual(post_sync.heights([FIG], {'p': POST}), [])
 
+    def test_a_canvas_with_style_before_id_is_checked(self):
+        swapped = '<canvas style="width:100%;height:340px;" id="chart-a"></canvas>'
+        self.assertEqual(post_sync.heights([FIG], {'p': swapped}), [('p', 'chart-a', 340, 300)])
+
 
 class Posts(unittest.TestCase):
 

@@ -1,7 +1,8 @@
 """Cairn v4's acceptance scenarios: each states what its source says and what the model adds.
 
 The numbers these runs produce are findings for the design note, not gates: the assertions pin the
-mechanism, and `FINDINGS` collects the measured values (stop rule: a scenario that runs is done).
+mechanism, and each test records the measured values (`findings.ScenarioCase`; stop rule: a scenario
+that runs is done).
 The scenarios run the v3 and v4 deployments themselves, with the small workload of v3's scenarios
 (40 series a tenant), except the deletion-delay arm, which runs v2's read-path harness with v4's caches.
 
@@ -25,10 +26,10 @@ from cairn.media.cache import CacheServer
 from cairn.rt.api import RpcError, RpcTimeout, RpcUnavailable
 from cairn.rt.sim import World
 from cairn.versions import v3, v4
+from findings import ScenarioCase, stats
 from test_v2_scenarios import Path, replicas
 from test_v3_scenarios import pct
 
-FINDINGS: dict[str, dict] = {}
 H = 3600 * 1000
 PANELS = [{'instance': 'i%d' % k} for k in range(8)]
 INDEX = 'tenant-0001/bucket-index.json.gz'
@@ -165,11 +166,6 @@ def over_seeds(fn, args):
         return list(pool.map(fn, args))
 
 
-def stats(xs):
-    xs = sorted(xs)
-    return {'min': xs[0], 'median': xs[len(xs) // 2], 'max': xs[-1]}
-
-
 def rule_change(args):
     """Seconds from a changed rule group (written to the bucket, or set through ruler1's API) to its new
     rule's first evaluation on either ruler."""
@@ -252,7 +248,7 @@ def late_samples(args):
             'short_s_after_cut': [round(t / 1000 + 60.0 - cut, 1) for t in short]}
 
 
-class ScenarioTest(unittest.TestCase):
+class ScenarioTest(ScenarioCase):
     def test_bucket_requests_and_store_latency_v3_against_v4(self):
         """Source: Mimir's production tips name the caches as what keeps object-storage requests and query
         latency in check, and the bucket-store reads postings, series and chunks by range. Model
@@ -318,7 +314,7 @@ class ScenarioTest(unittest.TestCase):
                 w.end()
                 self.assertEqual(w.errors, [])
             out[name] = rows
-        FINDINGS['bucket_requests_v3_v4'] = out
+        self.record('bucket_requests_v3_v4', out)
 
     def test_a_writer_without_a_cache_leaves_readers_on_cached_indexes(self):
         """Source: the caching bucket invalidates only what is written through it; Mimir's compactor writes
@@ -404,7 +400,7 @@ class ScenarioTest(unittest.TestCase):
                 self.assertTrue(all(series == expected for _, o, series in e.answers if o == 'ok'))
             short[arm] = failed
         out['short_deletion_delay'] = short
-        FINDINGS['writer_without_a_cache'] = out
+        self.record('writer_without_a_cache', out)
 
     def test_a_restarted_metadata_memcached_sends_its_misses_to_the_bucket(self):
         """Source: a memcached restart returns an empty server; the client keeps its place in the hash ring,
@@ -436,7 +432,7 @@ class ScenarioTest(unittest.TestCase):
             held, after = arms['restart_items_held_then_after_15s']
             self.assertGreater(held, 0)
             self.assertLess(after, held)  # back, and empty of what it held
-        FINDINGS['metadata_memcached_restart'] = out
+        self.record('metadata_memcached_restart', out)
 
     def test_a_changed_rule_group_reaches_its_ruler_within_two_poll_intervals(self):
         """Source: Mimir caches rule storage for one poll interval, accepting stale rules "for about a
@@ -450,7 +446,7 @@ class ScenarioTest(unittest.TestCase):
         out = {}
         for k, (path, cache) in enumerate(arms):
             out['%s, %s' % (path, 'cache' if cache else 'no cache')] = runs[k * len(SEEDS):(k + 1) * len(SEEDS)]
-        FINDINGS['rule_group_change_delay_s'] = {'by_seed': out, 'summary': {a: stats(d) for a, d in out.items()}}
+        self.record('rule_group_change_delay_s', {'by_seed': out, 'summary': {a: stats(d) for a, d in out.items()}})
         self.assertTrue(all(d <= JITTER * POLL + EVAL + 5 for d in out['bucket, no cache']))
         self.assertTrue(all(d <= 2 * JITTER * POLL + EVAL + 5 for d in out['bucket, cache']))
         self.assertGreater(max(out['bucket, cache']), JITTER * POLL + EVAL + 5)  # the cache's second interval
@@ -465,10 +461,10 @@ class ScenarioTest(unittest.TestCase):
         the next periodic sync of the ruler that runs the group drops it, and for how long."""
         runs = over_seeds(first_group, SEEDS)
         stopped = [r for r in runs if r['stopped_s']]
-        FINDINGS['first_group_through_the_api'] = {
+        self.record('first_group_through_the_api', {
             'by_seed': runs, 'seeds_stopped': len(stopped),
             'first_evaluation_s_when_not_stopped': stats([r['first_s'] for r in runs if not r['stopped_s']]),
-            'stopped_s': stats([x for r in stopped for x in r['stopped_s']]) if stopped else None}
+            'stopped_s': stats([x for r in stopped for x in r['stopped_s']]) if stopped else None})
         self.assertTrue(stopped and len(stopped) < len(runs))  # both outcomes occur
         for r in runs:
             # the API sync starts the group in every seed, within two queue ticks
@@ -490,20 +486,15 @@ class ScenarioTest(unittest.TestCase):
         seeds: the 5-minute lookback keeps every series in the window through the first."""
         runs = over_seeds(late_samples, [(seed, minutes) for minutes in (3, 8) for seed in SEEDS])
         out = {'3_min': runs[:len(SEEDS)], '8_min': runs[len(SEEDS):]}
-        FINDINGS['late_samples_and_the_evaluation_delay'] = {
+        self.record('late_samples_and_the_evaluation_delay', {
             'by_seed': out, 'summary': {k: {'seeds_short': sum(1 for r in v if r['slots_short']),
                                             'slots_short': stats([r['slots_short'] for r in v])}
-                                        for k, v in out.items()}}
+                                        for k, v in out.items()}})
         for r in out['3_min']:
             self.assertEqual(r['slots_short'], 0, r['seed'])
         for r in out['8_min']:
             self.assertGreater(r['slots_short'], 0, r['seed'])
             self.assertEqual(r['counted_now'], [40], r['seed'])
-
-    @classmethod
-    def tearDownClass(cls):
-        if FINDINGS:
-            print('\nFINDINGS ' + json.dumps(FINDINGS, sort_keys=True))
 
 
 if __name__ == '__main__':
