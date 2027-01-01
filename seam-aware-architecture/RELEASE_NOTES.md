@@ -30,7 +30,7 @@ Draw the Seams*, as published.
 - 23 result sections, 21 figures, 24 falsification criteria, a design note per Cairn version, and the scenario
   findings the posts quote frozen in `expected/findings.json`. Every result reruns byte for byte under two hash seeds.
   No production system has run it.
-- 1,509 tests: 1,383 proper tests, which `python3 reproduce.py --tests` and continuous integration run in about a
+- 1,514 tests: 1,388 proper tests, which `python3 reproduce.py --tests` and continuous integration run in about a
   minute, and 126 simulation tests, which `python3 reproduce.py --simulation` runs. The simulation tests are the
   files whose names end in `_runs` or `_scenarios` and a few slow tests listed by name, and
   `tests/test_simulation_files.py` keeps that split, so a fast test cannot hide among them.

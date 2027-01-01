@@ -68,6 +68,26 @@ class RealFaults(unittest.TestCase):
         self.cluster.run(0.1)
         self.assertEqual(len(ticks), seen)
 
+    def test_a_stopped_node_ends_a_task_that_swallows_a_cancel(self):
+        # before Python 3.12, asyncio.wait_for drops a cancel that arrives as its call completes, so a node's task can
+        # outlive one cancel; stopping the node must still end it, as a crash ends every task of the process
+        swallowed = []
+
+        async def stubborn():
+            while True:
+                try:
+                    await self.a.sleep(10)
+                except asyncio.CancelledError:
+                    if swallowed:
+                        raise
+                    swallowed.append(True)
+        self.cluster.spawn(self.a, stubborn(), 'stubborn')
+        self.cluster.run(0.05)
+        start = time.monotonic()
+        self.cluster.loop.run_until_complete(asyncio.wait_for(self.a.stop(), 5.0))
+        self.assertLess(time.monotonic() - start, 1.0)
+        self.assertEqual(swallowed, [True])
+
     def test_rpc_from_a_crashed_node_is_refused(self):
         self.cluster.node('b')
         self.cluster.crash('a')

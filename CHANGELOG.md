@@ -221,6 +221,11 @@ record, holding the series folder and the shared tools it imports. Later changes
   keeps the split. Three configuration tests still asserted that real mode deploys v2, v3 and v4 whole; they now
   assert that those versions run in the simulation only, as real mode's registry has said since the audit. No
   result moved.
+- Before the tag (2027-01-01): the fast checks hung on Python 3.10 and 3.11 until their one-hour limit. There,
+  `asyncio.wait_for` drops a cancel that arrives as its call completes, so a log broker's replica follower outlived
+  the cancel that stopped its node, and stopping the real-mode cluster waited for it forever. A stopped node now
+  cancels each task until it ends and no longer swallows a cancel of its own stop; a test pins both. Real mode only:
+  no result moved, and the fast tests pass on Python 3.10 to 3.14.
 
 ## correct-in-isolation-v1.2 (2027-01-01)
 

@@ -544,10 +544,13 @@ class RealRuntime:
             for _, task in pending:
                 task.cancel()
             for key, task in pending:
-                try:
-                    await task
-                except BaseException:  # noqa: BLE001 - the node is going away; its tasks' outcomes no longer matter
-                    pass
+                # cancelled until it ends: before Python 3.12, asyncio.wait_for drops a cancel that arrives as its call
+                # completes, and a task that outlives one cancel must not keep a stopped node running
+                while not task.done():
+                    await asyncio.wait({task}, timeout=0.05)
+                    task.cancel()
+                if not task.cancelled():
+                    task.exception()  # retrieved: the node is going away, so its tasks' outcomes no longer matter
                 self._tasks.pop(key, None)
         if self._server is not None:
             await self._server.wait_closed()
