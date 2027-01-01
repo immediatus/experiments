@@ -121,9 +121,14 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   is neither the version nor the concept DOI recorded. The `## Unreleased` part moved to the top of this file,
   where the newest entries are.
 
+## seam-aware-architecture-v1.0 (2027-01-01)
+
+The release the four *Seam-Aware Architecture* posts rest on, the first archive of the series on its own Zenodo
+record, holding the series folder and the shared tools it imports. Later changes to this experiment are dated errata.
+
 ### seam-aware-architecture
 
-- The experiment behind *Seam-Aware Architecture* (in development; Parts 1 to 4, December 2026 and January 2027):
+- The experiment behind *Seam-Aware Architecture* (four parts, December 2026 and January 2027):
   the typed incidence of Grafana Mimir 3.2.7's rendered ingest-storage deployment from its released source, with
   pinned fetchers and a data manifest, and of Cairn v1 to v6, an original metrics backend run in a deterministic
   simulation, each set against its frozen diagrams; the projection, masked media and coarser grains; register
@@ -210,6 +215,11 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   recent eBPF tracers and the floor that deployed retry budgets add to a bare share, and `docs/SOURCES.md` lists
   Envoy's circuit breaker reference and the four works Part 1 names in its text.
 
+## correct-in-isolation-v1.2 (2027-01-01)
+
+A new version of the *Correct in Isolation* record under its concept DOI, from an engineering review of the code,
+with the notes in its `RELEASE_NOTES.md`. No result or figure moved.
+
 ### correct-in-isolation
 
 - Engineering review (2026-12-27), for v1.2; no result moved. The Kolmogorov-Smirnov distance of the tail fit
@@ -217,6 +227,14 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   distance to the bit and halves the time of the refit on the 681,081 stored surge sizes. The convention checks moved
   to `tools/conventions.py`, the fetch scripts use the repository's `tools/cli.py`, the cluster kit and three tests close
   the files they open, ASSUMPTIONS.md has one title, and the README names the proper and simulation tests.
+- Before the tag (2027-01-01): the field guide gives the closed-form 99.4% beside the sampled 0.993, a docstring of
+  `model/nested.py` cites Proposition 40, and the archive carries the stricter `tools/results.py` and `tools/svg.py`
+  of the repository's code review (2026-12-29). No result or figure moved.
+
+## adoption-mechanics-v1.3 (2027-01-01)
+
+A new version of the *Adoption Mechanics* record under its concept DOI, from an engineering review of the code,
+with the notes in its `RELEASE_NOTES.md`. No result or figure moved.
 
 ### adoption-mechanics
 
@@ -224,6 +242,14 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   (`model/actuator.py` and three sums of `sections/post1.py`) and every integer sum is marked; every public model
   function's docstring names its parameters; the fetch scripts read their command line before any download and
   create the folder `--out` names; the README names the proper and simulation tests.
+- Before the tag (2027-01-01): a criterion in `docs/FALSIFICATION.md` reads as one sentence again, the telemetry
+  scorer names F23 and the IESG tests name Part 4, and the archive carries the stricter `tools/results.py` and
+  `tools/svg.py` of the repository's code review (2026-12-29). No result or figure moved.
+
+## capacity-in-arrears-v1.1 (2027-01-01)
+
+A new version of the *Capacity in Arrears* record under its concept DOI, from an engineering review of the code,
+with the notes in its `RELEASE_NOTES.md`. No result or figure moved.
 
 ### capacity-in-arrears
 
@@ -231,6 +257,9 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
   `math.fsum` and every integer sum is marked; every public model function's docstring names its parameters; each
   code folder (model, tests, figures, cluster) has an index, checked by `tests/test_code_map.py`; the README names the
   proper and simulation tests.
+- Before the tag (2027-01-01): the cluster kit's demand meter guards its reports with a lock, every HTTP response is
+  closed once read, `cluster/run_suite.py` stamps its records in UTC, and the archive carries the stricter
+  `tools/results.py` and `tools/svg.py` of the repository's code review (2026-12-29). No result or figure moved.
 
 ## capacity-in-arrears-v1.0 (2026-12-26)
 

@@ -84,5 +84,28 @@
   "specimen": {
     "system": "Two tracks: Grafana Mimir 3.2.7 itself for structural measurement (its rendered ingest-storage deployment, module graph and official diagrams), and Cairn, an original multi-tenant metrics backend designed from the practice of the Cortex, Thanos and Mimir family, for dynamics; Cairn versions v1 to v6 and the first item of the seam-aware change set, v6-SA"
   },
-  "criteria": 24
+  "criteria": 24,
+  "zenodo": {
+    "description": "<p>The experiment behind the four-part series Seam-Aware Architecture on e-mindset.space: why a drawing of arrows misses the way correct components fail together through a medium they share, such as a queue, a bucket, a hash ring, a cache or a runtime configuration, and what a register of those media, a check on every change, instruments and controls can do about it. The structural track reads the typed incidence of Grafana Mimir 3.2.7's rendered ingest-storage deployment from its released source and sets it against the project's official diagrams. The dynamic track runs Cairn, an original multi-tenant metrics backend designed from the practice of the Cortex, Thanos and Mimir family, in a deterministic simulation through six versions, measures each version's incidence from the recorded calls, and drives its shared media past their conditions. It counts what the diagrams leave out, computes the third configuration a change across two parties needs, classifies Mimir's default changes from 2.0.0 to 3.2.7, scores the instruments a running system has against the register, ranks components under faults inside media, and measures copies of an adaptive limit and a limit divided over a membership view. Closed forms of the posts' propositions are checked against seeded simulations; every result reruns byte for byte, and 24 falsification criteria state what would refute each claim. No production system has run it.</p><p>The archive holds the series folder and the shared modules from the repository's tools folder that it imports.</p><p><strong>Reproduce.</strong> Python 3.10 or later, no dependencies. Download the archive, unzip it, and inside its folder run:</p><pre><code>python3 seam-aware-architecture/reproduce.py --check            # every result, byte for byte: prints \"identical\"\npython3 seam-aware-architecture/reproduce.py --figures --check  # every figure: prints \"figures identical\"</code></pre><p>Each version's notes give the exact commands for that version, from its archive and from the repository at its tag.</p>",
+    "creators": [
+      {
+        "name": "Polyulya, Yuriy",
+        "orcid": "0009-0000-3281-2191"
+      }
+    ],
+    "keywords": [
+      "reproducibility",
+      "simulation",
+      "software architecture",
+      "distributed systems",
+      "shared media",
+      "coupling",
+      "Grafana Mimir",
+      "observability",
+      "configuration changes",
+      "admission control",
+      "causal discovery"
+    ],
+    "license": "Apache-2.0"
+  }
 }

@@ -5,7 +5,7 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
-## v1.2 (2026-12-27)
+## v1.2 (2027-01-01)
 
 A new version of the same record under the same concept DOI, from an engineering review of the code. No result moved:
 `python3 reproduce.py --check` prints "identical" against the `expected/results.txt` of v1.1, and every figure is
@@ -29,6 +29,12 @@ unchanged.
   `test_seam_audit.py`) close every file they open.
 - **Documents.** `docs/ASSUMPTIONS.md` has one title and a section per part; the README and `tests/README.md` say
   which mode runs which tests.
+- **Two documents.** The field guide gives the closed-form share of unflagged charts, 99.4% at 320, beside the
+  sampled 0.993, and a docstring of `model/nested.py` cites Proposition 40, as numbered since v1.1.
+- **Shared tools in the archive.** `tools/results.py` reads the first number of a cell and raises on a cell with
+  none, where it dropped every character but digits and signs; `tools/svg.py` refuses an axis with an empty range, a
+  logarithmic axis that reaches 0, a band or line without points and a marker radius that is not a positive number,
+  and `tools/harness.py` runs `--tests` and `--simulation`. Every figure builds to the same bytes.
 
 ## v1.1 (2026-12-26)
 

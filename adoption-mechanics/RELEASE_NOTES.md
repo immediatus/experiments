@@ -5,7 +5,7 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
-## v1.3 (2026-12-27)
+## v1.3 (2027-01-01)
 
 A new version of the same record under the same concept DOI, from an engineering review of the code. No result moved:
 `python3 reproduce.py --check` prints "identical" against the `expected/results.txt` of v1.2, and every figure is
@@ -20,6 +20,13 @@ unchanged.
 - **Fetch scripts.** They read their command line through the repository's `tools/cli.py` before any download, so
   `--help` or a mistyped `--check` no longer starts one (`tests/test_data.py` checks it with the network cut), and
   an `--out` into a folder that does not exist is created.
+- **Stale references.** A criterion in `docs/FALSIFICATION.md` reads as one sentence again, the telemetry scorer's
+  docstring names F23 where it named F7, and the IESG tests name Part 4, where the measurement moved with the
+  four-part split.
+- **Shared tools in the archive.** `tools/results.py` reads the first number of a cell and raises on a cell with
+  none, where it dropped every character but digits and signs; `tools/svg.py` refuses an axis with an empty range, a
+  logarithmic axis that reaches 0, a band or line without points and a marker radius that is not a positive number,
+  and `tools/harness.py` runs `--tests` and `--simulation`. Every figure builds to the same bytes.
 
 ## v1.2 (2026-12-26)
 

@@ -4,7 +4,7 @@
 [Seam-Aware Architecture: Why Correct Diagrams Miss What Fails, and Where to Draw the Seams](https://e-mindset.space/series/seam-aware-architecture/)
 on [e-mindset.space](https://e-mindset.space).**
 
-Status: in development, not released.
+Status: release `seam-aware-architecture-v1.0` in preparation. Its DOIs are added here once Zenodo publishes it.
 
 | Part | Post | What it finds | Here |
 |---|---|---|---|

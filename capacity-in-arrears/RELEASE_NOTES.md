@@ -5,7 +5,7 @@ publishes the section of its version to Zenodo as that version's notes; a tag wi
 Later changes to a published release are dated errata, recorded here and in the repository's
 [`CHANGELOG.md`](https://github.com/immediatus/experiments/blob/main/CHANGELOG.md).
 
-## v1.1 (2026-12-27)
+## v1.1 (2027-01-01)
 
 A new version of the same record under the same concept DOI, from an engineering review of the code. No result moved:
 `python3 reproduce.py --check` prints "identical" against the `expected/results.txt` of v1.0, and every figure is
@@ -18,6 +18,13 @@ unchanged.
   `python3 reproduce.py --tests` runs the other 33, as continuous integration does, and `--simulation` runs the 3.
 - **An index per code folder.** `model/`, `tests/`, `figures/` and `cluster/` each have a README that links every
   file in it, and the experiment's README links each index; `tests/test_code_map.py` checks both.
+- **The cluster kit.** The demand meter guards its reports with a lock, since its HTTP handler and its reader run
+  on separate threads; every HTTP response is closed once read; and `cluster/run_suite.py` stamps its records in
+  UTC, marked `Z`. No cluster run is reported, so no number depends on them.
+- **Shared tools in the archive.** `tools/results.py` reads the first number of a cell and raises on a cell with
+  none, where it dropped every character but digits and signs; `tools/svg.py` refuses an axis with an empty range, a
+  logarithmic axis that reaches 0, a band or line without points and a marker radius that is not a positive number,
+  and `tools/harness.py` runs `--tests` and `--simulation`. Every figure builds to the same bytes.
 
 ## v1.0 (2026-12-26)
 
