@@ -4,7 +4,12 @@
 [Seam-Aware Architecture: Why Correct Diagrams Miss What Fails, and Where to Draw the Seams](https://e-mindset.space/series/seam-aware-architecture/)
 on [e-mindset.space](https://e-mindset.space).**
 
-Status: release `seam-aware-architecture-v1.0` in preparation. Its DOIs are added here once Zenodo publishes it.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25880996.svg)](https://doi.org/10.5281/zenodo.25880996)
+
+The published posts rest on release `seam-aware-architecture-v1.0`, archived on Zenodo as this series' own record:
+[10.5281/zenodo.25880997](https://doi.org/10.5281/zenodo.25880997) pins these numbers, and the concept DOI [10.5281/zenodo.25880996](https://doi.org/10.5281/zenodo.25880996) always resolves to the
+latest release. Each release's notes are in [`RELEASE_NOTES.md`](RELEASE_NOTES.md); changes after a release are dated
+errata there and in [`CHANGELOG.md`](../CHANGELOG.md).
 
 | Part | Post | What it finds | Here |
 |---|---|---|---|

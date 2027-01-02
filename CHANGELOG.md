@@ -124,7 +124,8 @@ dated erratum recorded here, with what changed, why, and which numbers moved.
 ## seam-aware-architecture-v1.0 (2027-01-01)
 
 The release the four *Seam-Aware Architecture* posts rest on, the first archive of the series on its own Zenodo
-record, holding the series folder and the shared tools it imports. Later changes to this experiment are dated errata.
+record, [10.5281/zenodo.25880997](https://doi.org/10.5281/zenodo.25880997), under the concept DOI [10.5281/zenodo.25880996](https://doi.org/10.5281/zenodo.25880996), holding the series folder and
+the shared tools it imports. Later changes to this experiment are dated errata.
 
 ### seam-aware-architecture
 
